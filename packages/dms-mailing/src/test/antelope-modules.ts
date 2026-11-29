@@ -21,7 +21,7 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.25.3",
+    version: "0.25.5",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "auth-jwt": {
@@ -42,11 +42,11 @@ export const SHARED_MODULE_SOURCES = {
   nodemailer: {
     type: "package",
     package: "@antelopejs/nodemailer",
-    version: "0.0.15",
+    version: "0.0.16",
   },
   "dms-automation": {
     type: "package",
     package: "@antelopejs/dms-automation",
-    version: "0.11.7",
+    version: "0.12.0",
   },
 } as const;
