@@ -390,7 +390,10 @@ function createLifecycleActions({ core, select, touch }: MutationDeps) {
 		touch,
 		/** Adds `code`, copied from `from` or blank in the template's `context`. */
 		createLocale(code: string, from?: string, context?: BlockContext): void {
-			const source = from ? core.content.locales[from] : undefined
+			const source =
+				from && Object.hasOwn(core.content.locales, from)
+					? core.content.locales[from]
+					: undefined
 			core.content.locales[code] =
 				source && from
 					? copyLocale(source, from, code)

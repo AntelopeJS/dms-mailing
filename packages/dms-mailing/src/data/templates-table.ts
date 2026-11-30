@@ -346,7 +346,11 @@ function tidyNames(names: LocalizedText, locale: string): LocalizedText {
   );
   if (tidy[LOCALIZED_TEXT_FALLBACK_LOCALE]) return tidy;
   const [first = ""] = Object.values(tidy);
-  return { ...tidy, [LOCALIZED_TEXT_FALLBACK_LOCALE]: tidy[locale] ?? first };
+  return {
+    ...tidy,
+    [LOCALIZED_TEXT_FALLBACK_LOCALE]:
+      (Object.hasOwn(tidy, locale) ? tidy[locale] : undefined) ?? first,
+  };
 }
 
 /**

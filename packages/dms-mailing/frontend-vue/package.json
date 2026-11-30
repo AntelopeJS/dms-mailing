@@ -23,9 +23,9 @@
 		"vue": "^3.5.18"
 	},
 	"devDependencies": {
-		"@antelopejs/core": "~1.24.6",
-		"@antelopejs/dms-frontend": ">=0.11.11 <0.12.0",
-		"@antelopejs/tooling-configs": "^0.10.15",
+		"@antelopejs/core": "~1.25.0",
+		"@antelopejs/dms-frontend": ">=0.11.16 <0.12.0",
+		"@antelopejs/tooling-configs": "^0.10.18",
 		"@nuxt/eslint-config": "^1.17.0",
 		"@nuxt/ui": "4.13.1",
 		"@types/sortablejs": "^1.15.9",

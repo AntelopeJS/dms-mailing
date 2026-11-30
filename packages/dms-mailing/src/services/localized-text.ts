@@ -34,7 +34,9 @@ export function textIn(
   text: LocalizedText | undefined,
   locale: string,
 ): string {
-  return text?.[locale] ?? text?.[LOCALIZED_TEXT_FALLBACK_LOCALE] ?? "";
+  const own = (code: string): string | undefined =>
+    text && Object.hasOwn(text, code) ? text[code] : undefined;
+  return own(locale) ?? own(LOCALIZED_TEXT_FALLBACK_LOCALE) ?? "";
 }
 
 /**

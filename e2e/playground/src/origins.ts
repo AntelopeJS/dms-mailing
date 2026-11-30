@@ -4,7 +4,7 @@ const UNSET = "unset";
 
 /** An origin a `VERIFY_MAILING_*` variable sets: `unset` answers nothing, as a DMS with no such base URL would. */
 function originOf(name: string): string | undefined {
-  const value = process.env[name];
+  const value = Object.hasOwn(process.env, name) ? process.env[name] : undefined;
   return value === undefined || value === UNSET ? undefined : value;
 }
 

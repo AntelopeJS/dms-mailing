@@ -41,7 +41,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "0.25.5",
+        version: "0.25.7",
       },
       config: {
         homepage: "/modules/mailing/overview",
@@ -67,7 +67,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "~1.8.14",
+        version: "~1.8.15",
       },
       config: {
         url: process.env.MONGO_URL ?? "mongodb://localhost:27017",

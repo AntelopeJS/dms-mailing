@@ -22,12 +22,13 @@ const VARIABLE_TYPE_NAMES = new Set<string>(VARIABLE_TYPES)
 const hasStrings =
 	(...keys: string[]) =>
 	(value: unknown): boolean =>
-		isRecord(value) && keys.every((key) => isString(value[key]))
+		isRecord(value) &&
+		keys.every((key) => Object.hasOwn(value, key) && isString(value[key]))
 
 const hasNumber =
 	(key: string) =>
 	(value: unknown): boolean =>
-		isRecord(value) && isNumber(value[key])
+		isRecord(value) && isNumber(Object.hasOwn(value, key) ? value[key] : null)
 
 function hasAlign(value: unknown): boolean {
 	if (isRecord(value)) return isString(value.align) && ALIGNS.has(value.align)

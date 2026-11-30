@@ -64,7 +64,8 @@ const SOFT_SMTP_ANSWER = /^\s*4\d\d\b|\b4\.\d{1,3}\.\d{1,3}\b/;
 
 /** The text an event's details hold under `key`, else an empty string. */
 function textOf(details: EmailEvent["details"], key: string): string {
-  const value = details?.[key];
+  const value =
+    details && Object.hasOwn(details, key) ? details[key] : undefined;
   return isText(value) ? value : "";
 }
 
