@@ -53,7 +53,9 @@ watch(
 )
 
 function text(key: string): string {
-	return rejected.value[key] ?? strings.value.get(key) ?? ''
+	return (
+		Object.hasOwn(rejected.value, key) ? rejected.value[key] : undefined
+	) ?? strings.value.get(key) ?? ''
 }
 
 function errorOf(field: BlockField): string | undefined {

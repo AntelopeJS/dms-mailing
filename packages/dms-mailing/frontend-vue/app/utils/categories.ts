@@ -11,7 +11,9 @@ export const FALLBACK_LOCALE = 'en'
 
 /** A label in `locale`, else in the fallback language. */
 export function labelIn(label: LocalizedText, locale: string): string {
-	return label[locale] ?? label[FALLBACK_LOCALE] ?? ''
+	const own = (code: string): string | undefined =>
+		Object.hasOwn(label, code) ? label[code] : undefined
+	return own(locale) ?? own(FALLBACK_LOCALE) ?? ''
 }
 
 /**

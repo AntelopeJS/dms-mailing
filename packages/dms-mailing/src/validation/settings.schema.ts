@@ -63,11 +63,16 @@ function languagesOf(entries: CategoryEntry[]): string[] {
   return [...new Set([LOCALIZED_TEXT_FALLBACK_LOCALE, ...codes])];
 }
 
+function ownText(label: CategoryEntry["label"], code: string): string {
+  return Object.hasOwn(label, code) ? (label[code] ?? "") : "";
+}
+
 /** The entries as a reader of `locale` reads them, the fallback filling in. */
 function entriesIn(entries: CategoryEntry[], locale: string): EntryInLocale[] {
   return entries.map(({ id, label, moveTo }) => ({
     id,
-    label: label[locale] || label[LOCALIZED_TEXT_FALLBACK_LOCALE] || "",
+    label:
+      ownText(label, locale) || ownText(label, LOCALIZED_TEXT_FALLBACK_LOCALE),
     moveTo,
   }));
 }

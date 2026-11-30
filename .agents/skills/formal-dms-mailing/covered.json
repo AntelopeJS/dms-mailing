@@ -1,5 +1,5 @@
 {
-  "packages/dms-mailing/src/services/events.ts": "f334086202f8cb5e851ed173d6758e55ac3518fb0d00c3332d6767608e68c5b8",
+  "packages/dms-mailing/src/services/events.ts": "d9d583c5b9797b674eef82162872219c7b01d84a47384eb71a86f9d2a9375f81",
   "packages/dms-mailing/src/types/sends.ts": "310ab4c0c17c4b6834c0b559578217d67e5478045713fc4f74a506b66074743d",
   "packages/dms-mailing/src/db/models/sends.model.ts": "c0e3480df48fbd2879592eb6080a9d2c112d22b2f30e7b32789af0354bdd5f22",
   "packages/dms-mailing/src/db/models/send-events.model.ts": "cbb97fa9385b98cfacd240799a757c9dac9438465a1ad1f2baaccddbcf409a25",

@@ -4,12 +4,19 @@ import { declareLive, importSends, postEvent, secretOf, sendCode } from "./api-k
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
 const PAGES = ["overview", "templates", "sends", "settings", "suppressions"];
+const PAGE_HEADINGS = /^(Overview|Templates|Sends|Settings|Suppression list)$/;
+
+/** The mailing headings DMS's own pages never carry (the DMS Settings page is titled Settings too). */
+const MAILING_ONLY_HEADINGS = /^(Overview|Templates|Sends|Suppression list)$/;
+
+/** The title of the DMS 403 state (`error.403.title`). A refused member sees it on the page's own URL, or lands on the first page DMS lets them open (the homepage and settings pages end on DMS's Settings page). */
+const FORBIDDEN = /Forbidden/;
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }[]} */
 export const uiAccessJourneys = [
   {
     id: "the-mailing-pages-are-the-owners-only",
-    title: "the owner sees Mailing in the navigation and opens its five pages; a member whose role grants every mailing permission does not see the module and is not let into any of its pages",
+    title: "the owner sees Mailing in the navigation and opens its five pages; a member whose role grants every mailing permission does not see the module and is refused every page with the DMS 403 state (dms 0.25.6+, 61813fd0 / dms#1318: a closed module answers 403 on its own URL instead of redirecting), seeing none of its content",
     entryPoint: "/modules/mailing/*",
     async run(ctx) {
       await member(ctx, "everything", ["mailing.send", "modules.mailing.configure.settings", "modules.mailing.configure.suppressions", "modules.mailing.main.sends", "modules.mailing.main.templates"]);
@@ -17,14 +24,16 @@ export const uiAccessJourneys = [
       await owner.signIn("admin");
       for (const page of PAGES) {
         await owner.goto(`/modules/mailing/${page}`);
-        await ctx.verify(`the owner opens ${page}`, [owner.at(new RegExp(`/modules/mailing/${page}$`)), owner.visible({ role: "heading", name: /^(Overview|Templates|Sends|Settings|Suppression list)$/, exact: false })]);
+        await ctx.verify(`the owner opens ${page}`, [owner.at(new RegExp(`/modules/mailing/${page}$`)), owner.visible({ role: "heading", name: PAGE_HEADINGS, exact: false })]);
       }
       const guest = await ctx.tab("everything", "member");
       await guest.signIn("everything");
       for (const page of PAGES) {
         await guest.goto(`/modules/mailing/${page}`);
         await guest.snapshot(`the member on ${page}`);
-        await ctx.verify(`a member is not let into ${page}`, [guest.at(/^(?!\/modules\/mailing)/)]);
+        const forbidden = await guest.shows(FORBIDDEN, { timeoutMs: 6000 });
+        const refusal = forbidden.pass ? forbidden : await guest.at(/^(?!\/modules\/mailing)/, { timeoutMs: 6000 });
+        await ctx.verify(`a member is refused ${page} and sees none of its content`, [refusal, guest.visible({ role: "heading", name: MAILING_ONLY_HEADINGS, exact: false }, { hidden: true, timeoutMs: 4000 })]);
       }
       await ctx.verify("the member's navigation holds no Mailing", [
         guest.visible({ role: "link", name: /^(Overview|Sends|Suppression list)$/ }, { hidden: true, timeoutMs: 4000 }),
