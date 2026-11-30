@@ -6,7 +6,10 @@ import { declareLive, importSends, postEvent, secretOf, sendCode } from "./api-k
 const PAGES = ["overview", "templates", "sends", "settings", "suppressions"];
 const PAGE_HEADINGS = /^(Overview|Templates|Sends|Settings|Suppression list)$/;
 
-/** The overview is the playground's homepage, which DMS leaves in place (or leaves for the first page the caller may open) instead of refusing. */
+/** The mailing headings DMS's own pages never carry (the DMS Settings page is titled Settings too). */
+const MAILING_ONLY_HEADINGS = /^(Overview|Templates|Sends|Suppression list)$/;
+
+/** The overview is the playground's homepage: DMS sends a caller it refuses to the first page they may open (Settings for the member) instead of answering 403. */
 const HOMEPAGE = "overview";
 
 /** The title of the DMS 403 state (`error.403.title`). */
@@ -31,9 +34,11 @@ export const uiAccessJourneys = [
       for (const page of PAGES) {
         await guest.goto(`/modules/mailing/${page}`);
         await guest.snapshot(`the member on ${page}`);
-        const refused = await guest.shows(FORBIDDEN, { timeoutMs: page === HOMEPAGE ? 8000 : undefined });
-        const refusal = page === HOMEPAGE && !refused.pass ? await guest.at(/^(?!\/modules\/mailing)/, { timeoutMs: 8000 }) : refused;
-        await ctx.verify(`a member is refused ${page} and sees none of its content`, [refusal, guest.visible({ role: "heading", name: PAGE_HEADINGS, exact: false }, { hidden: true, timeoutMs: 4000 })]);
+        if (page === HOMEPAGE) {
+          await ctx.verify(`a member is sent off ${page} to the first page DMS lets them open and sees no mailing content`, [guest.at(/^(?!\/modules\/mailing)/, { timeoutMs: 8000 }), guest.visible({ role: "heading", name: MAILING_ONLY_HEADINGS, exact: false }, { hidden: true, timeoutMs: 4000 })]);
+          continue;
+        }
+        await ctx.verify(`a member is refused ${page} and sees none of its content`, [guest.shows(FORBIDDEN), guest.visible({ role: "heading", name: PAGE_HEADINGS, exact: false }, { hidden: true, timeoutMs: 4000 })]);
       }
       await ctx.verify("the member's navigation holds no Mailing", [
         guest.visible({ role: "link", name: /^(Overview|Sends|Suppression list)$/ }, { hidden: true, timeoutMs: 4000 }),
