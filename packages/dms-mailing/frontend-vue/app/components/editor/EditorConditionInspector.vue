@@ -29,9 +29,9 @@ function update(condition: Condition): void {
 <template>
 	<div class="flex flex-col gap-4">
 		<div
-			class="border-warning/40 bg-warning/10 flex flex-col gap-2 rounded-lg border p-3"
+			class="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3"
 		>
-			<p class="text-highlighted text-[13px] font-medium">
+			<p class="text-[13px] font-medium text-highlighted">
 				{{ t(`${KEY}.first_branch_if`) }}
 			</p>
 			<MailingEditorConditionFields

@@ -117,7 +117,7 @@ onMounted(load)
 <template>
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center gap-3">
-			<p class="text-muted min-w-0 flex-1 text-[13px]">
+			<p class="min-w-0 flex-1 text-[13px] text-muted">
 				{{ key('description') }}
 				<span class="font-mono text-[12px]">{{ sendIdValue }}</span>
 			</p>
@@ -151,31 +151,31 @@ onMounted(load)
 				:title="key('approximate')"
 			/>
 
-			<div class="border-default overflow-hidden rounded-lg border">
-				<div class="border-default flex flex-col gap-0.5 border-b px-4 py-3">
-					<b class="text-highlighted text-sm">{{ rendering.subject }}</b>
-					<span class="text-muted truncate text-[12.5px]">
+			<div class="overflow-hidden rounded-lg border border-default">
+				<div class="flex flex-col gap-0.5 border-b border-default px-4 py-3">
+					<b class="text-sm text-highlighted">{{ rendering.subject }}</b>
+					<span class="truncate text-[12.5px] text-muted">
 						{{ from }}
 						→ {{ send?.recipientEmail }}
 					</span>
-					<span class="text-dimmed text-[11px]">
+					<span class="text-[11px] text-dimmed">
 						{{ key('current_sender') }}
 					</span>
-					<span class="text-dimmed font-mono text-[11px]">{{ meta }}</span>
+					<span class="font-mono text-[11px] text-dimmed">{{ meta }}</span>
 				</div>
 
-				<div v-if="view === 'html'" class="bg-elevated/40 relative">
+				<div v-if="view === 'html'" class="relative bg-elevated/40">
 					<pre
-						class="text-toned overflow-auto p-4 font-mono text-[11.5px] leading-relaxed"
+						class="overflow-auto p-4 font-mono text-[11.5px] leading-relaxed text-toned"
 						:style="{ maxHeight: `${FRAME_HEIGHT_PX}px` }"
 						>{{ rendering.html }}</pre>
 					<DmsCopyButton
 						:value="rendering.html"
-						class="absolute right-2 top-2"
+						class="absolute top-2 right-2"
 					/>
 				</div>
 
-				<div v-else class="bg-elevated/40 flex justify-center p-4">
+				<div v-else class="flex justify-center bg-elevated/40 p-4">
 					<iframe
 						:srcdoc="rendering.html"
 						:sandbox="FRAME_SANDBOX"

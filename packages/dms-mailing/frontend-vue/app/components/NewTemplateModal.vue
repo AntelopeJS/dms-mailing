@@ -313,7 +313,7 @@ async function submit(): Promise<void> {
 				required
 			>
 				<template #label-extra>
-					<span class="text-dimmed text-xs font-normal">
+					<span class="text-xs font-normal text-dimmed">
 						{{ t('dms_mailing.new_template.slug_auto') }}
 					</span>
 				</template>
@@ -323,7 +323,7 @@ async function submit(): Promise<void> {
 							color="neutral"
 							variant="outline"
 							size="lg"
-							class="text-dimmed font-mono"
+							class="font-mono text-dimmed"
 							label="SendTemplate("
 						/>
 						<UInput
@@ -341,7 +341,7 @@ async function submit(): Promise<void> {
 							color="neutral"
 							variant="outline"
 							size="lg"
-							class="text-dimmed font-mono"
+							class="font-mono text-dimmed"
 							label=")"
 						/>
 					</UFieldGroup>
@@ -371,7 +371,7 @@ async function submit(): Promise<void> {
 					class="flex max-h-[360px] flex-col gap-4 overflow-y-auto p-0.5"
 				>
 					<section class="flex flex-col gap-2">
-						<h3 class="text-muted text-xs font-semibold">
+						<h3 class="text-xs font-semibold text-muted">
 							{{ t('dms_mailing.new_template.starters') }}
 						</h3>
 						<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -389,7 +389,7 @@ async function submit(): Promise<void> {
 					</section>
 					<section v-if="copyableTemplates.length" class="flex flex-col gap-2">
 						<div class="flex items-center gap-2">
-							<h3 class="text-muted text-xs font-semibold">
+							<h3 class="text-xs font-semibold text-muted">
 								{{ t('dms_mailing.new_template.existing') }}
 							</h3>
 							<UInput
@@ -402,7 +402,7 @@ async function submit(): Promise<void> {
 							/>
 						</div>
 						<template v-for="group in templateGroups" :key="group.key">
-							<span class="text-dimmed flex items-center gap-1.5 text-[11.5px]">
+							<span class="flex items-center gap-1.5 text-[11.5px] text-dimmed">
 								<UIcon :name="group.icon" class="size-3.5" />
 								{{ group.label }}
 							</span>
@@ -418,7 +418,7 @@ async function submit(): Promise<void> {
 								/>
 							</div>
 						</template>
-						<p v-if="!templateGroups.length" class="text-dimmed text-xs">
+						<p v-if="!templateGroups.length" class="text-xs text-dimmed">
 							{{
 								t('dms_mailing.templates.empty.no_match_title', {
 									search: templateSearch.trim(),
@@ -430,8 +430,8 @@ async function submit(): Promise<void> {
 			</FormFieldRow>
 		</FormRows>
 
-		<div class="border-default -mx-1 flex items-center gap-2 border-t pt-4">
-			<span class="text-dimmed hidden items-center gap-1 text-xs sm:flex">
+		<div class="-mx-1 flex items-center gap-2 border-t border-default pt-4">
+			<span class="hidden items-center gap-1 text-xs text-dimmed sm:flex">
 				<UKbd value="meta" size="sm" />
 				<UKbd value="enter" size="sm" />
 				{{ t('dms_mailing.new_template.shortcut') }}

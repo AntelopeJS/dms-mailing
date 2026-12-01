@@ -163,14 +163,14 @@ function chipLabel(code: string, present: boolean): string {
 		interactive
 		tabindex="0"
 		:aria-label="template.name"
-		class="focus-visible:outline-primary group relative flex flex-col overflow-hidden focus-visible:outline-2"
+		class="group relative flex flex-col overflow-hidden focus-visible:outline-2 focus-visible:outline-primary"
 		:class="template.status === 'archived' ? 'opacity-75' : ''"
 		@click="emit('open')"
 		@keydown.enter.self="emit('open')"
 		@keydown.t.exact.self="emit('test-send')"
 	>
 		<div
-			class="bg-elevated/40 relative flex h-[172px] justify-center overflow-hidden bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
+			class="relative flex h-[172px] justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
 		>
 			<div class="pointer-events-none rounded-t-md shadow-sm">
 				<TemplatePreviewFrame
@@ -183,7 +183,7 @@ function chipLabel(code: string, present: boolean): string {
 					decorative
 				/>
 			</div>
-			<span class="bg-default absolute left-2.5 top-2.5 z-10 rounded-full">
+			<span class="absolute top-2.5 left-2.5 z-10 rounded-full bg-default">
 				<DmsStatusPill
 					:tone="statusTone"
 					:label="statusLabel"
@@ -192,7 +192,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</span>
 			<div
-				class="bg-(--ui-bg)/60 pointer-events-none absolute inset-0 flex items-center justify-center gap-2 opacity-0 backdrop-blur-[2px] transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-(--ui-bg)/60 opacity-0 backdrop-blur-[2px] transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
 			>
 				<UButton
 					icon="i-ph-flask"
@@ -226,11 +226,11 @@ function chipLabel(code: string, present: boolean): string {
 		</div>
 
 		<div
-			class="border-default flex flex-1 flex-col gap-1.5 border-t px-3.5 pb-3 pt-3"
+			class="flex flex-1 flex-col gap-1.5 border-t border-default px-3.5 pt-3 pb-3"
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				<h3
-					class="text-highlighted truncate text-[13.5px] font-semibold"
+					class="truncate text-[13.5px] font-semibold text-highlighted"
 					:title="template.name"
 				>
 					{{ template.name }}
@@ -263,7 +263,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-2">
-				<span class="text-dimmed truncate font-mono text-[11.5px]">
+				<span class="truncate font-mono text-[11.5px] text-dimmed">
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
@@ -274,7 +274,7 @@ function chipLabel(code: string, present: boolean): string {
 						:title="chipLabel(chip.code, chip.present)"
 						:aria-label="chipLabel(chip.code, chip.present)"
 						:class="localeChipClass(chip.present)"
-						class="focus-visible:outline-primary transition-colors hover:brightness-125 focus-visible:outline-2"
+						class="transition-colors hover:brightness-125 focus-visible:outline-2 focus-visible:outline-primary"
 						@click.stop="emit('open-locale', chip.code)"
 					>
 						{{ chip.code }}
@@ -282,15 +282,15 @@ function chipLabel(code: string, present: boolean): string {
 				</span>
 			</div>
 			<div
-				class="border-default text-muted mt-1 flex items-center gap-3 border-t pt-2 font-mono text-[11.5px]"
+				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-[11.5px] text-muted"
 			>
 				<template v-if="footer.kind === 'stats'">
 					<span class="shrink-0 whitespace-nowrap">
-						<b class="text-highlighted font-semibold">{{ sendsLabel }}</b>
+						<b class="font-semibold text-highlighted">{{ sendsLabel }}</b>
 						{{ t('dms_mailing.templates.card.sends', footer.sends) }}
 					</span>
 					<span class="shrink-0 whitespace-nowrap">
-						<b class="text-highlighted font-semibold">{{ openRateLabel }}</b>
+						<b class="font-semibold text-highlighted">{{ openRateLabel }}</b>
 						{{ t('dms_mailing.templates.card.open') }}
 					</span>
 					<span class="ml-auto min-w-0 truncate" :title="editedLabel">

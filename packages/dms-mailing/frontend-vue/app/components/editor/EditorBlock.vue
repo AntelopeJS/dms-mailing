@@ -31,7 +31,7 @@ const isHidden = computed(() => {
 
 <template>
 	<div
-		class="group relative -mx-2 cursor-pointer rounded-md px-2 py-1.5 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-cyan-700"
+		class="group relative -mx-2 cursor-pointer rounded-md px-2 py-1.5 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-cyan-700"
 		:class="
 			isSelected ? 'ring-2 ring-cyan-500' : 'hover:ring-1 hover:ring-cyan-300'
 		"

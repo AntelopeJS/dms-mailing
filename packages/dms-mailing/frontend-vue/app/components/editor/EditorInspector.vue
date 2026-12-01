@@ -49,14 +49,14 @@ const tab = computed({
 </script>
 
 <template>
-	<aside class="border-default bg-elevated/30 flex min-h-0 flex-col border-l">
+	<aside class="flex min-h-0 flex-col border-l border-default bg-elevated/30">
 		<UTabs
 			v-model="tab"
 			:items="items"
 			:content="false"
 			variant="link"
 			size="sm"
-			class="border-default shrink-0 border-b px-2"
+			class="shrink-0 border-b border-default px-2"
 		/>
 		<div class="min-h-0 flex-1 overflow-y-auto p-4">
 			<template v-if="editor.rightTab === 'block'">

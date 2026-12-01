@@ -56,7 +56,7 @@ async function save(): Promise<void> {
 	<div class="flex flex-col gap-4">
 		<UFormField :label="t(`${KEY}.label`)" size="sm">
 			<template #hint>
-				<span class="text-dimmed font-mono text-[11px]">JSON</span>
+				<span class="font-mono text-[11px] text-dimmed">JSON</span>
 			</template>
 			<DmsInputCode
 				v-model="session.state.testDataSource"

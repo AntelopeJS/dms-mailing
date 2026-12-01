@@ -54,8 +54,10 @@ watch(
 
 function text(key: string): string {
 	return (
-		Object.hasOwn(rejected.value, key) ? rejected.value[key] : undefined
-	) ?? strings.value.get(key) ?? ''
+		(Object.hasOwn(rejected.value, key) ? rejected.value[key] : undefined) ??
+		strings.value.get(key) ??
+		''
+	)
 }
 
 function errorOf(field: BlockField): string | undefined {
@@ -117,7 +119,7 @@ function patchChecked(
 					class="flex-1"
 					@update:model-value="patch(field.key, $event)"
 				/>
-				<span class="text-dimmed w-10 text-right font-mono text-[11px]">
+				<span class="w-10 text-right font-mono text-[11px] text-dimmed">
 					{{ size }} px
 				</span>
 			</div>

@@ -53,13 +53,13 @@ function isActive(row: OutlineRow): boolean {
 			<span class="shrink-0">{{ labelOf(row) }}</span>
 			<code
 				v-if="row.summary"
-				class="text-dimmed min-w-0 truncate font-mono text-[11px]"
+				class="min-w-0 truncate font-mono text-[11px] text-dimmed"
 			>
 				{{ row.summary }}
 			</code>
 		</button>
 	</div>
-	<p v-else class="text-muted text-xs">
+	<p v-else class="text-xs text-muted">
 		{{ t('dms_mailing.editor.outline.empty') }}
 	</p>
 </template>

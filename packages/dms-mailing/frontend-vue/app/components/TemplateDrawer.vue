@@ -527,7 +527,7 @@ function onResolved(preview: PreviewResponse): void {
 				</form>
 				<h3
 					v-else
-					class="text-highlighted flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-[650] tracking-[-0.02em] [overflow-wrap:anywhere]"
+					class="flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-[650] tracking-[-0.02em] [overflow-wrap:anywhere] text-highlighted"
 				>
 					{{ template.name }}
 					<DmsStatusPill
@@ -545,12 +545,12 @@ function onResolved(preview: PreviewResponse): void {
 						@click="startRename"
 					/>
 				</h3>
-				<p class="text-muted text-[12.5px] [overflow-wrap:anywhere]">
+				<p class="text-[12.5px] [overflow-wrap:anywhere] text-muted">
 					<span class="font-mono">{{ template.slug }}</span>
 					· {{ versionLabel }} · {{ editedLine }}
 				</p>
 				<div class="flex items-center gap-2 pt-1">
-					<span class="text-muted shrink-0 text-[12.5px]">
+					<span class="shrink-0 text-[12.5px] text-muted">
 						{{ t('dms_mailing.templates.drawer.category') }}
 					</span>
 					<MailingCategoryInput
@@ -567,7 +567,7 @@ function onResolved(preview: PreviewResponse): void {
 				:content="false"
 				variant="link"
 				size="sm"
-				class="border-default -mx-1 border-b"
+				class="-mx-1 border-b border-default"
 			/>
 
 			<div v-show="tab === 'preview'" class="flex flex-col gap-3 py-4">
@@ -581,14 +581,14 @@ function onResolved(preview: PreviewResponse): void {
 					/>
 					<span
 						v-if="subject"
-						class="text-muted min-w-0 truncate text-[12.5px]"
+						class="min-w-0 truncate text-[12.5px] text-muted"
 						:title="subject"
 					>
 						{{ t('dms_mailing.templates.drawer.subject', { subject }) }}
 					</span>
 				</div>
 				<div
-					class="border-default bg-elevated/40 overflow-hidden rounded-lg border p-3"
+					class="overflow-hidden rounded-lg border border-default bg-elevated/40 p-3"
 				>
 					<div ref="previewBox" class="flex justify-center">
 						<MailingTemplatePreviewFrame
@@ -659,7 +659,7 @@ function onResolved(preview: PreviewResponse): void {
 			</div>
 
 			<div v-if="tab === 'history'" class="flex flex-col gap-2 py-4">
-				<p class="text-muted text-[12.5px]">
+				<p class="text-[12.5px] text-muted">
 					{{ t('dms_mailing.history.intro') }}
 				</p>
 				<MailingVersionHistory

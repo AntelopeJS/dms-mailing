@@ -25,9 +25,9 @@ const category = computed(() =>
 	<span v-else class="inline-flex min-w-0 items-center gap-1.5">
 		<UIcon
 			:name="category?.icon || UNKNOWN_ICON"
-			class="text-dimmed size-4 shrink-0"
+			class="size-4 shrink-0 text-dimmed"
 		/>
-		<span class="truncate" :class="category ? '' : 'text-dimmed font-mono'">
+		<span class="truncate" :class="category ? '' : 'font-mono text-dimmed'">
 			{{ category?.label ?? value }}
 		</span>
 	</span>

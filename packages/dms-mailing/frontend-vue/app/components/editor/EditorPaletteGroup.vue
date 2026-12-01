@@ -41,7 +41,7 @@ useSortableList(root, () => props.entries, {
 			<template v-for="element in entries" :key="element.type">
 				<button
 					type="button"
-					class="border-default bg-default text-toned hover:border-primary/60 hover:text-highlighted group flex min-h-9 cursor-grab items-center gap-2 rounded-md border px-2.5 py-1 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-50"
+					class="group flex min-h-9 cursor-grab items-center gap-2 rounded-md border border-default bg-default px-2.5 py-1 text-left text-xs text-toned transition hover:border-primary/60 hover:text-highlighted disabled:cursor-not-allowed disabled:opacity-50"
 					:class="{ 'col-span-2': element.isWide }"
 					:disabled="disabled"
 					@click="emit('add', element)"

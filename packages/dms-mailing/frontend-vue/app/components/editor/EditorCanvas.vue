@@ -79,7 +79,7 @@ provide(TOKEN_DATA_KEY, tokenData)
 <template>
 	<main
 		ref="canvas"
-		class="min-h-0 min-w-0 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,color-mix(in_srgb,var(--ui-text-highlighted)_7%,transparent)_1px,transparent_0)] bg-[length:18px_18px] px-6 pb-16 pt-7"
+		class="min-h-0 min-w-0 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,color-mix(in_srgb,var(--ui-text-highlighted)_7%,transparent)_1px,transparent_0)] bg-[length:18px_18px] px-6 pt-7 pb-16"
 		@click="editor.select(null)"
 	>
 		<div

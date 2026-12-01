@@ -122,7 +122,7 @@ const preheader = computed({
 				:locale="editor.locale"
 				:restore="actions.restoreVersion"
 			/>
-			<p v-else class="text-muted text-xs">
+			<p v-else class="text-xs text-muted">
 				{{ t('dms_mailing.history.never_published') }}
 			</p>
 		</div>

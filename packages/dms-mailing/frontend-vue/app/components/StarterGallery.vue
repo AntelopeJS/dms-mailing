@@ -87,7 +87,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 						<USkeleton
 							v-for="index in SKELETON_STARTERS"
 							:key="index"
-							class="rounded-(--dms-radius-card) h-[150px] w-full"
+							class="h-[150px] w-full rounded-(--dms-radius-card)"
 						/>
 					</template>
 					<DmsCardPanel
@@ -104,7 +104,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 						@click="createFrom(starter)"
 					>
 						<div
-							class="bg-elevated/40 pointer-events-none flex h-[96px] justify-center overflow-hidden pt-2"
+							class="pointer-events-none flex h-[96px] justify-center overflow-hidden bg-elevated/40 pt-2"
 						>
 							<MailingTemplatePreviewFrame
 								:starter-id="starter.id"
@@ -115,10 +115,10 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 							/>
 						</div>
 						<div
-							class="border-default flex flex-col gap-0.5 border-t px-3 py-2.5"
+							class="flex flex-col gap-0.5 border-t border-default px-3 py-2.5"
 						>
 							<span
-								class="text-highlighted flex items-center gap-1.5 text-[12.5px] font-semibold"
+								class="flex items-center gap-1.5 text-[12.5px] font-semibold text-highlighted"
 							>
 								{{ starter.name }}
 								<UIcon
@@ -127,7 +127,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 									class="size-3.5 animate-spin"
 								/>
 							</span>
-							<span class="text-dimmed truncate font-mono text-[11px]">
+							<span class="truncate font-mono text-[11px] text-dimmed">
 								{{ starter.slug }}
 							</span>
 						</div>
