@@ -40,7 +40,7 @@ function pickFirst(): void {
 				v-for="entry in entries"
 				:key="entry.type"
 				type="button"
-				class="text-toned hover:bg-elevated hover:text-highlighted flex h-8 items-center gap-2 rounded-md px-2 text-left text-xs"
+				class="flex h-8 items-center gap-2 rounded-md px-2 text-left text-xs text-toned hover:bg-elevated hover:text-highlighted"
 				@click="emit('pick', entry.type)"
 			>
 				<UIcon
@@ -50,7 +50,7 @@ function pickFirst(): void {
 				/>
 				{{ labelOf(entry) }}
 			</button>
-			<p v-if="entries.length === 0" class="text-muted px-2 py-1.5 text-xs">
+			<p v-if="entries.length === 0" class="px-2 py-1.5 text-xs text-muted">
 				{{ t('dms_mailing.editor.palette.no_match', { query }) }}
 			</p>
 		</div>

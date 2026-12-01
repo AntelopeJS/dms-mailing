@@ -27,13 +27,13 @@ const { t } = useI18n()
 		<DmsEyebrowLabel
 			:label="t('dms_mailing.templates.drawer.declared_detected')"
 		/>
-		<p v-if="!variables.length" class="text-muted text-[12.5px]">
+		<p v-if="!variables.length" class="text-[12.5px] text-muted">
 			{{ t('dms_mailing.templates.drawer.no_variables') }}
 		</p>
 		<div
 			v-for="variable in variables"
 			:key="variable.path"
-			class="border-default flex min-h-9 items-center gap-2 border-b last:border-b-0"
+			class="flex min-h-9 items-center gap-2 border-b border-default last:border-b-0"
 		>
 			<code
 				class="truncate font-mono text-[12px]"
@@ -73,7 +73,7 @@ const { t } = useI18n()
 			/>
 			<span
 				v-else-if="variable.usage !== 'detected'"
-				class="text-dimmed ml-auto font-mono text-[11px]"
+				class="ml-auto font-mono text-[11px] text-dimmed"
 			>
 				{{ t(variableTypeLabelKey(variable.type)) }}
 			</span>
@@ -108,7 +108,7 @@ const { t } = useI18n()
 			<DmsCopyButton :value="snippet" />
 		</div>
 		<pre
-			class="bg-elevated text-toned overflow-x-auto rounded-md p-3 font-mono text-[11.5px] leading-relaxed"
+			class="overflow-x-auto rounded-md bg-elevated p-3 font-mono text-[11.5px] leading-relaxed text-toned"
 			>{{ snippet }}</pre>
 	</div>
 </template>

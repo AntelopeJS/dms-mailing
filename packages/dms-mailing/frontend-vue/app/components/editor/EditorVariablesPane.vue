@@ -115,9 +115,9 @@ function insert(path: string): void {
 <template>
 	<div class="flex flex-col gap-2">
 		<DmsEyebrowLabel :label="t(`${KEY}.insert_hint`)" />
-		<p class="text-muted text-xs">{{ t(`${KEY}.draft_hint`) }}</p>
+		<p class="text-xs text-muted">{{ t(`${KEY}.draft_hint`) }}</p>
 
-		<p v-if="merged.length === 0" class="text-muted text-xs">
+		<p v-if="merged.length === 0" class="text-xs text-muted">
 			{{ t(`${KEY}.empty`) }}
 		</p>
 

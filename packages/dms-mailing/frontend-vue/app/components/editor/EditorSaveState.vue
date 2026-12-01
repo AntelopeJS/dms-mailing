@@ -48,7 +48,7 @@ const hint = computed(() => {
 	<div class="flex items-center gap-1">
 		<button
 			type="button"
-			class="text-muted flex items-center gap-1.5 rounded px-1.5 font-mono text-[11.5px]"
+			class="flex items-center gap-1.5 rounded px-1.5 font-mono text-[11.5px] text-muted"
 			:class="{
 				'text-error': isFailed,
 				'hover:underline': view === 'error',

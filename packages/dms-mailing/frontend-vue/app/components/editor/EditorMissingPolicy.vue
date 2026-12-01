@@ -24,7 +24,7 @@ onMounted(() => void refreshIfStale())
 </script>
 
 <template>
-	<p class="text-muted flex flex-wrap items-center gap-x-1.5 text-xs">
+	<p class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
 		<UIcon name="i-ph-info" class="size-3.5 shrink-0" />
 		<span>{{ policy }}</span>
 		<UButton

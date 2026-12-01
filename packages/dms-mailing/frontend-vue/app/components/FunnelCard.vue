@@ -157,7 +157,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					</span>
 					<DmsMeterBar
 						as="span"
-						class="@md:order-none @md:col-span-1 order-last"
+						class="order-last @md:order-none @md:col-span-1"
 						:class="METER_SPAN[layout]"
 						:value="isMeasured(step) ? step.count : 0"
 						:max="Math.max(total, 1)"
@@ -166,12 +166,12 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					/>
 					<template v-if="isMeasured(step)">
 						<span
-							class="text-highlighted @md:min-w-0 min-w-[4.5rem] text-right font-mono text-[12.5px] font-semibold tabular-nums"
+							class="min-w-[4.5rem] text-right font-mono text-[12.5px] font-semibold text-highlighted tabular-nums @md:min-w-0"
 						>
 							{{ numberFormat.format(step.count) }}
 						</span>
 						<span
-							class="@md:min-w-0 min-w-[3.5rem] text-right font-mono text-[11.5px] tabular-nums"
+							class="min-w-[3.5rem] text-right font-mono text-[11.5px] tabular-nums @md:min-w-0"
 							:class="isLeak(step) ? 'text-warning' : 'text-dimmed'"
 						>
 							{{ formatRate(step.rate, locale) }}
@@ -189,7 +189,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					<span
 						v-else
 						data-funnel-untracked
-						class="text-dimmed text-right text-[11.5px]"
+						class="text-right text-[11.5px] text-dimmed"
 						:class="UNTRACKED_SPAN[layout]"
 					>
 						{{ t(NOT_TRACKED_KEY) }}
@@ -199,10 +199,10 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 		</div>
 
 		<template v-if="!hasFailed" #footer>
-			<span class="text-muted flex items-center gap-2 text-[12.5px]">
+			<span class="flex items-center gap-2 text-[12.5px] text-muted">
 				<UIcon
 					name="i-ph-info"
-					class="text-dimmed size-4 shrink-0"
+					class="size-4 shrink-0 text-dimmed"
 					aria-hidden="true"
 				/>
 				{{ takeaway }}

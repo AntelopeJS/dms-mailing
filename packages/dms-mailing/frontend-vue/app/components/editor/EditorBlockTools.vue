@@ -17,7 +17,7 @@ const { editor } = useEditorContext()
 
 <template>
 	<div
-		class="border-accented bg-elevated absolute -right-14 top-0 z-20 flex flex-col gap-px rounded-md border p-0.5 shadow-lg"
+		class="absolute top-0 -right-14 z-20 flex flex-col gap-px rounded-md border border-accented bg-elevated p-0.5 shadow-lg"
 		@click.stop
 	>
 		<UButton

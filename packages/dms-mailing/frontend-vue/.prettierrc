@@ -7,5 +7,5 @@
 	"useTabs": true,
 
 	"htmlWhitespaceSensitivity": "ignore",
-	"tailwindStylesheet": "~/assets/css/main.css"
+	"tailwindStylesheet": "./.dms-types/dms-main.css"
 }

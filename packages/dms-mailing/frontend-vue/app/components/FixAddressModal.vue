@@ -77,7 +77,7 @@ async function submit(): Promise<void> {
 
 <template>
 	<form class="flex flex-col gap-4" @submit.prevent="submit">
-		<p class="text-muted text-[13px] leading-relaxed">
+		<p class="text-[13px] leading-relaxed text-muted">
 			{{ key(descriptionKey, { email: previous }) }}
 			{{ key('app_reminder') }}
 		</p>
@@ -115,7 +115,7 @@ async function submit(): Promise<void> {
 		/>
 
 		<div
-			class="border-default flex items-center justify-end gap-2 border-t pt-4"
+			class="flex items-center justify-end gap-2 border-t border-default pt-4"
 		>
 			<UButton
 				color="neutral"

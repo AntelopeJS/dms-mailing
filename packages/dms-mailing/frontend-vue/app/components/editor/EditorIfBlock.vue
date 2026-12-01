@@ -34,7 +34,7 @@ function simulate(value: boolean): void {
 
 <template>
 	<div
-		class="relative my-1 rounded-lg border-[1.5px] border-dashed border-amber-600/55 bg-amber-100/35 px-2.5 pb-2 pt-7"
+		class="relative my-1 rounded-lg border-[1.5px] border-dashed border-amber-600/55 bg-amber-100/35 px-2.5 pt-7 pb-2"
 	>
 		<div
 			class="absolute inset-x-2 top-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-amber-800"

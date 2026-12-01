@@ -4,7 +4,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-	<p class="text-dimmed text-xs">
+	<p class="text-xs text-dimmed">
 		<span class="text-error" aria-hidden="true">*</span>
 		{{ t('dms.form.required_legend') }}
 	</p>

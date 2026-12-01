@@ -253,7 +253,7 @@ useEventListener(
 				>
 					<USkeleton class="h-[172px] w-full rounded-none" />
 					<div
-						class="border-default flex flex-1 flex-col gap-1.5 border-t px-3.5 pb-3 pt-3"
+						class="flex flex-1 flex-col gap-1.5 border-t border-default px-3.5 pt-3 pb-3"
 					>
 						<div class="flex h-6 items-center">
 							<USkeleton class="h-3.5 w-3/5" />
@@ -262,7 +262,7 @@ useEventListener(
 							<USkeleton class="h-2.5 w-2/5" />
 						</div>
 						<div
-							class="border-default mt-1 flex items-center gap-3 border-t pt-2 font-mono text-[11.5px]"
+							class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-[11.5px]"
 						>
 							<USkeleton class="h-2.5 w-1/2" />
 							&#8203;
@@ -333,14 +333,14 @@ useEventListener(
 				class="flex flex-col gap-3"
 			>
 				<div v-if="isGrouped" class="flex items-center gap-2">
-					<UIcon :name="group.category.icon" class="text-dimmed size-4" />
-					<h2 class="text-highlighted text-[13px] font-semibold">
+					<UIcon :name="group.category.icon" class="size-4 text-dimmed" />
+					<h2 class="text-[13px] font-semibold text-highlighted">
 						{{ group.category.label }}
 					</h2>
-					<span class="text-dimmed font-mono text-[11.5px]">
+					<span class="font-mono text-[11.5px] text-dimmed">
 						{{ group.items.length }}
 					</span>
-					<span class="bg-(--ui-border) ml-2 h-px flex-1" />
+					<span class="ml-2 h-px flex-1 bg-(--ui-border)" />
 				</div>
 				<div class="grid grid-cols-[repeat(auto-fill,minmax(272px,1fr))] gap-4">
 					<TemplateCard
@@ -368,12 +368,12 @@ useEventListener(
 					<button
 						v-if="index === groups.length - 1"
 						type="button"
-						class="border-default text-muted hover:border-primary/60 hover:text-highlighted focus-visible:outline-primary rounded-(--dms-radius-card) flex min-h-[260px] flex-col items-center justify-center gap-2 border border-dashed text-[13px] font-medium transition-colors focus-visible:outline-2"
+						class="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default text-[13px] font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
 						<DmsIconWell icon="i-ph-plus" size="md" />
 						{{ t('dms_mailing.templates.gallery.new_tile') }}
-						<span class="text-dimmed text-[11.5px] font-normal">
+						<span class="text-[11.5px] font-normal text-dimmed">
 							{{ t('dms_mailing.templates.gallery.new_tile_hint') }}
 						</span>
 					</button>

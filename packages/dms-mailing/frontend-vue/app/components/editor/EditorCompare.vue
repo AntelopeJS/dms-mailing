@@ -153,14 +153,14 @@ watch(locale, load, { immediate: true })
 			/>
 			<ul
 				v-if="lines.length"
-				class="text-muted flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs"
+				class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-muted"
 			>
 				<li
 					v-for="line in lines"
 					:key="line.key"
 					class="flex items-center gap-1"
 				>
-					<UIcon :name="line.icon" class="text-primary size-3.5 shrink-0" />
+					<UIcon :name="line.icon" class="size-3.5 shrink-0 text-primary" />
 					{{ line.text }}
 				</li>
 			</ul>
@@ -183,19 +183,19 @@ watch(locale, load, { immediate: true })
 						<DmsEyebrowLabel :label="side.label" />
 						<span
 							v-if="side.preview"
-							class="text-highlighted min-w-0 truncate text-xs font-medium"
+							class="min-w-0 truncate text-xs font-medium text-highlighted"
 						>
 							{{ side.preview.subject }}
 						</span>
 					</div>
-					<span v-if="side.preheader" class="text-muted truncate text-xs">
+					<span v-if="side.preheader" class="truncate text-xs text-muted">
 						{{ side.preheader }}
 					</span>
-					<span v-if="side.fallbackNote" class="text-warning text-xs">
+					<span v-if="side.fallbackNote" class="text-xs text-warning">
 						{{ side.fallbackNote }}
 					</span>
 				</div>
-				<div class="border-default overflow-hidden rounded-md border">
+				<div class="overflow-hidden rounded-md border border-default">
 					<iframe
 						v-if="side.preview"
 						:srcdoc="side.preview.html"

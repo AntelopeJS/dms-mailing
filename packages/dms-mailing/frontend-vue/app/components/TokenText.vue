@@ -57,7 +57,7 @@ const missingClass = `${CHIP_BASE} ${MISSING_CLASS}`
 </script>
 
 <template>
-	<span class="whitespace-pre-line [overflow-wrap:anywhere]">
+	<span class="[overflow-wrap:anywhere] whitespace-pre-line">
 		<template v-for="part in parts" :key="part.key">
 			<span v-if="part.kind === 'token'" :class="chipClass">
 				{{ part.value }}

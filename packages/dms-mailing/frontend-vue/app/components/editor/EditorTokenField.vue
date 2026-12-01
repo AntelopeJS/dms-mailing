@@ -170,11 +170,11 @@ onBeforeUnmount(() => {
 <template>
 	<div class="relative w-full">
 		<div
-			class="border-default bg-default focus-within:border-primary focus-within:ring-primary relative rounded-md border transition-colors focus-within:ring-1"
+			class="relative rounded-md border border-default bg-default transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
 		>
 			<div
 				aria-hidden="true"
-				class="text-highlighted pointer-events-none absolute inset-0 overflow-hidden"
+				class="pointer-events-none absolute inset-0 overflow-hidden text-highlighted"
 				:class="FIELD_CLASS"
 			>
 				<template v-for="(segment, index) in segments" :key="index">
@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
 				:value="modelValue"
 				:rows="isMultiline ? MULTI_LINE_ROWS : SINGLE_LINE_ROWS"
 				:placeholder="placeholder"
-				class="placeholder:text-dimmed caret-(--ui-text-highlighted) relative block w-full resize-none overflow-hidden bg-transparent text-transparent outline-none"
+				class="relative block w-full resize-none overflow-hidden bg-transparent text-transparent caret-(--ui-text-highlighted) outline-none placeholder:text-dimmed"
 				:class="FIELD_CLASS"
 				spellcheck="true"
 				@input="onInput"
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
 				@blur="query = null"
 			/>
 		</div>
-		<p v-if="hasInvalidToken" class="text-error mt-1 text-xs">
+		<p v-if="hasInvalidToken" class="mt-1 text-xs text-error">
 			{{ t('dms_mailing.editor.token_invalid') }}
 		</p>
 		<MailingEditorAutocompleteMenu

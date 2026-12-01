@@ -182,7 +182,7 @@ form?.addValidator(guardSubmit)
 				class="w-36"
 				@update:model-value="onCustomInput"
 			/>
-			<span v-if="isCustom" class="text-muted text-[12.5px]">
+			<span v-if="isCustom" class="text-[12.5px] text-muted">
 				{{ key('days_unit') }}
 			</span>
 		</div>
@@ -193,7 +193,7 @@ form?.addValidator(guardSubmit)
 			icon="i-ph-warning"
 			:description="previewText"
 		/>
-		<p v-else-if="previewText" class="text-dimmed text-[12px]">
+		<p v-else-if="previewText" class="text-[12px] text-dimmed">
 			{{ previewText }}
 		</p>
 	</div>

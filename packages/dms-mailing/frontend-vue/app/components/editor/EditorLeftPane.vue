@@ -56,21 +56,21 @@ const tab = computed({
 </script>
 
 <template>
-	<aside class="border-default bg-elevated/30 flex min-h-0 flex-col border-r">
+	<aside class="flex min-h-0 flex-col border-r border-default bg-elevated/30">
 		<UTabs
 			v-model="tab"
 			:items="items"
 			:content="false"
 			variant="link"
 			size="sm"
-			class="border-default shrink-0 border-b px-2"
+			class="shrink-0 border-b border-default px-2"
 		/>
 		<div class="min-h-0 flex-1 overflow-y-auto p-3.5">
 			<MailingEditorPalette v-if="editor.leftTab === 'blocks'" />
 			<MailingEditorOutline v-else-if="editor.leftTab === 'outline'" />
 			<MailingEditorVariablesPane v-else />
 		</div>
-		<footer class="border-default shrink-0 border-t px-2 py-1.5">
+		<footer class="shrink-0 border-t border-default px-2 py-1.5">
 			<UPopover :content="{ side: 'top', align: 'start' }">
 				<UButton
 					icon="i-ph-keyboard"

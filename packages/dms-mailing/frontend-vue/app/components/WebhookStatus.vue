@@ -96,7 +96,7 @@ async function sendTest(): Promise<void> {
 <template>
 	<div class="flex flex-col gap-3">
 		<USkeleton v-if="isLoading" class="h-10 w-full" />
-		<p v-else-if="!status" class="text-muted text-[13px]">
+		<p v-else-if="!status" class="text-[13px] text-muted">
 			{{ key('unavailable') }}
 		</p>
 		<ul v-else class="flex flex-col gap-1.5" :aria-label="key('label')">
@@ -111,8 +111,8 @@ async function sendTest(): Promise<void> {
 					:class="TONE_CLASSES[line.tone]"
 					aria-hidden="true"
 				/>
-				<span class="text-toned min-w-0 flex-1">{{ lineText(line) }}</span>
-				<span v-if="line.at" class="text-muted shrink-0 tabular-nums">
+				<span class="min-w-0 flex-1 text-toned">{{ lineText(line) }}</span>
+				<span v-if="line.at" class="shrink-0 text-muted tabular-nums">
 					{{ lineTime(line) }}
 				</span>
 			</li>
@@ -129,7 +129,7 @@ async function sendTest(): Promise<void> {
 				:label="key('send_test')"
 				@click="sendTest"
 			/>
-			<span class="text-dimmed text-[12px]">{{ key('send_test_hint') }}</span>
+			<span class="text-[12px] text-dimmed">{{ key('send_test_hint') }}</span>
 		</div>
 	</div>
 </template>

@@ -54,12 +54,12 @@ const categoryLabel = computed(() => {
 		</UTooltip>
 		<button
 			type="button"
-			class="hover:bg-elevated min-w-0 rounded-md px-2 py-1 text-left transition-colors"
+			class="min-w-0 rounded-md px-2 py-1 text-left transition-colors hover:bg-elevated"
 			:title="t('dms_mailing.editor.open_template_settings')"
 			@click="editor.rightTab = 'template'"
 		>
 			<span class="flex items-center gap-2">
-				<span class="text-highlighted truncate text-sm font-semibold">
+				<span class="truncate text-sm font-semibold text-highlighted">
 					{{ template.name }}
 				</span>
 				<DmsStatusPill
@@ -68,7 +68,7 @@ const categoryLabel = computed(() => {
 					:label="statusLabel"
 				/>
 			</span>
-			<span class="text-muted block truncate font-mono text-[11px]">
+			<span class="block truncate font-mono text-[11px] text-muted">
 				{{ template.slug }}{{ SEPARATOR }}{{ categoryLabel }}
 			</span>
 		</button>
