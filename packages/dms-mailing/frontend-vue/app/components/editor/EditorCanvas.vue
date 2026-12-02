@@ -2,6 +2,7 @@
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
 import { useEditorAnnouncements } from '../../composables/useEditorAnnouncements'
+import { EMAIL_PAPER_STYLE } from '../../utils/email-paper'
 import { TOKEN_DATA_KEY } from '../../utils/tokens'
 import type { TokenData } from '../../utils/tokens'
 import type { JsonObject } from '../../utils/guards'
@@ -107,8 +108,8 @@ provide(TOKEN_DATA_KEY, tokenData)
 			<template v-else>
 				<MailingEditorEnvelope />
 				<div
-					class="rounded-lg bg-white px-9 py-8 text-gray-900 shadow-xl"
-					:style="{ fontFamily: EMAIL_FONT }"
+					class="rounded-lg bg-default px-9 py-8 text-highlighted shadow-xl"
+					:style="{ ...EMAIL_PAPER_STYLE, fontFamily: EMAIL_FONT }"
 					@click.stop="editor.select(null)"
 				>
 					<img

@@ -41,7 +41,7 @@ function simulate(value: boolean): void {
 			class="text-2xs absolute inset-x-2 top-1.5 flex items-center gap-1.5 font-mono font-semibold text-(--ui-color-warning-800)"
 		>
 			<span
-				class="rounded bg-(--ui-color-warning-600) px-1.5 py-px tracking-wider text-white"
+				class="rounded bg-(--ui-color-warning-600) px-1.5 py-px tracking-wider text-(--ui-bg)"
 			>
 				{{ t('dms_mailing.editor.condition.if') }}
 			</span>

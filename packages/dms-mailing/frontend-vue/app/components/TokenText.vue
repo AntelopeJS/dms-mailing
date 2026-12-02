@@ -28,7 +28,7 @@ const CHIP_CLASSES: Record<TokenVariant, string> = {
 }
 const CHIP_BASE =
 	'rounded px-1 py-px font-mono text-[.86em] font-medium whitespace-nowrap'
-const VALUE_CLASS = 'rounded-sm bg-yellow-400/20 px-0.5'
+const VALUE_CLASS = 'rounded-sm bg-(--ui-color-warning-400)/20 px-0.5'
 const MISSING_CLASS =
 	'bg-(--ui-color-warning-100) text-(--ui-color-warning-800) ring-1 ring-inset ring-(--ui-color-warning-300)'
 /** A `{{�}}` the engine does not read: it reaches the recipient as typed. */

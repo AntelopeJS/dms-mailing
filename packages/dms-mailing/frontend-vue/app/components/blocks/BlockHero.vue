@@ -31,7 +31,7 @@ const hasImage = computed(
 	/>
 	<div
 		v-else
-		class="mb-4 flex h-32 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400"
+		class="mb-4 flex h-32 items-center justify-center rounded-lg bg-elevated text-xs text-dimmed"
 	>
 		<MailingTokenText :text="block.imageUrl || block.alt" />
 	</div>

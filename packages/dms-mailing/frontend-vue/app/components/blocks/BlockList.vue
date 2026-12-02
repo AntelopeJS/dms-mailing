@@ -49,10 +49,10 @@ const token = (path: string): string => `${TOKEN_OPEN}${path}${TOKEN_CLOSE}`
 				<tr
 					v-for="row in dataRows"
 					:key="row.key"
-					class="border-b border-gray-100 last:border-0"
+					class="border-b border-muted last:border-0"
 				>
-					<td class="py-2 text-gray-600">{{ row.label }}</td>
-					<td class="py-2 text-right font-medium text-gray-900">
+					<td class="py-2 text-toned">{{ row.label }}</td>
+					<td class="py-2 text-right font-medium text-highlighted">
 						{{ row.value }}
 					</td>
 				</tr>
@@ -61,19 +61,17 @@ const token = (path: string): string => `${TOKEN_OPEN}${path}${TOKEN_CLOSE}`
 				<tr
 					v-for="row in PLACEHOLDER_ROWS"
 					:key="row"
-					class="border-b border-gray-100 last:border-0"
+					class="border-b border-muted last:border-0"
 				>
-					<td class="py-2 text-gray-600">
+					<td class="py-2 text-toned">
 						<MailingTokenText :text="token(block.labelPath)" />
 					</td>
-					<td class="py-2 text-right font-medium text-gray-900">
+					<td class="py-2 text-right font-medium text-highlighted">
 						<MailingTokenText :text="token(block.valuePath)" />
 					</td>
 				</tr>
 			</tbody>
 		</table>
-		<p class="text-3xs mt-1 font-mono text-gray-600">
-			#each {{ block.source }}
-		</p>
+		<p class="text-3xs mt-1 font-mono text-toned">#each {{ block.source }}</p>
 	</div>
 </template>

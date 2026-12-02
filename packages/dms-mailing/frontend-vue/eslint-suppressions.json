@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "app/components/RenderingModal.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
   "app/components/TemplateCard.vue": {
     "dms/no-raw-control": {
       "count": 1
@@ -19,77 +14,23 @@
       "count": 1
     }
   },
-  "app/components/TemplatePreviewFrame.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
-    }
-  },
   "app/components/TokenText.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    },
     "dms/no-off-scale-text": {
       "count": 1
     }
   },
-  "app/components/blocks/BlockButton.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
-    }
-  },
-  "app/components/blocks/BlockCode.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
-    }
-  },
   "app/components/blocks/BlockDivider.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
-    }
-  },
-  "app/components/blocks/BlockFooter.vue": {
-    "dms/no-hard-colour": {
-      "count": 5
-    }
-  },
-  "app/components/blocks/BlockHeading.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
-  "app/components/blocks/BlockHero.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
     }
   },
   "app/components/blocks/BlockList.vue": {
-    "dms/no-hard-colour": {
-      "count": 7
-    },
     "dms/no-raw-control": {
       "count": 1
-    }
-  },
-  "app/components/blocks/BlockParagraph.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
-  "app/components/blocks/BlockTotal.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
     }
   },
   "app/components/editor/EditorAutocompleteMenu.vue": {
     "dms/no-raw-control": {
-      "count": 1
-    }
-  },
-  "app/components/editor/EditorBlock.vue": {
-    "dms/no-hard-colour": {
       "count": 1
     }
   },
@@ -98,30 +39,12 @@
       "count": 1
     }
   },
-  "app/components/editor/EditorCanvas.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
-    }
-  },
-  "app/components/editor/EditorCompare.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorEnvelope.vue": {
     "dms/no-raw-control": {
       "count": 2
     }
   },
-  "app/components/editor/EditorIfBlock.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorInsertPoint.vue": {
-    "dms/no-hard-colour": {
-      "count": 4
-    },
     "dms/no-raw-control": {
       "count": 2
     }
@@ -147,9 +70,6 @@
     }
   },
   "app/components/editor/EditorSimChip.vue": {
-    "dms/no-hard-colour": {
-      "count": 2
-    },
     "dms/no-raw-control": {
       "count": 1
     }

@@ -10,7 +10,7 @@ defineProps<Props>()
 
 <template>
 	<p
-		class="mb-4 text-sm leading-relaxed text-gray-600"
+		class="mb-4 text-sm leading-relaxed text-toned"
 		:style="{ textAlign: block.align }"
 	>
 		<MailingTokenText :text="block.text" />

@@ -7,6 +7,7 @@ import type {
 } from '../../types/mailing'
 import { useMailingApi } from '../../composables/useMailingApi'
 import { describeChanges } from '../../utils/changes'
+import { EMAIL_PAPER_STYLE } from '../../utils/email-paper'
 import { own } from '../../utils/own'
 import type { JsonObject } from '../../utils/guards'
 
@@ -202,8 +203,8 @@ watch(locale, load, { immediate: true })
 						:srcdoc="side.preview.html"
 						:sandbox="FRAME_SANDBOX"
 						:title="side.label"
-						class="block w-full border-0 bg-white"
-						:style="{ height: `${heights[side.id]}px` }"
+						class="block w-full border-0 bg-default"
+						:style="{ ...EMAIL_PAPER_STYLE, height: `${heights[side.id]}px` }"
 						@load="fit($event, side.id)"
 					/>
 					<USkeleton v-else class="h-[60vh] w-full" />

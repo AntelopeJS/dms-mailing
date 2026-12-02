@@ -2,6 +2,7 @@
 import type { MessageParams } from '../types/component'
 import { useSendHtmlRead, useSendRead } from '../composables/useMailingReads'
 import type { SendHtmlResponse, SendRow } from '../types/mailing'
+import { EMAIL_PAPER_STYLE } from '../utils/email-paper'
 
 const RENDERING_VIEWS = ['desktop', 'mobile', 'html'] as const
 
@@ -180,8 +181,9 @@ onMounted(load)
 						:srcdoc="rendering.html"
 						:sandbox="FRAME_SANDBOX"
 						:title="key('frame_title')"
-						class="block rounded-md border-0 bg-white shadow-sm transition-[width]"
+						class="block rounded-md border-0 bg-default shadow-sm transition-[width]"
 						:style="{
+							...EMAIL_PAPER_STYLE,
 							width: FRAME_WIDTHS[view],
 							height: `${FRAME_HEIGHT_PX}px`,
 						}"
