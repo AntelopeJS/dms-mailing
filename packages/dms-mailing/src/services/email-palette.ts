@@ -10,6 +10,8 @@ import { GetRuntimeInfo } from "@antelopejs/interface-core/runtime";
 import { EMAIL_PALETTE_VARIABLES, type EmailPalette } from "../engine";
 
 const DESIGN_DIRECTORY = "design";
+const COLOR =
+  /^(?:#[0-9a-f]{6}|rgba\(\d{1,3}, \d{1,3}, \d{1,3}, (?:0|1|0?\.\d+)\))$/u;
 
 /** The palette of the design system compiled from the DMS default and `project`, read from its light values. */
 export function emailPaletteOf(project?: DesignSource): EmailPalette {
@@ -23,6 +25,11 @@ export function emailPaletteOf(project?: DesignSource): EmailPalette {
     const resolved = light.get(variable);
     if (resolved === undefined) {
       throw new Error(`the design system resolves no ${variable}`);
+    }
+    if (!COLOR.test(resolved)) {
+      throw new Error(
+        `the design system resolves ${variable} to a value that is not a color`,
+      );
     }
     return resolved;
   };
