@@ -3,6 +3,7 @@ import type { MessageParams } from '../types/component'
 import { useSortableList } from '../composables/useSortableList'
 import { useCategoryUsage } from '../composables/useMailingReads'
 import { isMarketingCategory } from '../utils/system-variables'
+import { own } from '../utils/own'
 import {
 	CATEGORY_ICONS,
 	DEFAULT_CATEGORY_ICON,
@@ -126,8 +127,8 @@ function pendingCount(row: EditableCategory): number {
 	if (row.isNew) return 0
 	const incoming = removed.value
 		.filter((entry) => entry.moveTo === row.id)
-		.reduce((total, entry) => total + (usage.value[entry.id] ?? 0), 0)
-	return (usage.value[row.id] ?? 0) + incoming
+		.reduce((total, entry) => total + (own(usage.value, entry.id) ?? 0), 0)
+	return (own(usage.value, row.id) ?? 0) + incoming
 }
 
 function dropRow(row: EditableCategory, target: string): void {
@@ -203,7 +204,7 @@ function pickIcon(row: EditableCategory, icon: string): void {
 }
 
 function usageLabel(row: EditableCategory): string {
-	const count = row.isNew ? 0 : (usage.value[row.id] ?? 0)
+	const count = row.isNew ? 0 : (own(usage.value, row.id) ?? 0)
 	return key('usage', { count }, count)
 }
 
