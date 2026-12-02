@@ -367,11 +367,6 @@
       "count": 1
     }
   },
-  "app/emails/components/MailingBlocks.vue": {
-    "dms/no-hard-colour": {
-      "count": 1
-    }
-  },
   "app/utils/locales.ts": {
     "dms/no-off-scale-text": {
       "count": 1
