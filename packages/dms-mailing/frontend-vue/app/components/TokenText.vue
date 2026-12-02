@@ -6,7 +6,7 @@ type TokenVariant = 'paper' | 'ui'
 
 interface Props {
 	text?: string
-	/** `paper` keeps the fixed cyan of the white e-mail sheet in both themes. */
+	/** `paper` keeps the info palette shades of the white e-mail sheet in both themes. */
 	variant?: TokenVariant
 }
 
@@ -22,17 +22,18 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const CHIP_CLASSES: Record<TokenVariant, string> = {
-	paper: 'bg-cyan-50 text-cyan-800 ring-1 ring-inset ring-cyan-200',
+	paper:
+		'bg-(--ui-color-info-50) text-(--ui-color-info-800) ring-1 ring-inset ring-(--ui-color-info-200)',
 	ui: 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/25',
 }
 const CHIP_BASE =
 	'rounded px-1 py-px font-mono text-[.86em] font-medium whitespace-nowrap'
 const VALUE_CLASS = 'rounded-sm bg-yellow-400/20 px-0.5'
 const MISSING_CLASS =
-	'bg-amber-100 text-amber-800 ring-1 ring-inset ring-amber-300'
+	'bg-(--ui-color-warning-100) text-(--ui-color-warning-800) ring-1 ring-inset ring-(--ui-color-warning-300)'
 /** A `{{�}}` the engine does not read: it reaches the recipient as typed. */
 const INVALID_CLASS =
-	'underline decoration-red-500 decoration-wavy underline-offset-2'
+	'underline decoration-(--ui-color-error-500) decoration-wavy underline-offset-2'
 
 const TOKEN_OPEN = '{{'
 const TOKEN_CLOSE = '}}'
