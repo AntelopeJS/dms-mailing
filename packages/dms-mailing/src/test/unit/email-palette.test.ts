@@ -56,4 +56,23 @@ describe("[unit] services/email-palette", () => {
     expect(palette.action).to.equal("#e07a4f");
     expect(palette.actionInk).to.not.equal(emailPaletteOf().actionInk);
   });
+
+  it("refuses a value that is not a color, so a design token cannot write markup into the fallback e-mail; a palette that passes any compiled value through fails it", () => {
+    const hostile = new Map(FILES);
+    hostile.set(
+      "base.tokens.json",
+      JSON.stringify({
+        color: { terracotta: TERRACOTTA },
+        ui: {
+          bg: {
+            $type: "fontFamily",
+            $value: ['"><img src=x onerror=alert(1)>'],
+          },
+        },
+      }),
+    );
+    const project = parseDesign((file) => hostile.get(file));
+    expect(project).to.not.equal(undefined);
+    expect(() => emailPaletteOf(project)).to.throw(/--ui-bg/);
+  });
 });
