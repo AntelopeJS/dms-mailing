@@ -239,7 +239,7 @@ useEventListener(
 			aria-busy="true"
 			data-gallery-skeleton
 		>
-			<div v-if="isGrouped" class="flex items-center gap-2 text-[13px]">
+			<div v-if="isGrouped" class="text-md flex items-center gap-2">
 				<USkeleton class="size-4" />
 				<USkeleton class="h-3 w-24" />
 				&#8203;
@@ -262,7 +262,7 @@ useEventListener(
 							<USkeleton class="h-2.5 w-2/5" />
 						</div>
 						<div
-							class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-[11.5px]"
+							class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-xs"
 						>
 							<USkeleton class="h-2.5 w-1/2" />
 							&#8203;
@@ -334,10 +334,10 @@ useEventListener(
 			>
 				<div v-if="isGrouped" class="flex items-center gap-2">
 					<UIcon :name="group.category.icon" class="size-4 text-dimmed" />
-					<h2 class="text-[13px] font-semibold text-highlighted">
+					<h2 class="text-md font-semibold text-highlighted">
 						{{ group.category.label }}
 					</h2>
-					<span class="font-mono text-[11.5px] text-dimmed">
+					<span class="font-mono text-xs text-dimmed">
 						{{ group.items.length }}
 					</span>
 					<span class="ml-2 h-px flex-1 bg-(--ui-border)" />
@@ -368,12 +368,12 @@ useEventListener(
 					<button
 						v-if="index === groups.length - 1"
 						type="button"
-						class="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default text-[13px] font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+						class="text-md flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
 						<DmsIconWell icon="i-ph-plus" size="md" />
 						{{ t('dms_mailing.templates.gallery.new_tile') }}
-						<span class="text-[11.5px] font-normal text-dimmed">
+						<span class="text-xs font-normal text-dimmed">
 							{{ t('dms_mailing.templates.gallery.new_tile_hint') }}
 						</span>
 					</button>

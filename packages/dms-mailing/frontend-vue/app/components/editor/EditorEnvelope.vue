@@ -42,7 +42,7 @@ function openEnvelope(): void {
 				/>
 				<span v-else class="text-dimmed">{{ t(`${KEY}.subject_empty`) }}</span>
 				<span
-					class="ml-auto shrink-0 font-mono text-[11px]"
+					class="text-2xs ml-auto shrink-0 font-mono"
 					:class="isTooLong ? 'text-warning' : 'text-dimmed'"
 					:title="
 						t(`${KEY}.subject_length`, { max: SUBJECT_RECOMMENDED_LENGTH })

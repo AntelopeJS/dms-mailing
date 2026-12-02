@@ -55,13 +55,13 @@ const emit = defineEmits<{ pick: [] }>()
 			/>
 		</span>
 		<span
-			class="line-clamp-2 text-[12.5px] leading-snug font-medium [overflow-wrap:anywhere] text-highlighted"
+			class="line-clamp-2 text-xs leading-snug font-medium [overflow-wrap:anywhere] text-highlighted"
 			:title="title"
 		>
 			{{ title }}
 		</span>
 		<span
-			class="mt-auto truncate font-mono text-[11px] text-dimmed"
+			class="text-2xs mt-auto truncate font-mono text-dimmed"
 			:title="subtitle"
 		>
 			{{ subtitle }}

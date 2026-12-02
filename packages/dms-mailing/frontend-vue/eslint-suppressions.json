@@ -1,110 +1,20 @@
 {
-  "app/build/components/TemplateDrawerPerformance.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    }
-  },
-  "app/build/components/TemplateDrawerVariables.vue": {
-    "dms/no-off-scale-text": {
-      "count": 4
-    }
-  },
-  "app/components/CategoriesInput.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    }
-  },
-  "app/components/DuplicateModal.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/FixAddressModal.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/FunnelCard.vue": {
-    "dms/no-off-scale-text": {
-      "count": 6
-    }
-  },
-  "app/components/LocaleSelect.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/NewTemplateModal.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/NewTemplateSourceTile.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    },
     "dms/no-raw-control": {
       "count": 1
-    }
-  },
-  "app/components/OverviewGate.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
     }
   },
   "app/components/RenderingModal.vue": {
     "dms/no-hard-colour": {
       "count": 1
-    },
-    "dms/no-off-scale-text": {
-      "count": 6
-    }
-  },
-  "app/components/RetentionInput.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
-  "app/components/SendDrawer.vue": {
-    "dms/no-off-scale-text": {
-      "count": 6
-    }
-  },
-  "app/components/StarterGallery.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
-  "app/components/SystemVariables.vue": {
-    "dms/no-off-scale-text": {
-      "count": 4
     }
   },
   "app/components/TemplateCard.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
-  "app/components/TemplateDrawer.vue": {
-    "dms/no-off-scale-text": {
-      "count": 5
-    },
-    "dms/no-off-scale-typography": {
-      "count": 2
-    }
-  },
-  "app/components/TemplateEditor.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/TemplateGallery.vue": {
-    "dms/no-off-scale-text": {
-      "count": 6
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -112,14 +22,6 @@
   "app/components/TemplatePreviewFrame.vue": {
     "dms/no-hard-colour": {
       "count": 2
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/TestSendModal.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
     }
   },
   "app/components/TokenText.vue": {
@@ -130,21 +32,6 @@
       "count": 1
     }
   },
-  "app/components/VersionHistory.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
-  "app/components/VersionPreview.vue": {
-    "dms/no-off-scale-text": {
-      "count": 6
-    }
-  },
-  "app/components/WebhookStatus.vue": {
-    "dms/no-off-scale-text": {
-      "count": 3
-    }
-  },
   "app/components/blocks/BlockButton.vue": {
     "dms/no-hard-colour": {
       "count": 2
@@ -153,12 +40,6 @@
   "app/components/blocks/BlockCode.vue": {
     "dms/no-hard-colour": {
       "count": 2
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
-    "dms/no-off-scale-typography": {
-      "count": 1
     }
   },
   "app/components/blocks/BlockDivider.vue": {
@@ -172,9 +53,6 @@
   "app/components/blocks/BlockFooter.vue": {
     "dms/no-hard-colour": {
       "count": 5
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
     }
   },
   "app/components/blocks/BlockHeading.vue": {
@@ -191,9 +69,6 @@
     "dms/no-hard-colour": {
       "count": 7
     },
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -209,9 +84,6 @@
     }
   },
   "app/components/editor/EditorAutocompleteMenu.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -219,19 +91,6 @@
   "app/components/editor/EditorBlock.vue": {
     "dms/no-hard-colour": {
       "count": 1
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/editor/EditorBlockFields.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/editor/EditorBlockInspector.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
     }
   },
   "app/components/editor/EditorBlockPicker.vue": {
@@ -249,20 +108,7 @@
       "count": 1
     }
   },
-  "app/components/editor/EditorConditionFields.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
-  "app/components/editor/EditorConditionInspector.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorEnvelope.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 2
     }
@@ -270,9 +116,6 @@
   "app/components/editor/EditorIfBlock.vue": {
     "dms/no-hard-colour": {
       "count": 1
-    },
-    "dms/no-off-scale-text": {
-      "count": 2
     }
   },
   "app/components/editor/EditorInsertPoint.vue": {
@@ -283,31 +126,12 @@
       "count": 2
     }
   },
-  "app/components/editor/EditorLoading.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorLocaleSwitch.vue": {
-    "dms/no-off-scale-radius": {
-      "count": 1
-    },
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
-  "app/components/editor/EditorNotice.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorOutline.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -317,15 +141,7 @@
       "count": 1
     }
   },
-  "app/components/editor/EditorPublishReview.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    }
-  },
   "app/components/editor/EditorSaveState.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -334,22 +150,11 @@
     "dms/no-hard-colour": {
       "count": 2
     },
-    "dms/no-off-scale-radius": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
   },
-  "app/components/editor/EditorTestDataPane.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    }
-  },
   "app/components/editor/EditorTitle.vue": {
-    "dms/no-off-scale-text": {
-      "count": 1
-    },
     "dms/no-raw-control": {
       "count": 1
     }
@@ -360,15 +165,7 @@
     }
   },
   "app/components/editor/EditorVariableRow.vue": {
-    "dms/no-off-scale-text": {
-      "count": 2
-    },
     "dms/no-raw-control": {
-      "count": 1
-    }
-  },
-  "app/utils/locales.ts": {
-    "dms/no-off-scale-text": {
       "count": 1
     }
   }

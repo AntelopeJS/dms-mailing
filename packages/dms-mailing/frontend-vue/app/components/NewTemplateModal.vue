@@ -402,7 +402,7 @@ async function submit(): Promise<void> {
 							/>
 						</div>
 						<template v-for="group in templateGroups" :key="group.key">
-							<span class="flex items-center gap-1.5 text-[11.5px] text-dimmed">
+							<span class="flex items-center gap-1.5 text-xs text-dimmed">
 								<UIcon :name="group.icon" class="size-3.5" />
 								{{ group.label }}
 							</span>

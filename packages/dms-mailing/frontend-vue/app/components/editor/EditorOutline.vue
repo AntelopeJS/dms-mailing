@@ -30,7 +30,7 @@ function isActive(row: OutlineRow): boolean {
 			v-for="row in rows"
 			:key="row.key"
 			type="button"
-			class="flex h-8 items-center gap-2 rounded-md pr-2 text-left text-[12.5px] transition-colors"
+			class="flex h-8 items-center gap-2 rounded-md pr-2 text-left text-xs transition-colors"
 			:class="
 				isActive(row)
 					? 'bg-primary/10 text-highlighted'
@@ -53,7 +53,7 @@ function isActive(row: OutlineRow): boolean {
 			<span class="shrink-0">{{ labelOf(row) }}</span>
 			<code
 				v-if="row.summary"
-				class="min-w-0 truncate font-mono text-[11px] text-dimmed"
+				class="text-2xs min-w-0 truncate font-mono text-dimmed"
 			>
 				{{ row.summary }}
 			</code>

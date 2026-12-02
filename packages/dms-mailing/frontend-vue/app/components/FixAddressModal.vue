@@ -77,7 +77,7 @@ async function submit(): Promise<void> {
 
 <template>
 	<form class="flex flex-col gap-4" @submit.prevent="submit">
-		<p class="text-[13px] leading-relaxed text-muted">
+		<p class="text-md leading-relaxed text-muted">
 			{{ key(descriptionKey, { email: previous }) }}
 			{{ key('app_reminder') }}
 		</p>

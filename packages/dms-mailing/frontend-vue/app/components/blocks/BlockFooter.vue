@@ -64,7 +64,7 @@ const hasPendingUrl = computed(() => links.value.some((link) => !link.hasUrl))
 				</span>
 			</template>
 		</p>
-		<p v-if="hasPendingUrl" class="mt-0.5 text-[10px] text-gray-500 italic">
+		<p v-if="hasPendingUrl" class="text-3xs mt-0.5 text-gray-500 italic">
 			{{ t(`${KEY}.url_at_send_hint`) }}
 		</p>
 	</div>

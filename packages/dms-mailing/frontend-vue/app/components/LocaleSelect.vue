@@ -89,7 +89,7 @@ const hint = computed(() =>
 			class="w-full max-w-[260px]"
 			@update:model-value="(value: string) => emit('update:modelValue', value)"
 		/>
-		<p v-if="workspaceLocales.length" class="text-[12px] text-dimmed">
+		<p v-if="workspaceLocales.length" class="text-xs text-dimmed">
 			{{ hint }}
 		</p>
 	</div>

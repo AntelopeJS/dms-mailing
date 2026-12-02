@@ -54,7 +54,7 @@ const MOVE_FIELD_ID = 'moveTo'
 const MOVE_FIELD_TYPE = 'string'
 const MOVE_FIELD_COMPONENT = 'DmsInputSelect'
 const LABEL_PART = 'label'
-const ROW_FIELD_UI = { error: 'mt-1 ps-9 text-[12px]' }
+const ROW_FIELD_UI = { error: 'mt-1 ps-9 text-xs' }
 
 const { t, locale } = useI18n()
 const { confirm } = useConfirm()
@@ -319,7 +319,7 @@ watch(
 							@update:model-value="onEdit"
 						/>
 						<span
-							class="w-24 shrink-0 text-right font-mono text-[11px] text-dimmed"
+							class="text-2xs w-24 shrink-0 text-right font-mono text-dimmed"
 						>
 							{{ usageLabel(element) }}
 						</span>
@@ -346,7 +346,7 @@ watch(
 			</template>
 		</div>
 
-		<p v-if="!rows.length" class="px-4 py-3 text-[12.5px] text-muted">
+		<p v-if="!rows.length" class="px-4 py-3 text-xs text-muted">
 			{{ key('empty') }}
 		</p>
 
