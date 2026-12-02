@@ -61,6 +61,7 @@
     "test:integration": "([ -n \"$DMS_PREBUILT\" ] || pnpm run build) && DMS_MAILING_TEST_DIR=dist/test/integration ajs module test . --timeout 30000"
   },
   "dependencies": {
+    "@antelopejs/dms-design": "~0.1.0",
     "@antelopejs/interface-api": "~0.3.3",
     "@antelopejs/interface-api-util": "~0.3.2",
     "@antelopejs/interface-core": "~0.5.2",
