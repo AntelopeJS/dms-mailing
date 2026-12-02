@@ -23,6 +23,7 @@ import type { BlockContext } from '../utils/blocks'
 import { cloneContent, cloneLocale, cloneVariables } from '../utils/clone'
 import { parseSnapshot, snapshotOf } from '../utils/draft-snapshot'
 import { oneOf } from '../utils/guards'
+import { own } from '../utils/own'
 import { renameVariablePath } from '../utils/variables'
 import {
 	createHistory,
@@ -157,7 +158,7 @@ function createCore(
 
 function createViews(core: EditorCore) {
 	const current = computed<LocaleContent | null>(
-		() => core.content.locales[core.locale] ?? null,
+		() => own(core.content.locales, core.locale) ?? null,
 	)
 	return {
 		current,
@@ -371,7 +372,7 @@ function createHistoryActions(
 		core.revision += 1
 		if (followChangedLocale(core, changed))
 			announce({ kind, locale: core.locale })
-		const blocks = core.content.locales[core.locale]?.blocks ?? []
+		const blocks = own(core.content.locales, core.locale)?.blocks ?? []
 		if (core.selectedId && !findBlock(blocks, core.selectedId)) select(null)
 	}
 	const undo = (): void => restore(undoChange(core.history), 'undone_in_locale')

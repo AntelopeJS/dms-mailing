@@ -4,6 +4,7 @@ import type { IfBlock } from '../../types/mailing'
 import { useEditorContext } from '../../composables/useEditorContext'
 import { describeCondition, evaluateCondition } from '../../utils/conditions'
 import { TOKEN_DATA_KEY } from '../../utils/tokens'
+import { own } from '../../utils/own'
 
 interface Props {
 	block: IfBlock
@@ -24,7 +25,7 @@ const evaluated = computed<boolean | null>(() =>
 )
 
 const takesThen = computed(
-	() => evaluated.value ?? editor.simulation[props.block.id] !== false,
+	() => evaluated.value ?? own(editor.simulation, props.block.id) !== false,
 )
 
 function simulate(value: boolean): void {

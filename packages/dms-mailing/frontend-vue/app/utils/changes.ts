@@ -7,6 +7,7 @@ import type {
 import { blockLabelKey } from './blocks/factory'
 import { stringFields } from './blocks/strings'
 import { findBlock } from './blocks/tree'
+import { own } from './own'
 
 /** One line of the publish review: "EN · Paragraph changed". */
 export interface ChangeLine {
@@ -52,7 +53,7 @@ function blockIn(
 	content: TemplateContent | null,
 	change: TemplateChange,
 ): Block | null {
-	const blocks = content?.locales[change.locale]?.blocks
+	const blocks = own(content?.locales, change.locale)?.blocks
 	return blocks && change.blockId ? findBlock(blocks, change.blockId) : null
 }
 
@@ -78,8 +79,8 @@ function textsOf(
 	const { kind } = change
 	if (kind === 'subject' || kind === 'preheader') {
 		return {
-			before: sources.published?.locales[change.locale]?.[kind],
-			after: sources.draft.locales[change.locale]?.[kind],
+			before: own(sources.published?.locales, change.locale)?.[kind],
+			after: own(sources.draft.locales, change.locale)?.[kind],
 		}
 	}
 	if (kind !== 'block_changed') return {}

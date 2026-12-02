@@ -7,6 +7,7 @@ import type {
 } from '../../types/mailing'
 import { useMailingApi } from '../../composables/useMailingApi'
 import { describeChanges } from '../../utils/changes'
+import { own } from '../../utils/own'
 import type { JsonObject } from '../../utils/guards'
 
 interface Props {
@@ -100,7 +101,7 @@ function preheaderOf(
 	content: TemplateContent | null,
 	preview: PreviewResponse | null,
 ): string {
-	return preview ? (content?.locales[preview.locale]?.preheader ?? '') : ''
+	return preview ? (own(content?.locales, preview.locale)?.preheader ?? '') : ''
 }
 
 const sides = computed<ComparedSide[]>(() => {
