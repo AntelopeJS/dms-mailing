@@ -1,6 +1,39 @@
 # Changelog
 
 
+## v0.11.1
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.11.0...v0.11.1)
+
+### 🩹 Fixes
+
+- **lint:** Satisfy antelopejs(no-inherited-key-lookup) ([#271](https://github.com/AntelopeJS/dms-mailing/pull/271))
+
+### 📦 Build
+
+- **deps:** Pin dms 0.25.3 for the journey-backend port fix ([#258](https://github.com/AntelopeJS/dms-mailing/pull/258))
+- **deps:** Move to tooling-configs 0.10.15 for the visibility-based runners ([#260](https://github.com/AntelopeJS/dms-mailing/pull/260))
+- **deps:** Update the AntelopeJS module locks ([#263](https://github.com/AntelopeJS/dms-mailing/pull/263))
+- **deps:** Update the AntelopeJS module locks ([#266](https://github.com/AntelopeJS/dms-mailing/pull/266))
+- **deps:** Move to core 1.25, dms 0.25.7 and tooling-configs 0.10.18 ([#267](https://github.com/AntelopeJS/dms-mailing/pull/267))
+- **deps:** Update the AntelopeJS module locks ([#268](https://github.com/AntelopeJS/dms-mailing/pull/268))
+- **deps:** Update the AntelopeJS module locks ([#270](https://github.com/AntelopeJS/dms-mailing/pull/270))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#262](https://github.com/AntelopeJS/dms-mailing/pull/262))
+- **deps:** Update antelopejs packages ([#261](https://github.com/AntelopeJS/dms-mailing/pull/261))
+- **deps:** Update @antelopejs/tooling-configs to v0.10.19 ([#264](https://github.com/AntelopeJS/dms-mailing/pull/264))
+- **deps:** Update antelopejs packages ([#265](https://github.com/AntelopeJS/dms-mailing/pull/265))
+
+### 🤖 CI
+
+- Drop the repo-local playground lockfile check ([#269](https://github.com/AntelopeJS/dms-mailing/pull/269))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.10.10...v0.11.0)
