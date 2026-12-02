@@ -1,6 +1,9 @@
 {
 	"extends": "../tsconfig.json",
-	"files": ["../.dms-types/types.d.ts"],
+	"files": [
+		"../.dms-types/types.d.ts",
+		"../../node_modules/@antelopejs/dms/frontend-vue/layers/dms-layout/app/build/types/virtual-dms-design.d.ts"
+	],
 	"include": ["**/*.ts"],
 	"exclude": []
 }

@@ -1,6 +1,7 @@
 export * from "./changes";
 export * from "./conditions";
 export * from "./coverage";
+export * from "./email-palette";
 export * from "./fallback-html";
 export * from "./formats";
 export * from "./paths";

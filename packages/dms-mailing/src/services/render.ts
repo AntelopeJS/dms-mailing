@@ -7,6 +7,7 @@ import { getConfig } from "../config";
 import { EMAIL_TEMPLATE_NAME } from "../constants";
 import { renderFallbackHtml } from "../engine";
 import type { ResolvedEmail } from "../types";
+import { projectEmailPalette } from "./email-palette";
 
 /** Props the `EmailMailingTemplate` Vue component receives from the DMS renderer. */
 export interface MailingEmailProps {
@@ -26,13 +27,15 @@ export async function renderEmailHtml(
   email: ResolvedEmail,
   locale: string,
 ): Promise<string> {
-  if (!getConfig().useHtmlRender) return renderFallbackHtml(email, locale);
+  if (!getConfig().useHtmlRender) {
+    return renderFallbackHtml(email, locale, await projectEmailPalette());
+  }
   try {
     return await GenerateHtml(MailingEmailTemplate, { locale, email });
   } catch (error) {
     Logging.Warn(
       `[dms-mailing] html-render unavailable, using fallback: ${String(error)}`,
     );
-    return renderFallbackHtml(email, locale);
+    return renderFallbackHtml(email, locale, await projectEmailPalette());
   }
 }
