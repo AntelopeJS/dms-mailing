@@ -124,7 +124,7 @@
   },
   "app/components/TokenText.vue": {
     "dms/no-hard-colour": {
-      "count": 8
+      "count": 1
     },
     "dms/no-off-scale-text": {
       "count": 1
@@ -218,7 +218,7 @@
   },
   "app/components/editor/EditorBlock.vue": {
     "dms/no-hard-colour": {
-      "count": 5
+      "count": 1
     },
     "dms/no-off-scale-text": {
       "count": 1
@@ -269,7 +269,7 @@
   },
   "app/components/editor/EditorIfBlock.vue": {
     "dms/no-hard-colour": {
-      "count": 7
+      "count": 1
     },
     "dms/no-off-scale-text": {
       "count": 2
@@ -277,7 +277,7 @@
   },
   "app/components/editor/EditorInsertPoint.vue": {
     "dms/no-hard-colour": {
-      "count": 9
+      "count": 4
     },
     "dms/no-raw-control": {
       "count": 2
@@ -332,7 +332,7 @@
   },
   "app/components/editor/EditorSimChip.vue": {
     "dms/no-hard-colour": {
-      "count": 5
+      "count": 2
     },
     "dms/no-off-scale-radius": {
       "count": 1
