@@ -40,7 +40,7 @@ function trailOf(item: PathSuggestion): string {
 				{{ item.path }}
 			</code>
 			<span
-				class="font-mono text-[10.5px]"
+				class="text-2xs font-mono"
 				:class="item.status === 'undeclared' ? 'text-warning' : 'text-dimmed'"
 			>
 				{{ trailOf(item) }}

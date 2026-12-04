@@ -11,12 +11,15 @@ import type {
 	TemplateContent,
 	TemplateContentResponse,
 } from '../app/types/mailing'
+import design from './fixtures/dms-design'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
+import { emailFontFamily } from '#dms-layout/app/emails/components/index'
 import { mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
 
 const CLIENT_BASE_URL = 'https://dms.acme.com'
+const LOCAL_BASE_URL = 'http://127.0.0.1:3457'
 const DEFAULT_SVG = '/logo.svg'
 const DEFAULT_PNG = 'https://cdn.acme.com/logo.png'
 const EMAIL_PNG = 'https://cdn.acme.com/email-logo.png'
@@ -77,9 +80,9 @@ const CanvasInEditor = defineComponent({
 let mounted: Mounted | null = null
 
 /** The logo the canvas header shows under `logo`, or null when it shows none. */
-function canvasLogo(logo: LogoBranding): string | null {
+function mountCanvas(logo: LogoBranding): Mounted {
 	vi.stubGlobal('useDmsAppConfig', () => ({ branding: { logo } }))
-	mounted = mount(
+	return mount(
 		CanvasInEditor,
 		{},
 		{
@@ -89,6 +92,10 @@ function canvasLogo(logo: LogoBranding): string | null {
 			MailingEditorBlockList: slotStub('MailingEditorBlockList'),
 		},
 	)
+}
+
+function canvasLogo(logo: LogoBranding): string | null {
+	mounted = mountCanvas(logo)
 	return mounted.host.querySelector('img')?.getAttribute('src') ?? null
 }
 
@@ -102,6 +109,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+	design.preview = false
 	mounted?.unmount()
 	mounted = null
 	vi.unstubAllGlobals()
@@ -137,5 +145,38 @@ describe('editor canvas logo header', () => {
 				email: { light: DEFAULT_SVG },
 			}),
 		).toBeNull()
+	})
+})
+
+describe('editor canvas logo header in a preview', () => {
+	it('shows the logo the local dashboard serves, as the e-mail rendered in development does; a canvas that ignores the preview fails it', () => {
+		design.preview = true
+		vi.stubGlobal('useDmsRuntimeConfig', () => ({
+			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
+		}))
+		expect(canvasLogo({ email: { light: '/assets/logo-email.png' } })).toBe(
+			`${LOCAL_BASE_URL}/assets/logo-email.png`,
+		)
+	})
+	it('keeps the public-only rule outside a preview', () => {
+		vi.stubGlobal('useDmsRuntimeConfig', () => ({
+			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
+		}))
+		expect(
+			canvasLogo({ email: { light: '/assets/logo-email.png' } }),
+		).toBeNull()
+	})
+})
+
+describe('editor canvas paper', () => {
+	it("sets headings in the sent e-mail's font: the dashboard heading font fails it", () => {
+		mounted = mountCanvas({})
+		const paper = mounted.host.querySelector<HTMLElement>(
+			'main [style*="font-family"]',
+		)
+		expect(paper?.style.fontFamily).not.toBe('')
+		expect(paper?.style.getPropertyValue('--font-heading')).toBe(
+			emailFontFamily,
+		)
 	})
 })

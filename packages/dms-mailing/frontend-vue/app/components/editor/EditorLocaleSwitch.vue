@@ -41,7 +41,7 @@ function titleOf(item: LocaleItem): string | undefined {
 			role="radio"
 			:aria-checked="editor.locale === item.code"
 			:title="titleOf(item)"
-			class="inline-flex h-full items-center gap-1.5 rounded-[6px] px-[7px] font-mono text-[11.5px] transition-colors"
+			class="inline-flex h-full items-center gap-1.5 rounded-sm px-[7px] font-mono text-xs transition-colors"
 			:class="
 				editor.locale === item.code
 					? 'bg-(--dms-surface-card) font-semibold text-highlighted shadow-xs ring ring-accented'

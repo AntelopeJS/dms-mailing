@@ -38,10 +38,10 @@ function simulate(value: boolean): void {
 		class="relative my-1 rounded-lg border-[1.5px] border-dashed border-(--ui-color-warning-600)/55 bg-(--ui-color-warning-100)/35 px-2.5 pt-7 pb-2"
 	>
 		<div
-			class="absolute inset-x-2 top-1.5 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-(--ui-color-warning-800)"
+			class="text-2xs absolute inset-x-2 top-1.5 flex items-center gap-1.5 font-mono font-semibold text-(--ui-color-warning-800)"
 		>
 			<span
-				class="rounded bg-(--ui-color-warning-600) px-1.5 py-px tracking-wider text-white"
+				class="rounded bg-(--ui-color-warning-600) px-1.5 py-px tracking-wider text-(--ui-bg)"
 			>
 				{{ t('dms_mailing.editor.condition.if') }}
 			</span>
@@ -60,7 +60,7 @@ function simulate(value: boolean): void {
 
 		<template v-if="block.elseChildren">
 			<div
-				class="my-2.5 flex items-center gap-2 font-mono text-[10.5px] font-semibold text-(--ui-color-warning-800)/80"
+				class="text-2xs my-2.5 flex items-center gap-2 font-mono font-semibold text-(--ui-color-warning-800)/80"
 			>
 				{{ t('dms_mailing.editor.condition.else') }}
 				<span

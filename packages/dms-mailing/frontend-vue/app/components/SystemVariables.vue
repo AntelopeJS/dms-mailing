@@ -23,7 +23,7 @@ const { t } = useI18n()
 		class="flex min-w-0 flex-col gap-1"
 	>
 		<DmsEyebrowLabel :label="t(`${KEY}.title`)" />
-		<p class="text-[12px] [overflow-wrap:anywhere] text-muted">
+		<p class="text-xs [overflow-wrap:anywhere] text-muted">
 			{{ t(`${KEY}.description`) }}
 		</p>
 		<div
@@ -32,7 +32,7 @@ const { t } = useI18n()
 			class="flex flex-col items-start gap-1 border-b border-default py-1.5 last:border-b-0"
 		>
 			<div class="flex w-full min-w-0 items-center gap-2">
-				<VariablePath :path="variable.path" class="text-[12px] text-toned" />
+				<VariablePath :path="variable.path" class="text-xs text-toned" />
 				<span
 					v-if="variable.required"
 					class="text-error"
@@ -40,7 +40,7 @@ const { t } = useI18n()
 				>
 					*
 				</span>
-				<span class="ml-auto shrink-0 text-[11px] text-dimmed">
+				<span class="text-2xs ml-auto shrink-0 text-dimmed">
 					{{ t(variableTypeLabelKey(variable.type)) }}
 				</span>
 			</div>
@@ -54,7 +54,7 @@ const { t } = useI18n()
 		<p
 			v-for="check in checks"
 			:key="check.id"
-			class="flex items-start gap-1.5 text-[12px] [overflow-wrap:anywhere] text-warning"
+			class="flex items-start gap-1.5 text-xs [overflow-wrap:anywhere] text-warning"
 		>
 			<UIcon name="i-ph-warning" class="mt-0.5 size-3.5 shrink-0" />
 			{{ t(check.key, check.params) }}

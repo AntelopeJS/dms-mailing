@@ -7,7 +7,7 @@ const LOCALE_LIST_SEPARATOR = ','
 
 /** Base look of a locale chip, on a card, in a table cell or a review box. */
 export const LOCALE_CHIP_CLASS =
-	'inline-flex h-[18px] items-center rounded px-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none'
+	'inline-flex h-[18px] items-center rounded px-1.5 font-mono text-2xs font-semibold uppercase leading-none'
 
 /** A locale the template carries. */
 export const LOCALE_CHIP_PRESENT_CLASS = 'bg-elevated text-toned'

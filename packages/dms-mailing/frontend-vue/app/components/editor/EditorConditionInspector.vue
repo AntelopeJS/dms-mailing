@@ -31,7 +31,7 @@ function update(condition: Condition): void {
 		<div
 			class="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3"
 		>
-			<p class="text-[13px] font-medium text-highlighted">
+			<p class="text-md font-medium text-highlighted">
 				{{ t(`${KEY}.first_branch_if`) }}
 			</p>
 			<MailingEditorConditionFields

@@ -56,7 +56,7 @@ describe('Footer block on the canvas', () => {
 			'Unsubscribe',
 			'Preferences',
 		])
-		expect(links[0]?.className).toContain('text-gray-400')
+		expect(links[0]?.className).toContain('text-dimmed/70')
 		expect(links[0]?.getAttribute('title')).toBe(
 			'dms_mailing.editor.footer.url_at_send path=unsubscribeUrl',
 		)

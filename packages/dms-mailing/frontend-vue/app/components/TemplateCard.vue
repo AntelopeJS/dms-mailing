@@ -230,7 +230,7 @@ function chipLabel(code: string, present: boolean): string {
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				<h3
-					class="truncate text-[13.5px] font-semibold text-highlighted"
+					class="truncate text-sm font-semibold text-highlighted"
 					:title="template.name"
 				>
 					{{ template.name }}
@@ -263,7 +263,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-2">
-				<span class="truncate font-mono text-[11.5px] text-dimmed">
+				<span class="truncate font-mono text-xs text-dimmed">
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
@@ -282,7 +282,7 @@ function chipLabel(code: string, present: boolean): string {
 				</span>
 			</div>
 			<div
-				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-[11.5px] text-muted"
+				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-xs text-muted"
 			>
 				<template v-if="footer.kind === 'stats'">
 					<span class="shrink-0 whitespace-nowrap">

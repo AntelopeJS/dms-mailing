@@ -150,7 +150,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					:class="ROW_GRID[layout]"
 				>
 					<span
-						class="truncate text-[12.5px]"
+						class="truncate text-xs"
 						:class="isLeak(step) ? 'text-warning' : 'text-toned'"
 					>
 						{{ stepLabel(step) }}
@@ -166,12 +166,12 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					/>
 					<template v-if="isMeasured(step)">
 						<span
-							class="min-w-[4.5rem] text-right font-mono text-[12.5px] font-semibold text-highlighted tabular-nums @md:min-w-0"
+							class="min-w-[4.5rem] text-right font-mono text-xs font-semibold text-highlighted tabular-nums @md:min-w-0"
 						>
 							{{ numberFormat.format(step.count) }}
 						</span>
 						<span
-							class="min-w-[3.5rem] text-right font-mono text-[11.5px] tabular-nums @md:min-w-0"
+							class="min-w-[3.5rem] text-right font-mono text-xs tabular-nums @md:min-w-0"
 							:class="isLeak(step) ? 'text-warning' : 'text-dimmed'"
 						>
 							{{ formatRate(step.rate, locale) }}
@@ -179,7 +179,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 						<span
 							v-if="layout === 'compared'"
 							data-funnel-delta
-							class="text-right font-mono text-[11.5px] tabular-nums"
+							class="text-right font-mono text-xs tabular-nums"
 							:class="DELTA_TONE_CLASSES[deltaTone(step)]"
 							:title="deltaTitle(step)"
 						>
@@ -189,7 +189,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					<span
 						v-else
 						data-funnel-untracked
-						class="text-right text-[11.5px] text-dimmed"
+						class="text-right text-xs text-dimmed"
 						:class="UNTRACKED_SPAN[layout]"
 					>
 						{{ t(NOT_TRACKED_KEY) }}
@@ -199,7 +199,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 		</div>
 
 		<template v-if="!hasFailed" #footer>
-			<span class="flex items-center gap-2 text-[12.5px] text-muted">
+			<span class="flex items-center gap-2 text-xs text-muted">
 				<UIcon
 					name="i-ph-info"
 					class="size-4 shrink-0 text-dimmed"

@@ -118,7 +118,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 							class="flex flex-col gap-0.5 border-t border-default px-3 py-2.5"
 						>
 							<span
-								class="flex items-center gap-1.5 text-[12.5px] font-semibold text-highlighted"
+								class="flex items-center gap-1.5 text-xs font-semibold text-highlighted"
 							>
 								{{ starter.name }}
 								<UIcon
@@ -127,7 +127,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 									class="size-3.5 animate-spin"
 								/>
 							</span>
-							<span class="truncate font-mono text-[11px] text-dimmed">
+							<span class="text-2xs truncate font-mono text-dimmed">
 								{{ starter.slug }}
 							</span>
 						</div>

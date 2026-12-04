@@ -1,20 +1,27 @@
 <script setup lang="ts">
+import design from 'virtual:dms-design'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
 import { useEditorAnnouncements } from '../../composables/useEditorAnnouncements'
+import { EMAIL_PAPER_STYLE } from '../../utils/email-paper'
 import { TOKEN_DATA_KEY } from '../../utils/tokens'
 import type { TokenData } from '../../utils/tokens'
 import type { JsonObject } from '../../utils/guards'
 import type { EditorDevice } from '../../composables/useTemplateEditor'
-import { emailLogoUrl } from '#dms-layout/app/emails/components/index'
+import {
+	emailFontFamily,
+	emailLogoUrl,
+} from '#dms-layout/app/emails/components/index'
 
 const DEVICE_WIDTHS: Record<EditorDevice, number> = {
 	desktop: 600,
 	mobile: 380,
 }
-/** The e-mail's font stack (`emailStyles.main`), so the paper reads like the mail. */
-const EMAIL_FONT =
-	"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+/** The sent e-mail's font, headings included, so the paper reads like the mail. */
+const PAPER_FONT = {
+	fontFamily: emailFontFamily,
+	'--font-heading': emailFontFamily,
+}
 const SCROLL_OPTIONS: ScrollIntoViewOptions = {
 	block: 'nearest',
 	behavior: 'smooth',
@@ -33,6 +40,7 @@ const logo = useDmsAppConfig().branding.logo
 const logoUrl = emailLogoUrl(
 	logo?.email?.light || logo?.default?.light,
 	useDmsRuntimeConfig().public.dms?.clientBaseUrl ?? '',
+	design.preview,
 )
 
 const canvas = ref<HTMLElement | null>(null)
@@ -107,8 +115,8 @@ provide(TOKEN_DATA_KEY, tokenData)
 			<template v-else>
 				<MailingEditorEnvelope />
 				<div
-					class="rounded-lg bg-white px-9 py-8 text-gray-900 shadow-xl"
-					:style="{ fontFamily: EMAIL_FONT }"
+					class="rounded-lg bg-default px-9 py-8 text-highlighted shadow-xl"
+					:style="{ ...EMAIL_PAPER_STYLE, ...PAPER_FONT }"
 					@click.stop="editor.select(null)"
 				>
 					<img

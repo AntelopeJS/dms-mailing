@@ -29,7 +29,7 @@ const { t } = useI18n()
 			>
 				<VariablePath
 					:path="variable.path"
-					class="text-[11.5px]"
+					class="text-xs"
 					:class="
 						variable.usage === 'unused'
 							? 'text-dimmed line-through'
@@ -40,7 +40,7 @@ const { t } = useI18n()
 			</button>
 			<span
 				v-if="variable.usage === 'declared'"
-				class="shrink-0 text-[10.5px] text-dimmed"
+				class="text-2xs shrink-0 text-dimmed"
 			>
 				{{ t(variableTypeLabelKey(variable.type)) }}
 			</span>

@@ -96,7 +96,7 @@ function updateOperator(value: string | number | undefined): void {
 		</div>
 		<p
 			v-if="evaluation"
-			class="flex items-center gap-1.5 font-mono text-[11px] text-muted"
+			class="text-2xs flex items-center gap-1.5 font-mono text-muted"
 		>
 			<UIcon name="i-ph-database" class="size-3.5 shrink-0" />
 			{{ evaluation }}

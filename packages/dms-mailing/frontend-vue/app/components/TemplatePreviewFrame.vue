@@ -2,6 +2,7 @@
 import { useDebounceFn, useIntersectionObserver } from '@vueuse/core'
 import { useMailingApi } from '../composables/useMailingApi'
 import { useStarterPreviewRead } from '../composables/useMailingReads'
+import { EMAIL_PAPER_STYLE } from '../utils/email-paper'
 import type { JsonObject } from '../utils/guards'
 import type {
 	PreviewResponse,
@@ -181,6 +182,7 @@ const boxStyle = computed(() => ({
 }))
 
 const frameStyle = computed(() => ({
+	...EMAIL_PAPER_STYLE,
 	width: `${props.width}px`,
 	height: `${height.value}px`,
 	transform: `scale(${props.scale})`,
@@ -203,19 +205,20 @@ const frameStyle = computed(() => ({
 			:aria-hidden="decorative ? 'true' : undefined"
 			:inert="decorative || undefined"
 			scrolling="no"
-			class="block border-0 bg-white"
+			class="block border-0 bg-default"
 			:style="frameStyle"
 			@load="measure"
 		/>
 		<div
 			v-else-if="isWaiting && lazy"
-			class="absolute inset-0 bg-white"
+			class="absolute inset-0 bg-default"
+			:style="EMAIL_PAPER_STYLE"
 			data-preview-placeholder
 		/>
 		<USkeleton v-else-if="isWaiting" class="absolute inset-0 size-full" />
 		<div
 			v-else-if="hasFailed"
-			class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-elevated text-[12px] text-dimmed"
+			class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-elevated text-xs text-dimmed"
 			data-preview-fallback
 		>
 			<UIcon name="i-ph-image-broken" class="size-5" aria-hidden="true" />

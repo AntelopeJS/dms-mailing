@@ -127,7 +127,7 @@ async function preview(version: TemplateVersionSummary): Promise<void> {
 <template>
 	<div class="flex flex-col gap-1">
 		<USkeleton v-if="loading && !versions.length" class="h-24 w-full" />
-		<p v-else-if="!versions.length" class="text-[12.5px] text-muted">
+		<p v-else-if="!versions.length" class="text-xs text-muted">
 			{{ t(`${KEY}.empty`) }}
 		</p>
 		<DmsListRow
@@ -140,7 +140,7 @@ async function preview(version: TemplateVersionSummary): Promise<void> {
 		>
 			<template #leading>
 				<span
-					class="grid h-7 min-w-9 shrink-0 place-items-center rounded-md bg-elevated px-1.5 font-mono text-[12px] font-semibold text-toned"
+					class="grid h-7 min-w-9 shrink-0 place-items-center rounded-md bg-elevated px-1.5 font-mono text-xs font-semibold text-toned"
 				>
 					v{{ row.version.version }}
 				</span>

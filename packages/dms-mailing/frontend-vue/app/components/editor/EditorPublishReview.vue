@@ -23,7 +23,7 @@ const { t } = useI18n()
 
 <template>
 	<div class="flex flex-col gap-4">
-		<ul v-if="lines.length" class="flex flex-col gap-2 text-[13px]">
+		<ul v-if="lines.length" class="text-md flex flex-col gap-2">
 			<li v-for="line in lines" :key="line.key" class="flex gap-2 text-toned">
 				<UIcon :name="line.icon" class="mt-0.5 size-4 shrink-0 text-primary" />
 				<div class="flex min-w-0 flex-col gap-0.5">
@@ -39,7 +39,7 @@ const { t } = useI18n()
 				</div>
 			</li>
 		</ul>
-		<p v-else class="text-[13px] text-muted">
+		<p v-else class="text-md text-muted">
 			{{ t(`${KEY}.no_changes`, { version: currentVersion }) }}
 		</p>
 

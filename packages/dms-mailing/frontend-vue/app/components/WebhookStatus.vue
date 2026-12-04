@@ -96,14 +96,14 @@ async function sendTest(): Promise<void> {
 <template>
 	<div class="flex flex-col gap-3">
 		<USkeleton v-if="isLoading" class="h-10 w-full" />
-		<p v-else-if="!status" class="text-[13px] text-muted">
+		<p v-else-if="!status" class="text-md text-muted">
 			{{ key('unavailable') }}
 		</p>
 		<ul v-else class="flex flex-col gap-1.5" :aria-label="key('label')">
 			<li
 				v-for="line in lines"
 				:key="line.id"
-				class="flex items-start gap-2 text-[13px]"
+				class="text-md flex items-start gap-2"
 			>
 				<UIcon
 					:name="line.icon"
@@ -129,7 +129,7 @@ async function sendTest(): Promise<void> {
 				:label="key('send_test')"
 				@click="sendTest"
 			/>
-			<span class="text-[12px] text-dimmed">{{ key('send_test_hint') }}</span>
+			<span class="text-xs text-dimmed">{{ key('send_test_hint') }}</span>
 		</div>
 	</div>
 </template>
