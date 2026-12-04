@@ -17,7 +17,11 @@ import { emailFontFamily } from '#dms-layout/app/emails/components/index'
 import { mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
 
+const design = vi.hoisted(() => ({ preview: false }))
+vi.mock('virtual:dms-design', () => ({ default: design }))
+
 const CLIENT_BASE_URL = 'https://dms.acme.com'
+const LOCAL_BASE_URL = 'http://127.0.0.1:3457'
 const DEFAULT_SVG = '/logo.svg'
 const DEFAULT_PNG = 'https://cdn.acme.com/logo.png'
 const EMAIL_PNG = 'https://cdn.acme.com/email-logo.png'
@@ -107,6 +111,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+	design.preview = false
 	mounted?.unmount()
 	mounted = null
 	vi.unstubAllGlobals()
@@ -141,6 +146,26 @@ describe('editor canvas logo header', () => {
 				default: { light: DEFAULT_PNG },
 				email: { light: DEFAULT_SVG },
 			}),
+		).toBeNull()
+	})
+})
+
+describe('editor canvas logo header in a preview', () => {
+	it('shows the logo the local dashboard serves, as the e-mail rendered in development does; a canvas that ignores the preview fails it', () => {
+		design.preview = true
+		vi.stubGlobal('useDmsRuntimeConfig', () => ({
+			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
+		}))
+		expect(canvasLogo({ email: { light: '/assets/logo-email.png' } })).toBe(
+			`${LOCAL_BASE_URL}/assets/logo-email.png`,
+		)
+	})
+	it('keeps the public-only rule outside a preview', () => {
+		vi.stubGlobal('useDmsRuntimeConfig', () => ({
+			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
+		}))
+		expect(
+			canvasLogo({ email: { light: '/assets/logo-email.png' } }),
 		).toBeNull()
 	})
 })

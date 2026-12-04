@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import design from 'virtual:dms-design'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
 import { useEditorAnnouncements } from '../../composables/useEditorAnnouncements'
@@ -39,6 +40,7 @@ const logo = useDmsAppConfig().branding.logo
 const logoUrl = emailLogoUrl(
 	logo?.email?.light || logo?.default?.light,
 	useDmsRuntimeConfig().public.dms?.clientBaseUrl ?? '',
+	design.preview,
 )
 
 const canvas = ref<HTMLElement | null>(null)
