@@ -25,7 +25,7 @@
 	"devDependencies": {
 		"@antelopejs/core": "~1.25.0",
 		"@antelopejs/dms-frontend": "~0.11.16",
-		"@antelopejs/tooling-configs": "~0.10.20",
+		"@antelopejs/tooling-configs": "~0.10.21",
 		"@nuxt/eslint-config": "^1.17.0",
 		"@nuxt/ui": "4.13.1",
 		"@types/sortablejs": "^1.15.9",
