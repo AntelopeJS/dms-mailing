@@ -11,14 +11,12 @@ import type {
 	TemplateContent,
 	TemplateContentResponse,
 } from '../app/types/mailing'
+import design from './fixtures/dms-design'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
 import { emailFontFamily } from '#dms-layout/app/emails/components/index'
 import { mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
-
-const design = vi.hoisted(() => ({ preview: false }))
-vi.mock('virtual:dms-design', () => ({ default: design }))
 
 const CLIENT_BASE_URL = 'https://dms.acme.com'
 const LOCAL_BASE_URL = 'http://127.0.0.1:3457'
