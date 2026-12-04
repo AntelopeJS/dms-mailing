@@ -1,6 +1,9 @@
 import { expect } from "chai";
-import { renderFallbackHtml } from "../../../engine";
+import { type EmailPalette, renderFallbackHtml } from "../../../engine";
+import { emailPaletteOf } from "../../../services/email-palette";
 import type { ResolvedEmail } from "../../../types";
+
+const PALETTE = emailPaletteOf();
 
 const EMAIL: ResolvedEmail = {
   subject: "Hello",
@@ -30,7 +33,7 @@ const EMAIL: ResolvedEmail = {
 };
 
 describe("[unit] engine/fallback-html", () => {
-  const html = renderFallbackHtml(EMAIL, "en");
+  const html = renderFallbackHtml(EMAIL, "en", PALETTE);
   it("produces a full document with the subject as title and escaped content", () => {
     expect(html).to.match(/^<!DOCTYPE html>/);
     expect(html).to.include("<title>Hello</title>");
@@ -61,8 +64,10 @@ describe("[unit] engine/fallback-html link schemes", () => {
       "/relative/path",
       "{{order.trackUrl}}",
     ]) {
-      expect(renderFallbackHtml(withHref(href), "en")).to.contain("href=");
-      expect(renderFallbackHtml(withHref(href), "en")).to.not.contain(
+      expect(renderFallbackHtml(withHref(href), "en", PALETTE)).to.contain(
+        "href=",
+      );
+      expect(renderFallbackHtml(withHref(href), "en", PALETTE)).to.not.contain(
         'href="#"',
       );
     }
@@ -76,8 +81,12 @@ describe("[unit] engine/fallback-html link schemes", () => {
       "data:text/html,<script>alert(1)</script>",
       "vbscript:msgbox",
     ]) {
-      expect(renderFallbackHtml(withHref(href), "en")).to.contain('href="#"');
-      expect(renderFallbackHtml(withHref(href), "en")).to.not.contain("alert");
+      expect(renderFallbackHtml(withHref(href), "en", PALETTE)).to.contain(
+        'href="#"',
+      );
+      expect(renderFallbackHtml(withHref(href), "en", PALETTE)).to.not.contain(
+        "alert",
+      );
     }
   });
 });
@@ -106,7 +115,7 @@ describe("[unit] engine/fallback-html layout", () => {
       },
     ],
   };
-  const html = renderFallbackHtml(email, "en");
+  const html = renderFallbackHtml(email, "en", PALETTE);
 
   it("keeps the line breaks typed in a text block", () => {
     expect(html).to.include("Line one<br>Line &lt;two&gt;");
@@ -143,7 +152,7 @@ describe("[unit] engine/fallback-html robustness", () => {
       },
     ],
   };
-  const html = renderFallbackHtml(bareFooter, "en");
+  const html = renderFallbackHtml(bareFooter, "en", PALETTE);
 
   it("declares a mobile viewport", () => {
     expect(html).to.include(
@@ -153,5 +162,48 @@ describe("[unit] engine/fallback-html robustness", () => {
 
   it("draws no divider for a footer with neither text nor link", () => {
     expect(html).to.not.include("<hr");
+  });
+});
+
+describe("[unit] engine/fallback-html colors", () => {
+  const palette: EmailPalette = {
+    page: "#000001",
+    card: "#000002",
+    heading: "#000003",
+    text: "#000004",
+    surface: "#000005",
+    border: "#000006",
+    action: "#000007",
+    actionInk: "#000008",
+    footer: "#000009",
+  };
+  const html = renderFallbackHtml(
+    {
+      ...EMAIL,
+      blocks: [
+        ...EMAIL.blocks,
+        { id: "c", type: "code", text: "482913" },
+        { id: "d", type: "divider" },
+        { id: "p", type: "paragraph", text: "Body", align: "left" },
+      ],
+    },
+    "en",
+    palette,
+  );
+
+  it("draws every color from the palette: a color written in the renderer fails it", () => {
+    const colors = new Set(html.match(/#[\da-f]{6}\b/giu));
+    expect([...colors].sort((a, b) => a.localeCompare(b))).to.deep.equal(
+      Object.values(palette).sort((a, b) => a.localeCompare(b)),
+    );
+  });
+
+  it("fills the button with the action and its ink: a near-black button fails it", () => {
+    expect(html).to.include("background:#000007;color:#000008");
+  });
+
+  it("gives the footer text and links the footer color: a grey of its own fails it", () => {
+    expect(html).to.match(/<p style="[^"]*color:#000009;text-align:center/);
+    expect(html).to.include('style="color:#000009;text-decoration:underline"');
   });
 });
