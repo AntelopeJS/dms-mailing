@@ -37,7 +37,6 @@ function openEnvelope(): void {
 				<MailingTokenText
 					v-if="subject"
 					:text="subject"
-					variant="ui"
 					class="min-w-0 truncate text-highlighted"
 				/>
 				<span v-else class="text-dimmed">{{ t(`${KEY}.subject_empty`) }}</span>
@@ -65,7 +64,6 @@ function openEnvelope(): void {
 				<MailingTokenText
 					v-if="preheader"
 					:text="preheader"
-					variant="ui"
 					class="min-w-0 truncate text-muted"
 				/>
 				<span v-else class="text-dimmed">

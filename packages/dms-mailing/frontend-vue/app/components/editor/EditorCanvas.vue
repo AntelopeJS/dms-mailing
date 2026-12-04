@@ -7,15 +7,20 @@ import { TOKEN_DATA_KEY } from '../../utils/tokens'
 import type { TokenData } from '../../utils/tokens'
 import type { JsonObject } from '../../utils/guards'
 import type { EditorDevice } from '../../composables/useTemplateEditor'
-import { emailLogoUrl } from '#dms-layout/app/emails/components/index'
+import {
+	emailFontFamily,
+	emailLogoUrl,
+} from '#dms-layout/app/emails/components/index'
 
 const DEVICE_WIDTHS: Record<EditorDevice, number> = {
 	desktop: 600,
 	mobile: 380,
 }
-/** The e-mail's font stack (`emailStyles.main`), so the paper reads like the mail. */
-const EMAIL_FONT =
-	"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+/** The sent e-mail's font, headings included, so the paper reads like the mail. */
+const PAPER_FONT = {
+	fontFamily: emailFontFamily,
+	'--font-heading': emailFontFamily,
+}
 const SCROLL_OPTIONS: ScrollIntoViewOptions = {
 	block: 'nearest',
 	behavior: 'smooth',
@@ -109,7 +114,7 @@ provide(TOKEN_DATA_KEY, tokenData)
 				<MailingEditorEnvelope />
 				<div
 					class="rounded-lg bg-default px-9 py-8 text-highlighted shadow-xl"
-					:style="{ ...EMAIL_PAPER_STYLE, fontFamily: EMAIL_FONT }"
+					:style="{ ...EMAIL_PAPER_STYLE, ...PAPER_FONT }"
 					@click.stop="editor.select(null)"
 				>
 					<img

@@ -13,6 +13,7 @@ import type {
 } from '../app/types/mailing'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
+import { emailFontFamily } from '#dms-layout/app/emails/components/index'
 import { mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
 
@@ -77,9 +78,9 @@ const CanvasInEditor = defineComponent({
 let mounted: Mounted | null = null
 
 /** The logo the canvas header shows under `logo`, or null when it shows none. */
-function canvasLogo(logo: LogoBranding): string | null {
+function mountCanvas(logo: LogoBranding): Mounted {
 	vi.stubGlobal('useDmsAppConfig', () => ({ branding: { logo } }))
-	mounted = mount(
+	return mount(
 		CanvasInEditor,
 		{},
 		{
@@ -89,6 +90,10 @@ function canvasLogo(logo: LogoBranding): string | null {
 			MailingEditorBlockList: slotStub('MailingEditorBlockList'),
 		},
 	)
+}
+
+function canvasLogo(logo: LogoBranding): string | null {
+	mounted = mountCanvas(logo)
 	return mounted.host.querySelector('img')?.getAttribute('src') ?? null
 }
 
@@ -137,5 +142,18 @@ describe('editor canvas logo header', () => {
 				email: { light: DEFAULT_SVG },
 			}),
 		).toBeNull()
+	})
+})
+
+describe('editor canvas paper', () => {
+	it("sets headings in the sent e-mail's font: the dashboard heading font fails it", () => {
+		mounted = mountCanvas({})
+		const paper = mounted.host.querySelector<HTMLElement>(
+			'main [style*="font-family"]',
+		)
+		expect(paper?.style.fontFamily).not.toBe('')
+		expect(paper?.style.getPropertyValue('--font-heading')).toBe(
+			emailFontFamily,
+		)
 	})
 })
