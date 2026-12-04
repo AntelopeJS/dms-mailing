@@ -6,11 +6,12 @@ import { DeclarationError } from "./declaration-error";
 import { localesWithoutSubject } from "./templates";
 
 /**
- * A pictograph, a variation-selector emoji or a keycap. Text symbols such as
- * ©, ® and ™ are `Emoji` but neither presented as one nor pictographic with a
- * variation selector, so they pass.
+ * A pictograph (✔ and ❤ included, with or without a variation selector), a
+ * flag or a keycap. ©, ® and ™ are pictographs that text uses as symbols, so
+ * they pass.
  */
-const EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|\u20E3/u;
+const EMOJI = /(?![©®™])\p{Extended_Pictographic}|\p{Emoji_Presentation}|⃣/u;
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const LIST_SEPARATOR = ", ";
 const PATH_SEPARATOR = ".";
 
@@ -24,11 +25,15 @@ interface Rule {
 }
 
 /**
- * The first emoji in a value's JSON text. The text of the keys joins it, but
- * the keys are the schema's own, plain ASCII.
+ * The first emoji in a value's JSON text, whole (a flag or a keycap is one
+ * emoji of several code points). The text of the keys joins it, but the keys
+ * are the schema's own, plain ASCII.
  */
 function emojiIn(value: ParsedTemplateDeclaration["name"] | LocaleContent) {
-  return EMOJI.exec(JSON.stringify(value))?.[0];
+  for (const { segment } of GRAPHEMES.segment(JSON.stringify(value))) {
+    if (EMOJI.test(segment)) return segment;
+  }
+  return undefined;
 }
 
 function emojiProblem({

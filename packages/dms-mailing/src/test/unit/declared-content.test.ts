@@ -117,6 +117,20 @@ describe("[unit] services/declared-content emoji", () => {
     }
   });
 
+  it("finds a pictograph that renders as text by default, without a variation selector", () => {
+    for (const emoji of ["✔", "❤", "☀", "⚠"]) {
+      const error = refusalOf(declared({ name: { en: `Order ${emoji}` } }));
+      expect(error.code, emoji).to.equal("emoji");
+    }
+  });
+
+  it("names a flag or a keycap whole, not its first code point", () => {
+    for (const emoji of ["🇫🇷", "#️⃣"]) {
+      const error = refusalOf(declared({ name: { en: `Sale ${emoji}` } }));
+      expect(error.message, emoji).to.match(new RegExp(`: ${emoji}$`, "u"));
+    }
+  });
+
   it("lets ©, ® and ™ through as text", () => {
     const content = {
       locales: {
@@ -240,5 +254,51 @@ describe("[unit] services/declared-content variables", () => {
     );
     expect(blank.code).to.equal("empty_subject");
     expect(blank.message).to.equal(`Template "${SLUG}" has no subject in: en`);
+  });
+});
+
+describe("[unit] services/declared-content variable places", () => {
+  it("reads every locale and every place a path sits, not only the first locale's text", () => {
+    const cases: [string, LocaleContent][] = [
+      ["fr.only", locale("Bonjour {{fr.only}}")],
+      ["pre.header", locale("Hello", { preheader: "{{pre.header}}" })],
+      [
+        "user.vip",
+        locale("Hello", {
+          blocks: [
+            {
+              id: "vip",
+              type: "if",
+              condition: { path: "user.vip", operator: "truthy", value: "" },
+              children: locale("Thanks").blocks,
+              elseChildren: null,
+              visibleIf: null,
+            },
+          ],
+        }),
+      ],
+      [
+        "flag",
+        locale("Hello", {
+          blocks: [
+            {
+              id: "shown",
+              type: "paragraph",
+              text: "Hello",
+              align: "left",
+              visibleIf: { path: "flag", operator: "truthy", value: "" },
+            },
+          ],
+        }),
+      ],
+    ];
+    for (const [path, second] of cases) {
+      const content = {
+        locales: { en: locale("Hello {{customer.firstName}}"), fr: second },
+      };
+      const error = refusalOf(declared({ content }));
+      expect(error.code, path).to.equal("undeclared_variable");
+      expect(error.message, path).to.include(path);
+    }
   });
 });

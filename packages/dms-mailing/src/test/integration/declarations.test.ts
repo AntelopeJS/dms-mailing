@@ -331,7 +331,9 @@ describe("[integration] template declarations racing, kept and refused", () => {
     ).catch((reason: unknown) => reason);
     expect(invalid).to.have.property("message").that.matches(/slug/);
   });
+});
 
+describe("[integration] template declarations content checks", () => {
   it("refuses a missing locale, an emoji and an undeclared variable, naming the template, before writing", async () => {
     const { DeclareTemplate } = await mailing();
     const slug = `declared-content-${stamp}`;
@@ -366,6 +368,20 @@ describe("[integration] template declarations racing, kept and refused", () => {
     } finally {
       setConfig(previous);
     }
+  });
+
+  it("checks the content of a slug the workspace already has, which it would keep", async () => {
+    const { DeclareTemplate } = await mailing();
+    const slug = `declared-kept-checked-${stamp}`;
+    const created = await DeclareTemplate(declaration(slug));
+    expect(created.outcome).to.equal("created");
+    const error = await DeclareTemplate(
+      declaration(slug, { name: { en: "Ready 🎉" } }),
+    ).then(
+      () => undefined,
+      (reason: unknown) => reason,
+    );
+    expect(error).to.have.property("code", "emoji");
   });
 });
 

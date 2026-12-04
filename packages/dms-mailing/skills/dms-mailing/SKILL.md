@@ -93,7 +93,7 @@ export async function declareMailingContent(tenantId: string) {
 - Refusals reject with `error.code`: `invalid_template`, `unknown_category`, `empty_subject`,
   `nothing_to_publish`, `invalid_category`; invalid tenant input rejects before writes. Storage errors can occur after publication.
 - `DeclareTemplate` also refuses, even for a `kept` slug, content missing a configured `locales` entry (`missing_locale`), an emoji
-  in the name or content (`emoji`; ©, ®, ™ pass) and a variable `variables` does not declare (`undeclared_variable`;
+  in the name or content (`emoji`, ✔ and ❤ included; only ©, ®, ™ pass) and a variable `variables` does not declare (`undeclared_variable`;
   a declared `order` covers `order.number`). The message names the slug and the problem.
 - `ImportSends({ tenantId, sends: [{ importId, templateSlug, to, sentAt, events }] })` writes past sends with their own
   dates (demo data, migration): no delivery, no suppression/automation/realtime; skipped when `importId` was
