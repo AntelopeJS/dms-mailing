@@ -34,7 +34,7 @@ function pick(type: BlockType): void {
 		<button
 			v-if="isEmpty"
 			type="button"
-			class="my-1 w-full rounded-md border border-dashed border-gray-300 py-3 text-xs text-gray-400 transition hover:border-cyan-500 hover:text-cyan-700"
+			class="my-1 w-full rounded-md border border-dashed border-gray-300 py-3 text-xs text-gray-400 transition hover:border-(--ui-color-info-500) hover:text-(--ui-color-info-700)"
 			@click.stop
 		>
 			+ {{ t(`${KEY}.add_here`) }}
@@ -47,11 +47,11 @@ function pick(type: BlockType): void {
 			@click.stop
 		>
 			<span
-				class="absolute inset-x-0 top-1 h-0.5 rounded bg-cyan-500 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+				class="absolute inset-x-0 top-1 h-0.5 rounded bg-(--ui-color-info-500) transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
 				:class="isOpen ? 'opacity-100' : 'opacity-0'"
 			/>
 			<span
-				class="absolute -top-1.5 left-1/2 grid size-[22px] -translate-x-1/2 place-items-center rounded-full bg-cyan-500 text-white ring-4 ring-white transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:ring-cyan-200"
+				class="absolute -top-1.5 left-1/2 grid size-[22px] -translate-x-1/2 place-items-center rounded-full bg-(--ui-color-info-500) text-white ring-4 ring-white transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:ring-(--ui-color-info-200)"
 				:class="isOpen ? 'opacity-100' : 'opacity-0'"
 			>
 				<UIcon name="i-ph-plus" class="size-3.5" />
