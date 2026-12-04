@@ -5,8 +5,10 @@ import { authorizedClient } from "../helpers/http";
 import type {
   SendImport,
   TemplateCategoryDeclaration,
+  TemplateContent,
   TemplateDeclaration,
 } from "@antelopejs/interface-dms-mailing";
+import { getConfig, setConfig } from "../../config";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedRow } from "../helpers/checked";
 import { contentWith, declaration, mailing } from "../helpers/declarations";
@@ -328,6 +330,42 @@ describe("[integration] template declarations racing, kept and refused", () => {
       declaration(`declared-refused-${stamp}`, { slug: "Bad Slug" }),
     ).catch((reason: unknown) => reason);
     expect(invalid).to.have.property("message").that.matches(/slug/);
+  });
+
+  it("refuses a missing locale, an emoji and an undeclared variable, naming the template, before writing", async () => {
+    const { DeclareTemplate } = await mailing();
+    const slug = `declared-content-${stamp}`;
+    const previous = getConfig();
+    setConfig({ ...previous, locales: ["en", "fr"] });
+    try {
+      const inBoth = (french: string): TemplateContent => ({
+        locales: {
+          en: checkedRow(contentWith("Ready").locales.en),
+          fr: checkedRow(contentWith(french).locales.en),
+        },
+      });
+      const refusals: [Partial<TemplateDeclaration>, string, string][] = [
+        [{}, "missing_locale", "fr"],
+        [{ name: { en: "Ready 🎉" }, content: inBoth("Prêt") }, "emoji", "🎉"],
+        [
+          { content: inBoth("{{order.number}}") },
+          "undeclared_variable",
+          "order.number",
+        ],
+      ];
+      for (const [overrides, code, detail] of refusals) {
+        const error = await DeclareTemplate(declaration(slug, overrides)).then(
+          () => undefined,
+          (reason: unknown) => reason,
+        );
+        expect(error, code).to.have.property("code", code);
+        expect(error, code).to.have.property("message").that.includes(slug);
+        expect(error, code).to.have.property("message").that.includes(detail);
+        expect(await rowsWithSlug(slug), code).to.equal(0);
+      }
+    } finally {
+      setConfig(previous);
+    }
   });
 });
 

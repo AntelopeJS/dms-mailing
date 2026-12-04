@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect } from "chai";
 import { z } from "zod";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
+import { getConfig, setConfig } from "../../config";
 import type { NotificationData } from "@antelopejs/interface-dms/notifications";
 
 const stamp = Date.now();
@@ -241,5 +242,28 @@ describe("[integration] notification e-mail channel", () => {
     expect(rows.map((row) => row.templateSlug)).to.deep.equal([
       "dms-notification",
     ]);
+  });
+});
+
+describe("[integration] notification template locales", () => {
+  after(removeNotificationTemplate);
+
+  it("declares its template in every locale the module requires", async () => {
+    await removeNotificationTemplate();
+    const { declareNotificationTemplate } =
+      await import("../../services/notification-template");
+    const previous = getConfig();
+    setConfig({ ...previous, locales: ["en", "fr"] });
+    try {
+      await declareNotificationTemplate(DEFAULT_TENANT_ID);
+    } finally {
+      setConfig(previous);
+    }
+    const { templates } = await models();
+    const template = await templates.getBySlug("dms-notification");
+    const { locales } = z
+      .object({ locales: z.record(z.string(), z.unknown()) })
+      .parse(JSON.parse(template?.json_content ?? "{}"));
+    expect(Object.keys(locales).sort()).to.deep.equal(["en", "fr"]);
   });
 });
