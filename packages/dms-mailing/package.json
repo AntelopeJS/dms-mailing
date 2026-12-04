@@ -59,7 +59,7 @@
     "test:layer": "cd frontend-vue && pnpm test",
     "test:unit": "([ -n \"$DMS_PREBUILT\" ] || pnpm run build) && DMS_MAILING_TEST_DIR=dist/test/unit ajs module test . --timeout 30000",
     "test:integration": "([ -n \"$DMS_PREBUILT\" ] || pnpm run build) && DMS_MAILING_TEST_DIR=dist/test/integration ajs module test . --timeout 30000",
-    "lint:design": "pnpm --dir frontend-vue exec eslint ."
+    "lint:design": "pnpm --dir frontend-vue lint:design"
   },
   "dependencies": {
     "@antelopejs/dms-design": "~0.1.0",
