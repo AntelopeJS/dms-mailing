@@ -115,8 +115,8 @@ export async function declareMailingContent(tenantId: string) {
 - Send with `toUser(userId, { tenantId })`: without `tenantId` nothing is mailed (no workspace, so no sender or template).
 - Literal texts only: a `$` key title or description is not mailed (only the dashboard translates). Users need a validated
   address and membership of that workspace.
-- Mails go through the workspace's `dms-notification` template, declared on the first notification in the workspace's
-  fallback locale and editable from then on; sends are labelled `dms-mailing:notification`.
+- Mails go through the workspace's `dms-notification` template, declared on the first notification in every
+  configured locale and editable from then on; sends are labelled `dms-mailing:notification`.
 
 ## Gotchas
 
