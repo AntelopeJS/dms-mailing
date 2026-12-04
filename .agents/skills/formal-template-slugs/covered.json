@@ -3,6 +3,6 @@
   "packages/dms-mailing/src/services/templates.ts": "a3d10a16a2c02a262eb76bc56d710403f633bd7f496a6c611f46bf2338ff2542",
   "packages/dms-mailing/src/data/templates-table.ts": "d0f3b19cec233268d4cfcaf441abf28149dd88d6b3d2500733311694038b5262",
   "packages/dms-mailing/src/routes/templates.ts": "0ab3f3aedfe717d48820a36f630b359750578f7c93963e088f5bd32111fbb331",
-  "packages/dms-mailing/src/services/declarations.ts": "ff0eddeaf33504f15cfbfa294d3e7bebad5db748bde171f19b1e1f5a5d2cabc0",
+  "packages/dms-mailing/src/services/declarations.ts": "d361552d56380f05d316c5607413a249f825ed745df7a02008dfb87aeeddcf57",
   "packages/dms-mailing/src/db/models/templates.model.ts": "4d9f943a0eab3aa808c74b8aaf02e4e4fb56fe970940aeaf7de07f75dccdb74e"
 }

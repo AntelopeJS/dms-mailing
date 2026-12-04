@@ -26,7 +26,8 @@ https://dms.antelopejs.com/docs/modules/mailing (sending from code and the webho
 - The DMS backend and renderer releases the module runs on are in the README compatibility block and in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`;
   0.4 is the DMS 0.8 line. Mailing 0.6 implements `@antelopejs/interface-dms-mailing` `>=0.8.0 <0.9.0`, adding declaration and import calls;
   interface 0.9 adds `DeclareSender`; `SendTemplate` / `RecordEmailEvent` callers do not change.
-- Module option: `useHtmlRender` (default `true`, DMS html-render chain; `false` = built-in standalone HTML).
+- Module options: `useHtmlRender` (default `true`, DMS html-render chain; `false` = built-in standalone HTML);
+  `locales` (default `[]`): the locales every declared template must carry.
 - Set the DMS `clientBaseUrl`: the webhook URL and the e-mail logo are built on it.
 - Per-workspace settings (sender, missing-variable guard, fallback locale, webhook secret, retention,
   categories) live on the Settings page and `GET`/`PUT /api/mailing/settings` (changed fields only).
@@ -54,6 +55,7 @@ const result = await SendTemplate("order-confirmed", {
 - Files: `attachments: [{ filename, contentType?, content: Buffer }]`, the same for every recipient; at most 10 files
   and 10 MiB, else `error.code` = `attachments_too_large` before anything is sent. The log keeps name, type, size and
   SHA-256, never the bytes, so the dashboard cannot send it again (409 `no_replay_with_attachments`): resend from code.
+- `cc: EmailAddress[]` copies every message; `replyTo: EmailAddress` replaces the workspace's reply-to for that send.
 - In-process events: `RecordEmailEvent(tenantId, { provider, messageId, type, details })`.
   HTTP: `POST <clientBaseUrl>/api/mailing/events/<provider>/<tenantId>` with header `x-mailing-webhook-secret`.
 - Automation (if `interface-dms-automation` is loaded): action `mailing.send-template`, trigger `mailing.email-event`.
@@ -90,9 +92,20 @@ export async function declareMailingContent(tenantId: string) {
   the secret; idempotent, and keeps a secret the owner set or rotated unless `replaceRotated`. Refusals use `invalid_webhook_secret`.
 - Refusals reject with `error.code`: `invalid_template`, `unknown_category`, `empty_subject`,
   `nothing_to_publish`, `invalid_category`; invalid tenant input rejects before writes. Storage errors can occur after publication.
+- `DeclareTemplate` also refuses, even for a `kept` slug, content missing a configured `locales` entry (`missing_locale`), an emoji
+  in the name or content (`emoji`, ✔ and ❤ included; only ©, ®, ™ pass) and a variable `variables` does not declare (`undeclared_variable`;
+  a declared `order` covers `order.number`). The message names the slug and the problem.
 - `ImportSends({ tenantId, sends: [{ importId, templateSlug, to, sentAt, events }] })` writes past sends with their own
   dates (demo data, migration): no delivery, no suppression/automation/realtime; skipped when `importId` was
   already imported. Retention still applies (90 days default).
+
+## Mail content
+
+- Greet the recipient by first name (`Hello {{customer.firstName}}`), declared as a variable.
+- Sign with the tenant's (workspace's) name, never the platform's or the agency's.
+- Never write "reply to this message": give the address to write to (and set it as `replyTo`).
+- QA: send the flow for real, open the received mail and click every real link in it before calling the flow done.
+  A preview or a test send's HTML is not that check.
 
 ## DMS notifications by e-mail
 
