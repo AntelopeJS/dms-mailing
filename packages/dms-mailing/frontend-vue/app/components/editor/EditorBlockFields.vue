@@ -53,11 +53,15 @@ watch(
 )
 
 function text(key: string): string {
-	return rejected.value[key] ?? strings.value.get(key) ?? ''
+	return (
+		(Object.hasOwn(rejected.value, key) ? rejected.value[key] : undefined) ??
+		strings.value.get(key) ??
+		''
+	)
 }
 
 function errorOf(field: BlockField): string | undefined {
-	return field.key in rejected.value
+	return Object.hasOwn(rejected.value, field.key)
 		? t('dms_mailing.editor.fields.required')
 		: undefined
 }
@@ -115,7 +119,7 @@ function patchChecked(
 					class="flex-1"
 					@update:model-value="patch(field.key, $event)"
 				/>
-				<span class="text-dimmed w-10 text-right font-mono text-[11px]">
+				<span class="w-10 text-right font-mono text-[11px] text-dimmed">
 					{{ size }} px
 				</span>
 			</div>

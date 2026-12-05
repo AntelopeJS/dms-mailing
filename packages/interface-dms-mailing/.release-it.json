@@ -9,10 +9,9 @@
     "releaseName": "@antelopejs/interface-dms-mailing v${version}"
   },
   "hooks": {
-    "after:bump": [
-      "pnpm --dir ../.. run sync",
-      "git add -u ../..",
-      "git add CHANGELOG.md"
+    "before:init": [
+      "pnpm --dir ../.. run lint",
+      "pnpm --dir ../.. run format:check"
     ]
   },
   "plugins": {
@@ -21,7 +20,6 @@
     }
   },
   "npm": {
-    "skipChecks": true,
-    "allowSameVersion": true
+    "skipChecks": true
   }
 }

@@ -218,7 +218,7 @@ async function submit(): Promise<void> {
 		@keydown.meta.enter.prevent="submit"
 		@keydown.ctrl.enter.prevent="submit"
 	>
-		<p v-if="template" class="text-muted text-[13px]">
+		<p v-if="template" class="text-[13px] text-muted">
 			{{ template.name }} ·
 			<span class="font-mono">{{ template.slug }}</span>
 			· {{ draftLabel }}
@@ -287,8 +287,8 @@ async function submit(): Promise<void> {
 			"
 		/>
 
-		<div class="border-default flex items-center gap-2 border-t pt-4">
-			<span class="text-dimmed hidden items-center gap-1 text-xs sm:flex">
+		<div class="flex items-center gap-2 border-t border-default pt-4">
+			<span class="hidden items-center gap-1 text-xs text-dimmed sm:flex">
 				<UKbd value="meta" size="sm" />
 				<UKbd value="enter" size="sm" />
 				{{ t('dms_mailing.test_send.shortcut') }}

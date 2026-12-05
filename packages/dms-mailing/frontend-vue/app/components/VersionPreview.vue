@@ -71,14 +71,14 @@ function onResolved(preview: PreviewResponse): void {
 			/>
 			<span
 				v-if="subject"
-				class="text-muted min-w-0 truncate text-[12.5px]"
+				class="min-w-0 truncate text-[12.5px] text-muted"
 				:title="subject"
 			>
 				{{ t('dms_mailing.templates.drawer.subject', { subject }) }}
 			</span>
 		</div>
 		<div
-			class="border-default bg-elevated/40 overflow-hidden rounded-lg border p-3"
+			class="overflow-hidden rounded-lg border border-default bg-elevated/40 p-3"
 		>
 			<div ref="previewBox" class="flex justify-center">
 				<MailingTemplatePreviewFrame
@@ -100,22 +100,22 @@ function onResolved(preview: PreviewResponse): void {
 					<li
 						v-for="line in lines"
 						:key="line.key"
-						class="text-toned flex gap-2"
+						class="flex gap-2 text-toned"
 					>
 						<UIcon
 							:name="line.icon"
-							class="text-primary mt-0.5 size-3.5 shrink-0"
+							class="mt-0.5 size-3.5 shrink-0 text-primary"
 						/>
 						<span>{{ line.text }}</span>
 					</li>
 				</ul>
-				<p v-else class="text-muted text-[12.5px]">
+				<p v-else class="text-[12.5px] text-muted">
 					{{ t(`${KEY}.no_changes`) }}
 				</p>
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<DmsEyebrowLabel :label="t(`${KEY}.declared`)" />
-				<p v-if="!declared.length" class="text-muted text-[12.5px]">
+				<p v-if="!declared.length" class="text-[12.5px] text-muted">
 					{{ t(`${KEY}.no_variables`) }}
 				</p>
 				<div
@@ -123,7 +123,7 @@ function onResolved(preview: PreviewResponse): void {
 					:key="variable.path"
 					class="flex items-center gap-2 text-[12px]"
 				>
-					<code class="text-toned truncate font-mono">{{ variable.path }}</code>
+					<code class="truncate font-mono text-toned">{{ variable.path }}</code>
 					<span
 						v-if="variable.required"
 						class="text-error"
@@ -131,7 +131,7 @@ function onResolved(preview: PreviewResponse): void {
 					>
 						*
 					</span>
-					<span class="text-dimmed ml-auto font-mono text-[11px]">
+					<span class="ml-auto font-mono text-[11px] text-dimmed">
 						{{ t(variableTypeLabelKey(variable.type)) }}
 					</span>
 				</div>
@@ -139,9 +139,9 @@ function onResolved(preview: PreviewResponse): void {
 		</div>
 
 		<div
-			class="border-default -mx-1 flex flex-wrap items-center gap-2 border-t pt-4"
+			class="-mx-1 flex flex-wrap items-center gap-2 border-t border-default pt-4"
 		>
-			<p v-if="!isCurrent" class="text-muted min-w-0 flex-1 text-xs">
+			<p v-if="!isCurrent" class="min-w-0 flex-1 text-xs text-muted">
 				{{ t(`${KEY}.restore_hint`) }}
 			</p>
 			<UButton

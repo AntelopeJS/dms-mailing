@@ -65,7 +65,7 @@ const mode = computed({
 
 <template>
 	<div class="flex flex-col gap-2">
-		<p class="text-highlighted text-sm font-medium">{{ t(`${KEY}.label`) }}</p>
+		<p class="text-sm font-medium text-highlighted">{{ t(`${KEY}.label`) }}</p>
 		<DmsSegmentedControl
 			v-model="mode"
 			size="xs"
@@ -96,6 +96,6 @@ const mode = computed({
 			outcome="visibility"
 			@update="setRule"
 		/>
-		<p class="text-muted text-xs">{{ t(`${KEY}.help`) }}</p>
+		<p class="text-xs text-muted">{{ t(`${KEY}.help`) }}</p>
 	</div>
 </template>

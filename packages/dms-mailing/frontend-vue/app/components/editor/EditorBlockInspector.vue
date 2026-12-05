@@ -46,10 +46,10 @@ const position = computed(() => {
 				size="sm"
 			/>
 			<div class="min-w-0">
-				<p class="text-highlighted text-sm font-semibold">
+				<p class="text-sm font-semibold text-highlighted">
 					{{ t(blockLabelKey(block.type)) }}
 				</p>
-				<p class="text-dimmed font-mono text-[11px]">{{ position }}</p>
+				<p class="font-mono text-[11px] text-dimmed">{{ position }}</p>
 			</div>
 		</div>
 
@@ -82,7 +82,7 @@ const position = computed(() => {
 			>
 				{{ t(`${KEY}.delete`) }}
 			</UButton>
-			<span class="text-dimmed ml-auto flex items-center gap-1 text-[11px]">
+			<span class="ml-auto flex items-center gap-1 text-[11px] text-dimmed">
 				<MailingEditorShortcutHint :keys="['delete']" />
 				·
 				<MailingEditorShortcutHint :keys="['meta', 'd']" />

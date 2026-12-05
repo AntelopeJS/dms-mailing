@@ -44,7 +44,12 @@ export function declareRich(ctx, slug, blocks = RICH_BLOCKS) {
   return declareLive(ctx, slug, {
     category: "marketing",
     locales: { en: { subject: "Rich {{order}}", preheader: "Pre header", blocks }, fr: { subject: "Riche {{order}}", preheader: "Pre en-tete", blocks } },
-    variables: [],
+    variables: [
+      { path: "customer.name", type: "string", required: false },
+      { path: "order", type: "string", required: false },
+      { path: "total", type: "string", required: false },
+      { path: "items", type: "array", required: false },
+    ],
   });
 }
 

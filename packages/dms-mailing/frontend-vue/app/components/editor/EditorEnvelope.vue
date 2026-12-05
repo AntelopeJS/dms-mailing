@@ -22,11 +22,11 @@ function openEnvelope(): void {
 
 <template>
 	<div
-		class="border-default bg-default shadow-xs mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border text-sm"
+		class="mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border border-default bg-default text-sm shadow-xs"
 	>
 		<button
 			type="button"
-			class="hover:bg-elevated/50 col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 px-3 text-left"
+			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 px-3 text-left hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
@@ -38,7 +38,7 @@ function openEnvelope(): void {
 					v-if="subject"
 					:text="subject"
 					variant="ui"
-					class="text-highlighted min-w-0 truncate"
+					class="min-w-0 truncate text-highlighted"
 				/>
 				<span v-else class="text-dimmed">{{ t(`${KEY}.subject_empty`) }}</span>
 				<span
@@ -54,7 +54,7 @@ function openEnvelope(): void {
 		</button>
 		<button
 			type="button"
-			class="border-default hover:bg-elevated/50 col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 border-t px-3 text-left"
+			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 border-t border-default px-3 text-left hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
@@ -66,7 +66,7 @@ function openEnvelope(): void {
 					v-if="preheader"
 					:text="preheader"
 					variant="ui"
-					class="text-muted min-w-0 truncate"
+					class="min-w-0 truncate text-muted"
 				/>
 				<span v-else class="text-dimmed">
 					{{ t(`${KEY}.preheader_empty`) }}

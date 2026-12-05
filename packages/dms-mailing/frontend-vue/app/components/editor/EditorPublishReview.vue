@@ -24,13 +24,13 @@ const { t } = useI18n()
 <template>
 	<div class="flex flex-col gap-4">
 		<ul v-if="lines.length" class="flex flex-col gap-2 text-[13px]">
-			<li v-for="line in lines" :key="line.key" class="text-toned flex gap-2">
-				<UIcon :name="line.icon" class="text-primary mt-0.5 size-4 shrink-0" />
+			<li v-for="line in lines" :key="line.key" class="flex gap-2 text-toned">
+				<UIcon :name="line.icon" class="mt-0.5 size-4 shrink-0 text-primary" />
 				<div class="flex min-w-0 flex-col gap-0.5">
 					<span>{{ line.text }}</span>
 					<span
 						v-if="line.before !== undefined"
-						class="text-muted line-clamp-2 text-xs"
+						class="line-clamp-2 text-xs text-muted"
 					>
 						<span class="line-through">{{ line.before }}</span>
 						→
@@ -39,7 +39,7 @@ const { t } = useI18n()
 				</div>
 			</li>
 		</ul>
-		<p v-else class="text-muted text-[13px]">
+		<p v-else class="text-[13px] text-muted">
 			{{ t(`${KEY}.no_changes`, { version: currentVersion }) }}
 		</p>
 
@@ -69,7 +69,7 @@ const { t } = useI18n()
 			</template>
 		</DmsNoticeBanner>
 
-		<div class="border-default -mx-1 flex items-center gap-2 border-t pt-4">
+		<div class="-mx-1 flex items-center gap-2 border-t border-default pt-4">
 			<UButton
 				color="neutral"
 				variant="ghost"

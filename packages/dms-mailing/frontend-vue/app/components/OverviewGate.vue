@@ -123,10 +123,10 @@ function createTemplate(): void {
 			>
 				<div class="flex flex-col items-start gap-3">
 					<DmsIconWell icon="i-ph-envelope-simple" tone="primary" size="xl" />
-					<h3 class="text-highlighted text-lg font-semibold">
+					<h3 class="text-lg font-semibold text-highlighted">
 						{{ key('title') }}
 					</h3>
-					<p class="text-muted max-w-[52ch] text-[13.5px] leading-relaxed">
+					<p class="max-w-[52ch] text-[13.5px] leading-relaxed text-muted">
 						{{ key('description') }}
 					</p>
 					<div class="mt-1.5 flex flex-wrap items-center gap-2">
@@ -143,10 +143,10 @@ function createTemplate(): void {
 							/>
 							<template #content>
 								<div class="flex max-w-80 flex-col gap-2 p-4 text-[13px]">
-									<p class="text-highlighted font-semibold">
+									<p class="font-semibold text-highlighted">
 										{{ key('how_it_works') }}
 									</p>
-									<p class="text-muted leading-relaxed">
+									<p class="leading-relaxed text-muted">
 										{{ key('how_it_works_body') }}
 									</p>
 								</div>

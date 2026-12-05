@@ -215,7 +215,7 @@ const frameStyle = computed(() => ({
 		<USkeleton v-else-if="isWaiting" class="absolute inset-0 size-full" />
 		<div
 			v-else-if="hasFailed"
-			class="bg-elevated text-dimmed absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-[12px]"
+			class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-elevated text-[12px] text-dimmed"
 			data-preview-fallback
 		>
 			<UIcon name="i-ph-image-broken" class="size-5" aria-hidden="true" />

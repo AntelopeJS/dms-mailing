@@ -433,7 +433,7 @@ onMounted(() => {
 		<USkeleton v-if="loading && !send" class="h-64" />
 
 		<template v-else-if="send">
-			<header class="border-default flex flex-col gap-1.5 border-b pb-4">
+			<header class="flex flex-col gap-1.5 border-b border-default pb-4">
 				<div class="flex items-center gap-1">
 					<DmsEyebrowLabel
 						class="min-w-0 flex-1"
@@ -450,7 +450,7 @@ onMounted(() => {
 					/>
 				</div>
 				<h3
-					class="text-highlighted flex flex-wrap items-center gap-2 text-lg font-semibold"
+					class="flex flex-wrap items-center gap-2 text-lg font-semibold text-highlighted"
 				>
 					<span class="min-w-0 truncate">
 						{{ send.recipientName || send.recipientEmail }}
@@ -471,7 +471,7 @@ onMounted(() => {
 				<!-- The address gives way first: the date drops to its own line
 					rather than being cut off with it. -->
 				<p
-					class="text-muted flex flex-wrap gap-x-1.5 text-[12.5px]"
+					class="flex flex-wrap gap-x-1.5 text-[12.5px] text-muted"
 					data-send-recipient
 				>
 					<span class="min-w-0 truncate font-mono" :title="send.recipientEmail">
@@ -512,7 +512,7 @@ onMounted(() => {
 				>
 					<template #description>
 						<span
-							class="text-highlighted block truncate font-mono text-[12px]"
+							class="block truncate font-mono text-[12px] text-highlighted"
 							:title="suppression.params.email"
 							data-suppressed-address
 						>
@@ -557,7 +557,7 @@ onMounted(() => {
 				Side by side once the drawer is resized wide:
 				both are short lists, and the data sent below keeps the full width.
 			-->
-			<div class="@2xl:grid-cols-2 grid gap-6" data-send-details-grid>
+			<div class="grid gap-6 @2xl:grid-cols-2" data-send-details-grid>
 				<section class="flex min-w-0 flex-col gap-2">
 					<DmsEyebrowLabel :label="key('timeline')" />
 					<ol class="flex flex-col">
@@ -594,7 +594,7 @@ onMounted(() => {
 				<section class="flex min-w-0 flex-col gap-2">
 					<DmsEyebrowLabel :label="key('origin')" />
 					<div
-						class="border-default divide-default divide-y overflow-hidden rounded-lg border"
+						class="divide-y divide-default overflow-hidden rounded-lg border border-default"
 					>
 						<DmsListRow
 							:to="editorLink"
@@ -606,7 +606,7 @@ onMounted(() => {
 							<template #trailing>
 								<UIcon
 									name="i-ph-arrow-square-out"
-									class="text-dimmed size-4"
+									class="size-4 text-dimmed"
 									aria-hidden="true"
 								/>
 							</template>
@@ -657,7 +657,7 @@ onMounted(() => {
 					/>
 				</div>
 				<pre
-					class="bg-elevated/50 border-default text-toned max-h-72 overflow-auto rounded-lg border p-3 font-mono text-[11.5px] leading-relaxed"
+					class="max-h-72 overflow-auto rounded-lg border border-default bg-elevated/50 p-3 font-mono text-[11.5px] leading-relaxed text-toned"
 					>{{ payload || '{}' }}</pre>
 			</section>
 

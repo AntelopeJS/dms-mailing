@@ -17,16 +17,16 @@ const canPublishNow = computed(() =>
 
 <template>
 	<header
-		class="border-default bg-default flex h-14 shrink-0 items-center gap-2.5 border-b px-3"
+		class="flex h-14 shrink-0 items-center gap-2.5 border-b border-default bg-default px-3"
 	>
 		<MailingEditorTitle />
-		<span class="border-default h-5 border-l" />
+		<span class="h-5 border-l border-default" />
 		<MailingEditorLocaleSwitch />
 		<MailingEditorViewSwitches />
 
 		<div class="ml-auto flex items-center gap-2">
 			<MailingEditorSaveState />
-			<span class="border-default h-5 border-l" />
+			<span class="h-5 border-l border-default" />
 			<UTooltip :text="t('dms_mailing.editor.toolbar.test_hint')" :kbds="['T']">
 				<UButton
 					size="sm"

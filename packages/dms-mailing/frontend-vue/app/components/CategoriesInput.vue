@@ -3,6 +3,7 @@ import type { MessageParams } from '../types/component'
 import { useSortableList } from '../composables/useSortableList'
 import { useCategoryUsage } from '../composables/useMailingReads'
 import { isMarketingCategory } from '../utils/system-variables'
+import { own } from '../utils/own'
 import {
 	CATEGORY_ICONS,
 	DEFAULT_CATEGORY_ICON,
@@ -126,8 +127,8 @@ function pendingCount(row: EditableCategory): number {
 	if (row.isNew) return 0
 	const incoming = removed.value
 		.filter((entry) => entry.moveTo === row.id)
-		.reduce((total, entry) => total + (usage.value[entry.id] ?? 0), 0)
-	return (usage.value[row.id] ?? 0) + incoming
+		.reduce((total, entry) => total + (own(usage.value, entry.id) ?? 0), 0)
+	return (own(usage.value, row.id) ?? 0) + incoming
 }
 
 function dropRow(row: EditableCategory, target: string): void {
@@ -203,7 +204,7 @@ function pickIcon(row: EditableCategory, icon: string): void {
 }
 
 function usageLabel(row: EditableCategory): string {
-	const count = row.isNew ? 0 : (usage.value[row.id] ?? 0)
+	const count = row.isNew ? 0 : (own(usage.value, row.id) ?? 0)
 	return key('usage', { count }, count)
 }
 
@@ -248,9 +249,9 @@ watch(
 <template>
 	<div
 		ref="root"
-		class="border-default flex flex-col overflow-hidden rounded-lg border"
+		class="flex flex-col overflow-hidden rounded-lg border border-default"
 	>
-		<div ref="rowList" class="divide-default flex flex-col divide-y">
+		<div ref="rowList" class="flex flex-col divide-y divide-default">
 			<template v-for="(element, index) in rows" :key="element.key">
 				<UFormField
 					:name="labelFieldName(index)"
@@ -267,7 +268,7 @@ watch(
 							variant="ghost"
 							size="xs"
 							square
-							class="text-dimmed shrink-0 cursor-grab"
+							class="shrink-0 cursor-grab text-dimmed"
 							:aria-label="key('drag')"
 							aria-keyshortcuts="ArrowUp ArrowDown"
 							@keydown.up.prevent="moveBy(index, MOVE_UP)"
@@ -318,7 +319,7 @@ watch(
 							@update:model-value="onEdit"
 						/>
 						<span
-							class="text-dimmed w-24 shrink-0 text-right font-mono text-[11px]"
+							class="w-24 shrink-0 text-right font-mono text-[11px] text-dimmed"
 						>
 							{{ usageLabel(element) }}
 						</span>
@@ -345,13 +346,13 @@ watch(
 			</template>
 		</div>
 
-		<p v-if="!rows.length" class="text-muted px-4 py-3 text-[12.5px]">
+		<p v-if="!rows.length" class="px-4 py-3 text-[12.5px] text-muted">
 			{{ key('empty') }}
 		</p>
 
 		<div
 			v-if="!disabled"
-			class="border-default flex items-center gap-2 border-t px-3 py-2"
+			class="flex items-center gap-2 border-t border-default px-3 py-2"
 		>
 			<UButton
 				icon="i-ph-plus"

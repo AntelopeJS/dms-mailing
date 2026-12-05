@@ -112,7 +112,7 @@ pnpm test           # backend (unit and integration), then the frontend layer
 
 - Every text the backend declares uses the `$key` convention. The frontend resolves a string that starts with `$` against the i18n catalogs. Add keys to `frontend-vue/i18n/locales/mailing-en-GB.json` and to `mailing-fr-FR.json`.
 - Every read goes through the DMS `useApiData`. The server render reads what a page shows and hands it to the browser. A drawer, a dialog, a preview frame or the editor reads its data when it opens, through the on-demand reads of `useMailingReads` (`immediate: false`). Writes go through `useMailingApi`.
-- The module implements the interface, so it names the interface as `workspace:^`, which `pnpm pack` writes as `^<interface version>`. The `@antelopejs/interface-dms-mailing` row of the [module README compatibility block](packages/dms-mailing/README.md#compatibility) shows that packed range. Inside the workspace, it resolves to the sibling package. Release the interface first, then the module, through the **Release** workflow: dispatch it with `package-directory` set to `packages/interface-dms-mailing`, then to `packages/dms-mailing`.
+- The module implements the interface, so it names the interface as `workspace:~`, which `pnpm pack` writes as `~<interface version>`. The `@antelopejs/interface-dms-mailing` row of the [module README compatibility block](packages/dms-mailing/README.md#compatibility) shows that packed range. Inside the workspace, it resolves to the sibling package. Release the interface first, then the module, through the **Release** workflow: dispatch it with `package-directory` set to `packages/interface-dms-mailing`, then to `packages/dms-mailing`.
 - `packages/dms-mailing/docs/design/design-v2-grill-me.md` and its second part, `design-v2-grill-me-2.md`, record the decisions behind the v2 redesign. The DMS site does not publish them.
 
 </details>
@@ -123,18 +123,19 @@ This module installs into [AntelopeJS DMS](https://github.com/AntelopeJS/dms), t
 
 <!-- antelopejs-dms-modules:start -->
 
-| Module                                                           | What it adds                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`dms-assistant`](https://github.com/AntelopeJS/dms-assistant)   | An assistant chat in the dashboard and its onboarding, on your own Claude Code or Codex  |
-| [`dms-database`](https://github.com/AntelopeJS/dms-database)     | Schemas, relation diagrams, a data browser and a query console                           |
-| [`dms-api`](https://github.com/AntelopeJS/dms-api)               | API health, request logs, per-route statistics and a request tester                      |
-| [`dms-automation`](https://github.com/AntelopeJS/dms-automation) | Node-graph automations on schedules, webhooks and DMS events, with a trace for every run |
-| [`dms-mailing`](https://github.com/AntelopeJS/dms-mailing)       | E-mail templates in a block editor, versions, a send log and delivery metrics            |
-| [`dms-lang`](https://github.com/AntelopeJS/dms-lang)             | Translation coverage, a translation matrix and a translation queue                       |
-| [`dms-media`](https://github.com/AntelopeJS/dms-media)           | A media library with folders, per-folder permissions, image sizes and light editing      |
-| [`dms-saas`](https://github.com/AntelopeJS/dms-saas)             | Self-service sign-up, plans that gate features, and Stripe billing                       |
-| [`dms-marketing`](https://github.com/AntelopeJS/dms-marketing)   | Traffic, conversion funnels with A/B splits and click heatmaps, without cookies          |
-| [`dms-frontend`](https://github.com/AntelopeJS/dms-frontend)     | The `ajs dms` CLI, the Vue renderer and the SDK every frontend module builds on          |
+| Module                                                                   | What it adds                                                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [`dms-assistant`](https://github.com/AntelopeJS/dms-assistant)           | An assistant chat in the dashboard and its onboarding, on your own Claude Code or Codex  |
+| [`dms-database`](https://github.com/AntelopeJS/dms-database)             | Schemas, relation diagrams, a data browser and a query console                           |
+| [`dms-api`](https://github.com/AntelopeJS/dms-api)                       | API health, request logs, per-route statistics and a request tester                      |
+| [`dms-automation`](https://github.com/AntelopeJS/dms-automation)         | Node-graph automations on schedules, webhooks and DMS events, with a trace for every run |
+| [`dms-mailing`](https://github.com/AntelopeJS/dms-mailing)               | E-mail templates in a block editor, versions, a send log and delivery metrics            |
+| [`dms-lang`](https://github.com/AntelopeJS/dms-lang)                     | Translation coverage, a translation matrix and a translation queue                       |
+| [`dms-media`](https://github.com/AntelopeJS/dms-media)                   | A media library with folders, per-folder permissions, image sizes and light editing      |
+| [`dms-saas`](https://github.com/AntelopeJS/dms-saas)                     | Self-service sign-up, plans that gate features, and Stripe billing                       |
+| [`dms-marketing`](https://github.com/AntelopeJS/dms-marketing)           | Traffic, conversion funnels with A/B splits and click heatmaps, without cookies          |
+| [`dms-antelope-cloud`](https://github.com/AntelopeJS/dms-antelope-cloud) | Publishes a project to Antelope Cloud                                                    |
+| [`dms-frontend`](https://github.com/AntelopeJS/dms-frontend)             | The `ajs dms` CLI, the Vue renderer and the SDK every frontend module builds on          |
 
 <!-- antelopejs-dms-modules:end -->
 

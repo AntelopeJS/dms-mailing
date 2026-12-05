@@ -73,7 +73,7 @@ const actions = computed(() => [
 </script>
 
 <template>
-	<div class="border-default bg-default shadow-xs mt-10 rounded-lg border">
+	<div class="mt-10 rounded-lg border border-default bg-default shadow-xs">
 		<DmsEmptyState
 			icon="i-ph-globe-hemisphere-west"
 			tone="warning"

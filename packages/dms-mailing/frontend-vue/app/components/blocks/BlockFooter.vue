@@ -44,7 +44,7 @@ const hasPendingUrl = computed(() => links.value.some((link) => !link.hasUrl))
 	<div
 		class="mt-6 border-t border-gray-200 pt-4 text-center text-xs leading-relaxed text-gray-500"
 	>
-		<p v-if="isEmpty" class="italic text-gray-500">
+		<p v-if="isEmpty" class="text-gray-500 italic">
 			{{ t(`${KEY}.empty`) }}
 		</p>
 		<MailingTokenText v-else :text="block.text" />
@@ -64,7 +64,7 @@ const hasPendingUrl = computed(() => links.value.some((link) => !link.hasUrl))
 				</span>
 			</template>
 		</p>
-		<p v-if="hasPendingUrl" class="mt-0.5 text-[10px] italic text-gray-500">
+		<p v-if="hasPendingUrl" class="mt-0.5 text-[10px] text-gray-500 italic">
 			{{ t(`${KEY}.url_at_send_hint`) }}
 		</p>
 	</div>

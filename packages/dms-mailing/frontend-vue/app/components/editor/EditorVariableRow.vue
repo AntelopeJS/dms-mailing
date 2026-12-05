@@ -17,7 +17,7 @@ const { t } = useI18n()
 
 <template>
 	<div
-		class="border-default bg-default hover:border-primary/50 group flex flex-col gap-1 rounded-md border px-2 py-1.5 transition-colors"
+		class="group flex flex-col gap-1 rounded-md border border-default bg-default px-2 py-1.5 transition-colors hover:border-primary/50"
 		:class="{ 'border-warning/50 bg-warning/5': variable.usage === 'detected' }"
 	>
 		<div class="flex items-center gap-2">
@@ -36,11 +36,11 @@ const { t } = useI18n()
 							: 'text-highlighted'
 					"
 				/>
-				<span v-if="variable.required" class="text-warning text-xs">*</span>
+				<span v-if="variable.required" class="text-xs text-warning">*</span>
 			</button>
 			<span
 				v-if="variable.usage === 'declared'"
-				class="text-dimmed shrink-0 text-[10.5px]"
+				class="shrink-0 text-[10.5px] text-dimmed"
 			>
 				{{ t(variableTypeLabelKey(variable.type)) }}
 			</span>

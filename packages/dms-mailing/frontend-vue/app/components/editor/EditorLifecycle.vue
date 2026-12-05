@@ -60,7 +60,7 @@ const buttons = computed(() => lifecycleActions(status.value))
 				{{ t(`${KEY}.${button.action}`) }}
 			</UButton>
 		</div>
-		<p class="text-muted text-xs">
+		<p class="text-xs text-muted">
 			{{ t(`${KEY}.refuse_warning`, { slug: session.state.template.slug }) }}
 		</p>
 	</div>

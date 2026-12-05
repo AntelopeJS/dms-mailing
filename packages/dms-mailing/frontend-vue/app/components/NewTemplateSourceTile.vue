@@ -29,20 +29,20 @@ const emit = defineEmits<{ pick: [] }>()
 		class="flex min-w-0 flex-col gap-1.5 rounded-lg border p-2 text-left transition-colors"
 		:class="
 			isPicked
-				? 'border-primary ring-primary/30 ring-2'
+				? 'border-primary ring-2 ring-primary/30'
 				: 'border-default hover:border-accented'
 		"
 		@click="emit('pick')"
 	>
 		<span
 			v-if="isBlank"
-			class="border-default text-dimmed flex h-[72px] items-center justify-center rounded border border-dashed"
+			class="flex h-[72px] items-center justify-center rounded border border-dashed border-default text-dimmed"
 		>
 			<UIcon name="i-ph-plus" class="size-5" />
 		</span>
 		<span
 			v-else
-			class="bg-elevated/40 pointer-events-none flex h-[72px] justify-center overflow-hidden rounded"
+			class="pointer-events-none flex h-[72px] justify-center overflow-hidden rounded bg-elevated/40"
 		>
 			<MailingTemplatePreviewFrame
 				:starter-id="starterId"
@@ -55,13 +55,13 @@ const emit = defineEmits<{ pick: [] }>()
 			/>
 		</span>
 		<span
-			class="text-highlighted line-clamp-2 text-[12.5px] font-medium leading-snug [overflow-wrap:anywhere]"
+			class="line-clamp-2 text-[12.5px] leading-snug font-medium [overflow-wrap:anywhere] text-highlighted"
 			:title="title"
 		>
 			{{ title }}
 		</span>
 		<span
-			class="text-dimmed mt-auto truncate font-mono text-[11px]"
+			class="mt-auto truncate font-mono text-[11px] text-dimmed"
 			:title="subtitle"
 		>
 			{{ subtitle }}

@@ -28,7 +28,9 @@ export function paragraph(id, body) {
  * @returns {Promise<{ id: string, slug: string }>} The template
  */
 export async function declareLive(ctx, slug, options = {}) {
-  const locales = options.locales ?? { en: { subject: `Subject ${slug}`, blocks: [paragraph("p", "Hello {{customer.name}}")] } };
+  const variables = options.variables ?? [{ path: "customer.name", type: "string", required: false }];
+  const greeting = variables.some((variable) => variable.path === "customer.name") ? "Hello {{customer.name}}" : "Hello";
+  const locales = options.locales ?? { en: { subject: `Subject ${slug}`, blocks: [paragraph("p", greeting)] } };
   const declared = await calling(ctx, `declare ${slug}`, "template", [
     {
       tenantId: TENANT,
@@ -36,7 +38,7 @@ export async function declareLive(ctx, slug, options = {}) {
       name: options.name ?? { en: slug },
       category: options.category ?? "orders",
       content: { locales: Object.fromEntries(Object.entries(locales).map(([locale, entry]) => [locale, { preheader: "", ...entry }])) },
-      variables: options.variables ?? [{ path: "customer.name", type: "string", required: false }],
+      variables,
       testData: options.testData ?? {},
     },
   ]);

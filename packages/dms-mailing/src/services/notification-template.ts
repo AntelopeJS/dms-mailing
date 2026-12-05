@@ -1,4 +1,5 @@
-import type { TemplateContent } from "../types";
+import { getConfig } from "../config";
+import type { LocaleContent, TemplateContent } from "../types";
 import { declareTemplate } from "./declarations";
 import { getSettings } from "./settings";
 
@@ -27,53 +28,59 @@ const shownIf = (path: string) => ({
 });
 
 /** The template in `locale`, French copy for a French locale, else English. */
-function notificationContent(locale: string): TemplateContent {
+function notificationLocale(locale: string): LocaleContent {
   const copy = locale.toLowerCase().startsWith("fr") ? COPY.fr : COPY.en;
   return {
-    locales: {
-      [locale]: {
-        subject: "{{notification.title}}",
-        preheader: "{{notification.description}}",
-        blocks: [
-          {
-            id: "title",
-            type: "heading",
-            text: "{{notification.title}}",
-            align: "left",
-            size: 22,
-            visibleIf: null,
-          },
-          {
-            id: "description",
-            type: "paragraph",
-            text: "{{notification.description}}",
-            align: "left",
-            visibleIf: shownIf("notification.description"),
-          },
-          {
-            id: "open",
-            type: "button",
-            text: copy.button,
-            href: "{{notification.url}}",
-            align: "left",
-            visibleIf: shownIf("notification.url"),
-          },
-          {
-            id: "footer",
-            type: "footer",
-            text: copy.footer,
-            unsubscribeLabel: "",
-            preferencesLabel: copy.preferences,
-            visibleIf: null,
-          },
-        ],
+    subject: "{{notification.title}}",
+    preheader: "{{notification.description}}",
+    blocks: [
+      {
+        id: "title",
+        type: "heading",
+        text: "{{notification.title}}",
+        align: "left",
+        size: 22,
+        visibleIf: null,
       },
-    },
+      {
+        id: "description",
+        type: "paragraph",
+        text: "{{notification.description}}",
+        align: "left",
+        visibleIf: shownIf("notification.description"),
+      },
+      {
+        id: "open",
+        type: "button",
+        text: copy.button,
+        href: "{{notification.url}}",
+        align: "left",
+        visibleIf: shownIf("notification.url"),
+      },
+      {
+        id: "footer",
+        type: "footer",
+        text: copy.footer,
+        unsubscribeLabel: "",
+        preferencesLabel: copy.preferences,
+        visibleIf: null,
+      },
+    ],
+  };
+}
+
+/** The template in every locale of `locales`, each with its own copy. */
+function notificationContent(locales: readonly string[]): TemplateContent {
+  return {
+    locales: Object.fromEntries(
+      locales.map((locale) => [locale, notificationLocale(locale)]),
+    ),
   };
 }
 
 /**
- * Declares the notification template of `tenantId` in its fallback locale.
+ * Declares the notification template of `tenantId` in its fallback locale and
+ * in every locale the module's configuration requires.
  * A template the workspace already has under the slug is kept as it is.
  */
 export async function declareNotificationTemplate(
@@ -84,7 +91,9 @@ export async function declareNotificationTemplate(
     tenantId,
     slug: NOTIFICATION_TEMPLATE_SLUG,
     name: { en: "Notification", fr: "Notification" },
-    content: notificationContent(fallbackLocale),
+    content: notificationContent([
+      ...new Set([fallbackLocale, ...getConfig().locales]),
+    ]),
     variables: [
       { path: "notification.title", type: "string", required: true },
       { path: "notification.description", type: "text", required: false },

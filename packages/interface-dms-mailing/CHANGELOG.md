@@ -1,6 +1,70 @@
 # Changelog
 
 
+## v0.11.6
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.5...interface-v0.11.6)
+
+### 📦 Build
+
+- Bump tooling-configs to 0.10.7 and fix buildTimeline suppressed doc ([#235](https://github.com/AntelopeJS/dms-mailing/pull/235))
+- **deps:** Land dms 0.24.2, core 1.24.8 and rimraf 6.1.4 with one copy per interface ([#245](https://github.com/AntelopeJS/dms-mailing/pull/245))
+- **deps:** Move to dms 0.25.0, interface-dms 0.17.3 and tooling-configs 0.10.14 ([#254](https://github.com/AntelopeJS/dms-mailing/pull/254))
+- **deps:** Move to tooling-configs 0.10.15 for the visibility-based runners ([#260](https://github.com/AntelopeJS/dms-mailing/pull/260))
+- **deps:** Move to core 1.25, dms 0.25.7 and tooling-configs 0.10.18 ([#267](https://github.com/AntelopeJS/dms-mailing/pull/267))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#262](https://github.com/AntelopeJS/dms-mailing/pull/262))
+- **deps:** Update @antelopejs/tooling-configs to v0.10.19 ([#264](https://github.com/AntelopeJS/dms-mailing/pull/264))
+- **deps:** Update antelopejs packages ([#265](https://github.com/AntelopeJS/dms-mailing/pull/265))
+
+### 🤖 CI
+
+- Sync at tooling-configs 0.10.11 and run backend-tests on literal runners ([#249](https://github.com/AntelopeJS/dms-mailing/pull/249))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
+## v0.11.5
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.4...interface-v0.11.5)
+
+### 🩹 Fixes
+
+- **release:** Restore the release-it config of both packages ([#233](https://github.com/AntelopeJS/dms-mailing/pull/233))
+- **release:** Restore the release-it devDependencies of both packages ([#234](https://github.com/AntelopeJS/dms-mailing/pull/234))
+
+### 🏡 Chore
+
+- Drop the hand-copied release hooks and typecheck the Vue layer tests ([#230](https://github.com/AntelopeJS/dms-mailing/pull/230))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
+## v0.11.4
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.3...interface-v0.11.4)
+
+### 📦 Build
+
+- **deps:** Move to zod 4 and interface-dms 0.16 ([#224](https://github.com/AntelopeJS/dms-mailing/pull/224))
+
+### 🏡 Chore
+
+- Adopt tooling-configs 0.10 and bring frontend-vue under the comment rule ([#225](https://github.com/AntelopeJS/dms-mailing/pull/225))
+
+### 🤖 CI
+
+- Re-sync the AntelopeJS pack for the release app ([#219](https://github.com/AntelopeJS/dms-mailing/pull/219))
+- Stop forwarding the retired RELEASE_GITHUB_TOKEN ([#221](https://github.com/AntelopeJS/dms-mailing/pull/221))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.3
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.2...interface-v0.11.3)

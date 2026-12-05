@@ -91,7 +91,7 @@ onMounted(() => void session.loadPerformance())
 </script>
 
 <template>
-	<div class="bg-default flex h-full min-h-0 flex-1 flex-col">
+	<div class="flex h-full min-h-0 flex-1 flex-col bg-default">
 		<MailingEditorToolbar />
 		<MailingEditorNotice v-if="session.notice" :notice="session.notice" />
 		<div class="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)_310px]">

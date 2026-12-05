@@ -136,7 +136,7 @@ async function submit(): Promise<void> {
 		@keydown.meta.enter.prevent="submit"
 		@keydown.ctrl.enter.prevent="submit"
 	>
-		<p v-if="source" class="text-muted text-[13px] [overflow-wrap:anywhere]">
+		<p v-if="source" class="text-[13px] [overflow-wrap:anywhere] text-muted">
 			{{ t('dms_mailing.duplicate.source', { name: source.name }) }}
 			<span class="font-mono">{{ source.slug }}</span>
 		</p>
@@ -165,7 +165,7 @@ async function submit(): Promise<void> {
 				required
 			>
 				<template #label-extra>
-					<span class="text-dimmed text-xs font-normal">
+					<span class="text-xs font-normal text-dimmed">
 						{{ t('dms_mailing.new_template.slug_auto') }}
 					</span>
 				</template>
@@ -184,7 +184,7 @@ async function submit(): Promise<void> {
 		</FormRows>
 
 		<div
-			class="border-default flex items-center justify-end gap-2 border-t pt-4"
+			class="flex items-center justify-end gap-2 border-t border-default pt-4"
 		>
 			<UButton
 				color="neutral"

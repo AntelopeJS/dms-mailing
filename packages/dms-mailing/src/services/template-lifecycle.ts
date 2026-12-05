@@ -15,6 +15,7 @@ import {
 } from "../db";
 import { diffContents, diffVariables } from "../engine";
 import type { TemplateContent, TemplateStatus } from "../types";
+import { nullProto } from "../types/null-proto";
 import { refreshTemplateAttention } from "./template-attention";
 import {
   type AppliedPublish,
@@ -44,16 +45,17 @@ const ALLOWED_FROM: Record<TemplateAction, TemplateStatus[]> = {
 /** A lifecycle action other than a publish: it only moves the status. */
 export type StatusAction = Exclude<TemplateAction, "publish">;
 
-const TARGET_STATUS: Record<StatusAction, TemplateStatus> = {
+const TARGET_STATUS: Record<StatusAction, TemplateStatus> = nullProto({
   unpublish: "draft",
   archive: "archived",
   restore: "draft",
-};
+});
 
 /** What a lifecycle action records besides the new status. */
-const TRANSITION_FIELDS: Partial<Record<StatusAction, () => TemplateFields>> = {
-  unpublish: () => ({ unpublishedAt: new Date() }),
-};
+const TRANSITION_FIELDS: Partial<Record<StatusAction, () => TemplateFields>> =
+  nullProto({
+    unpublish: () => ({ unpublishedAt: new Date() }),
+  });
 
 const localeList = (content: TemplateContent): string[] =>
   Object.keys(content.locales);

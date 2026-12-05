@@ -304,7 +304,9 @@ export class JourneyContext {
   }
 
   private async signIn(account: string): Promise<void> {
-    const credentials = this.state.accounts[account];
+    const credentials = Object.hasOwn(this.state.accounts, account)
+      ? this.state.accounts[account]
+      : undefined;
     if (!credentials) throw new Error(`No account ${account} in the run`);
     const login = await recordedRequest(
       this.step(`login ${account}`),

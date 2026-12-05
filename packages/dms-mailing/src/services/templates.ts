@@ -588,7 +588,9 @@ export function localeContentOf(
   content: TemplateContent,
   locale: string,
 ): LocaleContent | undefined {
-  return content.locales[locale];
+  return Object.hasOwn(content.locales, locale)
+    ? content.locales[locale]
+    : undefined;
 }
 
 const LOCALE_PART_SEPARATOR = /[-_]/;

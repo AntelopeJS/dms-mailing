@@ -375,7 +375,7 @@ async function submit(): Promise<void> {
 		</FormRows>
 
 		<section v-if="fields.length" class="flex flex-col gap-1" data-send-values>
-			<h3 class="text-highlighted text-sm font-semibold">
+			<h3 class="text-sm font-semibold text-highlighted">
 				{{ t('dms_mailing.real_send.values_title') }}
 			</h3>
 			<FormRows>
@@ -395,7 +395,7 @@ async function submit(): Promise<void> {
 						<span
 							v-else-if="field.kind === 'list' || field.kind === 'object'"
 							:id="id"
-							class="text-muted text-sm"
+							class="text-sm text-muted"
 						>
 							{{ listLabel(field, values[field.path]) }}
 						</span>
@@ -412,7 +412,7 @@ async function submit(): Promise<void> {
 			</FormRows>
 			<p
 				v-if="missingRequiredText"
-				class="text-error text-xs"
+				class="text-xs text-error"
 				role="alert"
 				data-missing-required
 			>
@@ -439,7 +439,7 @@ async function submit(): Promise<void> {
 			</template>
 		</DmsNoticeBanner>
 
-		<div class="border-default rounded-lg border px-3">
+		<div class="rounded-lg border border-default px-3">
 			<DmsKeyValueList
 				dense
 				:items="[
@@ -491,7 +491,7 @@ async function submit(): Promise<void> {
 		/>
 
 		<div
-			class="border-default flex items-center justify-end gap-2 border-t pt-4"
+			class="flex items-center justify-end gap-2 border-t border-default pt-4"
 		>
 			<UButton
 				color="neutral"
@@ -527,7 +527,7 @@ async function submit(): Promise<void> {
 		/>
 		<DmsCheckList :items="checks" />
 		<div
-			class="border-default flex items-center justify-end gap-2 border-t pt-4"
+			class="flex items-center justify-end gap-2 border-t border-default pt-4"
 		>
 			<UButton
 				color="neutral"

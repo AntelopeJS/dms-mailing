@@ -54,7 +54,7 @@ const { t } = useI18n()
 		<DmsEyebrowLabel :label="t('dms_mailing.templates.drawer.called_from')" />
 		<p
 			v-if="!hasSends || !performance?.sources.length"
-			class="text-muted text-[12.5px]"
+			class="text-[12.5px] text-muted"
 		>
 			{{ t('dms_mailing.templates.drawer.no_sources') }}
 		</p>
@@ -76,12 +76,12 @@ const { t } = useI18n()
 	</div>
 	<div class="flex flex-col gap-1">
 		<DmsEyebrowLabel :label="t('dms_mailing.templates.drawer.fallbacks')" />
-		<p v-if="!hasSends" class="text-muted text-[12.5px]">
+		<p v-if="!hasSends" class="text-[12.5px] text-muted">
 			{{ t('dms_mailing.templates.drawer.no_sources') }}
 		</p>
 		<p
 			v-else-if="!performance?.fallbacks.length"
-			class="text-muted text-[12.5px]"
+			class="text-[12.5px] text-muted"
 		>
 			{{ t('dms_mailing.templates.drawer.no_fallbacks') }}
 		</p>

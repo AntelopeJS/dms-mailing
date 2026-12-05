@@ -1,6 +1,6 @@
 {
   "name": "@antelopejs/interface-dms-mailing",
-  "version": "0.11.3",
+  "version": "0.11.6",
   "description": "AntelopeJS interface for the DMS mailing module: send templates and report e-mail events from any module.",
   "keywords": [
     "antelopejs",
@@ -47,21 +47,20 @@
   "scripts": {
     "build": "rimraf dist && tsc",
     "prepack": "pnpm run build",
-    "release": "pnpm run typecheck && pnpm run build && pnpm --dir ../.. run lint && pnpm --dir ../.. run format:check && release-it",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@antelopejs/interface-core": ">=0.5.2 <0.6.0",
-    "@antelopejs/interface-email": ">=0.2.0 <0.3.0"
+    "@antelopejs/interface-core": "~0.5.2",
+    "@antelopejs/interface-email": "~0.2.0"
   },
   "devDependencies": {
-    "@antelopejs/interface-api": ">=0.3.3 <0.4.0",
-    "@antelopejs/interface-api-util": ">=0.3.2 <0.4.0",
-    "@antelopejs/interface-data-api": ">=0.8.0 <0.9.0",
-    "@antelopejs/interface-database": ">=0.4.0 <0.5.0",
-    "@antelopejs/interface-database-decorators": ">=0.5.0 <0.6.0",
-    "@antelopejs/interface-dms": ">=0.16.0 <0.17.0",
-    "@antelopejs/tooling-configs": ">=0.10.0 <0.11.0",
+    "@antelopejs/interface-api": "~0.3.3",
+    "@antelopejs/interface-api-util": "~0.3.2",
+    "@antelopejs/interface-data-api": "~0.8.0",
+    "@antelopejs/interface-database": "~0.4.4",
+    "@antelopejs/interface-database-decorators": "~0.5.0",
+    "@antelopejs/interface-dms": "~0.17.3",
+    "@antelopejs/tooling-configs": "~0.10.21",
     "@types/node": "^24.0.0",
     "release-it": "^19.2.4",
     "release-it-changelogen": "^0.1.0",

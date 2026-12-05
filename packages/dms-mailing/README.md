@@ -66,25 +66,25 @@ await SendTemplate("order-confirmed", {
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                                     | Supported          | Tested with |
-| ------------------------------------------- | ------------------ | ----------- |
-| `@antelopejs/interface-api`                 | `>=0.3.3 <0.4.0`   | `0.3.3`     |
-| `@antelopejs/interface-api-util`            | `>=0.3.2 <0.4.0`   | `0.3.2`     |
-| `@antelopejs/interface-core`                | `>=0.5.2 <0.6.0`   | `0.5.2`     |
-| `@antelopejs/interface-data-api`            | `>=0.8.0 <0.9.0`   | `0.8.0`     |
-| `@antelopejs/interface-database`            | `>=0.4.0 <0.5.0`   | `0.4.1`     |
-| `@antelopejs/interface-database-decorators` | `>=0.5.0 <0.6.0`   | `0.5.2`     |
-| `@antelopejs/interface-dms`                 | `>=0.16.0 <0.17.0` | `0.16.0`    |
-| `@antelopejs/interface-dms-automation`      | `>=0.7.0 <0.8.0`   | `0.7.0`     |
-| `@antelopejs/interface-dms-mailing`         | `^0.11.3`          | `0.11.3`    |
-| `@antelopejs/interface-email`               | `>=0.2.0 <0.3.0`   | `0.2.1`     |
+| Package                                     | Supported | Tested with |
+| ------------------------------------------- | --------- | ----------- |
+| `@antelopejs/interface-api`                 | `~0.3.3`  | `0.3.5`     |
+| `@antelopejs/interface-api-util`            | `~0.3.2`  | `0.3.3`     |
+| `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.4`     |
+| `@antelopejs/interface-data-api`            | `~0.8.0`  | `0.8.3`     |
+| `@antelopejs/interface-database`            | `~0.4.4`  | `0.4.5`     |
+| `@antelopejs/interface-database-decorators` | `~0.5.0`  | `0.5.4`     |
+| `@antelopejs/interface-dms`                 | `~0.17.3` | `0.17.4`    |
+| `@antelopejs/interface-dms-automation`      | `~0.7.0`  | `0.7.3`     |
+| `@antelopejs/interface-dms-mailing`         | `~0.11.6` | `0.11.6`    |
+| `@antelopejs/interface-email`               | `~0.2.0`  | `0.2.2`     |
 
 <!-- antelopejs-docs-compat:end -->
 
 The module also needs:
 
-- A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above.
-- The `@antelopejs/dms-frontend` renderer in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
+- A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.25.0 or later.
+- The `@antelopejs/dms-frontend` renderer 0.11.11 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.
 

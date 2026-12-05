@@ -79,7 +79,7 @@ onMounted(load)
 				:actions="errorActions"
 			>
 				<p>{{ t('dms_mailing.editor.states.error_description') }}</p>
-				<p class="text-dimmed mt-2 font-mono text-[11px]">
+				<p class="mt-2 font-mono text-[11px] text-dimmed">
 					GET /api/mailing/templates/{{ templateId }}/content
 				</p>
 			</DmsEmptyState>
