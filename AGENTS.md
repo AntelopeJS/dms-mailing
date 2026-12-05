@@ -66,7 +66,8 @@ exports. Confirm each finding before you remove it.
 `pnpm --dir packages/dms-mailing/frontend-vue lint:design` checks the Vue layer
 against the DMS design system; its `lint` script, which the root `pnpm run
 lint` runs, runs it too. The check fails on a raw HTML control, a hard-coded
-colour, or a size off the type, radius, shadow or spacing scale. Each message
+colour, a CSS variable the design does not name, or a size off the type,
+spacing, radius, or shadow scale. Each message
 names the atom or token to use instead. After you write or change a file in
 the Vue layer, run `lint:design` and fix every finding.
 
