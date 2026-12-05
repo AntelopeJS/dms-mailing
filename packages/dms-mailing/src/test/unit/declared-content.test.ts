@@ -43,7 +43,7 @@ function declared(
 
 function refusalOf(
   declaration: ParsedTemplateDeclaration,
-  locales: readonly string[] = [],
+  locales: readonly string[] | null = [],
 ): DeclarationError {
   try {
     assertDeclaredContent(declaration, locales);
@@ -129,6 +129,19 @@ describe("[unit] services/declared-content emoji", () => {
       const error = refusalOf(declared({ name: { en: `Sale ${emoji}` } }));
       expect(error.message, emoji).to.match(new RegExp(`: ${emoji}$`, "u"));
     }
+  });
+
+  it("finds ©, ® and ™ written in their emoji form", () => {
+    for (const emoji of ["©\uFE0F", "®\uFE0F", "™\uFE0F"]) {
+      const error = refusalOf(declared({ name: { en: `Acme ${emoji}` } }));
+      expect(error.code, emoji).to.equal("emoji");
+      expect(error.message, emoji).to.match(new RegExp(`: ${emoji}$`, "u"));
+    }
+  });
+
+  it("refuses a module config without a locales list", () => {
+    const error = refusalOf(declared(), null);
+    expect(error.code).to.equal("missing_locale");
   });
 
   it("lets ©, ® and ™ through as text", () => {

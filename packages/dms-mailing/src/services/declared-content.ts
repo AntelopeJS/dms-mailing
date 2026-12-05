@@ -8,9 +8,9 @@ import { localesWithoutSubject } from "./templates";
 /**
  * A pictograph (✔ and ❤ included, with or without a variation selector), a
  * flag or a keycap. ©, ® and ™ are pictographs that text uses as symbols, so
- * they pass.
+ * they pass, unless a variation selector asks for their emoji form.
  */
-const EMOJI = /(?![©®™])\p{Extended_Pictographic}|\p{Emoji_Presentation}|⃣/u;
+const EMOJI = /(?![©®™](?!️))\p{Extended_Pictographic}|\p{Emoji_Presentation}|⃣/u;
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const LIST_SEPARATOR = ", ";
 const PATH_SEPARATOR = ".";
@@ -20,7 +20,7 @@ interface Rule {
   /** What is wrong with the declaration, `undefined` when nothing is. */
   problem: (
     declaration: ParsedTemplateDeclaration,
-    locales: readonly string[],
+    locales: readonly string[] | null,
   ) => string | undefined;
 }
 
@@ -73,6 +73,7 @@ const RULES: Rule[] = [
   {
     code: "missing_locale",
     problem: ({ content }, locales) => {
+      if (!locales) return "has no list of configured locales";
       const missing = locales.filter(
         (locale) => !Object.hasOwn(content.locales, locale),
       );
@@ -105,7 +106,7 @@ const RULES: Rule[] = [
  */
 export function assertDeclaredContent(
   declaration: ParsedTemplateDeclaration,
-  locales: readonly string[],
+  locales: readonly string[] | null,
 ): void {
   for (const { code, problem } of RULES) {
     const found = problem(declaration, locales);
