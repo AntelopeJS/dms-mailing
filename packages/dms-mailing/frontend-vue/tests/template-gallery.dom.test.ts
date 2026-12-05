@@ -465,10 +465,7 @@ describe('TemplateGallery loading', () => {
 			globals,
 		)
 		await flush()
-		const chips = queryAll(view.host, 'button[aria-label]', HTMLElement)
-		const missing = expectDefined(
-			chips.find((chip) => chip.textContent?.trim() === 'de'),
-		)
+		const missing = elementWithAttribute(view.host, 'ubutton', 'label', 'de')
 		expect(missing.className).toContain('border-dashed')
 		missing.click()
 		expect(stubs.navigations).toEqual([

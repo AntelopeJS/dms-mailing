@@ -34,18 +34,19 @@ function titleOf(item: LocaleItem): string | undefined {
 		:aria-label="t('dms_mailing.editor.toolbar.locale')"
 		class="inline-flex h-6 items-center gap-0.5 rounded-lg bg-(--dms-bg-muted) p-0.5 ring ring-default ring-inset"
 	>
-		<button
+		<UButton
 			v-for="item in items"
 			:key="item.code"
-			type="button"
+			color="neutral"
+			variant="link"
 			role="radio"
 			:aria-checked="editor.locale === item.code"
 			:title="titleOf(item)"
-			class="inline-flex h-full items-center gap-1.5 rounded-sm px-[7px] font-mono text-xs transition-colors"
+			class="h-full gap-1.5 rounded-sm px-1.75 py-0 font-mono text-xs hover:text-highlighted"
 			:class="
 				editor.locale === item.code
 					? 'bg-(--dms-surface-card) font-semibold text-highlighted shadow-xs ring ring-accented'
-					: 'font-medium text-muted hover:text-highlighted'
+					: 'font-medium text-muted'
 			"
 			@click="editor.setLocale(item.code)"
 		>
@@ -56,6 +57,6 @@ function titleOf(item: LocaleItem): string | undefined {
 				"
 			/>
 			{{ item.code.toUpperCase() }}
-		</button>
+		</UButton>
 	</div>
 </template>

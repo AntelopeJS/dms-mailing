@@ -267,18 +267,22 @@ function chipLabel(code: string, present: boolean): string {
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
-					<button
+					<UButton
 						v-for="chip in chips"
 						:key="chip.code"
-						type="button"
+						color="neutral"
+						variant="link"
+						size="xs"
 						:title="chipLabel(chip.code, chip.present)"
 						:aria-label="chipLabel(chip.code, chip.present)"
-						:class="localeChipClass(chip.present)"
-						class="transition-colors hover:brightness-125 focus-visible:outline-2 focus-visible:outline-primary"
+						:class="[
+							localeChipClass(chip.present),
+							'py-0 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-primary',
+							chip.present ? 'hover:text-toned' : 'hover:text-warning',
+						]"
+						:label="chip.code"
 						@click.stop="emit('open-locale', chip.code)"
-					>
-						{{ chip.code }}
-					</button>
+					/>
 				</span>
 			</div>
 			<div

@@ -365,9 +365,10 @@ useEventListener(
 							})
 						"
 					/>
-					<button
+					<UButton
 						v-if="index === groups.length - 1"
-						type="button"
+						color="neutral"
+						variant="link"
 						class="text-md flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
@@ -376,7 +377,7 @@ useEventListener(
 						<span class="text-xs font-normal text-dimmed">
 							{{ t('dms_mailing.templates.gallery.new_tile_hint') }}
 						</span>
-					</button>
+					</UButton>
 				</div>
 			</section>
 		</template>
