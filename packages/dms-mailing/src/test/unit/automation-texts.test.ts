@@ -4,6 +4,10 @@ import { AUTOMATION_NODE_TYPES } from "../../automation";
 import { MAX_SEND_EVENTS } from "../../automation/get-send-action";
 import { AUTOMATION_TEXTS } from "../../automation/texts";
 import { MAX_WINDOW_DAYS } from "../../constants";
+import {
+  FAILING_MIN_COUNT,
+  FAILING_MIN_RATE,
+} from "../../services/provider-banner";
 import { readCatalog } from "../helpers/locale-catalog";
 
 const LANGUAGES = ["en-GB", "fr-FR"];
@@ -56,7 +60,14 @@ describe("automation node texts", () => {
     });
   }
 
-  it("states the limits of the send events and of the statistics window as the code applies them", () => {
+  it("states the limits of the send events, of the statistics window and of the failing provider as the code applies them", () => {
+    for (const language of LANGUAGES) {
+      const failing = readCatalog(language).get(
+        `${MESSAGE_PREFIX}actions.providerHealth.outputs.failing`,
+      );
+      expect(failing).to.contain(String(FAILING_MIN_COUNT));
+      expect(failing).to.contain(String(FAILING_MIN_RATE));
+    }
     const catalog = readCatalog("en-GB");
     const text = (key: string) => catalog.get(`${MESSAGE_PREFIX}${key}`);
     expect(text("actions.getSend.outputs.events")).to.contain(
