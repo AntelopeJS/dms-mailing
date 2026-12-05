@@ -1,5 +1,6 @@
 import type {
   ActionType,
+  ExecutionCtx,
   JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import type { EmailAddress } from "@antelopejs/interface-email";
@@ -7,11 +8,19 @@ import type {
   SendTemplateResult,
   TemplateVariables,
 } from "@antelopejs/interface-dms-mailing";
-import { sendUnlessSuppressed } from "../services/checked-send";
+import {
+  type CheckedSendParams,
+  sendUnlessSuppressed,
+  simulateUnlessSuppressed,
+} from "../services/checked-send";
 import { SEND_STATUSES } from "../types";
+import { runAsAutomation } from "./origin";
+import { automationActor, resolveTenant } from "./tenant";
+import { TENANT_INPUT } from "./action-input";
+import { nodeTexts, titledProperties } from "./texts";
 
 export interface SendTemplateActionInput {
-  tenantId: string;
+  tenantId?: string;
   slug: string;
   to: EmailAddress | EmailAddress[];
   locale?: string;
@@ -20,29 +29,35 @@ export interface SendTemplateActionInput {
 }
 
 export const SEND_TEMPLATE_ACTION_ID = "mailing.send-template";
-
-const AUTOMATION_SOURCE_PREFIX = "automation:";
+const texts = nodeTexts("actions", SEND_TEMPLATE_ACTION_ID);
 
 const INPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: {
-    tenantId: { type: "string" },
-    slug: { type: "string", description: "Slug of the live mailing template" },
-    /**
-     * A list, not just one address: the automation module has no loop node, so
-     * a procedure cannot call this action once per contact — the fan-out has
-     * to happen here. `sendUnlessSuppressed` already accepts both shapes.
-     */
+  properties: titledProperties({
+    tenantId: {
+      ...TENANT_INPUT,
+      description: texts.hint("tenantId"),
+    },
+    slug: { type: "string", description: texts.hint("slug") },
     to: {
       type: ["string", "array"],
       items: { type: "string" },
-      description: "Recipient address, or the list of addresses to send to",
+      description: texts.hint("to"),
     },
-    locale: { type: "string" },
-    variables: { type: "object" },
-    source: { type: "string" },
-  },
-  required: ["tenantId", "slug", "to"],
+    locale: {
+      type: "string",
+      description: texts.hint("locale"),
+    },
+    variables: {
+      type: "object",
+      description: texts.hint("variables"),
+    },
+    source: {
+      type: "string",
+      description: texts.hint("source"),
+    },
+  }),
+  required: ["slug", "to"],
 };
 
 const RESULT_PROPERTIES = {
@@ -54,14 +69,14 @@ const RESULT_PROPERTIES = {
 
 const OUTPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: {
+  properties: titledProperties({
     ...RESULT_PROPERTIES,
     results: {
       type: "array",
-      description: "One entry per recipient",
+      description: texts.output("results"),
       items: { type: "object", properties: RESULT_PROPERTIES },
     },
-  },
+  }),
 };
 
 /** What the action hands the graph: the send's result, as JSON. */
@@ -76,46 +91,76 @@ type SendTemplateOutput = {
 const failedRecipients = (result: SendTemplateOutput): SendTemplateOutput[] =>
   (result.results ?? [result]).filter((entry) => entry.status === "failed");
 
+async function paramsOf(
+  input: SendTemplateActionInput,
+  ctx: ExecutionCtx,
+): Promise<CheckedSendParams> {
+  return {
+    tenantId: await resolveTenant(SEND_TEMPLATE_ACTION_ID, input.tenantId),
+    to: input.to,
+    locale: input.locale,
+    variables: input.variables ?? {},
+    source: input.source?.trim() || automationActor(ctx.procedureId),
+  };
+}
+
+async function send(
+  input: SendTemplateActionInput,
+  ctx: ExecutionCtx,
+): Promise<SendTemplateOutput> {
+  try {
+    const params = await paramsOf(input, ctx);
+    const result: SendTemplateOutput = await runAsAutomation(ctx, () =>
+      sendUnlessSuppressed(input.slug, params),
+    );
+    const failures = failedRecipients(result);
+    if (failures.length > 0) {
+      ctx.log(
+        "error",
+        `Template "${input.slug}" was rejected for ${failures.length} recipient(s)`,
+        failures,
+      );
+    }
+    return result;
+  } catch (error) {
+    ctx.log(
+      "error",
+      `Template "${input.slug}" could not be sent`,
+      error instanceof Error ? error.message : String(error),
+    );
+    throw error;
+  }
+}
+
+async function simulate(
+  input: SendTemplateActionInput,
+  ctx: ExecutionCtx,
+): Promise<SendTemplateOutput> {
+  const params = await paramsOf(input, ctx);
+  const { result, preview, suppressed } = await simulateUnlessSuppressed(
+    input.slug,
+    params,
+  );
+  ctx.log("info", `test run: template "${input.slug}" not sent`, {
+    subject: preview?.email.subject,
+    locale: preview?.prepared.locale,
+    version: preview?.prepared.version,
+    missing: preview?.email.missing ?? [],
+    suppressed,
+  });
+  return result;
+}
+
 export const sendTemplateAction: ActionType<
   SendTemplateActionInput,
   SendTemplateOutput
 > = {
   id: SEND_TEMPLATE_ACTION_ID,
-  name: "Send e-mail template",
-  description: "Render a live mailing template and send it to a recipient",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-envelope-simple",
   inputSchema: INPUT_SCHEMA,
   outputSchema: OUTPUT_SCHEMA,
-  async execute(input, ctx) {
-    const source =
-      input.source ?? `${AUTOMATION_SOURCE_PREFIX}${ctx.procedureId}`;
-    try {
-      const result: SendTemplateOutput = await sendUnlessSuppressed(
-        input.slug,
-        {
-          tenantId: input.tenantId,
-          to: input.to,
-          locale: input.locale,
-          variables: input.variables,
-          source,
-        },
-      );
-      const failures = failedRecipients(result);
-      if (failures.length > 0) {
-        ctx.log(
-          "error",
-          `Template "${input.slug}" was rejected for ${failures.length} recipient(s)`,
-          failures,
-        );
-      }
-      return result;
-    } catch (error) {
-      ctx.log(
-        "error",
-        `Template "${input.slug}" could not be sent`,
-        error instanceof Error ? error.message : String(error),
-      );
-      throw error;
-    }
-  },
+  execute: send,
+  dryRun: simulate,
 };

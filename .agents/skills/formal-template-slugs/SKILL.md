@@ -12,7 +12,7 @@ description: "Model-check with TLA+ that creations of one template slug that rac
 `COVERS` in [`check.mjs`](check.mjs) lists the covered files. See what changed since the model last matched the code:
 
 ```bash
-git diff 7be1f0884d0f9c160f45d1c1bc99a28687173be1..HEAD -- packages/dms-mailing/src/db/tables/templates.table.ts packages/dms-mailing/src/services/templates.ts packages/dms-mailing/src/data/templates-table.ts packages/dms-mailing/src/routes/templates.ts packages/dms-mailing/src/services/declarations.ts packages/dms-mailing/src/db/models/templates.model.ts
+git diff db6689a8e695c2ee99ca24555d2cb7edc90fa552..HEAD -- packages/dms-mailing/src/db/tables/templates.table.ts packages/dms-mailing/src/services/templates.ts packages/dms-mailing/src/data/templates-table.ts packages/dms-mailing/src/routes/templates.ts packages/dms-mailing/src/services/declarations.ts packages/dms-mailing/src/db/models/templates.model.ts
 ```
 
 Any change to a covered file breaks `ModelInSync`, which names the files. Read the change against the [coverage record](#coverage-record). A change to a function in it needs the model updated (see [Update the model](#update-the-model)) before the other rules mean anything. A new code path that inserts a template is a new kind of racer and needs a new action, and its file goes into `COVERS`.
@@ -119,4 +119,4 @@ Left out:
 
 `check.mjs` reads the five guards of `SlugGuards.tla` out of the code with patterns. It reads a missing guard as `FALSE`, and exits 2 only when a covered file cannot be read.
 
-Sync commit: `ffe6db71fecc45feed4a50dd2108debf684c937c` (2026-12-04). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `db6689a8e695c2ee99ca24555d2cb7edc90fa552` (2026-12-05). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.

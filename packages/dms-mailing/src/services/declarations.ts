@@ -25,6 +25,7 @@ import { assertDeclaredContent } from "./declared-content";
 import { DeclarationError, parseDeclared } from "./declaration-error";
 import { findCategory, getSettings, saveSettings } from "./settings";
 import { refreshTemplateAttention } from "./template-attention";
+import { emitDeclaredPublish } from "./template-lifecycle";
 import {
   publishedVersionOf,
   publishedAtCreation,
@@ -93,6 +94,7 @@ async function createDeclared(
   }
   await GetModel(TemplateVersionModel, tenantId).materialize(template);
   await refreshTemplateAttention(tenantId);
+  emitDeclaredPublish(tenantId, template);
   return template;
 }
 
