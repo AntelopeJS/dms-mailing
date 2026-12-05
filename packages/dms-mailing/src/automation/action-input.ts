@@ -3,11 +3,12 @@ import type {
   JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { type ZodType, z } from "zod";
+import { sharedHint } from "./texts";
 
 /** The `tenantId` input every mailing action takes. */
 export const TENANT_INPUT: JsonSchema = {
   type: "string",
-  description: "Workspace id; empty uses the default workspace",
+  description: sharedHint("tenantId"),
 };
 
 /**

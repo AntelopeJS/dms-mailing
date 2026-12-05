@@ -1,0 +1,82 @@
+import { expect } from "chai";
+import type { JsonSchema } from "@antelopejs/interface-dms-automation";
+import { AUTOMATION_NODE_TYPES } from "../../automation";
+import { MAX_SEND_EVENTS } from "../../automation/get-send-action";
+import { AUTOMATION_TEXTS } from "../../automation/texts";
+import { MAX_WINDOW_DAYS } from "../../constants";
+import { readCatalog } from "../helpers/locale-catalog";
+
+const LANGUAGES = ["en-GB", "fr-FR"];
+const MESSAGE_PREFIX = AUTOMATION_TEXTS.replace(/^\$/, "");
+const { triggers, actions, data } = AUTOMATION_NODE_TYPES;
+
+const textsOfSchema = (schema: JsonSchema): (string | undefined)[] =>
+  Object.values(schema.properties ?? {}).flatMap((property) => [
+    property.title,
+    property.description,
+  ]);
+
+const KEYS = [
+  ...[...triggers, ...actions, ...data].flatMap((node) => [
+    node.name,
+    node.description,
+    ...textsOfSchema(node.outputSchema),
+  ]),
+  ...triggers.flatMap((node) => textsOfSchema(node.configSchema)),
+  ...[...actions, ...data].flatMap((node) => textsOfSchema(node.inputSchema)),
+].filter((key) => key !== undefined);
+
+describe("automation node texts", () => {
+  it("writes every text of every node as a key of the module's locales, never as English in code", () => {
+    const literal = KEYS.filter((key) => !key.startsWith(AUTOMATION_TEXTS));
+    expect(literal).to.deep.equal([]);
+  });
+
+  for (const language of LANGUAGES) {
+    describe(`catalog ${language}`, () => {
+      const catalog = readCatalog(language);
+
+      it("has a message for every key the nodes name", () => {
+        const missing = KEYS.filter(
+          (key) => !catalog.has(key.replace(/^\$/, "")),
+        );
+        expect(missing).to.deep.equal([]);
+      });
+
+      it("keeps no field or node message that no node names", () => {
+        const named = new Set(KEYS.map((key) => key.replace(/^\$/, "")));
+        const orphans = [...catalog.keys()].filter(
+          (key) =>
+            key.startsWith(MESSAGE_PREFIX) &&
+            !key.startsWith(`${MESSAGE_PREFIX}hints.`) &&
+            !named.has(key),
+        );
+        expect(orphans).to.deep.equal([]);
+      });
+    });
+  }
+
+  it("states the limits of the send events and of the statistics window as the code applies them", () => {
+    const catalog = readCatalog("en-GB");
+    const text = (key: string) => catalog.get(`${MESSAGE_PREFIX}${key}`);
+    expect(text("actions.getSend.outputs.events")).to.contain(
+      String(MAX_SEND_EVENTS),
+    );
+    expect(text("actions.getSend.outputs.eventsTruncated")).to.contain(
+      String(MAX_SEND_EVENTS),
+    );
+    expect(text("actions.sendStats.fields.from")).to.contain(
+      String(MAX_WINDOW_DAYS),
+    );
+  });
+
+  it("tells, in every language, when to use the mailing send rather than the DMS send-email node", () => {
+    for (const language of LANGUAGES) {
+      expect(
+        readCatalog(language).get(
+          `${MESSAGE_PREFIX}actions.sendTemplate.description`,
+        ),
+      ).to.contain("dms.send-email");
+    }
+  });
+});

@@ -9,6 +9,7 @@ import {
 import { readCapabilities } from "../services/provider";
 import { TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type ProviderHealthInput = { tenantId?: string };
 
@@ -28,6 +29,7 @@ export type ProviderHealthOutput = {
 };
 
 const PROVIDER_HEALTH_ACTION_ID = "mailing.provider-health";
+const texts = nodeTexts("actions", PROVIDER_HEALTH_ACTION_ID);
 
 const COUNT: JsonSchema = { type: "number", minimum: 0 };
 const BOOLEAN: JsonSchema = { type: "boolean" };
@@ -37,54 +39,51 @@ export const providerHealthAction: ActionType<
   ProviderHealthOutput
 > = {
   id: PROVIDER_HEALTH_ACTION_ID,
-  name: "Provider health",
-  description:
-    "Tell whether the e-mail provider answers and whether a workspace's sends of the last hour are failing",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-plugs",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: { tenantId: TENANT_INPUT },
+    properties: titledProperties({ tenantId: TENANT_INPUT }),
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       providerName: {
         type: "string",
-        description: "Provider name; empty when none is connected",
+        description: texts.output("providerName"),
       },
       reachable: {
         ...BOOLEAN,
-        description: "The provider answered its capability call",
+        description: texts.output("reachable"),
       },
       failing: {
         ...BOOLEAN,
-        description:
-          "A transport failure, or at least 3 failures making 10 percent of the hour's real sends",
+        description: texts.output("failing"),
       },
       healthy: {
         ...BOOLEAN,
-        description:
-          "Reachable and not failing: the send log shows no provider banner",
+        description: texts.output("healthy"),
       },
       recentFailures: {
         ...COUNT,
-        description: "Unresolved provider failures of real sends in the hour",
+        description: texts.output("recentFailures"),
       },
       transportFailures: {
         ...COUNT,
-        description: "Of those, the provider could not be reached",
+        description: texts.output("transportFailures"),
       },
       suppressedFailures: {
         ...COUNT,
-        description: "Of those, to a suppressed address",
+        description: texts.output("suppressedFailures"),
       },
-      recentSends: { ...COUNT, description: "Real sends in the hour" },
-      since: { type: "string", description: "Start of the hour window" },
+      recentSends: { ...COUNT, description: texts.output("recentSends") },
+      since: { type: "string", description: texts.output("since") },
       openTracking: BOOLEAN,
       clickTracking: BOOLEAN,
       batch: BOOLEAN,
-    },
+    }),
   },
   async execute(input) {
     const tenantId = await resolveTenant(

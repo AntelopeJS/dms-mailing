@@ -11,6 +11,7 @@ import { optionalDate, parseInput, TENANT_INPUT } from "./action-input";
 import { slugInputSchema } from "./get-template-action";
 import { requestedWindow } from "./send-stats-action";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type TemplatePerformanceInput = {
   tenantId?: string;
@@ -32,6 +33,7 @@ export type TemplatePerformanceOutput = {
 };
 
 const TEMPLATE_PERFORMANCE_ACTION_ID = "mailing.template-performance";
+const texts = nodeTexts("actions", TEMPLATE_PERFORMANCE_ACTION_ID);
 
 const DEFAULT_WINDOW_DAYS = 30;
 
@@ -49,51 +51,50 @@ export const templatePerformanceAction: ActionType<
   TemplatePerformanceOutput
 > = {
   id: TEMPLATE_PERFORMANCE_ACTION_ID,
-  name: "Template performance",
-  description:
-    "Figures of one mailing template's real sends over a period: sends, open rate, problems, sources and locale fallbacks",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-chart-line-up",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       slug: {
         ...STRING,
         maxLength: MAX_SLUG_LENGTH,
-        description: "Slug of the template",
+        description: texts.hint("slug"),
       },
       from: {
         ...STRING,
         format: "date-time",
-        description: "Start of the period; 30 days before its end by default",
+        description: texts.hint("from"),
       },
       to: {
         ...STRING,
         format: "date-time",
-        description: "End of the period (excluded); now by default",
+        description: texts.hint("to"),
       },
-    },
+    }),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: {
-      found: { type: "boolean", description: "A template has this slug" },
-      slug: { ...STRING, description: "Echo of the input" },
+    properties: titledProperties({
+      found: { type: "boolean", description: texts.output("found") },
+      slug: { ...STRING, description: texts.output("slug") },
       templateId: STRING,
-      sends: { ...COUNT, description: "Real sends in the period" },
+      sends: { ...COUNT, description: texts.output("sends") },
       openRate: {
         type: "number",
         minimum: 0,
         maximum: 100,
-        description: "Percent opened",
+        description: texts.output("openRate"),
       },
-      problems: { ...COUNT, description: "Real sends with a problem status" },
-      lastSentAt: { ...STRING, description: "Last real send in the period" },
+      problems: { ...COUNT, description: texts.output("problems") },
+      lastSentAt: { ...STRING, description: texts.output("lastSentAt") },
       sources: {
         type: "array",
-        description: "Code paths that sent it, busiest first, at most 5",
+        description: texts.output("sources"),
         items: {
           type: "object",
           properties: { source: STRING, count: COUNT },
@@ -101,13 +102,13 @@ export const templatePerformanceAction: ActionType<
       },
       fallbacks: {
         type: "array",
-        description: "Sends that asked for a locale the template lacked",
+        description: texts.output("fallbacks"),
         items: {
           type: "object",
           properties: { requested: STRING, used: STRING, count: COUNT },
         },
       },
-    },
+    }),
   },
   async execute(input) {
     const { slug, from, to } = parseInput(

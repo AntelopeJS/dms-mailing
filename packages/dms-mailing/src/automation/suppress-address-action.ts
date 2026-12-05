@@ -22,6 +22,7 @@ import {
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type SuppressAddressInput = {
   tenantId?: string;
@@ -39,6 +40,7 @@ export type SuppressAddressOutput = {
 };
 
 const SUPPRESS_ADDRESS_ACTION_ID = "mailing.suppress-address";
+const texts = nodeTexts("actions", SUPPRESS_ADDRESS_ACTION_ID);
 
 const STRING: JsonSchema = { type: "string" };
 
@@ -112,52 +114,49 @@ export const suppressAddressAction: ActionType<
   SuppressAddressOutput
 > = {
   id: SUPPRESS_ADDRESS_ACTION_ID,
-  name: "Suppress address",
-  description:
-    "Put an address on a workspace's suppression list so no mailing template reaches it",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-prohibit",
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       email: {
         ...STRING,
         format: "email",
         maxLength: MAX_ADDRESS_LENGTH,
-        description: "Address to suppress",
+        description: texts.hint("email"),
       },
       reason: {
         ...STRING,
         enum: [...AUTOMATION_SUPPRESSION_REASONS],
         default: "manual",
-        description: "Why the address is suppressed",
+        description: texts.hint("reason"),
       },
       detail: {
         ...STRING,
         maxLength: MAX_NOTE_LENGTH,
-        description: "Note kept with the entry",
+        description: texts.hint("detail"),
       },
-    },
+    }),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       added: {
         type: "boolean",
-        description:
-          "True when this call added the address; false when it was already on the list",
+        description: texts.output("added"),
       },
-      suppressionId: { ...STRING, description: "Entry id" },
-      email: { ...STRING, description: "Address as stored" },
+      suppressionId: { ...STRING, description: texts.output("suppressionId") },
+      email: { ...STRING, description: texts.output("email") },
       reason: {
         ...STRING,
         enum: SUPPRESSION_REASONS,
-        description:
-          "The entry's reason; an address already on the list keeps its first one",
+        description: texts.output("reason"),
       },
-      createdAt: { ...STRING, description: "When the entry was stored" },
-    },
+      createdAt: { ...STRING, description: texts.output("createdAt") },
+    }),
   },
   execute: suppress,
   dryRun: simulate,

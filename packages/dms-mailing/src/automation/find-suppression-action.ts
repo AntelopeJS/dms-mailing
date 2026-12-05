@@ -12,6 +12,7 @@ import {
 } from "../validation/suppressions.schema";
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type FindSuppressionInput = { tenantId?: string; email: string };
 
@@ -26,6 +27,7 @@ export type FindSuppressionOutput = {
 };
 
 const FIND_SUPPRESSION_ACTION_ID = "mailing.find-suppression";
+const texts = nodeTexts("actions", FIND_SUPPRESSION_ACTION_ID);
 
 const STRING: JsonSchema = { type: "string" };
 
@@ -36,48 +38,47 @@ export const findSuppressionAction: ActionType<
   FindSuppressionOutput
 > = {
   id: FIND_SUPPRESSION_ACTION_ID,
-  name: "Find suppression",
-  description:
-    "Tell whether an address is on a workspace's suppression list, and why",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-magnifying-glass",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       email: {
         ...STRING,
         format: "email",
         maxLength: MAX_ADDRESS_LENGTH,
-        description: "Address to look up",
+        description: texts.hint("email"),
       },
-    },
+    }),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       suppressed: {
         type: "boolean",
-        description: "The address is on the list",
+        description: texts.output("suppressed"),
       },
-      suppressionId: { ...STRING, description: "Entry id, when suppressed" },
+      suppressionId: { ...STRING, description: texts.output("suppressionId") },
       email: {
         ...STRING,
-        description: "Address looked up, as the list keys it",
+        description: texts.output("email"),
       },
       reason: {
         ...STRING,
         enum: SUPPRESSION_REASONS,
-        description: "Why, when suppressed",
+        description: texts.output("reason"),
       },
-      detail: { ...STRING, description: "Provider's words or manual note" },
+      detail: { ...STRING, description: texts.output("detail") },
       sendId: {
         ...STRING,
-        description: "Send that suppressed it; absent for a manual entry",
+        description: texts.output("sendId"),
       },
-      createdAt: { ...STRING, description: "When it was suppressed" },
-    },
+      createdAt: { ...STRING, description: texts.output("createdAt") },
+    }),
   },
   async execute(input) {
     const { email } = parseInput(

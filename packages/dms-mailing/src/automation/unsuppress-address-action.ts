@@ -14,6 +14,7 @@ import {
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type UnsuppressAddressInput = {
   tenantId?: string;
@@ -30,6 +31,7 @@ export type UnsuppressAddressOutput = {
 };
 
 const UNSUPPRESS_ADDRESS_ACTION_ID = "mailing.unsuppress-address";
+const texts = nodeTexts("actions", UNSUPPRESS_ADDRESS_ACTION_ID);
 
 /**
  * Reasons that record what a provider said about the address: a procedure
@@ -112,52 +114,49 @@ export const unsuppressAddressAction: ActionType<
   UnsuppressAddressOutput
 > = {
   id: UNSUPPRESS_ADDRESS_ACTION_ID,
-  name: "Lift suppression",
-  description:
-    "Take an address off a workspace's suppression list so mailing templates reach it again",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-envelope-open",
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       email: {
         ...STRING,
         format: "email",
         maxLength: MAX_ADDRESS_LENGTH,
-        description: "Address to lift",
+        description: texts.hint("email"),
       },
       force: {
         type: "boolean",
         default: false,
-        description:
-          "Also lift an address suppressed by a hard bounce or a spam complaint",
+        description: texts.hint("force"),
       },
-    },
+    }),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       removed: {
         type: "boolean",
-        description: "True when this call removed the entry",
+        description: texts.output("removed"),
       },
-      email: { ...STRING, description: "Address as the list keys it" },
+      email: { ...STRING, description: texts.output("email") },
       wasSuppressed: {
         type: "boolean",
-        description: "The address was on the list before the call",
+        description: texts.output("wasSuppressed"),
       },
       reason: {
         ...STRING,
         enum: SUPPRESSION_REASONS,
-        description: "Reason of the entry, present when it was on the list",
+        description: texts.output("reason"),
       },
       refused: {
         type: "boolean",
-        description:
-          "True when the entry was kept because its reason needs force",
+        description: texts.output("refused"),
       },
-    },
+    }),
   },
   execute: lift,
   dryRun: simulate,

@@ -4,12 +4,14 @@ import {
   type SendLogView,
   sendLogLink,
 } from "../services/notify";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type SendLogLinkInput = { sendId: string; view?: string };
 
 export type SendLogLinkOutput = { link: string };
 
 const SEND_LOG_LINK_DATA_ID = "mailing.send-log-link";
+const texts = nodeTexts("data", SEND_LOG_LINK_DATA_ID);
 
 const MAX_SEND_ID_LENGTH = 64;
 
@@ -28,36 +30,34 @@ export const sendLogLinkData: DataNodeType<
 > = {
   id: SEND_LOG_LINK_DATA_ID,
   category: "helper",
-  name: "Send log link",
-  description:
-    "Dashboard link that opens one send in the mailing send log, for a notification or a message",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-link",
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       sendId: {
         type: "string",
         maxLength: MAX_SEND_ID_LENGTH,
-        description: 'Send log id, e.g. from "E-mail event"',
+        description: texts.hint("sendId"),
       },
       view: {
         type: "string",
         enum: [...SEND_LOG_VIEWS],
         default: "all",
-        description: "Send log tab to open",
+        description: texts.hint("view"),
       },
-    },
+    }),
     required: ["sendId"],
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       link: {
         type: "string",
-        description:
-          "Dashboard-relative path to the send, e.g. for a notification's link",
+        description: texts.output("link"),
       },
-    },
+    }),
   },
   evaluate(input) {
     return { link: sendLogLink(input.sendId, viewOf(input.view)) };

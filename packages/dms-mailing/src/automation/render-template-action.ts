@@ -14,6 +14,7 @@ import {
   slugInputSchema,
 } from "./get-template-action";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type RenderTemplateInput = {
   tenantId?: string;
@@ -35,6 +36,7 @@ export type RenderTemplateOutput = {
 };
 
 const RENDER_TEMPLATE_ACTION_ID = "mailing.render-template";
+const texts = nodeTexts("actions", RENDER_TEMPLATE_ACTION_ID);
 
 const VERSION_NUMBER = /^[1-9][0-9]*$/;
 
@@ -68,66 +70,63 @@ export const renderTemplateAction: ActionType<
   RenderTemplateOutput
 > = {
   id: RENDER_TEMPLATE_ACTION_ID,
-  name: "Render template",
-  description:
-    "Render a mailing template with variables into its subject, HTML and plain text, without sending it",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-file-html",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       slug: {
         ...STRING,
         maxLength: MAX_SLUG_LENGTH,
-        description: "Slug of the template",
+        description: texts.hint("slug"),
       },
       locale: {
         ...STRING,
         maxLength: MAX_LOCALE_LENGTH,
-        description:
-          "Locale to render; the fallback applies when the template lacks it",
+        description: texts.hint("locale"),
       },
       variables: {
         type: "object",
-        description: "Values of the template variables",
+        description: texts.hint("variables"),
       },
       version: {
         ...STRING,
         default: "published",
-        description:
-          'What to render: "published", "draft", or one past version number',
+        description: texts.hint("version"),
       },
       includeHtml: {
         type: "boolean",
         default: true,
-        description: "Return the HTML; turn off to keep the run trace small",
+        description: texts.hint("includeHtml"),
       },
-    },
+    }),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: {
-      subject: { ...STRING, description: "Rendered subject" },
-      preheader: { ...STRING, description: "Rendered preheader" },
+    properties: titledProperties({
+      subject: { ...STRING, description: texts.output("subject") },
+      preheader: { ...STRING, description: texts.output("preheader") },
       html: {
         ...STRING,
-        description: "Full HTML as a send delivers it; absent when not asked",
+        description: texts.output("html"),
       },
-      text: { ...STRING, description: "Plain-text part" },
-      locale: { ...STRING, description: "Locale rendered" },
+      text: { ...STRING, description: texts.output("text") },
+      locale: { ...STRING, description: texts.output("locale") },
       version: {
         type: "number",
         minimum: 0,
-        description: "Version rendered; 0 for the draft",
+        description: texts.output("version"),
       },
       missing: {
         type: "array",
         items: STRING,
-        description: "Variable paths with no value",
+        description: texts.output("missing"),
       },
-    },
+    }),
   },
   async execute(input) {
     const parsed = parseInput(

@@ -1,3 +1,8 @@
+import type {
+  ActionType,
+  DataNodeType,
+  TriggerType,
+} from "@antelopejs/interface-dms-automation";
 import { addressSuppressedTrigger } from "./address-suppressed-trigger";
 import { addressUnsuppressedTrigger } from "./address-unsuppressed-trigger";
 import { checkSuppressionsAction } from "./check-suppressions-action";
@@ -57,6 +62,20 @@ const ACTIONS = [
 ];
 
 const DATA_NODES = [sendLogLinkData];
+
+/** The node types the module declares, by kind. */
+export interface AutomationNodeTypes {
+  triggers: TriggerType[];
+  actions: ActionType[];
+  data: DataNodeType[];
+}
+
+/** Every node type the module declares, by kind. */
+export const AUTOMATION_NODE_TYPES: AutomationNodeTypes = {
+  triggers: TRIGGERS,
+  actions: ACTIONS,
+  data: DATA_NODES,
+};
 
 let automationInterfacePromise: Promise<AutomationInterface | undefined>;
 const automationLifecycle = new AutomationRegistrationLifecycle();

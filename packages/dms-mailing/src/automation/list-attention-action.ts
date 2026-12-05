@@ -10,6 +10,7 @@ import {
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type ListAttentionInput = {
   tenantId?: string;
@@ -24,6 +25,7 @@ export type ListAttentionOutput = {
 };
 
 const LIST_ATTENTION_ACTION_ID = "mailing.list-attention";
+const texts = nodeTexts("actions", LIST_ATTENTION_ACTION_ID);
 
 const ATTENTION_REASONS = [
   "stale_draft",
@@ -46,19 +48,18 @@ export const listAttentionAction: ActionType<
   ListAttentionOutput
 > = {
   id: LIST_ATTENTION_ACTION_ID,
-  name: "Templates needing attention",
-  description:
-    "List a workspace's mailing templates that need a look: a stale draft, a live template never sent, a missing locale",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-warning-circle",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       reasons: {
         type: "array",
         items: REASON,
-        description: "Reasons to list. Leave empty for every reason.",
+        description: texts.hint("reasons"),
       },
       limit: {
         type: "number",
@@ -66,16 +67,16 @@ export const listAttentionAction: ActionType<
         minimum: 1,
         maximum: MAX_LIMIT,
         default: DEFAULT_LIMIT,
-        description: "Most templates returned",
+        description: texts.hint("limit"),
       },
-    },
+    }),
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       templates: {
         type: "array",
-        description: "Templates with at least one listed reason, by slug",
+        description: texts.output("templates"),
         items: {
           type: "object",
           properties: {
@@ -89,13 +90,13 @@ export const listAttentionAction: ActionType<
       count: {
         type: "number",
         minimum: 0,
-        description: "Templates matching, before the limit",
+        description: texts.output("count"),
       },
       truncated: {
         type: "boolean",
-        description: "More templates match than the limit returned",
+        description: texts.output("truncated"),
       },
-    },
+    }),
   },
   async execute(input) {
     const { reasons, limit } = parseInput(

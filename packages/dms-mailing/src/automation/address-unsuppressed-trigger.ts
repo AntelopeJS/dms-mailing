@@ -6,6 +6,7 @@ import {
 } from "./address-suppressed-trigger";
 import { channelTrigger, TriggerChannel } from "./emitter";
 import type { AutomationOriginFields } from "./origin";
+import { nodeTexts } from "./texts";
 
 export type AddressUnsuppressedPayload = {
   tenantId: string;
@@ -20,6 +21,7 @@ export type AddressUnsuppressedPayload = {
 } & AutomationOriginFields;
 
 const ADDRESS_UNSUPPRESSED_TRIGGER_ID = "mailing.address-unsuppressed";
+const texts = nodeTexts("triggers", ADDRESS_UNSUPPRESSED_TRIGGER_ID);
 
 export const addressUnsuppressedChannel = new TriggerChannel<
   SuppressionTriggerConfig,
@@ -31,45 +33,40 @@ const STRING: JsonSchema = { type: "string" };
 export const addressUnsuppressedTrigger = channelTrigger(
   addressUnsuppressedChannel,
   {
-    name: "Address lifted",
-    description:
-      "Fires when an address is taken off a workspace's suppression list",
     icon: "i-ph-envelope-open",
     automationWrites: true,
     configProperties: {
       reasons: {
         type: "array",
         items: { type: "string", enum: SUPPRESSION_REASONS },
-        description:
-          "Reasons of the lifted entry the trigger fires on. Leave empty to fire on every reason.",
+        description: texts.hint("reasons"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: "Workspace of the list" },
-      suppressionId: { ...STRING, description: "Id of the removed entry" },
-      email: { ...STRING, description: "Address lifted" },
+      tenantId: { ...STRING, description: texts.output("tenantId") },
+      suppressionId: { ...STRING, description: texts.output("suppressionId") },
+      email: { ...STRING, description: texts.output("email") },
       reason: {
         type: "string",
         enum: SUPPRESSION_REASONS,
-        description: "Reason the entry had",
+        description: texts.output("reason"),
       },
       sendId: {
         ...STRING,
-        description: "Send that had suppressed it; empty for a manual entry",
+        description: texts.output("sendId"),
       },
       suppressedAt: {
         ...STRING,
-        description: "When the removed entry was stored",
+        description: texts.output("suppressedAt"),
       },
       removedBy: {
         ...STRING,
-        description:
-          "User id for the dashboard, automation:<procedure id> for a procedure",
+        description: texts.output("removedBy"),
       },
-      removedAt: { ...STRING, description: "Time of the removal" },
+      removedAt: { ...STRING, description: texts.output("removedAt") },
       deliveryId: {
         ...STRING,
-        description: "Same value for a repeated delivery of one event",
+        description: texts.output("deliveryId"),
       },
     },
   },

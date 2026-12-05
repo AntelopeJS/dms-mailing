@@ -7,6 +7,7 @@ import {
   TEMPLATE_STATUSES,
   type TemplateTriggerConfig,
 } from "./template-published-trigger";
+import { nodeTexts } from "./texts";
 
 /** What moves a template from one status to another. */
 export type TemplateAction = "publish" | "unpublish" | "archive" | "restore";
@@ -36,6 +37,7 @@ export interface TemplateStatusChangedConfig extends TemplateTriggerConfig {
 }
 
 const TEMPLATE_STATUS_CHANGED_TRIGGER_ID = "mailing.template-status-changed";
+const texts = nodeTexts("triggers", TEMPLATE_STATUS_CHANGED_TRIGGER_ID);
 
 const accepts = (
   config: Partial<TemplateStatusChangedConfig>,
@@ -55,41 +57,39 @@ const STATUS: JsonSchema = { type: "string", enum: TEMPLATE_STATUSES };
 export const templateStatusChangedTrigger = channelTrigger(
   templateStatusChangedChannel,
   {
-    name: "Template status changed",
-    description:
-      "Fires when a mailing template goes live, back to draft, to the archive or out of it",
     icon: "i-ph-arrows-left-right",
     configProperties: {
       slugs: SLUGS_CONFIG_PROPERTY,
       statuses: {
         type: "array",
         items: STATUS,
-        description:
-          "New statuses the trigger fires on. Leave empty to fire on every change.",
+        description: texts.hint("statuses"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: "Workspace of the template" },
-      templateId: { ...STRING, description: "Template id" },
-      slug: { ...STRING, description: "Template slug" },
-      previousStatus: { ...STATUS, description: "Status before" },
-      status: { ...STATUS, description: "Status after" },
+      tenantId: { ...STRING, description: texts.output("tenantId") },
+      templateId: { ...STRING, description: texts.output("templateId") },
+      slug: { ...STRING, description: texts.output("slug") },
+      previousStatus: {
+        ...STATUS,
+        description: texts.output("previousStatus"),
+      },
+      status: { ...STATUS, description: texts.output("status") },
       action: {
         type: "string",
         enum: TEMPLATE_ACTIONS,
-        description: "What changed it",
+        description: texts.output("action"),
       },
       publishedVersion: {
         type: "number",
         minimum: 0,
-        description:
-          "Version sends deliver after the change; 0 before any publish",
+        description: texts.output("publishedVersion"),
       },
-      changedBy: { ...STRING, description: "Author's display name" },
-      changedAt: { ...STRING, description: "Time of the change" },
+      changedBy: { ...STRING, description: texts.output("changedBy") },
+      changedAt: { ...STRING, description: texts.output("changedAt") },
       deliveryId: {
         ...STRING,
-        description: "Same value for a repeated delivery of one change",
+        description: texts.output("deliveryId"),
       },
     },
   },

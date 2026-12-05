@@ -7,6 +7,7 @@ import {
 } from "./emitter";
 import type { AutomationOriginFields } from "./origin";
 import { AUTOMATION_ACTOR_PREFIX } from "./tenant";
+import { nodeTexts } from "./texts";
 
 export type EmailEventPayload = {
   tenantId: string;
@@ -26,6 +27,7 @@ export interface EmailEventTriggerConfig extends TriggerSettings {
 }
 
 export const EMAIL_EVENT_TRIGGER_ID = "mailing.email-event";
+const texts = nodeTexts("triggers", EMAIL_EVENT_TRIGGER_ID);
 
 const accepts = (
   config: Partial<EmailEventTriggerConfig>,
@@ -69,43 +71,42 @@ export function emitEmailEvent(payload: EmailEventPayload): void {
 const STRING: JsonSchema = { type: "string" };
 
 export const emailEventTrigger = channelTrigger(emailEventChannel, {
-  name: "E-mail event",
-  description:
-    "Fires when a provider reports a delivery event on a mailing send; test sends only when enabled",
   icon: "i-ph-bell-ringing",
   automationWrites: true,
   configProperties: {
     types: {
       type: "array",
       items: { type: "string", enum: SEND_EVENT_TYPES },
-      description:
-        "Event types the trigger fires on. Leave empty to fire on every event.",
+      description: texts.hint("types"),
     },
     includeTests: {
       type: "boolean",
       default: false,
-      description: "Also fire for events on test sends",
+      description: texts.hint("includeTests"),
     },
   },
   outputProperties: {
-    tenantId: { ...STRING, description: "Workspace of the send" },
+    tenantId: { ...STRING, description: texts.output("tenantId") },
     sendId: {
       ...STRING,
-      description: 'Send log id; input of "Get send"',
+      description: texts.output("sendId"),
     },
-    templateSlug: { ...STRING, description: "Template of the send" },
-    type: { type: "string", enum: SEND_EVENT_TYPES, description: "Event type" },
-    recipientEmail: { ...STRING, description: "Recipient address" },
-    isTest: { type: "boolean", description: "The send is a test send" },
+    templateSlug: { ...STRING, description: texts.output("templateSlug") },
+    type: {
+      type: "string",
+      enum: SEND_EVENT_TYPES,
+      description: texts.output("type"),
+    },
+    recipientEmail: { ...STRING, description: texts.output("recipientEmail") },
+    isTest: { type: "boolean", description: texts.output("isTest") },
     deliveryId: {
       ...STRING,
-      description: "Same value for a repeated delivery of one provider event",
+      description: texts.output("deliveryId"),
     },
-    at: { ...STRING, description: "When the event happened" },
+    at: { ...STRING, description: texts.output("at") },
     source: {
       ...STRING,
-      description:
-        "What made the send, e.g. automation:<procedure id> for a procedure's send",
+      description: texts.output("source"),
     },
   },
 });

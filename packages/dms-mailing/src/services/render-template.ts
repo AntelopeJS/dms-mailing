@@ -1,4 +1,4 @@
-import { HTTPResult } from "@antelopejs/interface-api";
+import { IsHTTPResult } from "@antelopejs/interface-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { TemplateVariables } from "@antelopejs/interface-dms-mailing";
 import { type MailingTemplate, TemplateModel } from "../db";
@@ -64,7 +64,7 @@ async function pastVersion(
       version,
     };
   } catch (error) {
-    if (!(error instanceof HTTPResult)) throw error;
+    if (!IsHTTPResult(error)) throw error;
     throw new SendError(
       "version_not_found",
       `Template "${template.slug}" has no version ${version}`,

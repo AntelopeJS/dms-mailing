@@ -4,6 +4,7 @@ import {
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
+import { nodeTexts } from "./texts";
 
 export type RetentionPurgedPayload = {
   tenantId: string;
@@ -21,6 +22,7 @@ export interface RetentionPurgedConfig extends TriggerSettings {
 }
 
 const RETENTION_PURGED_TRIGGER_ID = "mailing.retention-purged";
+const texts = nodeTexts("triggers", RETENTION_PURGED_TRIGGER_ID);
 
 const DEFAULT_MIN_PURGED = 1;
 
@@ -37,9 +39,6 @@ export const retentionPurgedChannel = new TriggerChannel<
 const STRING: JsonSchema = { type: "string" };
 
 export const retentionPurgedTrigger = channelTrigger(retentionPurgedChannel, {
-  name: "Send log purged",
-  description:
-    "Fires once per workspace when the nightly retention run deleted sends older than the workspace keeps",
   icon: "i-ph-broom",
   configProperties: {
     minPurged: {
@@ -48,35 +47,34 @@ export const retentionPurgedTrigger = channelTrigger(retentionPurgedChannel, {
       minimum: 1,
       maximum: 1_000_000,
       default: DEFAULT_MIN_PURGED,
-      description: "Fire only when at least this many sends were deleted",
+      description: texts.hint("minPurged"),
     },
   },
   outputProperties: {
-    tenantId: { ...STRING, description: "Workspace purged" },
+    tenantId: { ...STRING, description: texts.output("tenantId") },
     purged: {
       type: "number",
       minimum: 1,
-      description: "Sends deleted with their events",
+      description: texts.output("purged"),
     },
     capped: {
       type: "boolean",
-      description:
-        "The run stopped at its per-night cap; more sends go the next nights",
+      description: texts.output("capped"),
     },
     retentionDays: {
       type: "number",
       minimum: 1,
-      description: "Days the workspace keeps its send log",
+      description: texts.output("retentionDays"),
     },
     cutoff: {
       ...STRING,
-      description: "Sends inactive since before this were eligible",
+      description: texts.output("cutoff"),
     },
-    runDay: { ...STRING, description: "Run day, YYYY-MM-DD in UTC" },
-    finishedAt: { ...STRING, description: "End of the workspace's purge" },
+    runDay: { ...STRING, description: texts.output("runDay") },
+    finishedAt: { ...STRING, description: texts.output("finishedAt") },
     deliveryId: {
       ...STRING,
-      description: "Same value for a repeated delivery of one run",
+      description: texts.output("deliveryId"),
     },
   },
 });

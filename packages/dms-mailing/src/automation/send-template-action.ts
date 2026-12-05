@@ -17,6 +17,7 @@ import { SEND_STATUSES } from "../types";
 import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
 import { TENANT_INPUT } from "./action-input";
+import { nodeTexts, titledProperties } from "./texts";
 
 export interface SendTemplateActionInput {
   tenantId?: string;
@@ -28,34 +29,34 @@ export interface SendTemplateActionInput {
 }
 
 export const SEND_TEMPLATE_ACTION_ID = "mailing.send-template";
+const texts = nodeTexts("actions", SEND_TEMPLATE_ACTION_ID);
 
 const INPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: {
+  properties: titledProperties({
     tenantId: {
       ...TENANT_INPUT,
-      description: "Workspace id; empty sends from the default workspace",
+      description: texts.hint("tenantId"),
     },
-    slug: { type: "string", description: "Slug of the live mailing template" },
+    slug: { type: "string", description: texts.hint("slug") },
     to: {
       type: ["string", "array"],
       items: { type: "string" },
-      description: "Recipient address, or the list of addresses to send to",
+      description: texts.hint("to"),
     },
     locale: {
       type: "string",
-      description: "Locale to render; empty uses the workspace fallback locale",
+      description: texts.hint("locale"),
     },
     variables: {
       type: "object",
-      description: "Values of the template variables",
+      description: texts.hint("variables"),
     },
     source: {
       type: "string",
-      description:
-        "Label in the send log; automation:<procedure id> by default",
+      description: texts.hint("source"),
     },
-  },
+  }),
   required: ["slug", "to"],
 };
 
@@ -68,14 +69,14 @@ const RESULT_PROPERTIES = {
 
 const OUTPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: {
+  properties: titledProperties({
     ...RESULT_PROPERTIES,
     results: {
       type: "array",
-      description: "One entry per recipient",
+      description: texts.output("results"),
       items: { type: "object", properties: RESULT_PROPERTIES },
     },
-  },
+  }),
 };
 
 /** What the action hands the graph: the send's result, as JSON. */
@@ -155,8 +156,8 @@ export const sendTemplateAction: ActionType<
   SendTemplateOutput
 > = {
   id: SEND_TEMPLATE_ACTION_ID,
-  name: "Send e-mail template",
-  description: "Render a live mailing template and send it to a recipient",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-envelope-simple",
   inputSchema: INPUT_SCHEMA,
   outputSchema: OUTPUT_SCHEMA,

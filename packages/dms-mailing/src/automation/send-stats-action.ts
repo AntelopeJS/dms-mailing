@@ -3,12 +3,12 @@ import type {
   JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
-import { MAX_WINDOW_DAYS } from "../constants";
 import type { DateRange } from "../services/metrics";
 import { type SendStats, sendStatsFor } from "../services/send-stats";
 import { boundedWindow, DAY_MS, previousWindow } from "../services/window";
 import { optionalDate, parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type SendStatsInput = {
   tenantId?: string;
@@ -44,6 +44,7 @@ export type SendStatsOutput = {
 };
 
 const SEND_STATS_ACTION_ID = "mailing.send-stats";
+const texts = nodeTexts("actions", SEND_STATS_ACTION_ID);
 
 const DEFAULT_WINDOW_DAYS = 30;
 
@@ -103,69 +104,69 @@ function statsOutput(range: DateRange, stats: SendStats): SendStatsOutput {
 
 export const sendStatsAction: ActionType<SendStatsInput, SendStatsOutput> = {
   id: SEND_STATS_ACTION_ID,
-  name: "Send statistics",
-  description:
-    "Count a workspace's sends, deliveries and problems over a period, as the send log's figures show them",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-chart-bar",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       from: {
         ...STRING,
         format: "date-time",
-        description: `Start of the period; 30 days before its end by default, at most ${MAX_WINDOW_DAYS} days`,
+        description: texts.hint("from"),
       },
       to: {
         ...STRING,
         format: "date-time",
-        description: "End of the period (excluded); now by default",
+        description: texts.hint("to"),
       },
       compare: {
         type: "boolean",
         default: false,
-        description: "Also compute the previous period of the same length",
+        description: texts.hint("compare"),
       },
-    },
+    }),
   },
   outputSchema: {
     type: "object",
-    properties: {
-      from: { ...STRING, description: "Effective start" },
-      to: { ...STRING, description: "Effective end" },
-      sends: { ...COUNT, description: "Real sends" },
-      tests: { ...COUNT, description: "Test sends, not in sends" },
-      delivered: { ...COUNT, description: "Delivered real sends" },
+    properties: titledProperties({
+      from: { ...STRING, description: texts.output("from") },
+      to: { ...STRING, description: texts.output("to") },
+      sends: { ...COUNT, description: texts.output("sends") },
+      tests: { ...COUNT, description: texts.output("tests") },
+      delivered: { ...COUNT, description: texts.output("delivered") },
       deliverability: {
         type: "number",
         minimum: 0,
         maximum: 100,
-        description: "Percent delivered; absent without a real send",
+        description: texts.output("deliverability"),
       },
       isDeliveryUntracked: {
         type: "boolean",
-        description:
-          "The provider reports no delivery; deliverability would mislead",
+        description: texts.output("isDeliveryUntracked"),
       },
       problems: {
         ...COUNT,
-        description: "Unresolved bounced, failed and spam sends",
+        description: texts.output("problems"),
       },
       bounced: COUNT,
       failed: COUNT,
       spam: COUNT,
       queued: COUNT,
-      oldestQueuedAt: { ...STRING, description: "Oldest send still queued" },
-      latencyMedian: { ...COUNT, description: "Median send latency, in ms" },
+      oldestQueuedAt: {
+        ...STRING,
+        description: texts.output("oldestQueuedAt"),
+      },
+      latencyMedian: { ...COUNT, description: texts.output("latencyMedian") },
       sendsDelta: {
         type: "number",
-        description:
-          "Change of sends against the previous period, in percent; with compare",
+        description: texts.output("sendsDelta"),
       },
       previous: {
         type: "object",
-        description: "Previous-period figures; with compare",
+        description: texts.output("previous"),
         properties: {
           sends: COUNT,
           deliverability: { type: "number" },
@@ -173,7 +174,7 @@ export const sendStatsAction: ActionType<SendStatsInput, SendStatsOutput> = {
           latencyMedian: COUNT,
         },
       },
-    },
+    }),
   },
   async execute(input) {
     const { from, to, compare } = parseInput(

@@ -12,6 +12,7 @@ import {
 } from "../validation/suppressions.schema";
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type CheckSuppressionsInput = { tenantId?: string; emails: string[] };
 
@@ -29,6 +30,7 @@ export type CheckSuppressionsOutput = {
 };
 
 const CHECK_SUPPRESSIONS_ACTION_ID = "mailing.check-suppressions";
+const texts = nodeTexts("actions", CHECK_SUPPRESSIONS_ACTION_ID);
 
 const MAX_CHECKED_ADDRESSES = 1000;
 
@@ -58,35 +60,34 @@ export const checkSuppressionsAction: ActionType<
   CheckSuppressionsOutput
 > = {
   id: CHECK_SUPPRESSIONS_ACTION_ID,
-  name: "Filter suppressed addresses",
-  description:
-    "Split a list of addresses into those mailing may reach and those on the suppression list",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-funnel",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       emails: {
         type: "array",
         items: { ...STRING, maxLength: MAX_ADDRESS_LENGTH },
         minItems: 1,
         maxItems: MAX_CHECKED_ADDRESSES,
-        description: "Addresses to check",
+        description: texts.hint("emails"),
       },
-    },
+    }),
     required: ["emails"],
   },
   outputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       allowed: {
         ...STRINGS,
-        description: "Addresses not on the list, as given, in input order",
+        description: texts.output("allowed"),
       },
       suppressed: {
         type: "array",
-        description: "Addresses on the list, with the entry's reason",
+        description: texts.output("suppressed"),
         items: {
           type: "object",
           properties: {
@@ -98,15 +99,14 @@ export const checkSuppressionsAction: ActionType<
       },
       invalid: {
         ...STRINGS,
-        description:
-          "Entries that are no e-mail address; neither allowed nor checked",
+        description: texts.output("invalid"),
       },
       suppressedCount: {
         type: "number",
         minimum: 0,
-        description: "How many addresses are suppressed",
+        description: texts.output("suppressedCount"),
       },
-    },
+    }),
   },
   async execute(input) {
     const { emails } = parseInput(

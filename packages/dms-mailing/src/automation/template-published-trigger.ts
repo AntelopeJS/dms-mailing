@@ -6,6 +6,7 @@ import {
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
+import { nodeTexts, sharedHint } from "./texts";
 
 type TemplatePublishOrigin = "editor" | "declaration";
 
@@ -34,6 +35,7 @@ export interface TemplatePublishedConfig extends TemplateTriggerConfig {
 }
 
 const TEMPLATE_PUBLISHED_TRIGGER_ID = "mailing.template-published";
+const texts = nodeTexts("triggers", TEMPLATE_PUBLISHED_TRIGGER_ID);
 
 export const TEMPLATE_STATUSES: TemplateStatus[] = [
   "draft",
@@ -66,8 +68,7 @@ export const SLUGS_CONFIG_PROPERTY: JsonSchema = {
     maxLength: MAX_SLUG_LENGTH,
     pattern: "^[a-z0-9][a-z0-9-]*$",
   },
-  description:
-    "Templates the trigger fires for. Leave empty to fire for every template.",
+  description: sharedHint("slugs"),
 };
 
 const STRING: JsonSchema = { type: "string" };
@@ -76,68 +77,64 @@ const NUMBER: JsonSchema = { type: "number" };
 export const templatePublishedTrigger = channelTrigger(
   templatePublishedChannel,
   {
-    name: "Template published",
-    description:
-      "Fires when a mailing template's draft is published and becomes what sends deliver",
     icon: "i-ph-paper-plane-tilt",
     configProperties: {
       slugs: SLUGS_CONFIG_PROPERTY,
       includeDeclared: {
         type: "boolean",
         default: false,
-        description:
-          "Also fire for templates created by a declaration: a project's templates at workspace setup, or the notification template when the first notification e-mail goes out",
+        description: texts.hint("includeDeclared"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: "Workspace of the template" },
-      templateId: { ...STRING, description: "Template id" },
+      tenantId: { ...STRING, description: texts.output("tenantId") },
+      templateId: { ...STRING, description: texts.output("templateId") },
       slug: {
         ...STRING,
-        description: 'Template slug, the input of "Send e-mail template"',
+        description: texts.output("slug"),
       },
       version: {
         ...NUMBER,
         minimum: 1,
-        description: "Published version after the publish",
+        description: texts.output("version"),
       },
       previousVersion: {
         ...NUMBER,
         minimum: 0,
-        description: "Version before; 0 for a first publish",
+        description: texts.output("previousVersion"),
       },
       isNewVersion: {
         type: "boolean",
-        description: "False for a publish that changed nothing",
+        description: texts.output("isNewVersion"),
       },
       previousStatus: {
         type: "string",
         enum: [...TEMPLATE_STATUSES, ""],
-        description: "Status before the publish; empty for a declaration",
+        description: texts.output("previousStatus"),
       },
       changeCount: {
         ...NUMBER,
         minimum: 0,
-        description: "Changes the publish shipped",
+        description: texts.output("changeCount"),
       },
       locales: {
         type: "array",
         items: STRING,
-        description: "Locales the published content carries",
+        description: texts.output("locales"),
       },
       publishedBy: {
         ...STRING,
-        description: "Author's display name, or the declaration's author",
+        description: texts.output("publishedBy"),
       },
       origin: {
         type: "string",
         enum: ["editor", "declaration"],
-        description: "Where the publish came from",
+        description: texts.output("origin"),
       },
-      publishedAt: { ...STRING, description: "Time of the publish" },
+      publishedAt: { ...STRING, description: texts.output("publishedAt") },
       deliveryId: {
         ...STRING,
-        description: "Same value for a repeated delivery of one publish",
+        description: texts.output("deliveryId"),
       },
     },
   },

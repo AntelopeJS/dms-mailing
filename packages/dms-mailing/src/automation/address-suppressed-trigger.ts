@@ -6,6 +6,7 @@ import {
   type TriggerSettings,
 } from "./emitter";
 import type { AutomationOriginFields } from "./origin";
+import { nodeTexts } from "./texts";
 
 export type AddressSuppressedPayload = {
   tenantId: string;
@@ -24,6 +25,7 @@ export interface SuppressionTriggerConfig extends TriggerSettings {
 }
 
 const ADDRESS_SUPPRESSED_TRIGGER_ID = "mailing.address-suppressed";
+const texts = nodeTexts("triggers", ADDRESS_SUPPRESSED_TRIGGER_ID);
 
 /** Whether a subscription's reason filter takes an entry's reason; empty takes all. */
 export const acceptsReason = (
@@ -42,49 +44,43 @@ const STRING: JsonSchema = { type: "string" };
 export const addressSuppressedTrigger = channelTrigger(
   addressSuppressedChannel,
   {
-    name: "Address suppressed",
-    description:
-      "Fires when an address is put on a workspace's suppression list",
     icon: "i-ph-prohibit",
     automationWrites: true,
     configProperties: {
       reasons: {
         type: "array",
         items: { type: "string", enum: SUPPRESSION_REASONS },
-        description:
-          "Reasons the trigger fires on. Leave empty to fire on every reason.",
+        description: texts.hint("reasons"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: "Workspace of the list" },
+      tenantId: { ...STRING, description: texts.output("tenantId") },
       suppressionId: {
         ...STRING,
-        description: "Entry id, derived from the address",
+        description: texts.output("suppressionId"),
       },
-      email: { ...STRING, description: "Address put on the list" },
+      email: { ...STRING, description: texts.output("email") },
       reason: {
         type: "string",
         enum: SUPPRESSION_REASONS,
-        description: "Why",
+        description: texts.output("reason"),
       },
       sendId: {
         ...STRING,
-        description:
-          "Send whose event suppressed the address; empty when no send did",
+        description: texts.output("sendId"),
       },
       detail: {
         ...STRING,
-        description: "Provider's words or the note kept with the entry",
+        description: texts.output("detail"),
       },
       createdBy: {
         ...STRING,
-        description:
-          "Empty for a provider event, the user id for a manual entry, automation:<procedure id> for a procedure",
+        description: texts.output("createdBy"),
       },
-      createdAt: { ...STRING, description: "When the entry was stored" },
+      createdAt: { ...STRING, description: texts.output("createdAt") },
       deliveryId: {
         ...STRING,
-        description: "Same value for a repeated delivery of one event",
+        description: texts.output("deliveryId"),
       },
     },
   },

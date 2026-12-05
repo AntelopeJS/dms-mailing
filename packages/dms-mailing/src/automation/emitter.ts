@@ -6,6 +6,7 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { admitAutomationEvent } from "./loop-guard";
 import { automationOriginFields } from "./origin";
+import { nodeTexts, sharedHint, titledProperties } from "./texts";
 
 /** Settings every mailing trigger reads, besides its own filters. */
 export interface TriggerSettings {
@@ -158,10 +159,8 @@ export function clearTriggerSubscriptions(): void {
   for (const channel of channels) channel.clear();
 }
 
-/** A trigger's texts, its cluster semantics and its own settings and outputs. */
+/** A trigger's icon and its own settings and outputs; its texts come from its id. */
 export interface TriggerSpec {
-  name: string;
-  description: string;
   icon: string;
   configProperties: Record<string, JsonSchema>;
   outputProperties: Record<string, JsonSchema>;
@@ -172,27 +171,25 @@ export interface TriggerSpec {
 const TENANT_CONFIG_PROPERTY: JsonSchema = {
   type: "string",
   maxLength: 128,
-  description:
-    "Workspace id the trigger fires for. Leave empty to fire for every workspace.",
+  description: sharedHint("triggerTenantId"),
 };
 
 const AUTOMATION_WRITES_CONFIG = {
   includeAutomationWrites: {
     type: "boolean",
     default: false,
-    description:
-      "Also fire for changes a procedure made. Off by default, so a procedure does not answer its own writes.",
+    description: sharedHint("includeAutomationWrites"),
   },
 } satisfies Record<string, JsonSchema>;
 
 const ORIGIN_OUTPUTS = {
   originProcedureId: {
     type: "string",
-    description: "Procedure whose write caused the event; absent otherwise",
+    description: sharedHint("originProcedureId"),
   },
   originRunId: {
     type: "string",
-    description: "Run of that procedure; absent otherwise",
+    description: sharedHint("originRunId"),
   },
 } satisfies Record<string, JsonSchema>;
 
@@ -208,6 +205,7 @@ export function channelTrigger<
   channel: TriggerChannel<TConfig, TPayload>,
   spec: TriggerSpec,
 ): TriggerType<TConfig, TPayload> {
+  const texts = nodeTexts("triggers", channel.id);
   const configProperties = {
     tenantId: TENANT_CONFIG_PROPERTY,
     ...spec.configProperties,
@@ -219,12 +217,18 @@ export function channelTrigger<
   }
   return {
     id: channel.id,
-    name: spec.name,
-    description: spec.description,
+    name: texts.name,
+    description: texts.description,
     icon: spec.icon,
     cluster: "replicated",
-    configSchema: { type: "object", properties: configProperties },
-    outputSchema: { type: "object", properties: outputProperties },
+    configSchema: {
+      type: "object",
+      properties: titledProperties(configProperties),
+    },
+    outputSchema: {
+      type: "object",
+      properties: titledProperties(outputProperties),
+    },
     activate(config, emit) {
       return Promise.resolve(channel.subscribe(config, emit));
     },

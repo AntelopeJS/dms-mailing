@@ -9,6 +9,7 @@ import type { TemplateAttentionReason, VariableDefinition } from "../types";
 import { isoOrAbsent, parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
+import { nodeTexts, titledProperties } from "./texts";
 
 export type GetTemplateInput = {
   tenantId?: string;
@@ -35,6 +36,7 @@ export type GetTemplateOutput = {
 };
 
 const GET_TEMPLATE_ACTION_ID = "mailing.get-template";
+const texts = nodeTexts("actions", GET_TEMPLATE_ACTION_ID);
 
 /** The longest locale code a template input takes (BCP 47). */
 export const MAX_LOCALE_LENGTH = 35;
@@ -79,61 +81,59 @@ export const getTemplateAction: ActionType<
   GetTemplateOutput
 > = {
   id: GET_TEMPLATE_ACTION_ID,
-  name: "Get template",
-  description:
-    "Read a mailing template's status, version, locales and variables, e.g. to check it before sending",
+  name: texts.name,
+  description: texts.description,
   icon: "i-ph-envelope-simple",
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: {
+    properties: titledProperties({
       tenantId: TENANT_INPUT,
       slug: {
         ...STRING,
         maxLength: MAX_SLUG_LENGTH,
         pattern: "^[a-z0-9][a-z0-9-]*$",
-        description: "Slug of the template",
+        description: texts.hint("slug"),
       },
       locale: {
         ...STRING,
         maxLength: MAX_LOCALE_LENGTH,
-        description:
-          "Language of the returned name; empty uses the workspace fallback locale",
+        description: texts.hint("locale"),
       },
-    },
+    }),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: {
-      found: { type: "boolean", description: "A template has this slug" },
-      slug: { ...STRING, description: "Echo of the input" },
+    properties: titledProperties({
+      found: { type: "boolean", description: texts.output("found") },
+      slug: { ...STRING, description: texts.output("slug") },
       templateId: STRING,
       name: STRING,
-      category: { ...STRING, description: "Category id" },
+      category: { ...STRING, description: texts.output("category") },
       status: {
         ...STRING,
         enum: TEMPLATE_STATUSES,
-        description: '"live" means "Send e-mail template" can send it',
+        description: texts.output("status"),
       },
       publishedVersion: {
         type: "number",
         minimum: 0,
-        description: "Version sends deliver; 0 before the first publish",
+        description: texts.output("publishedVersion"),
       },
-      publishedAt: { ...STRING, description: "Last publish" },
+      publishedAt: { ...STRING, description: texts.output("publishedAt") },
       hasDraft: {
         type: "boolean",
-        description: "Unpublished changes are waiting",
+        description: texts.output("hasDraft"),
       },
       locales: {
         type: "array",
         items: STRING,
-        description: "Locales of the published content",
+        description: texts.output("locales"),
       },
       variables: {
         type: "array",
-        description: "Published variable contract",
+        description: texts.output("variables"),
         items: {
           type: "object",
           properties: {
@@ -146,7 +146,7 @@ export const getTemplateAction: ActionType<
       requiredVariables: {
         type: "array",
         items: STRING,
-        description: "Paths of the required variables",
+        description: texts.output("requiredVariables"),
       },
       attention: {
         type: "array",
@@ -154,9 +154,9 @@ export const getTemplateAction: ActionType<
           ...STRING,
           enum: ["stale_draft", "never_sent", "missing_locale"],
         },
-        description: "Why the template needs a look",
+        description: texts.output("attention"),
       },
-    },
+    }),
   },
   async execute(input) {
     const { slug, locale } = parseInput(
