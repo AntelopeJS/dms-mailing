@@ -36,7 +36,7 @@ function pick(type: BlockType): void {
 			color="neutral"
 			variant="link"
 			block
-			class="my-1 h-auto rounded-md border border-dashed border-accented py-3 text-xs font-normal text-dimmed transition hover:border-(--ui-color-info-500) hover:text-(--ui-color-info-700)"
+			class="my-1 rounded-md border border-dashed border-accented py-3 text-xs font-normal text-dimmed transition hover:border-(--ui-color-info-500) hover:text-(--ui-color-info-700)"
 			@click.stop
 		>
 			+ {{ t(`${KEY}.add_here`) }}

@@ -24,7 +24,7 @@ const { t } = useI18n()
 			<UButton
 				color="neutral"
 				variant="link"
-				class="flex h-auto min-w-0 flex-1 items-center gap-1 rounded-none p-0 text-left font-normal"
+				class="flex min-w-0 flex-1 items-center gap-1 rounded-none p-0 text-left font-normal"
 				:title="`${t(`${KEY}.insert`)} · ${variable.path}`"
 				@click="emit('insert')"
 			>

@@ -55,7 +55,7 @@ const categoryLabel = computed(() => {
 		<UButton
 			color="neutral"
 			variant="ghost"
-			class="block h-auto min-w-0 px-2 py-1 text-left font-normal"
+			class="block min-w-0 px-2 py-1 text-left font-normal"
 			:title="t('dms_mailing.editor.open_template_settings')"
 			@click="editor.rightTab = 'template'"
 		>
