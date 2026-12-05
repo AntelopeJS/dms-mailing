@@ -52,9 +52,10 @@ const categoryLabel = computed(() => {
 				@click="goBack()"
 			/>
 		</UTooltip>
-		<button
-			type="button"
-			class="min-w-0 rounded-md px-2 py-1 text-left transition-colors hover:bg-elevated"
+		<UButton
+			color="neutral"
+			variant="ghost"
+			class="block h-auto min-w-0 px-2 py-1 text-left font-normal"
 			:title="t('dms_mailing.editor.open_template_settings')"
 			@click="editor.rightTab = 'template'"
 		>
@@ -71,6 +72,6 @@ const categoryLabel = computed(() => {
 			<span class="text-2xs block truncate font-mono text-muted">
 				{{ template.slug }}{{ SEPARATOR }}{{ categoryLabel }}
 			</span>
-		</button>
+		</UButton>
 	</div>
 </template>

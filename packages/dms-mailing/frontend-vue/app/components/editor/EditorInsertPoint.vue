@@ -31,18 +31,21 @@ function pick(type: BlockType): void {
 		v-model:open="isOpen"
 		:content="{ side: 'bottom', align: 'center' }"
 	>
-		<button
+		<UButton
 			v-if="isEmpty"
-			type="button"
-			class="my-1 w-full rounded-md border border-dashed border-accented py-3 text-xs text-dimmed transition hover:border-(--ui-color-info-500) hover:text-(--ui-color-info-700)"
+			color="neutral"
+			variant="link"
+			block
+			class="my-1 h-auto rounded-md border border-dashed border-accented py-3 text-xs font-normal text-dimmed transition hover:border-(--ui-color-info-500) hover:text-(--ui-color-info-700)"
 			@click.stop
 		>
 			+ {{ t(`${KEY}.add_here`) }}
-		</button>
-		<button
+		</UButton>
+		<UButton
 			v-else
-			type="button"
-			class="group relative -mx-2 block h-2.5 w-[calc(100%+1rem)] cursor-pointer outline-none"
+			color="neutral"
+			variant="link"
+			class="group relative -mx-2 block h-2.5 w-[calc(100%+1rem)] cursor-pointer rounded-none p-0 outline-none"
 			:aria-label="t(`${KEY}.insert`)"
 			@click.stop
 		>
@@ -56,7 +59,7 @@ function pick(type: BlockType): void {
 			>
 				<UIcon name="i-ph-plus" class="size-3.5" />
 			</span>
-		</button>
+		</UButton>
 		<template #content>
 			<MailingEditorBlockPicker @pick="pick" />
 		</template>

@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-	computed,
-	markRaw,
-	nextTick,
-	onBeforeUnmount,
-	onMounted,
-	ref,
-	watch,
-} from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, ref } from 'vue'
 import type { TokenFieldHandle } from '../../composables/useEditorContext'
 import { useEditorContext } from '../../composables/useEditorContext'
 import {
@@ -45,7 +37,13 @@ const INVALID_CLASS = 'bg-error/15 text-error underline decoration-wavy'
 const { editor, session } = useEditorContext()
 const { t } = useI18n()
 
-const textarea = ref<HTMLTextAreaElement | null>(null)
+/** What `UTextarea` exposes: its native element. */
+interface TextareaHandle {
+	textareaRef: HTMLTextAreaElement | null
+}
+
+const field = ref<TextareaHandle | null>(null)
+const textarea = computed(() => field.value?.textareaRef ?? null)
 const query = ref<TokenQuery | null>(null)
 const highlighted = ref(0)
 
@@ -80,13 +78,6 @@ function refreshQuery(): void {
 		? tokenQueryAt(textarea.value.value, caret())
 		: null
 	highlighted.value = 0
-}
-
-function autosize(): void {
-	const element = textarea.value
-	if (!element) return
-	element.style.height = 'auto'
-	element.style.height = `${element.scrollHeight}px`
 }
 
 function clean(value: string): string {
@@ -157,11 +148,6 @@ function onFocus(): void {
 	session.state.activeField = handle
 }
 
-watch(
-	() => props.modelValue,
-	() => void nextTick(autosize),
-)
-onMounted(autosize)
 onBeforeUnmount(() => {
 	if (session.state.activeField === handle) session.state.activeField = null
 })
@@ -200,13 +186,17 @@ onBeforeUnmount(() => {
 				</template>
 				<span>&#8203;</span>
 			</div>
-			<textarea
-				ref="textarea"
-				:value="modelValue"
+			<UTextarea
+				ref="field"
+				:model-value="modelValue"
 				:rows="isMultiline ? MULTI_LINE_ROWS : SINGLE_LINE_ROWS"
 				:placeholder="placeholder"
-				class="relative block w-full resize-none overflow-hidden bg-transparent text-transparent caret-(--ui-text-highlighted) outline-none placeholder:text-dimmed"
-				:class="FIELD_CLASS"
+				variant="none"
+				autoresize
+				class="relative block w-full"
+				:ui="{
+					base: `block resize-none overflow-hidden rounded-none bg-transparent text-transparent caret-(--ui-text-highlighted) outline-none placeholder:text-dimmed ${FIELD_CLASS}`,
+				}"
 				spellcheck="true"
 				@input="onInput"
 				@keydown="onKeydown"

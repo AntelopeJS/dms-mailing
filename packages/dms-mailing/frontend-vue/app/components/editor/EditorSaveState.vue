@@ -46,20 +46,20 @@ const hint = computed(() => {
 
 <template>
 	<div class="flex items-center gap-1">
-		<button
-			type="button"
-			class="flex items-center gap-1.5 rounded px-1.5 font-mono text-xs text-muted"
-			:class="{
-				'text-error': isFailed,
-				'hover:underline': view === 'error',
-				'cursor-default': view !== 'error',
-			}"
+		<UButton
+			color="neutral"
+			variant="link"
+			class="flex items-center gap-1.5 rounded px-1.5 py-0 font-mono text-xs font-normal text-muted"
+			:class="[
+				isFailed ? 'text-error hover:text-error' : 'hover:text-muted',
+				view === 'error' ? 'hover:underline' : 'cursor-default',
+			]"
 			:title="hint"
 			@click="view === 'error' && session.save()"
 		>
 			<span class="size-1.5 rounded-full" :class="DOT_CLASSES[view]" />
 			{{ label }}
-		</button>
+		</UButton>
 		<UTooltip :text="t(`${KEY}.undo`)" :kbds="['meta', 'z']">
 			<UButton
 				icon="i-ph-arrow-counter-clockwise"

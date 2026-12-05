@@ -1,3 +1,3 @@
 <template>
-	<hr class="my-4 border-default" />
+	<USeparator class="my-4" />
 </template>

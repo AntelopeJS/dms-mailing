@@ -24,9 +24,10 @@ function openEnvelope(): void {
 	<div
 		class="mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border border-default bg-default text-sm shadow-xs"
 	>
-		<button
-			type="button"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 px-3 text-left hover:bg-elevated/50"
+		<UButton
+			color="neutral"
+			variant="ghost"
+			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
@@ -50,10 +51,11 @@ function openEnvelope(): void {
 					{{ subject.length }} / {{ SUBJECT_RECOMMENDED_LENGTH }}
 				</span>
 			</span>
-		</button>
-		<button
-			type="button"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 border-t border-default px-3 text-left hover:bg-elevated/50"
+		</UButton>
+		<UButton
+			color="neutral"
+			variant="ghost"
+			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-t border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
@@ -70,6 +72,6 @@ function openEnvelope(): void {
 					{{ t(`${KEY}.preheader_empty`) }}
 				</span>
 			</span>
-		</button>
+		</UButton>
 	</div>
 </template>
