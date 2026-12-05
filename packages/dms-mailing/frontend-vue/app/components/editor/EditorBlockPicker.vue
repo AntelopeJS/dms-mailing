@@ -36,10 +36,12 @@ function pickFirst(): void {
 			@keydown.enter.prevent="pickFirst()"
 		/>
 		<div class="flex max-h-64 flex-col overflow-y-auto">
-			<DmsRowButton
+			<UButton
 				v-for="entry in entries"
 				:key="entry.type"
-				class="h-8 rounded-md px-2 text-xs text-toned hover:text-highlighted"
+				color="neutral"
+				variant="ghost"
+				class="flex h-8 items-center gap-2 rounded-md px-2 text-left text-xs font-normal text-toned hover:bg-elevated hover:text-highlighted"
 				@click="emit('pick', entry.type)"
 			>
 				<UIcon
@@ -48,7 +50,7 @@ function pickFirst(): void {
 					:class="entry.type === 'if' ? 'text-warning' : 'text-dimmed'"
 				/>
 				{{ labelOf(entry) }}
-			</DmsRowButton>
+			</UButton>
 			<p v-if="entries.length === 0" class="px-2 py-1.5 text-xs text-muted">
 				{{ t('dms_mailing.editor.palette.no_match', { query }) }}
 			</p>
