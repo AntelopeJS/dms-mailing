@@ -46,13 +46,13 @@ describe("[integration] suppression loop through hard bounces", () => {
         ctx,
         async () => {
           await unsuppressAddressAction.execute(
-            { email: "chain@example.test", force: true },
+            { email: "bounce-loop@example.test", force: true },
             ctx,
           );
           const sent = await sendTemplateAction.execute(
             {
               slug: PROCEDURE_SLUG,
-              to: "chain@example.test",
+              to: "bounce-loop@example.test",
               variables: { customer: { firstName: "Ann" } },
             },
             ctx,
