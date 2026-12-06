@@ -27,12 +27,12 @@ function openEnvelope(): void {
 		<UButton
 			color="neutral"
 			variant="ghost"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
+			class="col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
 				:label="t(`${KEY}.subject`)"
-				class="min-w-[78px] whitespace-nowrap"
+				class="min-w-19.5 whitespace-nowrap"
 			/>
 			<span class="flex min-w-0 items-center gap-2.5">
 				<MailingTokenText
@@ -55,12 +55,12 @@ function openEnvelope(): void {
 		<UButton
 			color="neutral"
 			variant="ghost"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-t border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
+			class="col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-t border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
 				:label="t(`${KEY}.preheader`)"
-				class="min-w-[78px] whitespace-nowrap"
+				class="min-w-19.5 whitespace-nowrap"
 			/>
 			<span class="flex min-w-0 items-center">
 				<MailingTokenText

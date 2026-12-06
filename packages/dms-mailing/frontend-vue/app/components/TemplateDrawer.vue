@@ -448,7 +448,7 @@ function onResolved(preview: PreviewResponse): void {
 </script>
 
 <template>
-	<div class="flex w-[30rem] max-w-full flex-1 flex-col">
+	<div class="flex w-120 max-w-full flex-1 flex-col">
 		<USkeleton v-if="loading && !template" class="h-64 w-full" />
 
 		<template v-else-if="template">

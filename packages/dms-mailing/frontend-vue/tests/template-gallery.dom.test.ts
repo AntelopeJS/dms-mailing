@@ -446,9 +446,7 @@ describe('TemplateGallery loading', () => {
 
 		expect(skeleton.className).toBe(section.className)
 		expect(skeletonHeading.className).toContain('flex items-center gap-2')
-		expect(skeletonCard.querySelector('uskeleton')?.className).toContain(
-			'h-[172px]',
-		)
+		expect(skeletonCard.querySelector('uskeleton')?.className).toContain('h-43')
 		expect(skeletonBody.className).toBe(body.className)
 		expect(skeletonBody.children).toHaveLength(body.children.length)
 		expect(skeletonBody.lastElementChild?.className).toBe(

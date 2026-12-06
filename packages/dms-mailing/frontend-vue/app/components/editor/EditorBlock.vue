@@ -46,7 +46,7 @@ const isHidden = computed(() => {
 		@focus="editor.select(block.id)"
 	>
 		<span
-			class="mailing-drag-handle text-3xs absolute -top-2.5 left-2 z-10 inline-flex h-[18px] cursor-grab items-center gap-1 rounded bg-(--ui-color-info-500) px-1.5 font-mono font-semibold tracking-wide text-highlighted transition-opacity group-hover:opacity-100"
+			class="mailing-drag-handle text-3xs absolute -top-2.5 left-2 z-10 inline-flex h-4.5 cursor-grab items-center gap-1 rounded bg-(--ui-color-info-500) px-1.5 font-mono font-semibold tracking-wide text-highlighted transition-opacity group-hover:opacity-100"
 			:class="isSelected ? 'opacity-100' : 'opacity-0'"
 		>
 			{{ label }}

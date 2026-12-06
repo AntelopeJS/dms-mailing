@@ -81,13 +81,13 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 		hatched
 	>
 		<template #actions>
-			<div class="flex w-full max-w-[780px] flex-col items-center gap-4">
+			<div class="flex w-full max-w-195 flex-col items-center gap-4">
 				<div class="grid w-full grid-cols-2 gap-3 md:grid-cols-4">
 					<template v-if="loading">
 						<USkeleton
 							v-for="index in SKELETON_STARTERS"
 							:key="index"
-							class="h-[150px] w-full rounded-(--dms-radius-card)"
+							class="h-37.5 w-full rounded-(--dms-radius-card)"
 						/>
 					</template>
 					<DmsCardPanel
@@ -104,7 +104,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 						@click="createFrom(starter)"
 					>
 						<div
-							class="pointer-events-none flex h-[96px] justify-center overflow-hidden bg-elevated/40 pt-2"
+							class="pointer-events-none flex h-24 justify-center overflow-hidden bg-elevated/40 pt-2"
 						>
 							<MailingTemplatePreviewFrame
 								:starter-id="starter.id"

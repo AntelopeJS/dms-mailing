@@ -166,12 +166,12 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					/>
 					<template v-if="isMeasured(step)">
 						<span
-							class="min-w-[4.5rem] text-right font-mono text-xs font-semibold text-highlighted tabular-nums @md:min-w-0"
+							class="min-w-18 text-right font-mono text-xs font-semibold text-highlighted tabular-nums @md:min-w-0"
 						>
 							{{ numberFormat.format(step.count) }}
 						</span>
 						<span
-							class="min-w-[3.5rem] text-right font-mono text-xs tabular-nums @md:min-w-0"
+							class="min-w-14 text-right font-mono text-xs tabular-nums @md:min-w-0"
 							:class="isLeak(step) ? 'text-warning' : 'text-dimmed'"
 						>
 							{{ formatRate(step.rate, locale) }}

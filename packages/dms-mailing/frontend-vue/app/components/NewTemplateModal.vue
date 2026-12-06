@@ -368,7 +368,7 @@ async function submit(): Promise<void> {
 				<div
 					role="radiogroup"
 					:aria-label="t('dms_mailing.templates.start_from.label')"
-					class="flex max-h-[360px] flex-col gap-4 overflow-y-auto p-0.5"
+					class="flex max-h-90 flex-col gap-4 overflow-y-auto p-0.5"
 				>
 					<section class="flex flex-col gap-2">
 						<h3 class="text-xs font-semibold text-muted">
