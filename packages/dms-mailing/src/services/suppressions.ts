@@ -1,4 +1,5 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
   type AddressSuppressedPayload,
   addressSuppressedChannel,
@@ -104,20 +105,33 @@ export interface SuppressOutcome {
 }
 
 /**
+ * The run that caused a suppression from outside its step's async chain, as
+ * a webhook reports the run that made the send; `origin` is `undefined` when
+ * no run did.
+ */
+export interface SuppressionCause {
+  origin: ProcedureOrigin | undefined;
+}
+
+/**
  * Puts an address on the tenant's suppression list and reads its entry back;
  * an address already on it keeps its first reason. A new entry fires
- * `mailing.address-suppressed`.
+ * `mailing.address-suppressed`, caused by `cause` when given, else by the run
+ * of the calling step.
  */
 export async function suppressAddressAndRead(
   tenantId: string,
   entry: SuppressionEntry,
+  cause?: SuppressionCause,
 ): Promise<SuppressOutcome> {
   const model = GetModel(SuppressionModel, tenantId);
   const added = await model.add(entry);
   const row = await model.findByEmail(entry.email);
   if (added && row)
     announce(addressSuppressedChannel.id, () => {
-      addressSuppressedChannel.emitOriginated(suppressedPayload(tenantId, row));
+      const payload = suppressedPayload(tenantId, row);
+      if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
+      else addressSuppressedChannel.emitOriginated(payload);
     });
   return { added, row };
 }
@@ -130,8 +144,9 @@ export async function suppressAddressAndRead(
 export async function suppressAddress(
   tenantId: string,
   entry: SuppressionEntry,
+  cause?: SuppressionCause,
 ): Promise<boolean> {
-  return (await suppressAddressAndRead(tenantId, entry)).added;
+  return (await suppressAddressAndRead(tenantId, entry, cause)).added;
 }
 
 /** The stored entry of one address, with its note; absent when it has none. */

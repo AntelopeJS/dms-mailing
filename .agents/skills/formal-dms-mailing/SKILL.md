@@ -120,7 +120,7 @@ Left out:
 | `InsertForActiveSendInserts` | `db/models/send-events.model.ts` `insertForActiveSend`: `insert` |
 | `InsertForActiveSendChecksSend` | `insertForActiveSend`: `SendModel.get`, `isRetiring` check |
 | `InsertForActiveSendDeletes` | `insertForActiveSend`: `delete(id)` |
-| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is parsed from the send's `json_origin`, no database call |
+| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is parsed from the send's `json_origin` (a corrupt one reads as no origin) and handed to the suppression emit, no database call |
 | `WebhookRequestFails` | any of the calls above throwing, so the route answers 500 |
 | `RetentionStarts` | `crons/retention.ts` `purgeTenant` once its `RetentionRunModel.claim` of the tenant's night landed, `purgeInPages` |
 | `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire` |
@@ -141,4 +141,4 @@ Left out:
 | `ImportReports` | `importOne` returning, `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the two `insertImported` calls of `importOne`, read by `check.mjs` |
 
-Sync commit: `8eb29b48e21eb3d226c6e233e2025ae4ecc25bde` (2026-12-06). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `a18dc948e5bb707dfece0e7486d183bc61377bc7` (2026-12-06). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.

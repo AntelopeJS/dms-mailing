@@ -5,10 +5,15 @@ import {
   emailEventTrigger,
 } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
-import { sendTemplateAction } from "../../automation/send-template-action";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { asStep, capture, startedRun, stepCtx } from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
+import {
+  MAX_LOOP_SENDS,
+  PROCEDURE_SLUG,
+  sendAs,
+  webhook,
+} from "../helpers/procedure-sends";
 import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
@@ -258,51 +263,6 @@ describe("[integration] e-mail event trigger on test sends", () => {
     ).to.equal(received[1].deliveryId);
   });
 });
-
-const PROCEDURE_SLUG = "event-procedure-send";
-const MAX_LOOP_SENDS = 12;
-let deliveredEvents = 0;
-
-/** A function that posts a delivered event on a send, as its provider does. */
-async function webhook() {
-  const session = await ensureOwnerSession();
-  const client = authorizedClient(session.accessToken);
-  const settings = await client.get("/api/mailing/settings");
-  const secret = checkedText.parse(settings.data.webhookSecret);
-  return async (sendId: string) => {
-    const detail = await client.get(`/api/mailing/sends/${sendId}`);
-    deliveredEvents += 1;
-    const hook = await client.post(
-      eventsPath("manual"),
-      {
-        messageId: checkedText.parse(detail.data.send.providerMessageId),
-        type: "delivered",
-        details: { eventId: `procedure-send-${deliveredEvents}` },
-      },
-      { headers: { "x-mailing-webhook-secret": secret } },
-    );
-    expect(hook.data.recorded).to.equal(true);
-  };
-}
-
-/** Sends the template as a step of `run`, as the automation module runs it. */
-async function sendAs(run: ProcedureOrigin): Promise<string> {
-  const ctx = { ...stepCtx(run.procedureId), runId: run.runId };
-  const sent = await asStep(
-    ctx,
-    () =>
-      sendTemplateAction.execute(
-        {
-          slug: PROCEDURE_SLUG,
-          to: "chain@example.test",
-          variables: { customer: { firstName: "Ann" } },
-        },
-        ctx,
-      ),
-    run.chain,
-  );
-  return sent.sendId;
-}
 
 /**
  * Runs procedures that each send again on every delivered event of the
