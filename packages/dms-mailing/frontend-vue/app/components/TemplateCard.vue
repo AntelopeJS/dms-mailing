@@ -170,7 +170,7 @@ function chipLabel(code: string, present: boolean): string {
 		@keydown.t.exact.self="emit('test-send')"
 	>
 		<div
-			class="relative flex h-[172px] justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
+			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
 		>
 			<div class="pointer-events-none rounded-t-md shadow-sm">
 				<TemplatePreviewFrame

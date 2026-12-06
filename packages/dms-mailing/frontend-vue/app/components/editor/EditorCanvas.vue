@@ -123,7 +123,7 @@ provide(TOKEN_DATA_KEY, tokenData)
 						v-if="logoUrl"
 						:src="logoUrl"
 						alt=""
-						class="mx-auto mb-8 block h-[60px]"
+						class="mx-auto mb-8 block h-15"
 					/>
 					<MailingEditorBlockList :list="editor.current.blocks" />
 				</div>

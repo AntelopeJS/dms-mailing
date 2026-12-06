@@ -54,7 +54,7 @@ function pick(type: BlockType): void {
 				:class="isOpen ? 'opacity-100' : 'opacity-0'"
 			/>
 			<span
-				class="absolute -top-1.5 left-1/2 grid size-[22px] -translate-x-1/2 place-items-center rounded-full bg-(--ui-color-info-500) text-(--ui-bg) ring-4 ring-(--ui-bg) transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:ring-(--ui-color-info-200)"
+				class="absolute -top-1.5 left-1/2 grid size-5.5 -translate-x-1/2 place-items-center rounded-full bg-(--ui-color-info-500) text-(--ui-bg) ring-4 ring-(--ui-bg) transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-focus-visible:ring-(--ui-color-info-200)"
 				:class="isOpen ? 'opacity-100' : 'opacity-0'"
 			>
 				<UIcon name="i-ph-plus" class="size-3.5" />

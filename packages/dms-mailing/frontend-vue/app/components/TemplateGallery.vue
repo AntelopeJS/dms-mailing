@@ -251,14 +251,14 @@ useEventListener(
 					:padded="false"
 					class="flex flex-col overflow-hidden"
 				>
-					<USkeleton class="h-[172px] w-full rounded-none" />
+					<USkeleton class="h-43 w-full rounded-none" />
 					<div
 						class="flex flex-1 flex-col gap-1.5 border-t border-default px-3.5 pt-3 pb-3"
 					>
 						<div class="flex h-6 items-center">
 							<USkeleton class="h-3.5 w-3/5" />
 						</div>
-						<div class="flex h-[18px] items-center">
+						<div class="flex h-4.5 items-center">
 							<USkeleton class="h-2.5 w-2/5" />
 						</div>
 						<div
@@ -369,7 +369,7 @@ useEventListener(
 						v-if="index === groups.length - 1"
 						color="neutral"
 						variant="link"
-						class="text-md flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+						class="text-md flex min-h-65 flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
 						<DmsIconWell icon="i-ph-plus" size="md" />

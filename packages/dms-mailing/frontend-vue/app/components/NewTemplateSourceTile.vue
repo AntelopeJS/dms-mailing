@@ -32,13 +32,13 @@ const emit = defineEmits<{ pick: [] }>()
 		<template #media>
 			<span
 				v-if="isBlank"
-				class="flex h-[72px] items-center justify-center rounded border border-dashed border-default text-dimmed"
+				class="flex h-18 items-center justify-center rounded border border-dashed border-default text-dimmed"
 			>
 				<UIcon name="i-ph-plus" class="size-5" />
 			</span>
 			<span
 				v-else
-				class="pointer-events-none flex h-[72px] justify-center overflow-hidden rounded bg-elevated/40"
+				class="pointer-events-none flex h-18 justify-center overflow-hidden rounded bg-elevated/40"
 			>
 				<MailingTemplatePreviewFrame
 					:starter-id="starterId"
