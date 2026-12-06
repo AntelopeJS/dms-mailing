@@ -18,6 +18,7 @@ import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
 import { isText } from "../validation/guards";
 import { isJsonObject } from "../validation/json";
+import { parseStored, storedOriginSchema } from "../validation/stored.schema";
 import { nullProto } from "../types/null-proto";
 
 export interface SendCounters {
@@ -141,7 +142,12 @@ async function publishEmailEvent(
   payload: EmailEventPayload,
   send: MailingSend,
 ): Promise<void> {
-  emitEmailEvent(payload);
+  emitEmailEvent(
+    payload,
+    send.json_origin
+      ? parseStored(send.json_origin, storedOriginSchema, "a procedure origin")
+      : undefined,
+  );
   publishSendUpdated(payload.tenantId, payload.sendId);
   await notifyProblems(payload.tenantId, {
     sendId: send._id,

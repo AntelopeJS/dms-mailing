@@ -3,6 +3,7 @@ import "./db";
 import { ImplementInterface } from "@antelopejs/interface-core";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import {
+  loadAutomationInterface,
   registerAutomationNodes,
   unregisterAutomationNodes,
 } from "./automation";
@@ -32,6 +33,7 @@ let scheduledJobs: ScheduledJob[] = [];
 
 export async function construct(config: DmsMailingConfig = {}): Promise<void> {
   setConfig(config);
+  await loadAutomationInterface();
   ImplementInterface(
     await import("@antelopejs/interface-dms-mailing"),
     await import("./implementations/dms-mailing"),

@@ -4,6 +4,10 @@ import type {
   TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import { addressSuppressedTrigger } from "./address-suppressed-trigger";
+import {
+  type AutomationInterface,
+  loadAutomationInterface,
+} from "./automation-interface";
 import { addressUnsuppressedTrigger } from "./address-unsuppressed-trigger";
 import { checkSuppressionsAction } from "./check-suppressions-action";
 import { emailEventTrigger } from "./email-event-trigger";
@@ -25,17 +29,9 @@ import { templatePublishedTrigger } from "./template-published-trigger";
 import { templateStatusChangedTrigger } from "./template-status-changed-trigger";
 import { unsuppressAddressAction } from "./unsuppress-address-action";
 
+export { loadAutomationInterface } from "./automation-interface";
 export * from "./email-event-trigger";
 export * from "./send-template-action";
-
-const AUTOMATION_INTERFACE_PACKAGE = "@antelopejs/interface-dms-automation";
-
-type AutomationInterface =
-  typeof import("@antelopejs/interface-dms-automation");
-
-interface ModuleLoadError extends Error {
-  code?: string;
-}
 
 const TRIGGERS = [
   emailEventTrigger,
@@ -77,36 +73,7 @@ export const AUTOMATION_NODE_TYPES: AutomationNodeTypes = {
   data: DATA_NODES,
 };
 
-let automationInterfacePromise: Promise<AutomationInterface | undefined>;
 const automationLifecycle = new AutomationRegistrationLifecycle();
-
-function isMissingAutomationInterface(error: ModuleLoadError): boolean {
-  const firstLine = error.message.split("\n", 1)[0] ?? "";
-  return (
-    ["MODULE_NOT_FOUND", "ERR_MODULE_NOT_FOUND"].includes(error.code ?? "") &&
-    (firstLine === `Cannot find module '${AUTOMATION_INTERFACE_PACKAGE}'` ||
-      firstLine.startsWith(
-        `Cannot find package '${AUTOMATION_INTERFACE_PACKAGE}' imported from `,
-      ))
-  );
-}
-
-async function loadAutomationInterface(): Promise<
-  AutomationInterface | undefined
-> {
-  try {
-    return await import("@antelopejs/interface-dms-automation");
-  } catch (error) {
-    if (error instanceof Error && isMissingAutomationInterface(error))
-      return undefined;
-    throw error;
-  }
-}
-
-function getAutomationInterface(): Promise<AutomationInterface | undefined> {
-  automationInterfacePromise ??= loadAutomationInterface();
-  return automationInterfacePromise;
-}
 
 function collectErrors(operations: (() => void)[]): unknown[] {
   const errors: unknown[] = [];
@@ -141,7 +108,7 @@ function cleanupAutomationNodes(automation: AutomationInterface): unknown[] {
  * registrations are inert.
  */
 export async function registerAutomationNodes(): Promise<void> {
-  const automation = await getAutomationInterface();
+  const automation = await loadAutomationInterface();
   if (!automation || !automationLifecycle.beginRegistration()) return;
   try {
     for (const trigger of TRIGGERS) automation.RegisterTriggerType(trigger);
@@ -155,7 +122,7 @@ export async function registerAutomationNodes(): Promise<void> {
 
 /** Withdraws the node types and drops every trigger subscription. */
 export async function unregisterAutomationNodes(): Promise<void> {
-  const automation = await getAutomationInterface();
+  const automation = await loadAutomationInterface();
   if (!automation || !automationLifecycle.isCleanupPending) {
     clearTriggerSubscriptions();
     return;

@@ -182,6 +182,12 @@ describe("[unit] automation node declarations", () => {
   });
 });
 
+const PROCEDURE_RUN = {
+  procedureId: "procedure-4",
+  runId: "run-4",
+  chain: ["procedure-3"],
+};
+
 describe("[unit] automation e-mail event trigger", () => {
   afterEach(() => {
     clearTriggerSubscriptions();
@@ -192,16 +198,16 @@ describe("[unit] automation e-mail event trigger", () => {
     const { received, stop } = await capture(emailEventTrigger, {
       types: ["bounced"],
     });
-    emitEmailEvent(opened);
-    emitEmailEvent(EVENT);
+    emitEmailEvent(opened, undefined);
+    emitEmailEvent(EVENT, undefined);
     await stop();
-    emitEmailEvent(EVENT);
+    emitEmailEvent(EVENT, undefined);
     expect(received).to.deep.equal([EVENT]);
   });
 
   it("fans every event out to a subscription that filters no type", async () => {
     const { received } = await capture(emailEventTrigger, {});
-    emitEmailEvent({ ...EVENT, type: "opened" });
+    emitEmailEvent({ ...EVENT, type: "opened" }, undefined);
     expect(received).to.have.length(1);
   });
 
@@ -209,15 +215,15 @@ describe("[unit] automation e-mail event trigger", () => {
     const saved = await capture(emailEventTrigger, {});
     const opted = await capture(emailEventTrigger, { includeTests: true });
     const test = { ...EVENT, isTest: true };
-    emitEmailEvent(test);
+    emitEmailEvent(test, undefined);
     expect(saved.received).to.deep.equal([]);
     expect(opted.received).to.deep.equal([test]);
   });
 
   it("fires only for the workspace a config names", async () => {
     const { received } = await capture(emailEventTrigger, { tenantId: " t2 " });
-    emitEmailEvent(EVENT);
-    emitEmailEvent({ ...EVENT, tenantId: "t2" });
+    emitEmailEvent(EVENT, undefined);
+    emitEmailEvent({ ...EVENT, tenantId: "t2" }, undefined);
     expect(received.map((payload) => payload.tenantId)).to.deep.equal(["t2"]);
   });
 
@@ -226,7 +232,7 @@ describe("[unit] automation e-mail event trigger", () => {
       throw new Error("subscriber exploded");
     });
     const { received } = await capture(emailEventTrigger, {});
-    expect(() => emitEmailEvent(EVENT)).to.not.throw();
+    expect(() => emitEmailEvent(EVENT, undefined)).to.not.throw();
     expect(received).to.deep.equal([EVENT]);
   });
 
@@ -235,41 +241,32 @@ describe("[unit] automation e-mail event trigger", () => {
     const opted = await capture(emailEventTrigger, {
       includeAutomationWrites: true,
     });
-    const procedureSend = { ...EVENT, source: "automation:procedure-4" };
-    const manualSend = { ...EVENT, source: "dms-mailing:manual" };
 
-    emitEmailEvent(procedureSend);
-    emitEmailEvent(manualSend);
+    emitEmailEvent(EVENT, PROCEDURE_RUN);
+    emitEmailEvent(EVENT, undefined);
 
-    expect(saved.received).to.deep.equal([manualSend]);
+    expect(saved.received).to.deep.equal([EVENT]);
     expect(opted.received).to.deep.equal([
-      { ...procedureSend, originProcedureId: "procedure-4" },
-      manualSend,
+      { ...EVENT, originProcedureId: "procedure-4", originRunId: "run-4" },
+      EVENT,
     ]);
   });
 
-  it("hands the procedure that made a send to the subscription as the event's origin, whatever the send", async () => {
+  it("hands the subscription the run that made the send as the event's origin, as it is", async () => {
     const { origins } = await capture(emailEventTrigger, {
       includeAutomationWrites: true,
     });
 
-    emitEmailEvent({ ...EVENT, source: "automation:procedure-4" });
-    emitEmailEvent({ ...EVENT, source: "automation:procedure-5" });
-    emitEmailEvent({ ...EVENT, source: "dms-mailing:manual" });
-    emitEmailEvent(EVENT);
+    emitEmailEvent(EVENT, PROCEDURE_RUN);
+    emitEmailEvent(EVENT, undefined);
 
-    expect(origins).to.deep.equal([
-      { procedureId: "procedure-4", runId: "", chain: [] },
-      { procedureId: "procedure-5", runId: "", chain: [] },
-      undefined,
-      undefined,
-    ]);
+    expect(origins).to.deep.equal([PROCEDURE_RUN, undefined]);
   });
 
   it("clears the subscriptions when the node types are unregistered", async () => {
     const { received } = await capture(emailEventTrigger, {});
     await unregisterAutomationNodes();
-    emitEmailEvent(EVENT);
+    emitEmailEvent(EVENT, undefined);
     expect(received).to.have.length(0);
   });
 });

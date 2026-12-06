@@ -9,7 +9,6 @@ import {
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import { AUTOMATION_ACTOR_PREFIX } from "./tenant";
 import { nodeTexts } from "./texts";
 
 export type EmailEventPayload = {
@@ -45,33 +44,17 @@ const emailEventChannel = new TriggerChannel<
 >(EMAIL_EVENT_TRIGGER_ID, accepts);
 
 /**
- * The procedure a send's `source` names: a procedure's send is recorded as
- * `automation:<procedure id>`. The send keeps no run, so the origin has an
- * empty run id and no earlier cause.
+ * Hands a provider event on a send to every subscription that takes it, with
+ * `origin`, the run whose step made the send, whoever records the event: an
+ * event on a procedure's send fires only where procedure-made changes are
+ * taken, and the automation module stops a procedure that sends again on each
+ * event of its own sends, whatever new send each round makes.
  */
-function sendOrigin(source: string | undefined): ProcedureOrigin | undefined {
-  if (!source?.startsWith(AUTOMATION_ACTOR_PREFIX)) return undefined;
-  const procedureId = source.slice(AUTOMATION_ACTOR_PREFIX.length);
-  return procedureId ? { procedureId, runId: "", chain: [] } : undefined;
-}
-
-/**
- * Hands a provider event on a send to every subscription that takes it. An
- * event on a procedure's send counts as caused by that procedure: it fires
- * only where procedure-made changes are taken, and reaches the subscription
- * with that procedure as its origin, so a procedure that sends again on each
- * event of its own sends stops, whatever new send each round makes.
- */
-export function emitEmailEvent(payload: EmailEventPayload): void {
-  const origin = sendOrigin(payload.source);
-  if (!origin) {
-    emailEventChannel.emit(payload);
-    return;
-  }
-  emailEventChannel.emit(
-    { ...payload, originProcedureId: origin.procedureId },
-    origin,
-  );
+export function emitEmailEvent(
+  payload: EmailEventPayload,
+  origin: ProcedureOrigin | undefined,
+): void {
+  emailEventChannel.emitCausedBy(payload, origin);
 }
 
 const STRING: JsonSchema = { type: "string" };
