@@ -5,10 +5,6 @@ import {
   emailEventTrigger,
 } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
-import {
-  automationLoopGuard,
-  LOOP_GUARD_LIMIT,
-} from "../../automation/loop-guard";
 import { sendTemplateAction } from "../../automation/send-template-action";
 import { capture, stepCtx } from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
@@ -17,6 +13,7 @@ import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
 
 const HTTP_OK = 200;
+const CHAIN_ROUNDS = 3;
 const HTTP_FORBIDDEN = 403;
 const SECRET_LENGTH = 48;
 const TABLE = "/api/mailing/tables/templates";
@@ -265,10 +262,9 @@ describe("[integration] e-mail event trigger on test sends", () => {
 describe("[integration] e-mail event trigger on a procedure's sends", () => {
   afterEach(() => {
     clearTriggerSubscriptions();
-    automationLoopGuard.reset();
   });
 
-  it("skips a procedure's send by default, and stops a send, event, send chain to one recipient", async () => {
+  it("skips a procedure's send by default, and hands each event of a send, event, send chain the procedure as its origin", async () => {
     const { DeclareTemplate } =
       await import("@antelopejs/interface-dms-mailing");
     await DeclareTemplate(declaration("event-procedure-send"));
@@ -282,14 +278,15 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
     });
     const sendIds: string[] = [];
 
-    for (let round = 0; round <= LOOP_GUARD_LIMIT; round++) {
+    for (let round = 0; round < CHAIN_ROUNDS; round++) {
+      const ctx = stepCtx("procedure-5");
       const sent = await sendTemplateAction.execute(
         {
           slug: "event-procedure-send",
           to: round % 2 ? "Chain@Example.test" : "chain@example.test",
           variables: { customer: { firstName: "Ann" } },
         },
-        stepCtx("procedure-5"),
+        ctx,
       );
       sendIds.push(sent.sendId);
       const detail = await client.get(`/api/mailing/sends/${sent.sendId}`);
@@ -307,7 +304,10 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
 
     expect(saved.received).to.deep.equal([]);
     expect(opted.received.map((payload) => payload.sendId)).to.deep.equal(
-      sendIds.slice(0, LOOP_GUARD_LIMIT),
+      sendIds,
+    );
+    expect(opted.origins).to.deep.equal(
+      sendIds.map(() => ({ procedureId: "procedure-5", runId: "", chain: [] })),
     );
     expect(opted.received[0]).to.deep.include({
       source: "automation:procedure-5",

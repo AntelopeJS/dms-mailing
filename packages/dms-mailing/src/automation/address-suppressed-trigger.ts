@@ -1,11 +1,11 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { SUPPRESSION_REASONS, type SuppressionReason } from "../types";
 import {
+  type AutomationOriginFields,
   channelTrigger,
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import type { AutomationOriginFields } from "./origin";
 import { nodeTexts } from "./texts";
 
 export type AddressSuppressedPayload = {

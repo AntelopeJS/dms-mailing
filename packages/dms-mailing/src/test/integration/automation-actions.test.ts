@@ -15,7 +15,13 @@ import {
   saveSettings,
 } from "../../services/settings";
 import { suppressAddress } from "../../services/suppressions";
-import { capture, dryRunOf, newTenant, stepCtx } from "../helpers/automation";
+import {
+  asStep,
+  capture,
+  dryRunOf,
+  newTenant,
+  stepCtx,
+} from "../helpers/automation";
 import { checkedText } from "../helpers/checked";
 import { declaration, mailing } from "../helpers/declarations";
 import { authorizedClient } from "../helpers/http";
@@ -310,9 +316,11 @@ describe("[integration] suppress-address action", () => {
     });
     const ctx = stepCtx("procedure-9");
 
-    await suppressAddressAction.execute(
-      { tenantId, email: "origin@example.test" },
-      ctx,
+    await asStep(ctx, () =>
+      suppressAddressAction.execute(
+        { tenantId, email: "origin@example.test" },
+        ctx,
+      ),
     );
 
     expect(saved.received).to.deep.equal([]);
@@ -500,9 +508,12 @@ describe("[integration] unsuppress-address action edges", () => {
       { tenantId: other, email: "iso-lift@example.test" },
       stepCtx(),
     );
-    await unsuppressAddressAction.execute(
-      { tenantId, email: "iso-lift@example.test" },
-      stepCtx("procedure-3"),
+    const lift = stepCtx("procedure-3");
+    await asStep(lift, () =>
+      unsuppressAddressAction.execute(
+        { tenantId, email: "iso-lift@example.test" },
+        lift,
+      ),
     );
 
     expect(elsewhere.wasSuppressed).to.equal(false);
