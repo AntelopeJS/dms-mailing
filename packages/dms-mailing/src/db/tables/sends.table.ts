@@ -72,6 +72,10 @@ export class MailingSend extends Table {
   @Field("string")
   declare source?: string;
 
+  /** JSON of the procedure run whose step made the send; absent for a send no procedure made. */
+  @Field("string")
+  declare json_origin?: string;
+
   /** JSON-serialized variables the template was rendered with. */
   @Field("string")
   declare json_variables: string;

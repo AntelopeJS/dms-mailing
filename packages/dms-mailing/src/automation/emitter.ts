@@ -1,11 +1,11 @@
 import { Logging } from "@antelopejs/interface-core/logging";
-import {
-  GetProcedureOrigin,
-  type JsonObject,
-  type JsonSchema,
-  type ProcedureOrigin,
-  type TriggerType,
+import type {
+  JsonObject,
+  JsonSchema,
+  ProcedureOrigin,
+  TriggerType,
 } from "@antelopejs/interface-dms-automation";
+import { procedureOrigin } from "./automation-interface";
 import { nodeTexts, sharedHint, titledProperties } from "./texts";
 
 /** Settings every mailing trigger reads, besides its own filters. */
@@ -112,7 +112,15 @@ export class TriggerChannel<
    * async chain, it carries the run the automation module reports there.
    */
   emitOriginated(payload: TPayload): void {
-    const origin = GetProcedureOrigin();
+    this.emitCausedBy(payload, procedureOrigin());
+  }
+
+  /**
+   * Emits an event the run `origin` names caused, or no run when it is
+   * `undefined`: the payload names that run, and the subscriptions get
+   * `origin` as it is.
+   */
+  emitCausedBy(payload: TPayload, origin: ProcedureOrigin | undefined): void {
     if (!origin) {
       this.emit(payload);
       return;

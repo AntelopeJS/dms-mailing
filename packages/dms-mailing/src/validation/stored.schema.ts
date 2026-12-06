@@ -1,3 +1,4 @@
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import type { MailingTemplateVersion } from "../db/tables";
 import type { TemplateChange, TemplateChangeKind } from "../engine/changes";
@@ -245,6 +246,13 @@ export const storedVersionRowSchema: StoredSchema<MailingTemplateVersion> = z
     json_changes: z.string(),
   })
   .passthrough();
+
+/** A send's `json_origin`: the procedure run whose step made the send. */
+export const storedOriginSchema: StoredSchema<ProcedureOrigin> = z.object({
+  procedureId: z.string(),
+  runId: z.string(),
+  chain: z.array(z.string()),
+});
 
 /** The settings' `json_categories`, each label one text per language. */
 export const storedCategoriesSchema: StoredSchema<TemplateCategory[]> = z.array(
