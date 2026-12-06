@@ -45,16 +45,37 @@ export function stepCtx(
 
 /**
  * Runs `run` as the step `ctx` describes, as the automation module runs an
- * action: what it calls reads the step's run through `GetProcedureOrigin`.
+ * action: what it calls reads the step's run, caused by the runs of `chain`,
+ * through `GetProcedureOrigin`.
  */
 export function asStep<T>(
   ctx: ExecutionCtx,
   run: () => Promise<T>,
+  chain: readonly string[] = [],
 ): Promise<T> {
   return internal.RunAsProcedureOrigin(
-    { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+    { procedureId: ctx.procedureId, runId: ctx.runId, chain },
     run,
   );
+}
+
+/** How many runs of one procedure dms-automation lets a chain of runs hold. */
+const MAX_RUNS_PER_LOOP = 3;
+
+/**
+ * The run of `procedureId` that dms-automation starts for an event a trigger
+ * emits with `origin`, or `undefined` when it stops the loop: its
+ * `causeOfRun` refuses a run whose procedure already ran
+ * {@link MAX_RUNS_PER_LOOP} times in `[...origin.chain, origin.procedureId]`.
+ */
+export function startedRun(
+  procedureId: string,
+  origin: ProcedureOrigin | undefined,
+): ProcedureOrigin | undefined {
+  const causes = origin ? [...origin.chain, origin.procedureId] : [];
+  const runs = causes.filter((id) => id === procedureId).length;
+  if (runs >= MAX_RUNS_PER_LOOP) return undefined;
+  return { procedureId, runId: `run-${randomUUID()}`, chain: causes };
 }
 
 /** What an armed trigger received, and how to disarm it. */
