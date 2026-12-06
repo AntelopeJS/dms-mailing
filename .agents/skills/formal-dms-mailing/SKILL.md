@@ -120,7 +120,7 @@ Left out:
 | `InsertForActiveSendInserts` | `db/models/send-events.model.ts` `insertForActiveSend`: `insert` |
 | `InsertForActiveSendChecksSend` | `insertForActiveSend`: `SendModel.get`, `isRetiring` check |
 | `InsertForActiveSendDeletes` | `insertForActiveSend`: `delete(id)` |
-| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is parsed from the send's `json_origin`, no database call |
+| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is parsed from the send's `json_origin` (a corrupt one reads as no origin) and handed to the suppression emit, no database call |
 | `WebhookRequestFails` | any of the calls above throwing, so the route answers 500 |
 | `RetentionStarts` | `crons/retention.ts` `purgeTenant` once its `RetentionRunModel.claim` of the tenant's night landed, `purgeInPages` |
 | `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire` |

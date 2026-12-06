@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
   emitEmailEvent,
   type EmailEventPayload,
@@ -138,16 +139,25 @@ function activityOf(send: MailingSend, event: EmailEvent) {
   };
 }
 
+/** The run that made the send; none when it has none or its record is corrupt. */
+function originOf(send: MailingSend): ProcedureOrigin | undefined {
+  if (!send.json_origin) return undefined;
+  try {
+    return parseStored(
+      send.json_origin,
+      storedOriginSchema,
+      "a procedure origin",
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 async function publishEmailEvent(
   payload: EmailEventPayload,
   send: MailingSend,
 ): Promise<void> {
-  emitEmailEvent(
-    payload,
-    send.json_origin
-      ? parseStored(send.json_origin, storedOriginSchema, "a procedure origin")
-      : undefined,
-  );
+  emitEmailEvent(payload, originOf(send));
   publishSendUpdated(payload.tenantId, payload.sendId);
   await notifyProblems(payload.tenantId, {
     sendId: send._id,
@@ -249,12 +259,16 @@ async function suppressAfterEvent(
   });
   if (!reason) return;
   try {
-    await suppressAddress(tenantId, {
-      email: send.recipientEmail,
-      reason,
-      sendId: send._id,
-      detail: textOf(event.details, "reason") || undefined,
-    });
+    await suppressAddress(
+      tenantId,
+      {
+        email: send.recipientEmail,
+        reason,
+        sendId: send._id,
+        detail: textOf(event.details, "reason") || undefined,
+      },
+      { origin: originOf(send) },
+    );
   } catch (error) {
     Logging.Error("[dms-mailing] Could not suppress an address:", error);
   }
