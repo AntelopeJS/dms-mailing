@@ -14,7 +14,6 @@ import {
   simulateUnlessSuppressed,
 } from "../services/checked-send";
 import { SEND_STATUSES } from "../types";
-import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
 import { TENANT_INPUT } from "./action-input";
 import { nodeTexts, titledProperties } from "./texts";
@@ -110,8 +109,9 @@ async function send(
 ): Promise<SendTemplateOutput> {
   try {
     const params = await paramsOf(input, ctx);
-    const result: SendTemplateOutput = await runAsAutomation(ctx, () =>
-      sendUnlessSuppressed(input.slug, params),
+    const result: SendTemplateOutput = await sendUnlessSuppressed(
+      input.slug,
+      params,
     );
     const failures = failedRecipients(result);
     if (failures.length > 0) {

@@ -78,9 +78,6 @@ export function summarizeSuppression(
 const NO_SEND = "";
 const NO_AUTHOR = "";
 
-const subjectOf = (tenantId: string, row: MailingSuppression): string =>
-  `${tenantId}|${row._id}`;
-
 function suppressedPayload(
   tenantId: string,
   row: MailingSuppression,
@@ -120,10 +117,7 @@ export async function suppressAddressAndRead(
   const row = await model.findByEmail(entry.email);
   if (added && row)
     announce(addressSuppressedChannel.id, () => {
-      addressSuppressedChannel.emitOriginated(
-        subjectOf(tenantId, row),
-        suppressedPayload(tenantId, row),
-      );
+      addressSuppressedChannel.emitOriginated(suppressedPayload(tenantId, row));
     });
   return { added, row };
 }
@@ -208,7 +202,6 @@ export async function liftSuppression(
   if (removed)
     announce(addressUnsuppressedChannel.id, () => {
       addressUnsuppressedChannel.emitOriginated(
-        subjectOf(tenantId, row),
         unsuppressedPayload(tenantId, row, removedBy),
       );
     });

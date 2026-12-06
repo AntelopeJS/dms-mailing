@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { TenantModel } from "@antelopejs/interface-dms/db";
-import type {
-  ActionType,
-  ExecutionCtx,
-  JsonObject,
-  JsonValue,
-  LogLevel,
-  TriggerType,
+import {
+  type ActionType,
+  type ExecutionCtx,
+  internal,
+  type JsonObject,
+  type JsonValue,
+  type LogLevel,
+  type ProcedureOrigin,
+  type TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import { type MailingSend, SendModel } from "../../db";
 import { declaration, mailing } from "./declarations";
@@ -41,9 +43,25 @@ export function stepCtx(
   };
 }
 
+/**
+ * Runs `run` as the step `ctx` describes, as the automation module runs an
+ * action: what it calls reads the step's run through `GetProcedureOrigin`.
+ */
+export function asStep<T>(
+  ctx: ExecutionCtx,
+  run: () => Promise<T>,
+): Promise<T> {
+  return internal.RunAsProcedureOrigin(
+    { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+    run,
+  );
+}
+
 /** What an armed trigger received, and how to disarm it. */
 export interface Capture<TPayload> {
   received: TPayload[];
+  /** The origin each payload came with, in the order of `received`. */
+  origins: (ProcedureOrigin | undefined)[];
   stop: () => Promise<void>;
 }
 
@@ -53,10 +71,12 @@ export async function capture<TConfig, TPayload extends JsonValue>(
   config: TConfig,
 ): Promise<Capture<TPayload>> {
   const received: TPayload[] = [];
-  const handle = await trigger.activate(config, (payload) => {
+  const origins: (ProcedureOrigin | undefined)[] = [];
+  const handle = await trigger.activate(config, (payload, origin) => {
     received.push(payload);
+    origins.push(origin);
   });
-  return { received, stop: () => trigger.deactivate(handle) };
+  return { received, origins, stop: () => trigger.deactivate(handle) };
 }
 
 /** A workspace row of its own, for tests that check isolation. */

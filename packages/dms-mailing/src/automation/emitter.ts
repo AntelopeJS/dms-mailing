@@ -1,11 +1,11 @@
 import { Logging } from "@antelopejs/interface-core/logging";
-import type {
-  JsonObject,
-  JsonSchema,
-  TriggerType,
+import {
+  GetProcedureOrigin,
+  type JsonObject,
+  type JsonSchema,
+  type ProcedureOrigin,
+  type TriggerType,
 } from "@antelopejs/interface-dms-automation";
-import { admitAutomationEvent } from "./loop-guard";
-import { automationOriginFields } from "./origin";
 import { nodeTexts, sharedHint, titledProperties } from "./texts";
 
 /** Settings every mailing trigger reads, besides its own filters. */
@@ -15,6 +15,15 @@ export interface TriggerSettings {
   /** Also fires for changes a procedure's write made. */
   includeAutomationWrites?: boolean;
 }
+
+/**
+ * Origin fields of an event a procedure's write caused. Absent on an event a
+ * person, a provider, a cron or another module caused.
+ */
+export type AutomationOriginFields = {
+  originProcedureId?: string;
+  originRunId?: string;
+};
 
 /** What every mailing trigger hands the graph: a workspace's event. */
 export type TriggerPayload = JsonObject & { tenantId: string };
@@ -26,7 +35,7 @@ type PayloadFilter<TConfig, TPayload> = (
 
 interface Subscription<TConfig, TPayload> {
   config: Partial<TConfig>;
-  emit: (payload: TPayload) => void;
+  emit: (payload: TPayload, origin?: ProcedureOrigin) => void;
 }
 
 const FIRST_SUBSCRIPTION_INDEX = 1;
@@ -74,7 +83,7 @@ export class TriggerChannel<
 
   subscribe(
     config: Partial<TConfig> | undefined,
-    emit: (payload: TPayload) => void,
+    emit: (payload: TPayload, origin?: ProcedureOrigin) => void,
   ): string {
     const handle = `${this.id}:${this.nextIndex}`;
     this.nextIndex += 1;
@@ -86,29 +95,36 @@ export class TriggerChannel<
     this.subscriptions.delete(handle);
   }
 
-  emit(payload: TPayload): void {
+  /**
+   * Emits an event. `origin` is the run whose step caused it, when the caller
+   * is outside that step's async chain; it goes to the subscriptions as it
+   * is, so the automation module can stop a loop.
+   */
+  emit(payload: TPayload, origin?: ProcedureOrigin): void {
     for (const [handle, subscription] of this.subscriptions) {
       if (this.isAccepted(subscription.config, payload))
-        this.deliver(handle, subscription, payload);
+        this.deliver(handle, subscription, payload, origin);
     }
   }
 
   /**
-   * Emits an event a procedure's write may have caused: it then carries the
-   * procedure and its run, and passes the circuit breaker on `subject` first.
+   * Emits an event a procedure's write may have caused: called in the step's
+   * async chain, it carries the run the automation module reports there.
    */
-  emitOriginated(subject: string, payload: TPayload): void {
-    this.emitAttributed(subject, { ...payload, ...automationOriginFields() });
-  }
-
-  /**
-   * Emits an event whose payload already names the procedure that caused it,
-   * if any: an attributed event passes the circuit breaker on `subject` first.
-   */
-  emitAttributed(subject: string, payload: TPayload): void {
-    if (isOriginated(payload) && !admitAutomationEvent(this.id, subject))
+  emitOriginated(payload: TPayload): void {
+    const origin = GetProcedureOrigin();
+    if (!origin) {
+      this.emit(payload);
       return;
-    this.emit(payload);
+    }
+    this.emit(
+      {
+        ...payload,
+        originProcedureId: origin.procedureId,
+        originRunId: origin.runId,
+      },
+      origin,
+    );
   }
 
   clear(): void {
@@ -127,9 +143,10 @@ export class TriggerChannel<
     handle: string,
     subscription: Subscription<TConfig, TPayload>,
     payload: TPayload,
+    origin: ProcedureOrigin | undefined,
   ): void {
     try {
-      subscription.emit(payload);
+      subscription.emit(payload, origin);
     } catch (error) {
       Logging.Warn(
         `[dms-mailing] Automation subscription "${handle}" failed on a "${this.id}" event:`,

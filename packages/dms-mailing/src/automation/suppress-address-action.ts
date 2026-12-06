@@ -20,7 +20,6 @@ import {
   MAX_NOTE_LENGTH,
 } from "../validation/suppressions.schema";
 import { parseInput, TENANT_INPUT } from "./action-input";
-import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -73,15 +72,13 @@ async function suppress(
   ctx: ExecutionCtx,
 ): Promise<SuppressAddressOutput> {
   const { entry, tenantId } = await prepareCall(input);
-  const { added, row } = await runAsAutomation(ctx, () =>
-    suppressAddressAndRead(tenantId, {
-      email: entry.email,
-      reason: entry.reason,
-      sendId: "",
-      detail: entry.detail || undefined,
-      createdBy: automationActor(ctx.procedureId),
-    }),
-  );
+  const { added, row } = await suppressAddressAndRead(tenantId, {
+    email: entry.email,
+    reason: entry.reason,
+    sendId: "",
+    detail: entry.detail || undefined,
+    createdBy: automationActor(ctx.procedureId),
+  });
   if (!row)
     throw new Error(
       `${SUPPRESS_ADDRESS_ACTION_ID}: "${entry.email}" was lifted while it was being suppressed`,

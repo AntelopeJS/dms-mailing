@@ -17,13 +17,6 @@ import { findSuppressionAction } from "../../automation/find-suppression-action"
 import { getSendAction } from "../../automation/get-send-action";
 import { getTemplateAction } from "../../automation/get-template-action";
 import { listAttentionAction } from "../../automation/list-attention-action";
-import {
-  AutomationLoopGuard,
-  automationLoopGuard,
-  LOOP_GUARD_LIMIT,
-  LOOP_GUARD_WINDOW_MS,
-} from "../../automation/loop-guard";
-import { runAsAutomation } from "../../automation/origin";
 import { providerHealthAction } from "../../automation/provider-health-action";
 import { renderTemplateAction } from "../../automation/render-template-action";
 import {
@@ -46,7 +39,7 @@ import {
   templateStatusChangedTrigger,
 } from "../../automation/template-status-changed-trigger";
 import { problemsLink } from "../../services/notify";
-import { capture, stepCtx } from "../helpers/automation";
+import { asStep, capture, stepCtx } from "../helpers/automation";
 
 const EVENT: EmailEventPayload = {
   tenantId: "t",
@@ -110,7 +103,7 @@ const PURGED: RetentionPurgedPayload = {
   deliveryId: "t:retention:2026-11-20",
 };
 
-const ORIGIN = { procedureId: "procedure-1", runId: "run-1" };
+const STEP = { ...stepCtx("procedure-1"), runId: "run-1" };
 
 describe("[unit] automation send-template action", () => {
   it("needs only the slug and the recipients, the workspace defaulting", () => {
@@ -192,7 +185,6 @@ describe("[unit] automation node declarations", () => {
 describe("[unit] automation e-mail event trigger", () => {
   afterEach(() => {
     clearTriggerSubscriptions();
-    automationLoopGuard.reset();
   });
 
   it("fans e-mail events out to active trigger subscriptions filtered by type", async () => {
@@ -256,31 +248,22 @@ describe("[unit] automation e-mail event trigger", () => {
     ]);
   });
 
-  it("stops a procedure's sends to one recipient past the breaker's limit, whatever the send", async () => {
-    const { received } = await capture(emailEventTrigger, {
+  it("hands the procedure that made a send to the subscription as the event's origin, whatever the send", async () => {
+    const { origins } = await capture(emailEventTrigger, {
       includeAutomationWrites: true,
     });
-    const procedureSend = { ...EVENT, source: "automation:procedure-4" };
 
-    for (let index = 0; index <= LOOP_GUARD_LIMIT; index++)
-      emitEmailEvent({
-        ...procedureSend,
-        sendId: `send-${index}`,
-        recipientEmail: index % 2 ? "A@B" : "a@b",
-      });
-    emitEmailEvent({ ...procedureSend, recipientEmail: "other@b" });
-    emitEmailEvent({ ...procedureSend, source: "automation:procedure-5" });
-    for (let index = 0; index <= LOOP_GUARD_LIMIT; index++)
-      emitEmailEvent(EVENT);
+    emitEmailEvent({ ...EVENT, source: "automation:procedure-4" });
+    emitEmailEvent({ ...EVENT, source: "automation:procedure-5" });
+    emitEmailEvent({ ...EVENT, source: "dms-mailing:manual" });
+    emitEmailEvent(EVENT);
 
-    expect(
-      received.filter(
-        (p) =>
-          p.recipientEmail.toLowerCase() === "a@b" &&
-          p.source === "automation:procedure-4",
-      ),
-    ).to.have.length(LOOP_GUARD_LIMIT);
-    expect(received).to.have.length(2 * LOOP_GUARD_LIMIT + 3);
+    expect(origins).to.deep.equal([
+      { procedureId: "procedure-4", runId: "", chain: [] },
+      { procedureId: "procedure-5", runId: "", chain: [] },
+      undefined,
+      undefined,
+    ]);
   });
 
   it("clears the subscriptions when the node types are unregistered", async () => {
@@ -294,7 +277,6 @@ describe("[unit] automation e-mail event trigger", () => {
 describe("[unit] automation suppression triggers", () => {
   afterEach(() => {
     clearTriggerSubscriptions();
-    automationLoopGuard.reset();
   });
 
   it("filters on the entry's reason, empty taking every reason", async () => {
@@ -315,11 +297,11 @@ describe("[unit] automation suppression triggers", () => {
     const opted = await capture(addressSuppressedTrigger, {
       includeAutomationWrites: true,
     });
-    await runAsAutomation(ORIGIN, () => {
-      addressSuppressedChannel.emitOriginated("t|id", SUPPRESSED);
+    await asStep(STEP, () => {
+      addressSuppressedChannel.emitOriginated(SUPPRESSED);
       return Promise.resolve();
     });
-    addressSuppressedChannel.emitOriginated("t|id", SUPPRESSED);
+    addressSuppressedChannel.emitOriginated(SUPPRESSED);
     expect(saved.received).to.deep.equal([SUPPRESSED]);
     expect(opted.received).to.deep.equal([
       { ...SUPPRESSED, originProcedureId: "procedure-1", originRunId: "run-1" },
@@ -327,19 +309,19 @@ describe("[unit] automation suppression triggers", () => {
     ]);
   });
 
-  it("drops a procedure's changes on one address past the breaker's limit", async () => {
-    const { received } = await capture(addressSuppressedTrigger, {
+  it("hands the run whose step made a change to the subscription, and nothing for a change made outside a step", async () => {
+    const { origins } = await capture(addressSuppressedTrigger, {
       includeAutomationWrites: true,
     });
-    await runAsAutomation(ORIGIN, () => {
-      for (let index = 0; index <= LOOP_GUARD_LIMIT; index++)
-        addressSuppressedChannel.emitOriginated("t|id", SUPPRESSED);
-      addressSuppressedChannel.emitOriginated("t|other", SUPPRESSED);
+    await asStep(STEP, () => {
+      addressSuppressedChannel.emitOriginated(SUPPRESSED);
       return Promise.resolve();
     });
-    for (let index = 0; index <= LOOP_GUARD_LIMIT; index++)
-      addressSuppressedChannel.emitOriginated("t|id", SUPPRESSED);
-    expect(received).to.have.length(2 * LOOP_GUARD_LIMIT + 2);
+    addressSuppressedChannel.emitOriginated(SUPPRESSED);
+    expect(origins).to.deep.equal([
+      { procedureId: "procedure-1", runId: "run-1", chain: [] },
+      undefined,
+    ]);
   });
 });
 
@@ -350,19 +332,6 @@ describe("[unit] automation event announcement", () => {
         throw new Error("payload exploded");
       }),
     ).to.not.throw();
-  });
-});
-
-describe("[unit] automation loop guard", () => {
-  it("admits a subject up to the limit within the window, then again after it", () => {
-    const guard = new AutomationLoopGuard();
-    const start = 1_000_000;
-    const admitted = Array.from({ length: LOOP_GUARD_LIMIT + 1 }, (_, index) =>
-      guard.admit("s", start + index),
-    );
-    expect(admitted).to.deep.equal([true, true, true, true, true, false]);
-    expect(guard.admit("other", start)).to.equal(true);
-    expect(guard.admit("s", start + LOOP_GUARD_WINDOW_MS + 1)).to.equal(true);
   });
 });
 

@@ -1,11 +1,14 @@
-import type { JsonSchema } from "@antelopejs/interface-dms-automation";
+import type {
+  JsonSchema,
+  ProcedureOrigin,
+} from "@antelopejs/interface-dms-automation";
 import { SEND_EVENT_TYPES, type SendEventType } from "../types";
 import {
+  type AutomationOriginFields,
   channelTrigger,
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import type { AutomationOriginFields } from "./origin";
 import { AUTOMATION_ACTOR_PREFIX } from "./tenant";
 import { nodeTexts } from "./texts";
 
@@ -43,28 +46,31 @@ const emailEventChannel = new TriggerChannel<
 
 /**
  * The procedure a send's `source` names: a procedure's send is recorded as
- * `automation:<procedure id>`. The send keeps no run, so no run id is known.
+ * `automation:<procedure id>`. The send keeps no run, so the origin has an
+ * empty run id and no earlier cause.
  */
-function sendOrigin(source: string | undefined): AutomationOriginFields {
-  if (!source?.startsWith(AUTOMATION_ACTOR_PREFIX)) return {};
+function sendOrigin(source: string | undefined): ProcedureOrigin | undefined {
+  if (!source?.startsWith(AUTOMATION_ACTOR_PREFIX)) return undefined;
   const procedureId = source.slice(AUTOMATION_ACTOR_PREFIX.length);
-  return procedureId ? { originProcedureId: procedureId } : {};
+  return procedureId ? { procedureId, runId: "", chain: [] } : undefined;
 }
 
 /**
  * Hands a provider event on a send to every subscription that takes it. An
  * event on a procedure's send counts as caused by that procedure: it fires
- * only where procedure-made changes are taken, and passes the circuit
- * breaker on the workspace, the procedure and the recipient, so a procedure
- * that sends again on each event of its own sends stops, whatever new send
- * each round makes.
+ * only where procedure-made changes are taken, and reaches the subscription
+ * with that procedure as its origin, so a procedure that sends again on each
+ * event of its own sends stops, whatever new send each round makes.
  */
 export function emitEmailEvent(payload: EmailEventPayload): void {
   const origin = sendOrigin(payload.source);
-  const recipient = payload.recipientEmail.trim().toLowerCase();
-  emailEventChannel.emitAttributed(
-    `${payload.tenantId}|${origin.originProcedureId ?? ""}|${recipient}`,
-    { ...payload, ...origin },
+  if (!origin) {
+    emailEventChannel.emit(payload);
+    return;
+  }
+  emailEventChannel.emit(
+    { ...payload, originProcedureId: origin.procedureId },
+    origin,
   );
 }
 
