@@ -356,29 +356,71 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
     ]);
   });
 
-  it("keeps the run that made the send when another procedure's step records its event", async () => {
-    const opted = await capture(emailEventTrigger, {
-      includeAutomationWrites: true,
-    });
-    const made = { procedureId: "procedure-a", runId: "run-a", chain: ["x"] };
-    const sendId = await sendAs(made);
+  async function providerMessageIdOf(sendId: string): Promise<string> {
     const session = await ensureOwnerSession();
     const detail = await authorizedClient(session.accessToken).get(
       `/api/mailing/sends/${sendId}`,
     );
+    return checkedText.parse(detail.data.send.providerMessageId);
+  }
+
+  it("hands an event another procedure's step records that step's run, not the send's", async () => {
+    const opted = await capture(emailEventTrigger, {
+      includeAutomationWrites: true,
+    });
+    const made = { procedureId: "procedure-a", runId: "run-a", chain: ["x"] };
+    const messageId = await providerMessageIdOf(await sendAs(made));
     const { RecordEmailEvent } =
       await import("@antelopejs/interface-dms-mailing");
+    const ctx = stepCtx("procedure-c");
 
-    const recorded = await asStep(stepCtx("procedure-c"), () =>
+    const recorded = await asStep(ctx, () =>
       RecordEmailEvent("default", {
         provider: "manual",
-        messageId: checkedText.parse(detail.data.send.providerMessageId),
+        messageId,
         type: "opened",
       }),
     );
 
     expect(recorded).to.equal(true);
-    expect(opted.origins).to.deep.equal([made]);
+    expect(opted.origins).to.deep.equal([
+      { procedureId: "procedure-c", runId: ctx.runId, chain: [] },
+    ]);
+  });
+
+  it("lets dms-automation stop a procedure that records an event on a send each round", async () => {
+    const opted = await capture(emailEventTrigger, {
+      includeAutomationWrites: true,
+    });
+    const { RecordEmailEvent } =
+      await import("@antelopejs/interface-dms-mailing");
+    const messageId = await providerMessageIdOf(
+      await sendAs({ procedureId: "procedure-x", runId: "run-x", chain: [] }),
+    );
+    const rounds: string[] = [];
+    let run: ProcedureOrigin | undefined = {
+      procedureId: "procedure-r",
+      runId: "run-first",
+      chain: [],
+    };
+    while (run && rounds.length < MAX_LOOP_SENDS) {
+      rounds.push(run.runId);
+      const ctx = { ...stepCtx(run.procedureId), runId: run.runId };
+      await asStep(
+        ctx,
+        () =>
+          RecordEmailEvent("default", {
+            provider: "manual",
+            messageId,
+            type: "opened",
+            details: { eventId: `round-${rounds.length}` },
+          }),
+        run.chain,
+      );
+      run = startedRun("procedure-r", opted.origins[opted.origins.length - 1]);
+    }
+
+    expect(rounds).to.have.lengthOf(3);
   });
 });
 

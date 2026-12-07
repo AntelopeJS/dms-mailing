@@ -119,3 +119,58 @@ describe("[integration] suppression loop through hard bounces", () => {
     ).to.not.equal(undefined);
   });
 });
+
+describe("[integration] hard bounce recorded in a step", () => {
+  beforeEach(async () => {
+    const { DeclareTemplate } =
+      await import("@antelopejs/interface-dms-mailing");
+    await DeclareTemplate(declaration(PROCEDURE_SLUG));
+  });
+
+  afterEach(() => {
+    clearTriggerSubscriptions();
+  });
+
+  it("hands a hard bounce a step records on a send no procedure made the step's run", async () => {
+    const { GetModel } =
+      await import("@antelopejs/interface-database-decorators");
+    const { DEFAULT_TENANT_ID } =
+      await import("@antelopejs/interface-dms/constants");
+    const { SendModel } = await import("../../db");
+    const { RecordEmailEvent } =
+      await import("@antelopejs/interface-dms-mailing");
+    const suppressed = await capture(addressSuppressedTrigger, {
+      reasons: [],
+      includeAutomationWrites: true,
+    });
+    const sendId = await sendAs(
+      { procedureId: "procedure-m", runId: "run-m", chain: [] },
+      "step-bounce@example.test",
+    );
+    await GetModel(SendModel, DEFAULT_TENANT_ID)
+      .table.get(sendId)
+      .update({ json_origin: "" })
+      .run();
+    const session = await ensureOwnerSession();
+    const detail = await authorizedClient(session.accessToken).get(
+      `/api/mailing/sends/${sendId}`,
+    );
+    const ctx = stepCtx("procedure-b");
+
+    await asStep(
+      ctx,
+      () =>
+        RecordEmailEvent("default", {
+          provider: "manual",
+          messageId: checkedText.parse(detail.data.send.providerMessageId),
+          type: "bounced",
+          details: { reason: "x" },
+        }),
+      ["procedure-z"],
+    );
+
+    expect(suppressed.origins).to.deep.equal([
+      { procedureId: "procedure-b", runId: ctx.runId, chain: ["procedure-z"] },
+    ]);
+  });
+});
