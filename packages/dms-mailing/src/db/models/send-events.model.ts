@@ -6,6 +6,7 @@ import { SendModel } from "./sends.model";
 type NewSendEvent = Omit<MailingSendEvent, "_id">;
 
 const FIRST_ROW_OFFSET = 0;
+const EMPTY_JSON_OBJECT = "{}";
 
 export class SendEventModel extends BasicDataModel(
   MailingSendEvent,
@@ -34,6 +35,14 @@ export class SendEventModel extends BasicDataModel(
     } catch (error) {
       if (!IsDuplicateKeyError(error)) throw error;
     }
+  }
+
+  /** Blanks the provider details of a send's events (user agents, urls), keeping the rows. */
+  clearDetailsBySend(sendId: string): Promise<number> {
+    return this.table
+      .filter((row) => row.key("sendId").eq(sendId))
+      .update({ json_details: EMPTY_JSON_OBJECT })
+      .run();
   }
 
   /** Keyset pagination remains stable when overlapping sweeps delete earlier rows. */

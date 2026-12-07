@@ -29,6 +29,8 @@ export type ImportedSendRow = Omit<
 >;
 
 const MAX_MUTATION_ATTEMPTS = 5;
+const EMPTY_JSON_OBJECT = "{}";
+const EMPTY_JSON_LIST = "[]";
 
 const SEND_SUMMARY_FIELDS = [
   "_id",
@@ -449,13 +451,54 @@ export class SendModel extends BasicDataModel(
     return this.mutateLatest(sendId, () => ({ replayOf: originalId }));
   }
 
+  /**
+   * Replaces what identifies a person in a send with `replacement`, keeping
+   * the row for history. A retiring send is rewritten too: it may still be
+   * read until the retention deletes it. `false` when the send is gone.
+   */
+  pseudonymise(sendId: string, replacement: string): Promise<boolean> {
+    return this.mutateLatest(
+      sendId,
+      (send) => {
+        const patch: SendPatch = {
+          recipientEmail: replacement,
+          recipientName: "",
+          json_variables: EMPTY_JSON_OBJECT,
+          json_cc: EMPTY_JSON_LIST,
+        };
+        if (send.resolvedBy) patch.resolvedBy = replacement;
+        return patch;
+      },
+      { isRetiringIncluded: true },
+    );
+  }
+
+  /**
+   * The sends addressed to `email`, whatever its case: they store the address
+   * as the caller typed it. It scans the workspace's sends, which an erasure
+   * request can afford.
+   */
+  listToRecipient(email: string): Promise<MailingSend[]> {
+    const lowerCased = email.toLowerCase();
+    return this.table
+      .filter((row) =>
+        row
+          .key("recipientEmail")
+          .downcase()
+          .eq(lowerCased)
+          .or(row.key("recipientEmail").eq(email)),
+      )
+      .run();
+  }
+
   private async mutateLatest(
     sendId: string,
     patchOf: PatchOf,
+    { isRetiringIncluded = false } = {},
   ): Promise<boolean> {
     for (let attempt = 0; attempt < MAX_MUTATION_ATTEMPTS; attempt++) {
       const send = await this.getSnapshot(sendId);
-      if (!send || send.isRetiring) return false;
+      if (!send || (send.isRetiring && !isRetiringIncluded)) return false;
       const patch = patchOf(send);
       if (!patch) return false;
       const outcome = await this.table
