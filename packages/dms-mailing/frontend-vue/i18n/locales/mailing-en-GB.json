@@ -1397,6 +1397,485 @@
 				"password-reset": "Password reset",
 				"invoice-ready": "Invoice available"
 			}
+		},
+		"automation": {
+			"fields": {
+				"action": "Action",
+				"added": "Added",
+				"allowed": "Allowed",
+				"at": "At",
+				"attention": "Attention",
+				"batch": "Batch sending",
+				"bounced": "Bounced",
+				"capped": "Capped",
+				"category": "Category",
+				"changeCount": "Changes",
+				"changedAt": "Changed at",
+				"changedBy": "Changed by",
+				"clickTracking": "Click tracking",
+				"clicks": "Clicks",
+				"compare": "Compare",
+				"count": "Count",
+				"createdAt": "Created at",
+				"createdBy": "Created by",
+				"cutoff": "Cutoff",
+				"deliverability": "Deliverability",
+				"delivered": "Delivered",
+				"deliveryId": "Delivery id",
+				"detail": "Detail",
+				"email": "E-mail address",
+				"emails": "E-mail addresses",
+				"error": "Error",
+				"events": "Events",
+				"eventsTruncated": "Events truncated",
+				"failed": "Failed",
+				"failing": "Failing",
+				"fallbacks": "Locale fallbacks",
+				"finishedAt": "Finished at",
+				"force": "Force",
+				"found": "Found",
+				"from": "From",
+				"hasDraft": "Has a draft",
+				"healthy": "Healthy",
+				"html": "HTML",
+				"includeAutomationWrites": "Include changes made by procedures",
+				"includeDeclared": "Include declared templates",
+				"includeEvents": "Include events",
+				"includeHtml": "Include the HTML",
+				"includeTests": "Include test sends",
+				"invalid": "Invalid",
+				"isDeliveryUntracked": "Delivery untracked",
+				"isNewVersion": "New version",
+				"isSoftBounce": "Soft bounce",
+				"isTest": "Test send",
+				"lastEventAt": "Last event at",
+				"lastSentAt": "Last sent at",
+				"latencyMedian": "Median latency",
+				"limit": "Limit",
+				"link": "Link",
+				"locale": "Locale",
+				"locales": "Locales",
+				"messageId": "Message id",
+				"minPurged": "Minimum purged",
+				"missing": "Missing",
+				"name": "Name",
+				"oldestQueuedAt": "Oldest queued at",
+				"openRate": "Open rate",
+				"openTracking": "Open tracking",
+				"opens": "Opens",
+				"origin": "Origin",
+				"originProcedureId": "Origin procedure id",
+				"originRunId": "Origin run id",
+				"preheader": "Preheader",
+				"previous": "Previous period",
+				"previousStatus": "Previous status",
+				"previousVersion": "Previous version",
+				"problems": "Problems",
+				"provider": "Provider",
+				"providerName": "Provider name",
+				"publishedAt": "Published at",
+				"publishedBy": "Published by",
+				"publishedVersion": "Published version",
+				"purged": "Purged",
+				"queued": "Queued",
+				"reachable": "Reachable",
+				"reason": "Reason",
+				"reasons": "Reasons",
+				"recentFailures": "Recent failures",
+				"recentSends": "Recent sends",
+				"recipientEmail": "Recipient e-mail",
+				"recipientName": "Recipient name",
+				"refused": "Refused",
+				"removed": "Removed",
+				"removedAt": "Removed at",
+				"removedBy": "Removed by",
+				"replayOf": "Replay of",
+				"requiredVariables": "Required variables",
+				"results": "Results",
+				"retentionDays": "Retention days",
+				"runDay": "Run day",
+				"sendId": "Send id",
+				"sends": "Sends",
+				"sendsDelta": "Change in sends",
+				"since": "Since",
+				"slug": "Slug",
+				"slugs": "Slugs",
+				"source": "Source",
+				"sources": "Sources",
+				"spam": "Spam",
+				"stage": "Stage",
+				"status": "Status",
+				"statuses": "Statuses",
+				"subject": "Subject",
+				"suppressed": "Suppressed",
+				"suppressedAt": "Suppressed at",
+				"suppressedCount": "Suppressed count",
+				"suppressedFailures": "Suppressed failures",
+				"suppressionId": "Suppression id",
+				"suppressionReason": "Suppression reason",
+				"templateId": "Template id",
+				"templateSlug": "Template slug",
+				"templateVersion": "Template version",
+				"templates": "Templates",
+				"tenantId": "Workspace id",
+				"tests": "Tests",
+				"text": "Plain text",
+				"to": "To",
+				"transportFailures": "Transport failures",
+				"truncated": "Truncated",
+				"type": "Type",
+				"types": "Types",
+				"variables": "Variables",
+				"version": "Version",
+				"view": "View",
+				"wasSuppressed": "Was suppressed"
+			},
+			"hints": {
+				"tenantId": "Workspace id; empty uses the default workspace",
+				"triggerTenantId": "Workspace id the trigger fires for. Leave empty to fire for every workspace.",
+				"includeAutomationWrites": "Also fire for changes a procedure made. Off by default, so a procedure does not answer its own writes.",
+				"originProcedureId": "Procedure whose write caused the event; absent otherwise",
+				"originRunId": "Run of that procedure; absent otherwise",
+				"slugs": "Templates the trigger fires for. Leave empty to fire for every template."
+			},
+			"triggers": {
+				"addressSuppressed": {
+					"name": "Address suppressed",
+					"description": "Fires when an address is put on a workspace's suppression list",
+					"fields": {
+						"reasons": "Reasons the trigger fires on. Leave empty to fire on every reason."
+					},
+					"outputs": {
+						"tenantId": "Workspace of the list",
+						"suppressionId": "Entry id, derived from the address",
+						"email": "Address put on the list",
+						"reason": "Why",
+						"sendId": "Send whose event suppressed the address; empty when no send did",
+						"detail": "Provider's words or the note kept with the entry",
+						"createdBy": "Empty for a provider event, the user id for a manual entry, automation:<procedure id> for a procedure",
+						"createdAt": "When the entry was stored",
+						"deliveryId": "Same value for a repeated delivery of one event"
+					}
+				},
+				"addressUnsuppressed": {
+					"name": "Address lifted",
+					"description": "Fires when an address is taken off a workspace's suppression list",
+					"fields": {
+						"reasons": "Reasons of the lifted entry the trigger fires on. Leave empty to fire on every reason."
+					},
+					"outputs": {
+						"tenantId": "Workspace of the list",
+						"suppressionId": "Id of the removed entry",
+						"email": "Address lifted",
+						"reason": "Reason the entry had",
+						"sendId": "Send that had suppressed it; empty for a manual entry",
+						"suppressedAt": "When the removed entry was stored",
+						"removedBy": "User id for the dashboard, automation:<procedure id> for a procedure",
+						"removedAt": "Time of the removal",
+						"deliveryId": "Same value for a repeated delivery of one event"
+					}
+				},
+				"emailEvent": {
+					"name": "E-mail event",
+					"description": "Fires when a provider reports a delivery event on a mailing send; test sends only when enabled",
+					"fields": {
+						"types": "Event types the trigger fires on. Leave empty to fire on every event.",
+						"includeTests": "Also fire for events on test sends"
+					},
+					"outputs": {
+						"tenantId": "Workspace of the send",
+						"sendId": "Send log id; input of \"Get send\"",
+						"templateSlug": "Template of the send",
+						"type": "Event type",
+						"recipientEmail": "Recipient address",
+						"isTest": "The send is a test send",
+						"deliveryId": "Same value for a repeated delivery of one provider event",
+						"at": "When the event happened",
+						"source": "What made the send, e.g. automation:<procedure id> for a procedure's send"
+					}
+				},
+				"retentionPurged": {
+					"name": "Send log purged",
+					"description": "Fires once per workspace when the nightly retention run deleted sends older than the workspace keeps",
+					"fields": {
+						"minPurged": "Fire only when at least this many sends were deleted"
+					},
+					"outputs": {
+						"tenantId": "Workspace purged",
+						"purged": "Sends deleted with their events",
+						"capped": "The run stopped at its per-night cap; more sends go the next nights",
+						"retentionDays": "Days the workspace keeps its send log",
+						"cutoff": "Sends inactive since before this were eligible",
+						"runDay": "Run day, YYYY-MM-DD in UTC",
+						"finishedAt": "End of the workspace's purge",
+						"deliveryId": "Same value for a repeated delivery of one run"
+					}
+				},
+				"templatePublished": {
+					"name": "Template published",
+					"description": "Fires when a mailing template's draft is published and becomes what sends deliver",
+					"fields": {
+						"includeDeclared": "Also fire for templates created by a declaration: a project's templates at workspace setup, or the notification template when the first notification e-mail goes out"
+					},
+					"outputs": {
+						"tenantId": "Workspace of the template",
+						"templateId": "Template id",
+						"slug": "Template slug, the input of \"Send e-mail template\"",
+						"version": "Published version after the publish",
+						"previousVersion": "Version before; 0 for a first publish",
+						"isNewVersion": "False for a publish that changed nothing",
+						"previousStatus": "Status before the publish; empty for a declaration",
+						"changeCount": "Changes the publish shipped",
+						"locales": "Locales the published content carries",
+						"publishedBy": "Author's display name, or the declaration's author",
+						"origin": "Where the publish came from",
+						"publishedAt": "Time of the publish",
+						"deliveryId": "Same value for a repeated delivery of one publish"
+					}
+				},
+				"templateStatusChanged": {
+					"name": "Template status changed",
+					"description": "Fires when a mailing template goes live, back to draft, to the archive or out of it",
+					"fields": {
+						"statuses": "New statuses the trigger fires on. Leave empty to fire on every change."
+					},
+					"outputs": {
+						"tenantId": "Workspace of the template",
+						"templateId": "Template id",
+						"slug": "Template slug",
+						"previousStatus": "Status before",
+						"status": "Status after",
+						"action": "What changed it",
+						"publishedVersion": "Version sends deliver after the change; 0 before any publish",
+						"changedBy": "Author's display name",
+						"changedAt": "Time of the change",
+						"deliveryId": "Same value for a repeated delivery of one change"
+					}
+				}
+			},
+			"actions": {
+				"checkSuppressions": {
+					"name": "Filter suppressed addresses",
+					"description": "Split a list of addresses into those mailing may reach and those on the suppression list",
+					"fields": {
+						"emails": "Addresses to check"
+					},
+					"outputs": {
+						"allowed": "Addresses not on the list, as given, in input order",
+						"suppressed": "Addresses on the list, with the entry's reason",
+						"invalid": "Entries that are no e-mail address; neither allowed nor checked",
+						"suppressedCount": "How many addresses are suppressed"
+					}
+				},
+				"findSuppression": {
+					"name": "Find suppression",
+					"description": "Tell whether an address is on a workspace's suppression list, and why",
+					"fields": {
+						"email": "Address to look up"
+					},
+					"outputs": {
+						"suppressed": "The address is on the list",
+						"suppressionId": "Entry id, when suppressed",
+						"email": "Address looked up, as the list keys it",
+						"reason": "Why, when suppressed",
+						"detail": "Provider's words or manual note",
+						"sendId": "Send that suppressed it; absent for a manual entry",
+						"createdAt": "When it was suppressed"
+					}
+				},
+				"getSend": {
+					"name": "Get send",
+					"description": "Read one send of the mailing log: recipient, status, variables and provider events",
+					"fields": {
+						"sendId": "Send log id, e.g. from \"E-mail event\"",
+						"includeEvents": "Also return the send's provider events"
+					},
+					"outputs": {
+						"found": "The send exists and is not being purged",
+						"sendId": "Echo of the input",
+						"templateVersion": "0 for a draft test",
+						"locale": "Rendered locale",
+						"stage": "Send log tab",
+						"source": "What made the send",
+						"messageId": "Provider message id",
+						"replayOf": "Send this one sent again",
+						"variables": "Values the send was rendered with",
+						"suppressed": "The recipient is on the suppression list today",
+						"events": "Provider timeline, oldest first; the newest 100 when there are more",
+						"eventsTruncated": "More than 100 events exist"
+					}
+				},
+				"getTemplate": {
+					"name": "Get template",
+					"description": "Read a mailing template's status, version, locales and variables, e.g. to check it before sending",
+					"fields": {
+						"slug": "Slug of the template",
+						"locale": "Language of the returned name; empty uses the workspace fallback locale"
+					},
+					"outputs": {
+						"found": "A template has this slug",
+						"slug": "Echo of the input",
+						"category": "Category id",
+						"status": "\"live\" means \"Send e-mail template\" can send it",
+						"publishedVersion": "Version sends deliver; 0 before the first publish",
+						"publishedAt": "Last publish",
+						"hasDraft": "Unpublished changes are waiting",
+						"locales": "Locales of the published content",
+						"variables": "Published variable contract",
+						"requiredVariables": "Paths of the required variables",
+						"attention": "Why the template needs a look"
+					}
+				},
+				"listAttention": {
+					"name": "Templates needing attention",
+					"description": "List a workspace's mailing templates that need a look: a stale draft, a live template never sent, a missing locale",
+					"fields": {
+						"reasons": "Reasons to list. Leave empty for every reason.",
+						"limit": "Most templates returned"
+					},
+					"outputs": {
+						"templates": "Templates with at least one listed reason, by slug",
+						"count": "Templates matching, before the limit",
+						"truncated": "More templates match than the limit returned"
+					}
+				},
+				"providerHealth": {
+					"name": "Provider health",
+					"description": "Tell whether the e-mail provider answers and whether a workspace's sends of the last hour are failing",
+					"outputs": {
+						"providerName": "Provider name; empty when none is connected",
+						"reachable": "The provider answered its capability call",
+						"failing": "A transport failure, or at least 3 failures making 10 percent of the hour's real sends",
+						"healthy": "Reachable and not failing: the send log shows no provider banner",
+						"recentFailures": "Unresolved provider failures of real sends in the hour",
+						"transportFailures": "Of those, the provider could not be reached",
+						"suppressedFailures": "Of those, to a suppressed address",
+						"recentSends": "Real sends in the hour",
+						"since": "Start of the hour window"
+					}
+				},
+				"renderTemplate": {
+					"name": "Render template",
+					"description": "Render a mailing template with variables into its subject, HTML and plain text, without sending it",
+					"fields": {
+						"slug": "Slug of the template",
+						"locale": "Locale to render; the fallback applies when the template lacks it",
+						"variables": "Values of the template variables",
+						"version": "What to render: \"published\", \"draft\", or one past version number",
+						"includeHtml": "Return the HTML; turn off to keep the run trace small"
+					},
+					"outputs": {
+						"subject": "Rendered subject",
+						"preheader": "Rendered preheader",
+						"html": "Full HTML as a send delivers it; absent when not asked",
+						"text": "Plain-text part",
+						"locale": "Locale rendered",
+						"version": "Version rendered; 0 for the draft",
+						"missing": "Variable paths with no value"
+					}
+				},
+				"sendStats": {
+					"name": "Send statistics",
+					"description": "Count a workspace's sends, deliveries and problems over a period, as the send log's figures show them",
+					"fields": {
+						"from": "Start of the period; 30 days before its end by default, at most 400 days",
+						"to": "End of the period (excluded); now by default",
+						"compare": "Also compute the previous period of the same length"
+					},
+					"outputs": {
+						"from": "Effective start",
+						"to": "Effective end",
+						"sends": "Real sends",
+						"tests": "Test sends, not in sends",
+						"delivered": "Delivered real sends",
+						"deliverability": "Percent delivered; absent without a real send",
+						"isDeliveryUntracked": "The provider reports no delivery; deliverability would mislead",
+						"problems": "Unresolved bounced, failed and spam sends",
+						"oldestQueuedAt": "Oldest send still queued",
+						"latencyMedian": "Median send latency, in ms",
+						"sendsDelta": "Change of sends against the previous period, in percent; with compare",
+						"previous": "Previous-period figures; with compare"
+					}
+				},
+				"sendTemplate": {
+					"name": "Send e-mail template",
+					"description": "Render a live mailing template and send it to a recipient. Use it for e-mails designed in Mailing: versioned and translated, recorded in the send log, with the suppression list applied. Use \"Send email\" (dms.send-email) for a one-off e-mail with its own HTML or a registered HTML template.",
+					"fields": {
+						"tenantId": "Workspace id; empty sends from the default workspace",
+						"slug": "Slug of the live mailing template",
+						"to": "Recipient address, or the list of addresses to send to",
+						"locale": "Locale to render; empty uses the workspace fallback locale",
+						"variables": "Values of the template variables",
+						"source": "Label in the send log; automation:<procedure id> by default"
+					},
+					"outputs": {
+						"results": "One entry per recipient"
+					}
+				},
+				"suppressAddress": {
+					"name": "Suppress address",
+					"description": "Put an address on a workspace's suppression list so no mailing template reaches it",
+					"fields": {
+						"email": "Address to suppress",
+						"reason": "Why the address is suppressed",
+						"detail": "Note kept with the entry"
+					},
+					"outputs": {
+						"added": "True when this call added the address; false when it was already on the list",
+						"suppressionId": "Entry id",
+						"email": "Address as stored",
+						"reason": "The entry's reason; an address already on the list keeps its first one",
+						"createdAt": "When the entry was stored"
+					}
+				},
+				"templatePerformance": {
+					"name": "Template performance",
+					"description": "Figures of one mailing template's real sends over a period: sends, open rate, problems, sources and locale fallbacks",
+					"fields": {
+						"slug": "Slug of the template",
+						"from": "Start of the period; 30 days before its end by default",
+						"to": "End of the period (excluded); now by default"
+					},
+					"outputs": {
+						"found": "A template has this slug",
+						"slug": "Echo of the input",
+						"sends": "Real sends in the period",
+						"openRate": "Percent opened",
+						"problems": "Real sends with a problem status",
+						"lastSentAt": "Last real send in the period",
+						"sources": "Code paths that sent it, busiest first, at most 5",
+						"fallbacks": "Sends that asked for a locale the template lacked"
+					}
+				},
+				"unsuppressAddress": {
+					"name": "Lift suppression",
+					"description": "Take an address off a workspace's suppression list so mailing templates reach it again",
+					"fields": {
+						"email": "Address to lift",
+						"force": "Also lift an address suppressed by a hard bounce or a spam complaint"
+					},
+					"outputs": {
+						"removed": "True when this call removed the entry",
+						"email": "Address as the list keys it",
+						"wasSuppressed": "The address was on the list before the call",
+						"reason": "Reason of the entry, present when it was on the list",
+						"refused": "True when the entry was kept because its reason needs force"
+					}
+				}
+			},
+			"data": {
+				"sendLogLink": {
+					"name": "Send log link",
+					"description": "Dashboard link that opens one send in the mailing send log, for a notification or a message",
+					"fields": {
+						"sendId": "Send log id, e.g. from \"E-mail event\"",
+						"view": "Send log tab to open"
+					},
+					"outputs": {
+						"link": "Dashboard-relative path to the send, e.g. for a notification's link"
+					}
+				}
+			}
 		}
 	}
 }

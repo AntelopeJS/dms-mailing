@@ -11,6 +11,8 @@ import {
 import { MODULE_ID } from "../constants";
 import {
   type MailingTemplate,
+  SendEventModel,
+  SendModel,
   SuppressionModel,
   TemplateModel,
   TemplateVersionModel,
@@ -44,6 +46,8 @@ const TEMPLATES_ENTRY = "templates.json";
 const TEMPLATE_VERSIONS_ENTRY = "template-versions.json";
 const SETTINGS_ENTRY = "settings.json";
 const SUPPRESSIONS_ENTRY = "suppressions.json";
+const SENDS_ENTRY = "sends.json";
+const SEND_EVENTS_ENTRY = "send-events.json";
 
 const ARRAY_OPEN = "[";
 const ARRAY_CLOSE = "]";
@@ -113,6 +117,8 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
   const templates = GetModel(TemplateModel, tenantId);
   const versions = GetModel(TemplateVersionModel, tenantId);
   const suppressions = GetModel(SuppressionModel, tenantId);
+  const sends = GetModel(SendModel, tenantId);
+  const events = GetModel(SendEventModel, tenantId);
   return [
     {
       entry: TEMPLATES_ENTRY,
@@ -128,6 +134,15 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
       entry: SUPPRESSIONS_ENTRY,
       load: (offset, size) =>
         loadPage(suppressions.table, SuppressionModel, offset, size),
+    },
+    {
+      entry: SENDS_ENTRY,
+      load: (offset, size) => loadPage(sends.table, SendModel, offset, size),
+    },
+    {
+      entry: SEND_EVENTS_ENTRY,
+      load: (offset, size) =>
+        loadPage(events.table, SendEventModel, offset, size),
     },
   ];
 }

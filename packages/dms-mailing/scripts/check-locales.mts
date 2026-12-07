@@ -28,6 +28,7 @@ const NAMESPACES = [
   "funnel",
   "errors",
   "blocks",
+  "automation",
 ];
 
 /**

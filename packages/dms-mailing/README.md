@@ -76,7 +76,7 @@ await SendTemplate("order-confirmed", {
 | `@antelopejs/interface-database`            | `~0.4.4`  | `0.4.5`     |
 | `@antelopejs/interface-database-decorators` | `~0.5.0`  | `0.5.4`     |
 | `@antelopejs/interface-dms`                 | `~0.17.3` | `0.17.4`    |
-| `@antelopejs/interface-dms-automation`      | `~0.7.0`  | `0.7.3`     |
+| `@antelopejs/interface-dms-automation`      | `0.7.5-next.265.gf36c2eb` | `0.7.5-next.265.gf36c2eb` |
 | `@antelopejs/interface-dms-mailing`         | `~0.11.6` | `0.11.6`    |
 | `@antelopejs/interface-email`               | `~0.2.0`  | `0.2.2`     |
 
@@ -99,7 +99,8 @@ Sends find a template by its slug, so a slug belongs to one template per workspa
 - [Installation](https://dms.antelopejs.com/docs/modules/mailing/installation)
 - [Configuration](https://dms.antelopejs.com/docs/modules/mailing/configuration)
 - [Usage](https://dms.antelopejs.com/docs/modules/mailing/usage/overview)
-- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends, provider events and webhooks, automations
+- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends, provider events and webhooks
+- [Automation nodes](https://dms.antelopejs.com/docs/modules/mailing/automation): the triggers, actions and data node for procedures
 - [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq)
 
 The guide's sources live in [`packages/dms-mailing/docs`](https://github.com/AntelopeJS/dms-mailing/tree/main/packages/dms-mailing/docs). The module ships the `dms-mailing` Claude Code skill in [`packages/dms-mailing/skills`](https://github.com/AntelopeJS/dms-mailing/tree/main/packages/dms-mailing/skills), declared under `antelopeJs.skills`.

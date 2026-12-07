@@ -3,6 +3,7 @@ import "./db";
 import { ImplementInterface } from "@antelopejs/interface-core";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import {
+  loadAutomationInterface,
   registerAutomationNodes,
   unregisterAutomationNodes,
 } from "./automation";
@@ -14,7 +15,14 @@ import {
   scheduleJob,
   stopJob,
 } from "./crons";
-import { registerTenantExport, unregisterTenantExport } from "./hooks";
+import {
+  registerTenantDeletion,
+  registerTenantExport,
+  registerUserDeletion,
+  unregisterTenantDeletion,
+  unregisterTenantExport,
+  unregisterUserDeletion,
+} from "./hooks";
 import { registerRealtimeTopics } from "./realtime";
 import { registerNotificationEmailChannel } from "./services/notification-email";
 import { frontendModule } from "./frontend-module";
@@ -32,28 +40,33 @@ let scheduledJobs: ScheduledJob[] = [];
 
 export async function construct(config: DmsMailingConfig = {}): Promise<void> {
   setConfig(config);
+  await loadAutomationInterface();
   ImplementInterface(
     await import("@antelopejs/interface-dms-mailing"),
     await import("./implementations/dms-mailing"),
   );
-  registerAutomationNodes();
   registerTenantExport();
+  registerTenantDeletion();
+  registerUserDeletion();
   registerRealtimeTopics();
   registerNotificationEmailChannel();
   await AddFrontendModule(frontendModule());
 }
 
 export function destroy(): void {
-  unregisterAutomationNodes();
   unregisterTenantExport();
+  unregisterTenantDeletion();
+  unregisterUserDeletion();
 }
 
-export function start(): void {
+export async function start(): Promise<void> {
   scheduledJobs = CRON_JOBS.map(scheduleJob);
+  await registerAutomationNodes();
 }
 
 export async function stop(): Promise<void> {
   const jobs = scheduledJobs;
   scheduledJobs = [];
   await Promise.all(jobs.map(stopJob));
+  await unregisterAutomationNodes();
 }

@@ -12,7 +12,8 @@ import {
   TemplateModel,
   TemplateVersionModel,
 } from "../db";
-import type { TemplateCategory, TemplateContent } from "../types";
+import { getConfig } from "../config";
+import type { TemplateCategory } from "../types";
 import {
   categoryDeclarationSchema,
   type ParsedCategoryDeclaration,
@@ -20,11 +21,12 @@ import {
   templateDeclarationSchema,
 } from "../validation/declarations.schema";
 import { categoriesSchema } from "../validation/settings.schema";
+import { assertDeclaredContent } from "./declared-content";
 import { DeclarationError, parseDeclared } from "./declaration-error";
 import { findCategory, getSettings, saveSettings } from "./settings";
 import { refreshTemplateAttention } from "./template-attention";
+import { emitDeclaredPublish } from "./template-lifecycle";
 import {
-  localesWithoutSubject,
   publishedVersionOf,
   publishedAtCreation,
   requireTemplate,
@@ -32,20 +34,6 @@ import {
 
 /** Who a declaration's writes are shown as by default. */
 const DECLARATION_AUTHOR = "system";
-
-function assertPublishable(content: TemplateContent, slug: string): void {
-  if (!Object.keys(content.locales).length)
-    throw new DeclarationError(
-      "nothing_to_publish",
-      `Template "${slug}" declares no locale`,
-    );
-  const blank = localesWithoutSubject(content);
-  if (blank.length)
-    throw new DeclarationError(
-      "empty_subject",
-      `Template "${slug}" has no subject in: ${blank.join(", ")}`,
-    );
-}
 
 /** A category is left empty or one the workspace settings declare. */
 function assertKnownCategory(
@@ -106,6 +94,7 @@ async function createDeclared(
   }
   await GetModel(TemplateVersionModel, tenantId).materialize(template);
   await refreshTemplateAttention(tenantId);
+  emitDeclaredPublish(tenantId, template);
   return template;
 }
 
@@ -125,7 +114,7 @@ export async function declareTemplate(
     `template declaration "${String(input?.slug)}"`,
   );
   const { tenantId, slug } = declaration;
-  assertPublishable(declaration.content, slug);
+  assertDeclaredContent(declaration, getConfig().locales);
   const model = GetModel(TemplateModel, tenantId);
   const existing = await model.getBySlug(slug);
   if (existing) return resultOf(existing, "kept");

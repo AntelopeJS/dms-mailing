@@ -1,9 +1,15 @@
-import { Logging } from "@antelopejs/interface-core/logging";
 import type {
   JsonSchema,
-  TriggerType,
+  ProcedureOrigin,
 } from "@antelopejs/interface-dms-automation";
 import { SEND_EVENT_TYPES, type SendEventType } from "../types";
+import {
+  type AutomationOriginFields,
+  channelTrigger,
+  TriggerChannel,
+  type TriggerSettings,
+} from "./emitter";
+import { nodeTexts } from "./texts";
 
 export type EmailEventPayload = {
   tenantId: string;
@@ -11,102 +17,85 @@ export type EmailEventPayload = {
   templateSlug: string;
   type: SendEventType;
   recipientEmail: string;
-};
+  isTest: boolean;
+  deliveryId: string;
+  at: string;
+  source?: string;
+} & AutomationOriginFields;
 
-export interface EmailEventTriggerConfig {
+export interface EmailEventTriggerConfig extends TriggerSettings {
   types?: SendEventType[];
-}
-
-interface EmailEventSubscription {
-  types: SendEventType[];
-  emit: (payload: EmailEventPayload) => void;
+  includeTests?: boolean;
 }
 
 export const EMAIL_EVENT_TRIGGER_ID = "mailing.email-event";
+const texts = nodeTexts("triggers", EMAIL_EVENT_TRIGGER_ID);
 
-const CONFIG_SCHEMA: JsonSchema = {
-  type: "object",
-  properties: {
+const accepts = (
+  config: Partial<EmailEventTriggerConfig>,
+  payload: EmailEventPayload,
+): boolean =>
+  (!payload.isTest || config.includeTests === true) &&
+  (!config.types?.length || config.types.includes(payload.type));
+
+const emailEventChannel = new TriggerChannel<
+  EmailEventTriggerConfig,
+  EmailEventPayload
+>(EMAIL_EVENT_TRIGGER_ID, accepts);
+
+/**
+ * Hands a provider event on a send to every subscription that takes it, with
+ * `origin`, the run whose step made the send, whoever records the event: an
+ * event on a procedure's send fires only where procedure-made changes are
+ * taken, and the automation module stops a procedure that sends again on each
+ * event of its own sends, whatever new send each round makes.
+ */
+export function emitEmailEvent(
+  payload: EmailEventPayload,
+  origin: ProcedureOrigin | undefined,
+): void {
+  emailEventChannel.emitCausedBy(payload, origin);
+}
+
+const STRING: JsonSchema = { type: "string" };
+
+export const emailEventTrigger = channelTrigger(emailEventChannel, {
+  icon: "i-ph-bell-ringing",
+  automationWrites: true,
+  configProperties: {
     types: {
       type: "array",
       items: { type: "string", enum: SEND_EVENT_TYPES },
-      description:
-        "Event types the trigger fires on. Leave empty to fire on every event.",
+      description: texts.hint("types"),
+    },
+    includeTests: {
+      type: "boolean",
+      default: false,
+      description: texts.hint("includeTests"),
     },
   },
-};
-
-const OUTPUT_SCHEMA: JsonSchema = {
-  type: "object",
-  properties: {
-    tenantId: { type: "string" },
-    sendId: { type: "string" },
-    templateSlug: { type: "string" },
-    type: { type: "string", enum: SEND_EVENT_TYPES },
-    recipientEmail: { type: "string" },
+  outputProperties: {
+    tenantId: { ...STRING, description: texts.output("tenantId") },
+    sendId: {
+      ...STRING,
+      description: texts.output("sendId"),
+    },
+    templateSlug: { ...STRING, description: texts.output("templateSlug") },
+    type: {
+      type: "string",
+      enum: SEND_EVENT_TYPES,
+      description: texts.output("type"),
+    },
+    recipientEmail: { ...STRING, description: texts.output("recipientEmail") },
+    isTest: { type: "boolean", description: texts.output("isTest") },
+    deliveryId: {
+      ...STRING,
+      description: texts.output("deliveryId"),
+    },
+    at: { ...STRING, description: texts.output("at") },
+    source: {
+      ...STRING,
+      description: texts.output("source"),
+    },
   },
-};
-
-const FIRST_SUBSCRIPTION_INDEX = 1;
-
-const SUBSCRIPTION_FAILURE_PREFIX = "[dms-mailing] E-mail event subscription";
-
-const subscriptions = new Map<string, EmailEventSubscription>();
-
-let nextSubscriptionIndex = FIRST_SUBSCRIPTION_INDEX;
-
-const accepts = (
-  subscription: EmailEventSubscription,
-  payload: EmailEventPayload,
-): boolean =>
-  subscription.types.length === 0 || subscription.types.includes(payload.type);
-
-function deliver(
-  handle: string,
-  subscription: EmailEventSubscription,
-  payload: EmailEventPayload,
-): void {
-  try {
-    subscription.emit(payload);
-  } catch (error) {
-    Logging.Warn(
-      `${SUBSCRIPTION_FAILURE_PREFIX} "${handle}" failed on a "${payload.type}" event:`,
-      error,
-    );
-  }
-}
-
-export function emitEmailEvent(payload: EmailEventPayload): void {
-  for (const [handle, subscription] of subscriptions) {
-    if (accepts(subscription, payload)) deliver(handle, subscription, payload);
-  }
-}
-
-/** Drops every active subscription so a reloaded module starts from nothing. */
-export function clearEmailEventSubscriptions(): void {
-  subscriptions.clear();
-}
-
-export const emailEventTrigger: TriggerType<
-  EmailEventTriggerConfig,
-  EmailEventPayload
-> = {
-  id: EMAIL_EVENT_TRIGGER_ID,
-  name: "E-mail event",
-  description:
-    "Fires when a provider reports a delivery event on a mailing send",
-  icon: "i-ph-bell-ringing",
-  cluster: "replicated",
-  configSchema: CONFIG_SCHEMA,
-  outputSchema: OUTPUT_SCHEMA,
-  activate(config, emit) {
-    const handle = `${EMAIL_EVENT_TRIGGER_ID}:${nextSubscriptionIndex}`;
-    nextSubscriptionIndex += 1;
-    subscriptions.set(handle, { types: config?.types ?? [], emit });
-    return Promise.resolve(handle);
-  },
-  deactivate(handle) {
-    subscriptions.delete(String(handle));
-    return Promise.resolve();
-  },
-};
+});

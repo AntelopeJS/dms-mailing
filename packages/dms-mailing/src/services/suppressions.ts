@@ -1,4 +1,14 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
+import {
+  type AddressSuppressedPayload,
+  addressSuppressedChannel,
+} from "../automation/address-suppressed-trigger";
+import {
+  type AddressUnsuppressedPayload,
+  addressUnsuppressedChannel,
+} from "../automation/address-unsuppressed-trigger";
+import { announce } from "../automation/emitter";
 import {
   type MailingSuppression,
   normalizeAddress,
@@ -66,16 +76,151 @@ export function summarizeSuppression(
   };
 }
 
+const NO_SEND = "";
+const NO_AUTHOR = "";
+
+function suppressedPayload(
+  tenantId: string,
+  row: MailingSuppression,
+): AddressSuppressedPayload {
+  const createdAt = new Date(row.createdAt);
+  return {
+    tenantId,
+    suppressionId: row._id,
+    email: row.email,
+    reason: row.reason,
+    sendId: row.sendId ?? NO_SEND,
+    detail: row.detail || undefined,
+    createdBy: row.createdBy ?? NO_AUTHOR,
+    createdAt: createdAt.toISOString(),
+    deliveryId: `${row._id}:${createdAt.getTime()}`,
+  };
+}
+
+/** What putting an address on the list did, and the entry it left. */
+export interface SuppressOutcome {
+  added: boolean;
+  /** The address's entry; absent when it was lifted in between. */
+  row: MailingSuppression | undefined;
+}
+
+/**
+ * The run that caused a suppression from outside its step's async chain, as
+ * a webhook reports the run that made the send; `origin` is `undefined` when
+ * no run did.
+ */
+export interface SuppressionCause {
+  origin: ProcedureOrigin | undefined;
+}
+
+/**
+ * Puts an address on the tenant's suppression list and reads its entry back;
+ * an address already on it keeps its first reason. A new entry fires
+ * `mailing.address-suppressed`, caused by `cause` when given, else by the run
+ * of the calling step.
+ */
+export async function suppressAddressAndRead(
+  tenantId: string,
+  entry: SuppressionEntry,
+  cause?: SuppressionCause,
+): Promise<SuppressOutcome> {
+  const model = GetModel(SuppressionModel, tenantId);
+  const added = await model.add(entry);
+  const row = await model.findByEmail(entry.email);
+  if (added && row)
+    announce(addressSuppressedChannel.id, () => {
+      const payload = suppressedPayload(tenantId, row);
+      if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
+      else addressSuppressedChannel.emitOriginated(payload);
+    });
+  return { added, row };
+}
+
 /**
  * Puts an address on the tenant's suppression list; an address already on it
  * keeps its first reason.
  * @returns Whether the address was added
  */
-export function suppressAddress(
+export async function suppressAddress(
   tenantId: string,
   entry: SuppressionEntry,
+  cause?: SuppressionCause,
 ): Promise<boolean> {
-  return GetModel(SuppressionModel, tenantId).add(entry);
+  return (await suppressAddressAndRead(tenantId, entry, cause)).added;
+}
+
+/** The stored entry of one address, with its note; absent when it has none. */
+export function suppressionEntryOf(
+  tenantId: string,
+  email: string,
+): Promise<MailingSuppression | undefined> {
+  return GetModel(SuppressionModel, tenantId).findByEmail(email);
+}
+
+/** Which entry to lift: by its id (the dashboard) or by its address. */
+export type LiftTarget = { id: string } | { email: string };
+
+/** What lifting an entry did. */
+export interface LiftOutcome {
+  /** The entry as it was before; absent when there was none. */
+  row: MailingSuppression | undefined;
+  removed: boolean;
+  /** The entry was kept: the caller's rule does not let it lift this one. */
+  refused: boolean;
+}
+
+function unsuppressedPayload(
+  tenantId: string,
+  row: MailingSuppression,
+  removedBy: string,
+): AddressUnsuppressedPayload {
+  const suppressedAt = new Date(row.createdAt);
+  return {
+    tenantId,
+    suppressionId: row._id,
+    email: row.email,
+    reason: row.reason,
+    sendId: row.sendId ?? NO_SEND,
+    suppressedAt: suppressedAt.toISOString(),
+    removedBy,
+    removedAt: new Date().toISOString(),
+    deliveryId: `${row._id}:${suppressedAt.getTime()}:removed`,
+  };
+}
+
+function readTarget(
+  model: SuppressionModel,
+  target: LiftTarget,
+): Promise<MailingSuppression | undefined> {
+  return "id" in target
+    ? model.get(target.id)
+    : model.findByEmail(target.email);
+}
+
+/**
+ * Takes an entry off the tenant's list: the next send reaches the address
+ * again. The entry is read first, so the event says what was lifted; only the
+ * call whose delete applied fires `mailing.address-unsuppressed`.
+ * @param mayLift Refuses an entry this caller must not lift; it is kept.
+ */
+export async function liftSuppression(
+  tenantId: string,
+  target: LiftTarget,
+  removedBy: string,
+  mayLift: (row: MailingSuppression) => boolean = () => true,
+): Promise<LiftOutcome> {
+  const model = GetModel(SuppressionModel, tenantId);
+  const row = await readTarget(model, target);
+  if (!row) return { row, removed: false, refused: false };
+  if (!mayLift(row)) return { row, removed: false, refused: true };
+  const removed = (await model.delete(row._id)) > 0;
+  if (removed)
+    announce(addressUnsuppressedChannel.id, () => {
+      addressUnsuppressedChannel.emitOriginated(
+        unsuppressedPayload(tenantId, row, removedBy),
+      );
+    });
+  return { row, removed, refused: false };
 }
 
 /** The suppression entries of the addresses given, by normalized address. */

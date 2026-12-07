@@ -1397,6 +1397,485 @@
 				"password-reset": "Réinitialisation du mot de passe",
 				"invoice-ready": "Facture disponible"
 			}
+		},
+		"automation": {
+			"fields": {
+				"action": "Action",
+				"added": "Ajoutée",
+				"allowed": "Autorisées",
+				"at": "Date",
+				"attention": "À vérifier",
+				"batch": "Envoi par lots",
+				"bounced": "Rebonds",
+				"capped": "Plafonné",
+				"category": "Catégorie",
+				"changeCount": "Modifications",
+				"changedAt": "Modifié le",
+				"changedBy": "Modifié par",
+				"clickTracking": "Suivi des clics",
+				"clicks": "Clics",
+				"compare": "Comparer",
+				"count": "Nombre",
+				"createdAt": "Créée le",
+				"createdBy": "Créée par",
+				"cutoff": "Date limite",
+				"deliverability": "Délivrabilité",
+				"delivered": "Distribués",
+				"deliveryId": "Id de livraison",
+				"detail": "Détail",
+				"email": "Adresse e-mail",
+				"emails": "Adresses e-mail",
+				"error": "Erreur",
+				"events": "Événements",
+				"eventsTruncated": "Événements tronqués",
+				"failed": "Échecs",
+				"failing": "En échec",
+				"fallbacks": "Langues de repli",
+				"finishedAt": "Terminé le",
+				"force": "Forcer",
+				"found": "Trouvé",
+				"from": "Du",
+				"hasDraft": "A un brouillon",
+				"healthy": "En bonne santé",
+				"html": "HTML",
+				"includeAutomationWrites": "Inclure les changements des procédures",
+				"includeDeclared": "Inclure les modèles déclarés",
+				"includeEvents": "Inclure les événements",
+				"includeHtml": "Inclure le HTML",
+				"includeTests": "Inclure les envois de test",
+				"invalid": "Invalides",
+				"isDeliveryUntracked": "Distribution non suivie",
+				"isNewVersion": "Nouvelle version",
+				"isSoftBounce": "Rebond temporaire",
+				"isTest": "Envoi de test",
+				"lastEventAt": "Dernier événement le",
+				"lastSentAt": "Dernier envoi le",
+				"latencyMedian": "Latence médiane",
+				"limit": "Limite",
+				"link": "Lien",
+				"locale": "Langue",
+				"locales": "Langues",
+				"messageId": "Id du message",
+				"minPurged": "Minimum purgé",
+				"missing": "Manquantes",
+				"name": "Nom",
+				"oldestQueuedAt": "Plus ancien envoi en attente",
+				"openRate": "Taux d’ouverture",
+				"openTracking": "Suivi des ouvertures",
+				"opens": "Ouvertures",
+				"origin": "Origine",
+				"originProcedureId": "Id de la procédure d’origine",
+				"originRunId": "Id de l’exécution d’origine",
+				"preheader": "Pré-en-tête",
+				"previous": "Période précédente",
+				"previousStatus": "Statut précédent",
+				"previousVersion": "Version précédente",
+				"problems": "Problèmes",
+				"provider": "Fournisseur",
+				"providerName": "Nom du fournisseur",
+				"publishedAt": "Publié le",
+				"publishedBy": "Publié par",
+				"publishedVersion": "Version publiée",
+				"purged": "Purgés",
+				"queued": "En attente",
+				"reachable": "Joignable",
+				"reason": "Motif",
+				"reasons": "Motifs",
+				"recentFailures": "Échecs récents",
+				"recentSends": "Envois récents",
+				"recipientEmail": "E-mail du destinataire",
+				"recipientName": "Nom du destinataire",
+				"refused": "Refusé",
+				"removed": "Retirée",
+				"removedAt": "Retirée le",
+				"removedBy": "Retirée par",
+				"replayOf": "Renvoi de",
+				"requiredVariables": "Variables requises",
+				"results": "Résultats",
+				"retentionDays": "Jours de conservation",
+				"runDay": "Jour d’exécution",
+				"sendId": "Id de l’envoi",
+				"sends": "Envois",
+				"sendsDelta": "Variation des envois",
+				"since": "Depuis",
+				"slug": "Slug",
+				"slugs": "Slugs",
+				"source": "Source",
+				"sources": "Sources",
+				"spam": "Spams",
+				"stage": "Étape",
+				"status": "Statut",
+				"statuses": "Statuts",
+				"subject": "Objet",
+				"suppressed": "Exclues",
+				"suppressedAt": "Exclue le",
+				"suppressedCount": "Nombre d’exclues",
+				"suppressedFailures": "Échecs d’adresses exclues",
+				"suppressionId": "Id de l’exclusion",
+				"suppressionReason": "Motif d’exclusion",
+				"templateId": "Id du modèle",
+				"templateSlug": "Slug du modèle",
+				"templateVersion": "Version du modèle",
+				"templates": "Modèles",
+				"tenantId": "Id de l’espace de travail",
+				"tests": "Tests",
+				"text": "Texte brut",
+				"to": "Au",
+				"transportFailures": "Échecs de transport",
+				"truncated": "Tronqué",
+				"type": "Type",
+				"types": "Types",
+				"variables": "Variables",
+				"version": "Version",
+				"view": "Vue",
+				"wasSuppressed": "Était exclue"
+			},
+			"hints": {
+				"tenantId": "Id de l’espace de travail ; vide pour l’espace par défaut",
+				"triggerTenantId": "Id de l’espace de travail concerné. Laissez vide pour réagir à tous les espaces de travail.",
+				"includeAutomationWrites": "Réagit aussi aux changements faits par une procédure. Désactivé par défaut, pour qu’une procédure ne réponde pas à ses propres écritures.",
+				"originProcedureId": "Procédure dont l’écriture a causé l’événement ; absent sinon",
+				"originRunId": "Exécution de cette procédure ; absent sinon",
+				"slugs": "Modèles concernés, par slug. Laissez vide pour réagir à tous les modèles."
+			},
+			"triggers": {
+				"addressSuppressed": {
+					"name": "Adresse exclue",
+					"description": "Se déclenche quand une adresse est ajoutée à la liste d’exclusion d’un espace de travail",
+					"fields": {
+						"reasons": "Motifs qui déclenchent. Laissez vide pour réagir à tous les motifs."
+					},
+					"outputs": {
+						"tenantId": "Espace de travail de la liste",
+						"suppressionId": "Id de l’entrée, dérivé de l’adresse",
+						"email": "Adresse ajoutée à la liste",
+						"reason": "Pourquoi",
+						"sendId": "Envoi dont l’événement a exclu l’adresse ; vide si aucun envoi",
+						"detail": "Message du fournisseur ou note conservée avec l’entrée",
+						"createdBy": "Vide pour un événement du fournisseur, l’id de l’utilisateur pour une entrée manuelle, automation:<id de la procédure> pour une procédure",
+						"createdAt": "Date d’enregistrement de l’entrée",
+						"deliveryId": "Même valeur quand un événement est livré plusieurs fois"
+					}
+				},
+				"addressUnsuppressed": {
+					"name": "Exclusion levée",
+					"description": "Se déclenche quand une adresse est retirée de la liste d’exclusion d’un espace de travail",
+					"fields": {
+						"reasons": "Motifs de l’entrée levée qui déclenchent. Laissez vide pour réagir à tous les motifs."
+					},
+					"outputs": {
+						"tenantId": "Espace de travail de la liste",
+						"suppressionId": "Id de l’entrée retirée",
+						"email": "Adresse réadmise",
+						"reason": "Motif de l’entrée",
+						"sendId": "Envoi qui l’avait exclue ; vide pour une entrée manuelle",
+						"suppressedAt": "Date d’enregistrement de l’entrée retirée",
+						"removedBy": "Id de l’utilisateur depuis le tableau de bord, automation:<id de la procédure> pour une procédure",
+						"removedAt": "Date du retrait",
+						"deliveryId": "Même valeur quand un événement est livré plusieurs fois"
+					}
+				},
+				"emailEvent": {
+					"name": "Événement e-mail",
+					"description": "Se déclenche quand un fournisseur signale un événement de distribution sur un envoi de Mailing ; les envois de test seulement si l’option est activée",
+					"fields": {
+						"types": "Types d’événement qui déclenchent. Laissez vide pour réagir à tous les événements.",
+						"includeTests": "Réagit aussi aux événements des envois de test"
+					},
+					"outputs": {
+						"tenantId": "Espace de travail de l’envoi",
+						"sendId": "Id du journal des envois ; entrée de « Lire un envoi »",
+						"templateSlug": "Modèle de l’envoi",
+						"type": "Type d’événement",
+						"recipientEmail": "Adresse du destinataire",
+						"isTest": "L’envoi est un envoi de test",
+						"deliveryId": "Même valeur quand un événement du fournisseur est livré plusieurs fois",
+						"at": "Date de l’événement",
+						"source": "Ce qui a produit l’envoi, par ex. automation:<id de la procédure> pour l’envoi d’une procédure"
+					}
+				},
+				"retentionPurged": {
+					"name": "Journal des envois purgé",
+					"description": "Se déclenche une fois par espace de travail quand la purge de conservation nocturne a supprimé des envois plus anciens que la durée conservée",
+					"fields": {
+						"minPurged": "Ne se déclenche que si au moins ce nombre d’envois ont été supprimés"
+					},
+					"outputs": {
+						"tenantId": "Espace de travail purgé",
+						"purged": "Envois supprimés avec leurs événements",
+						"capped": "La purge s’est arrêtée à son plafond nocturne ; d’autres envois partiront les nuits suivantes",
+						"retentionDays": "Nombre de jours de conservation du journal des envois de l’espace de travail",
+						"cutoff": "Les envois inactifs depuis avant cette date étaient éligibles",
+						"runDay": "Jour d’exécution, AAAA-MM-JJ en UTC",
+						"finishedAt": "Fin de la purge de l’espace de travail",
+						"deliveryId": "Même valeur quand une exécution est livrée plusieurs fois"
+					}
+				},
+				"templatePublished": {
+					"name": "Modèle publié",
+					"description": "Se déclenche quand le brouillon d’un modèle de Mailing est publié et devient ce que les envois distribuent",
+					"fields": {
+						"includeDeclared": "Réagit aussi aux modèles créés par une déclaration : les modèles d’un projet à la création de l’espace de travail, ou le modèle de notification au premier e-mail de notification"
+					},
+					"outputs": {
+						"tenantId": "Espace de travail du modèle",
+						"templateId": "Id du modèle",
+						"slug": "Slug du modèle, l’entrée de « Envoyer un modèle d’e-mail »",
+						"version": "Version publiée après la publication",
+						"previousVersion": "Version précédente ; 0 pour une première publication",
+						"isNewVersion": "Faux pour une publication qui n’a rien changé",
+						"previousStatus": "Statut avant la publication ; vide pour une déclaration",
+						"changeCount": "Modifications livrées par la publication",
+						"locales": "Langues du contenu publié",
+						"publishedBy": "Nom affiché de l’auteur, ou auteur de la déclaration",
+						"origin": "Provenance de la publication",
+						"publishedAt": "Date de la publication",
+						"deliveryId": "Même valeur quand une publication est livrée plusieurs fois"
+					}
+				},
+				"templateStatusChanged": {
+					"name": "Statut du modèle modifié",
+					"description": "Se déclenche quand un modèle de Mailing est publié, repasse en brouillon, est archivé ou sort des archives",
+					"fields": {
+						"statuses": "Nouveaux statuts qui déclenchent. Laissez vide pour réagir à tous les changements."
+					},
+					"outputs": {
+						"tenantId": "Espace de travail du modèle",
+						"templateId": "Id du modèle",
+						"slug": "Slug du modèle",
+						"previousStatus": "Statut avant",
+						"status": "Statut après",
+						"action": "Ce qui l’a changé",
+						"publishedVersion": "Version que les envois utilisent après le changement ; 0 avant toute publication",
+						"changedBy": "Nom affiché de l’auteur",
+						"changedAt": "Date du changement",
+						"deliveryId": "Même valeur quand un changement est livré plusieurs fois"
+					}
+				}
+			},
+			"actions": {
+				"checkSuppressions": {
+					"name": "Filtrer les adresses exclues",
+					"description": "Sépare une liste d’adresses entre celles que Mailing peut joindre et celles de la liste d’exclusion",
+					"fields": {
+						"emails": "Adresses à vérifier"
+					},
+					"outputs": {
+						"allowed": "Adresses absentes de la liste, telles que fournies, dans l’ordre de l’entrée",
+						"suppressed": "Adresses de la liste, avec le motif de l’entrée",
+						"invalid": "Valeurs qui ne sont pas des adresses e-mail ; ni autorisées ni vérifiées",
+						"suppressedCount": "Nombre d’adresses exclues"
+					}
+				},
+				"findSuppression": {
+					"name": "Chercher une exclusion",
+					"description": "Indique si une adresse figure dans la liste d’exclusion d’un espace de travail, et pourquoi",
+					"fields": {
+						"email": "Adresse à rechercher"
+					},
+					"outputs": {
+						"suppressed": "L’adresse figure dans la liste",
+						"suppressionId": "Id de l’entrée, si l’adresse est exclue",
+						"email": "Adresse recherchée, telle que la liste l’indexe",
+						"reason": "Pourquoi, si l’adresse est exclue",
+						"detail": "Message du fournisseur ou note manuelle",
+						"sendId": "Envoi qui l’a exclue ; absent pour une entrée manuelle",
+						"createdAt": "Date d’exclusion"
+					}
+				},
+				"getSend": {
+					"name": "Lire un envoi",
+					"description": "Lit un envoi du journal de Mailing : destinataire, statut, variables et événements du fournisseur",
+					"fields": {
+						"sendId": "Id du journal des envois, par ex. issu de « Événement e-mail »",
+						"includeEvents": "Renvoie aussi les événements du fournisseur pour cet envoi"
+					},
+					"outputs": {
+						"found": "L’envoi existe et n’est pas en cours de purge",
+						"sendId": "Rappel de l’entrée",
+						"templateVersion": "0 pour un test de brouillon",
+						"locale": "Langue du rendu",
+						"stage": "Onglet du journal des envois",
+						"source": "Ce qui a produit l’envoi",
+						"messageId": "Id du message chez le fournisseur",
+						"replayOf": "Envoi que celui-ci renvoie",
+						"variables": "Valeurs avec lesquelles l’envoi a été rendu",
+						"suppressed": "Le destinataire figure aujourd’hui dans la liste d’exclusion",
+						"events": "Historique du fournisseur, du plus ancien au plus récent ; les 100 plus récents s’il y en a davantage",
+						"eventsTruncated": "Il existe plus de 100 événements"
+					}
+				},
+				"getTemplate": {
+					"name": "Lire un modèle",
+					"description": "Lit le statut, la version, les langues et les variables d’un modèle de Mailing, par ex. pour le vérifier avant un envoi",
+					"fields": {
+						"slug": "Slug du modèle",
+						"locale": "Langue du nom renvoyé ; vide pour la langue de repli de l’espace de travail"
+					},
+					"outputs": {
+						"found": "Un modèle porte ce slug",
+						"slug": "Rappel de l’entrée",
+						"category": "Id de la catégorie",
+						"status": "« live » signifie que « Envoyer un modèle d’e-mail » peut l’envoyer",
+						"publishedVersion": "Version que les envois utilisent ; 0 avant la première publication",
+						"publishedAt": "Dernière publication",
+						"hasDraft": "Des modifications non publiées attendent",
+						"locales": "Langues du contenu publié",
+						"variables": "Contrat des variables publié",
+						"requiredVariables": "Chemins des variables requises",
+						"attention": "Pourquoi le modèle demande un coup d’œil"
+					}
+				},
+				"listAttention": {
+					"name": "Modèles à vérifier",
+					"description": "Liste les modèles de Mailing d’un espace de travail qui demandent un coup d’œil : brouillon laissé de côté, modèle publié jamais envoyé, langue manquante",
+					"fields": {
+						"reasons": "Motifs à lister. Laissez vide pour tous les motifs.",
+						"limit": "Nombre maximal de modèles renvoyés"
+					},
+					"outputs": {
+						"templates": "Modèles ayant au moins un des motifs listés, par slug",
+						"count": "Modèles correspondants, avant la limite",
+						"truncated": "Plus de modèles correspondent que la limite n’en renvoie"
+					}
+				},
+				"providerHealth": {
+					"name": "État du fournisseur",
+					"description": "Indique si le fournisseur d’e-mail répond et si les envois de la dernière heure d’un espace de travail échouent",
+					"outputs": {
+						"providerName": "Nom du fournisseur ; vide si aucun n’est connecté",
+						"reachable": "Le fournisseur a répondu à l’appel de ses capacités",
+						"failing": "Un échec de transport, ou au moins 3 échecs représentant 10 % des envois réels de l’heure",
+						"healthy": "Joignable et sans échec : le journal des envois n’affiche aucun bandeau du fournisseur",
+						"recentFailures": "Échecs du fournisseur non résolus sur les envois réels de l’heure",
+						"transportFailures": "Parmi eux, ceux où le fournisseur n’a pas pu être joint",
+						"suppressedFailures": "Parmi eux, ceux vers une adresse exclue",
+						"recentSends": "Envois réels de l’heure",
+						"since": "Début de la fenêtre d’une heure"
+					}
+				},
+				"renderTemplate": {
+					"name": "Générer le rendu d’un modèle",
+					"description": "Génère le rendu d’un modèle de Mailing avec ses variables (objet, HTML et texte brut), sans l’envoyer",
+					"fields": {
+						"slug": "Slug du modèle",
+						"locale": "Langue du rendu ; la langue de repli s’applique si le modèle ne l’a pas",
+						"variables": "Valeurs des variables du modèle",
+						"version": "Ce qu’il faut rendre : « published », « draft » ou le numéro d’une version passée",
+						"includeHtml": "Renvoie le HTML ; désactivez pour alléger la trace de l’exécution"
+					},
+					"outputs": {
+						"subject": "Objet rendu",
+						"preheader": "Pré-en-tête rendu",
+						"html": "HTML complet tel qu’un envoi le distribue ; absent s’il n’est pas demandé",
+						"text": "Partie en texte brut",
+						"locale": "Langue rendue",
+						"version": "Version rendue ; 0 pour le brouillon",
+						"missing": "Chemins de variables sans valeur"
+					}
+				},
+				"sendStats": {
+					"name": "Statistiques d’envoi",
+					"description": "Compte les envois, les distributions et les problèmes d’un espace de travail sur une période, comme le journal des envois les affiche",
+					"fields": {
+						"from": "Début de la période ; 30 jours avant sa fin par défaut, 400 jours au plus",
+						"to": "Fin de la période (exclue) ; maintenant par défaut",
+						"compare": "Calcule aussi la période précédente de même durée"
+					},
+					"outputs": {
+						"from": "Début effectif",
+						"to": "Fin effective",
+						"sends": "Envois réels",
+						"tests": "Envois de test, non comptés dans les envois",
+						"delivered": "Envois réels distribués",
+						"deliverability": "Pourcentage distribué ; absent sans envoi réel",
+						"isDeliveryUntracked": "Le fournisseur ne signale aucune distribution ; la délivrabilité serait trompeuse",
+						"problems": "Envois en rebond, en échec ou en spam non résolus",
+						"oldestQueuedAt": "Plus ancien envoi encore en attente",
+						"latencyMedian": "Latence médiane d’envoi, en ms",
+						"sendsDelta": "Variation des envois par rapport à la période précédente, en pourcentage ; avec la comparaison",
+						"previous": "Chiffres de la période précédente ; avec la comparaison"
+					}
+				},
+				"sendTemplate": {
+					"name": "Envoyer un modèle d’e-mail",
+					"description": "Génère un modèle de Mailing publié et l’envoie à un destinataire. À utiliser pour les e-mails conçus dans Mailing : versionnés et traduits, consignés dans le journal des envois, avec la liste d’exclusion appliquée. Utilisez « Envoyer un e-mail » (dms.send-email) pour un e-mail ponctuel avec son propre HTML ou un modèle HTML enregistré.",
+					"fields": {
+						"tenantId": "Id de l’espace de travail ; vide pour envoyer depuis l’espace par défaut",
+						"slug": "Slug du modèle de Mailing publié",
+						"to": "Adresse du destinataire, ou liste des adresses à qui envoyer",
+						"locale": "Langue du rendu ; vide pour la langue de repli de l’espace de travail",
+						"variables": "Valeurs des variables du modèle",
+						"source": "Libellé dans le journal des envois ; automation:<id de la procédure> par défaut"
+					},
+					"outputs": {
+						"results": "Une entrée par destinataire"
+					}
+				},
+				"suppressAddress": {
+					"name": "Exclure une adresse",
+					"description": "Ajoute une adresse à la liste d’exclusion d’un espace de travail pour qu’aucun modèle de Mailing ne la joigne",
+					"fields": {
+						"email": "Adresse à exclure",
+						"reason": "Pourquoi l’adresse est exclue",
+						"detail": "Note conservée avec l’entrée"
+					},
+					"outputs": {
+						"added": "Vrai si cet appel a ajouté l’adresse ; faux si elle figurait déjà dans la liste",
+						"suppressionId": "Id de l’entrée",
+						"email": "Adresse telle qu’enregistrée",
+						"reason": "Motif de l’entrée ; une adresse déjà dans la liste garde son premier motif",
+						"createdAt": "Date d’enregistrement de l’entrée"
+					}
+				},
+				"templatePerformance": {
+					"name": "Performance d’un modèle",
+					"description": "Chiffres des envois réels d’un modèle de Mailing sur une période : envois, taux d’ouverture, problèmes, sources et langues de repli",
+					"fields": {
+						"slug": "Slug du modèle",
+						"from": "Début de la période ; 30 jours avant sa fin par défaut",
+						"to": "Fin de la période (exclue) ; maintenant par défaut"
+					},
+					"outputs": {
+						"found": "Un modèle porte ce slug",
+						"slug": "Rappel de l’entrée",
+						"sends": "Envois réels sur la période",
+						"openRate": "Pourcentage d’ouvertures",
+						"problems": "Envois réels dont le statut signale un problème",
+						"lastSentAt": "Dernier envoi réel de la période",
+						"sources": "Chemins de code qui l’ont envoyé, du plus actif au moins actif, 5 au plus",
+						"fallbacks": "Envois qui demandaient une langue absente du modèle"
+					}
+				},
+				"unsuppressAddress": {
+					"name": "Lever une exclusion",
+					"description": "Retire une adresse de la liste d’exclusion d’un espace de travail pour que les modèles de Mailing la joignent de nouveau",
+					"fields": {
+						"email": "Adresse à réadmettre",
+						"force": "Lève aussi l’exclusion d’une adresse exclue par un rebond définitif ou une plainte pour spam"
+					},
+					"outputs": {
+						"removed": "Vrai si cet appel a retiré l’entrée",
+						"email": "Adresse telle que la liste l’indexe",
+						"wasSuppressed": "L’adresse figurait dans la liste avant l’appel",
+						"reason": "Motif de l’entrée, présent si l’adresse figurait dans la liste",
+						"refused": "Vrai si l’entrée a été conservée parce que son motif exige de forcer"
+					}
+				}
+			},
+			"data": {
+				"sendLogLink": {
+					"name": "Lien vers un envoi",
+					"description": "Lien du tableau de bord qui ouvre un envoi dans le journal des envois de Mailing, pour une notification ou un message",
+					"fields": {
+						"sendId": "Id du journal des envois, par ex. issu de « Événement e-mail »",
+						"view": "Onglet du journal des envois à ouvrir"
+					},
+					"outputs": {
+						"link": "Chemin de l’envoi relatif au tableau de bord, par ex. pour le lien d’une notification"
+					}
+				}
+			}
 		}
 	}
 }

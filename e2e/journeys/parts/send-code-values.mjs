@@ -38,6 +38,14 @@ export const values = {
         { path: "quote.validUntil", type: "date", required: false },
         { path: "quote.at", type: "date", required: false },
         { path: "quote.total", type: "money", required: false },
+        { path: "quote.yen", type: "money", required: false },
+        { path: "quote.odd", type: "money", required: false },
+        { path: "quote.plain", type: "string", required: false },
+        { path: "quote.formatted", type: "string", required: false },
+        { path: "quote.toString", type: "string", required: false },
+        { path: "when", type: "string", required: false },
+        { path: "order.number", type: "string", required: false },
+        { path: "items", type: "array", required: false },
       ],
     });
     const variables = {

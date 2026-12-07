@@ -1,6 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
   emitEmailEvent,
   type EmailEventPayload,
@@ -12,12 +13,14 @@ import {
   SendModel,
 } from "../db";
 import type { EmailEvent } from "@antelopejs/interface-dms-mailing";
+import { procedureOrigin } from "../automation/automation-interface";
 import { publishSendUpdated } from "../realtime";
 import type { SendEventType, SendStatus } from "../types";
 import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
 import { isText } from "../validation/guards";
 import { isJsonObject } from "../validation/json";
+import { parseStored, storedOriginSchema } from "../validation/stored.schema";
 import { nullProto } from "../types/null-proto";
 
 export interface SendCounters {
@@ -137,11 +140,34 @@ function activityOf(send: MailingSend, event: EmailEvent) {
   };
 }
 
+/** The run that made the send; none when it has none or its record is corrupt. */
+function originOf(send: MailingSend): ProcedureOrigin | undefined {
+  if (!send.json_origin) return undefined;
+  try {
+    return parseStored(
+      send.json_origin,
+      storedOriginSchema,
+      "a procedure origin",
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The run an event on `send` is caused by: the step recording it, when a
+ * step does, else the run that made the send, so a chain of runs grows with
+ * each step that writes and a loop through a send stops.
+ */
+function causeOf(send: MailingSend): ProcedureOrigin | undefined {
+  return procedureOrigin() ?? originOf(send);
+}
+
 async function publishEmailEvent(
   payload: EmailEventPayload,
   send: MailingSend,
 ): Promise<void> {
-  emitEmailEvent(payload);
+  emitEmailEvent(payload, causeOf(send));
   publishSendUpdated(payload.tenantId, payload.sendId);
   await notifyProblems(payload.tenantId, {
     sendId: send._id,
@@ -181,6 +207,23 @@ export function isSameEvent(
     new Date(stored.at).getTime() === event.at.getTime() &&
     stored.json_details === JSON.stringify(event.details ?? {})
   );
+}
+
+/**
+ * The key a subscriber deduplicates a provider event on: the provider's event
+ * id when it gives one, else the identity {@link isSameEvent} compares. An
+ * event with neither an id nor a time gets the time it was received, so a
+ * repeated delivery of it gets another key.
+ */
+export function eventDeliveryId(
+  sendId: string,
+  event: Pick<EmailEvent, "type" | "details">,
+  at: Date,
+): string {
+  const eventId = eventIdOf(event.details);
+  if (eventId) return `${sendId}:${eventId}`;
+  const identity = `${event.type}|${at.toISOString()}|${JSON.stringify(event.details ?? {})}`;
+  return `${sendId}:${createHash("sha256").update(identity).digest("hex")}`;
 }
 
 /** A provider retrying its webhook must not count the event twice. */
@@ -225,13 +268,18 @@ async function suppressAfterEvent(
     isSoftBounce: event.type === "bounced" && isSoftBounce(event),
   });
   if (!reason) return;
+  const origin = causeOf(send);
   try {
-    await suppressAddress(tenantId, {
-      email: send.recipientEmail,
-      reason,
-      sendId: send._id,
-      detail: textOf(event.details, "reason") || undefined,
-    });
+    await suppressAddress(
+      tenantId,
+      {
+        email: send.recipientEmail,
+        reason,
+        sendId: send._id,
+        detail: textOf(event.details, "reason") || undefined,
+      },
+      origin ? { origin } : undefined,
+    );
   } catch (error) {
     Logging.Error("[dms-mailing] Could not suppress an address:", error);
   }
@@ -262,6 +310,10 @@ export async function recordEmailEvent(
       templateSlug: send.templateSlug,
       type: event.type,
       recipientEmail: send.recipientEmail,
+      isTest: send.isTest,
+      deliveryId: eventDeliveryId(send._id, event, at),
+      at: at.toISOString(),
+      source: send.source || undefined,
     },
     send,
   );
