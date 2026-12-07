@@ -13,6 +13,7 @@ import {
   SendModel,
 } from "../db";
 import type { EmailEvent } from "@antelopejs/interface-dms-mailing";
+import { procedureOrigin } from "../automation/automation-interface";
 import { publishSendUpdated } from "../realtime";
 import type { SendEventType, SendStatus } from "../types";
 import { notifyProblems } from "./notify";
@@ -153,11 +154,20 @@ function originOf(send: MailingSend): ProcedureOrigin | undefined {
   }
 }
 
+/**
+ * The run an event on `send` is caused by: the step recording it, when a
+ * step does, else the run that made the send, so a chain of runs grows with
+ * each step that writes and a loop through a send stops.
+ */
+function causeOf(send: MailingSend): ProcedureOrigin | undefined {
+  return procedureOrigin() ?? originOf(send);
+}
+
 async function publishEmailEvent(
   payload: EmailEventPayload,
   send: MailingSend,
 ): Promise<void> {
-  emitEmailEvent(payload, originOf(send));
+  emitEmailEvent(payload, causeOf(send));
   publishSendUpdated(payload.tenantId, payload.sendId);
   await notifyProblems(payload.tenantId, {
     sendId: send._id,
@@ -258,6 +268,7 @@ async function suppressAfterEvent(
     isSoftBounce: event.type === "bounced" && isSoftBounce(event),
   });
   if (!reason) return;
+  const origin = causeOf(send);
   try {
     await suppressAddress(
       tenantId,
@@ -267,7 +278,7 @@ async function suppressAfterEvent(
         sendId: send._id,
         detail: textOf(event.details, "reason") || undefined,
       },
-      { origin: originOf(send) },
+      origin ? { origin } : undefined,
     );
   } catch (error) {
     Logging.Error("[dms-mailing] Could not suppress an address:", error);
