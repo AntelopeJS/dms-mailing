@@ -15,7 +15,14 @@ import {
   scheduleJob,
   stopJob,
 } from "./crons";
-import { registerTenantExport, unregisterTenantExport } from "./hooks";
+import {
+  registerTenantDeletion,
+  registerTenantExport,
+  registerUserDeletion,
+  unregisterTenantDeletion,
+  unregisterTenantExport,
+  unregisterUserDeletion,
+} from "./hooks";
 import { registerRealtimeTopics } from "./realtime";
 import { registerNotificationEmailChannel } from "./services/notification-email";
 import { frontendModule } from "./frontend-module";
@@ -39,6 +46,8 @@ export async function construct(config: DmsMailingConfig = {}): Promise<void> {
     await import("./implementations/dms-mailing"),
   );
   registerTenantExport();
+  registerTenantDeletion();
+  registerUserDeletion();
   registerRealtimeTopics();
   registerNotificationEmailChannel();
   await AddFrontendModule(frontendModule());
@@ -46,6 +55,8 @@ export async function construct(config: DmsMailingConfig = {}): Promise<void> {
 
 export function destroy(): void {
   unregisterTenantExport();
+  unregisterTenantDeletion();
+  unregisterUserDeletion();
 }
 
 export async function start(): Promise<void> {

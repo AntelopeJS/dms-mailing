@@ -71,6 +71,8 @@ describe("[integration] tenant export", () => {
       TEMPLATES_ENTRY,
       TEMPLATE_VERSIONS_ENTRY,
       SUPPRESSIONS_ENTRY,
+      "sends.json",
+      "send-events.json",
       SETTINGS_ENTRY,
     ]);
     expect(
