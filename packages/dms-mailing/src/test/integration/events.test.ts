@@ -6,7 +6,13 @@ import {
 } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
-import { asStep, capture, startedRun, stepCtx } from "../helpers/automation";
+import {
+  asStep,
+  capture,
+  procedureRun,
+  startedRun,
+  stepCtx,
+} from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
 import {
   MAX_LOOP_SENDS,
@@ -283,7 +289,7 @@ async function sendLoop(
     senders.push(run.procedureId);
     await deliver(await sendAs(run));
   };
-  await send({ procedureId: first, runId: "run-first", chain: [] });
+  await send(procedureRun(first, "run-first"));
   for (let next = 0; next < events.received.length; next++) {
     for (const [procedureId, answered] of Object.entries(answers)) {
       if (events.received[next].originProcedureId !== answered) continue;
@@ -312,8 +318,8 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
       includeAutomationWrites: true,
     });
     const runs: ProcedureOrigin[] = [
-      { procedureId: "procedure-5", runId: "run-5a", chain: [] },
-      { procedureId: "procedure-5", runId: "run-5b", chain: ["procedure-4"] },
+      procedureRun("procedure-5", "run-5a"),
+      procedureRun("procedure-5", "run-5b", ["procedure-4"], "Nurture series"),
     ];
     const sendIds: string[] = [];
     for (const run of runs) {
@@ -368,7 +374,7 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
     const opted = await capture(emailEventTrigger, {
       includeAutomationWrites: true,
     });
-    const made = { procedureId: "procedure-a", runId: "run-a", chain: ["x"] };
+    const made = procedureRun("procedure-a", "run-a", ["x"]);
     const messageId = await providerMessageIdOf(await sendAs(made));
     const { RecordEmailEvent } =
       await import("@antelopejs/interface-dms-mailing");
@@ -384,7 +390,7 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
 
     expect(recorded).to.equal(true);
     expect(opted.origins).to.deep.equal([
-      { procedureId: "procedure-c", runId: ctx.runId, chain: [] },
+      procedureRun("procedure-c", ctx.runId),
     ]);
   });
 
@@ -395,14 +401,13 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
     const { RecordEmailEvent } =
       await import("@antelopejs/interface-dms-mailing");
     const messageId = await providerMessageIdOf(
-      await sendAs({ procedureId: "procedure-x", runId: "run-x", chain: [] }),
+      await sendAs(procedureRun("procedure-x", "run-x")),
     );
     const rounds: string[] = [];
-    let run: ProcedureOrigin | undefined = {
-      procedureId: "procedure-r",
-      runId: "run-first",
-      chain: [],
-    };
+    let run: ProcedureOrigin | undefined = procedureRun(
+      "procedure-r",
+      "run-first",
+    );
     while (run && rounds.length < MAX_LOOP_SENDS) {
       rounds.push(run.runId);
       const ctx = { ...stepCtx(run.procedureId), runId: run.runId };

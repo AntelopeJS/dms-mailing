@@ -54,9 +54,24 @@ export function asStep<T>(
   chain: readonly string[] = [],
 ): Promise<T> {
   return internal.RunAsProcedureOrigin(
-    { procedureId: ctx.procedureId, runId: ctx.runId, chain },
+    {
+      procedureId: ctx.procedureId,
+      procedureName: ctx.procedureName ?? ctx.procedureId,
+      runId: ctx.runId,
+      chain,
+    },
     run,
   );
+}
+
+/** The origin of a run of `procedureId`, named as the procedure by default. */
+export function procedureRun(
+  procedureId: string,
+  runId: string,
+  chain: readonly string[] = [],
+  procedureName = procedureId,
+): ProcedureOrigin {
+  return { procedureId, procedureName, runId, chain };
 }
 
 /** How many runs of one procedure dms-automation lets a chain of runs hold. */
@@ -75,7 +90,12 @@ export function startedRun(
   const causes = origin ? [...origin.chain, origin.procedureId] : [];
   const runs = causes.filter((id) => id === procedureId).length;
   if (runs >= MAX_RUNS_PER_LOOP) return undefined;
-  return { procedureId, runId: `run-${randomUUID()}`, chain: causes };
+  return {
+    procedureId,
+    procedureName: procedureId,
+    runId: `run-${randomUUID()}`,
+    chain: causes,
+  };
 }
 
 /** What an armed trigger received, and how to disarm it. */

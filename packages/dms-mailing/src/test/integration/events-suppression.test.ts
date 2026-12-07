@@ -5,7 +5,13 @@ import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { sendTemplateAction } from "../../automation/send-template-action";
 import { unsuppressAddressAction } from "../../automation/unsuppress-address-action";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
-import { asStep, capture, startedRun, stepCtx } from "../helpers/automation";
+import {
+  asStep,
+  capture,
+  procedureRun,
+  startedRun,
+  stepCtx,
+} from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
 import { authorizedClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -75,7 +81,7 @@ describe("[integration] suppression loop through hard bounces", () => {
       expect(hook.data.recorded).to.equal(true);
     };
 
-    await sendAgain({ procedureId: "procedure-s", runId: "run-s", chain: [] });
+    await sendAgain(procedureRun("procedure-s", "run-s"));
     for (let next = 0; next < suppressed.received.length; next++) {
       const run = startedRun("procedure-s", suppressed.origins[next]);
       if (run && senders.length < MAX_LOOP_SENDS) await sendAgain(run);
@@ -100,7 +106,7 @@ describe("[integration] suppression loop through hard bounces", () => {
       includeAutomationWrites: true,
     });
     const sendId = await sendAs(
-      { procedureId: "procedure-k", runId: "run-k", chain: [] },
+      procedureRun("procedure-k", "run-k"),
       "corrupt@example.test",
     );
     await GetModel(SendModel, DEFAULT_TENANT_ID)
@@ -117,6 +123,50 @@ describe("[integration] suppression loop through hard bounces", () => {
     expect(
       await findSuppression(DEFAULT_TENANT_ID, "corrupt@example.test"),
     ).to.not.equal(undefined);
+  });
+});
+
+describe("[integration] e-mail event on a send stored before procedures were named", () => {
+  beforeEach(async () => {
+    const { DeclareTemplate } =
+      await import("@antelopejs/interface-dms-mailing");
+    await DeclareTemplate(declaration(PROCEDURE_SLUG));
+  });
+
+  afterEach(() => {
+    clearTriggerSubscriptions();
+  });
+
+  it("hands the run of a send stored before procedures were named the procedure's id as its name", async () => {
+    const { GetModel } =
+      await import("@antelopejs/interface-database-decorators");
+    const { DEFAULT_TENANT_ID } =
+      await import("@antelopejs/interface-dms/constants");
+    const { SendModel } = await import("../../db");
+    const deliver = await webhook("bounced");
+    const opted = await capture(emailEventTrigger, {
+      includeAutomationWrites: true,
+    });
+    const sendId = await sendAs(
+      procedureRun("procedure-o", "run-o", ["procedure-n"], "Old name"),
+      "old-row@example.test",
+    );
+    await GetModel(SendModel, DEFAULT_TENANT_ID)
+      .table.get(sendId)
+      .update({
+        json_origin: JSON.stringify({
+          procedureId: "procedure-o",
+          runId: "run-o",
+          chain: ["procedure-n"],
+        }),
+      })
+      .run();
+
+    await deliver(sendId);
+
+    expect(opted.origins).to.deep.equal([
+      procedureRun("procedure-o", "run-o", ["procedure-n"]),
+    ]);
   });
 });
 
@@ -144,7 +194,7 @@ describe("[integration] hard bounce recorded in a step", () => {
       includeAutomationWrites: true,
     });
     const sendId = await sendAs(
-      { procedureId: "procedure-m", runId: "run-m", chain: [] },
+      procedureRun("procedure-m", "run-m"),
       "step-bounce@example.test",
     );
     await GetModel(SendModel, DEFAULT_TENANT_ID)
@@ -170,7 +220,7 @@ describe("[integration] hard bounce recorded in a step", () => {
     );
 
     expect(suppressed.origins).to.deep.equal([
-      { procedureId: "procedure-b", runId: ctx.runId, chain: ["procedure-z"] },
+      procedureRun("procedure-b", ctx.runId, ["procedure-z"]),
     ]);
   });
 });

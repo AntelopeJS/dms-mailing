@@ -37,7 +37,11 @@ export async function sendAs(
   run: ProcedureOrigin,
   to = "chain@example.test",
 ): Promise<string> {
-  const ctx = { ...stepCtx(run.procedureId), runId: run.runId };
+  const ctx = {
+    ...stepCtx(run.procedureId),
+    procedureName: run.procedureName,
+    runId: run.runId,
+  };
   const sent = await asStep(
     ctx,
     () =>

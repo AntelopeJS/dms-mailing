@@ -247,12 +247,24 @@ export const storedVersionRowSchema: StoredSchema<MailingTemplateVersion> = z
   })
   .passthrough();
 
-/** A send's `json_origin`: the procedure run whose step made the send. */
-export const storedOriginSchema: StoredSchema<ProcedureOrigin> = z.object({
-  procedureId: z.string(),
-  runId: z.string(),
-  chain: z.array(z.string()),
-});
+/**
+ * A send's `json_origin`: the procedure run whose step made the send. A row
+ * written before `procedureName` existed lacks it and reads back with the
+ * procedure's id as its name.
+ */
+export const storedOriginSchema: StoredSchema<ProcedureOrigin> = z
+  .object({
+    procedureId: z.string(),
+    procedureName: z.string().optional(),
+    runId: z.string(),
+    chain: z.array(z.string()),
+  })
+  .transform(({ procedureId, procedureName, runId, chain }) => ({
+    procedureId,
+    procedureName: procedureName ?? procedureId,
+    runId,
+    chain,
+  }));
 
 /** The settings' `json_categories`, each label one text per language. */
 export const storedCategoriesSchema: StoredSchema<TemplateCategory[]> = z.array(

@@ -63,6 +63,6 @@ export function procedureOrigin(): ProcedureOrigin | undefined {
 export function procedureOriginJson(): string | undefined {
   const origin = procedureOrigin();
   if (!origin) return undefined;
-  const { procedureId, runId, chain } = origin;
-  return JSON.stringify({ procedureId, runId, chain });
+  const { procedureId, procedureName, runId, chain } = origin;
+  return JSON.stringify({ procedureId, procedureName, runId, chain });
 }

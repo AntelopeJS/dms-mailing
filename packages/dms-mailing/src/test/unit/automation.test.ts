@@ -184,6 +184,7 @@ describe("[unit] automation node declarations", () => {
 
 const PROCEDURE_RUN = {
   procedureId: "procedure-4",
+  procedureName: "procedure-4",
   runId: "run-4",
   chain: ["procedure-3"],
 };
@@ -316,7 +317,12 @@ describe("[unit] automation suppression triggers", () => {
     });
     addressSuppressedChannel.emitOriginated(SUPPRESSED);
     expect(origins).to.deep.equal([
-      { procedureId: "procedure-1", runId: "run-1", chain: [] },
+      {
+        procedureId: "procedure-1",
+        procedureName: "procedure-1",
+        runId: "run-1",
+        chain: [],
+      },
       undefined,
     ]);
   });
