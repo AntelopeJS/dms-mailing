@@ -119,7 +119,7 @@ function patchChecked(
 					class="flex-1"
 					@update:model-value="patch(field.key, $event)"
 				/>
-				<span class="w-10 text-right font-mono text-[11px] text-dimmed">
+				<span class="text-2xs w-10 text-right font-mono text-dimmed">
 					{{ size }} px
 				</span>
 			</div>

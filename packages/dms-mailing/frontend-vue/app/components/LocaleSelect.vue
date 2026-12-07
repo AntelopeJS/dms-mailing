@@ -86,10 +86,10 @@ const hint = computed(() =>
 			icon="i-ph-translate"
 			:disabled="disabled"
 			:placeholder="t('dms_mailing.settings.locale.placeholder')"
-			class="w-full max-w-[260px]"
+			class="w-full max-w-65"
 			@update:model-value="(value: string) => emit('update:modelValue', value)"
 		/>
-		<p v-if="workspaceLocales.length" class="text-[12px] text-dimmed">
+		<p v-if="workspaceLocales.length" class="text-xs text-dimmed">
 			{{ hint }}
 		</p>
 	</div>

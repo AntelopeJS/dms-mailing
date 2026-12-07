@@ -21,15 +21,16 @@ const { t } = useI18n()
 		:class="{ 'border-warning/50 bg-warning/5': variable.usage === 'detected' }"
 	>
 		<div class="flex items-center gap-2">
-			<button
-				type="button"
-				class="flex min-w-0 flex-1 items-center gap-1 text-left"
+			<UButton
+				color="neutral"
+				variant="link"
+				class="flex min-w-0 flex-1 items-center gap-1 rounded-none p-0 text-left font-normal"
 				:title="`${t(`${KEY}.insert`)} · ${variable.path}`"
 				@click="emit('insert')"
 			>
 				<VariablePath
 					:path="variable.path"
-					class="text-[11.5px]"
+					class="text-xs"
 					:class="
 						variable.usage === 'unused'
 							? 'text-dimmed line-through'
@@ -37,10 +38,10 @@ const { t } = useI18n()
 					"
 				/>
 				<span v-if="variable.required" class="text-xs text-warning">*</span>
-			</button>
+			</UButton>
 			<span
 				v-if="variable.usage === 'declared'"
-				class="shrink-0 text-[10.5px] text-dimmed"
+				class="text-2xs shrink-0 text-dimmed"
 			>
 				{{ t(variableTypeLabelKey(variable.type)) }}
 			</span>

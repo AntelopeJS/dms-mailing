@@ -170,7 +170,7 @@ function chipLabel(code: string, present: boolean): string {
 		@keydown.t.exact.self="emit('test-send')"
 	>
 		<div
-			class="relative flex h-[172px] justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
+			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
 		>
 			<div class="pointer-events-none rounded-t-md shadow-sm">
 				<TemplatePreviewFrame
@@ -230,7 +230,7 @@ function chipLabel(code: string, present: boolean): string {
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				<h3
-					class="truncate text-[13.5px] font-semibold text-highlighted"
+					class="truncate text-sm font-semibold text-highlighted"
 					:title="template.name"
 				>
 					{{ template.name }}
@@ -263,26 +263,30 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-2">
-				<span class="truncate font-mono text-[11.5px] text-dimmed">
+				<span class="truncate font-mono text-xs text-dimmed">
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
-					<button
+					<UButton
 						v-for="chip in chips"
 						:key="chip.code"
-						type="button"
+						color="neutral"
+						variant="link"
+						size="xs"
 						:title="chipLabel(chip.code, chip.present)"
 						:aria-label="chipLabel(chip.code, chip.present)"
-						:class="localeChipClass(chip.present)"
-						class="transition-colors hover:brightness-125 focus-visible:outline-2 focus-visible:outline-primary"
+						:class="[
+							localeChipClass(chip.present),
+							'py-0 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-primary',
+							chip.present ? 'hover:text-toned' : 'hover:text-warning',
+						]"
+						:label="chip.code"
 						@click.stop="emit('open-locale', chip.code)"
-					>
-						{{ chip.code }}
-					</button>
+					/>
 				</span>
 			</div>
 			<div
-				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-[11.5px] text-muted"
+				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-xs text-muted"
 			>
 				<template v-if="footer.kind === 'stats'">
 					<span class="shrink-0 whitespace-nowrap">

@@ -24,14 +24,15 @@ function trailOf(item: PathSuggestion): string {
 		role="listbox"
 		class="absolute inset-x-0 top-full z-30 mt-1 flex flex-col rounded-md border border-default bg-default p-1 shadow-lg"
 	>
-		<button
+		<UButton
 			v-for="(item, index) in items"
 			:key="item.path"
-			type="button"
+			color="neutral"
+			variant="ghost"
 			role="option"
 			:aria-selected="index === highlighted"
-			class="flex h-7 items-center gap-2 rounded px-2 text-left"
-			:class="index === highlighted ? 'bg-elevated' : ''"
+			class="flex h-7 items-center gap-2 rounded px-2 text-left font-normal"
+			:class="index === highlighted ? 'bg-elevated' : 'hover:bg-transparent'"
 			@mousedown.prevent="emit('choose', item)"
 			@mouseenter="emit('hover', index)"
 		>
@@ -40,11 +41,11 @@ function trailOf(item: PathSuggestion): string {
 				{{ item.path }}
 			</code>
 			<span
-				class="font-mono text-[10.5px]"
+				class="text-2xs font-mono"
 				:class="item.status === 'undeclared' ? 'text-warning' : 'text-dimmed'"
 			>
 				{{ trailOf(item) }}
 			</span>
-		</button>
+		</UButton>
 	</div>
 </template>

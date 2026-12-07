@@ -13,6 +13,12 @@ export default defineConfig({
 					import.meta.url,
 				),
 			),
+			'virtual:dms-design/resolved': fileURLToPath(
+				new URL('tests/fixtures/dms-design-resolved.ts', import.meta.url),
+			),
+			'virtual:dms-design': fileURLToPath(
+				new URL('tests/fixtures/dms-design.ts', import.meta.url),
+			),
 		},
 	},
 	test: {

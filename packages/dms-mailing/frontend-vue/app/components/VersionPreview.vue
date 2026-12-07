@@ -71,7 +71,7 @@ function onResolved(preview: PreviewResponse): void {
 			/>
 			<span
 				v-if="subject"
-				class="min-w-0 truncate text-[12.5px] text-muted"
+				class="min-w-0 truncate text-xs text-muted"
 				:title="subject"
 			>
 				{{ t('dms_mailing.templates.drawer.subject', { subject }) }}
@@ -96,7 +96,7 @@ function onResolved(preview: PreviewResponse): void {
 		<div class="grid gap-4 sm:grid-cols-2">
 			<div class="flex flex-col gap-1.5">
 				<DmsEyebrowLabel :label="t(`${KEY}.brought`)" />
-				<ul v-if="lines.length" class="flex flex-col gap-1 text-[12.5px]">
+				<ul v-if="lines.length" class="flex flex-col gap-1 text-xs">
 					<li
 						v-for="line in lines"
 						:key="line.key"
@@ -109,19 +109,19 @@ function onResolved(preview: PreviewResponse): void {
 						<span>{{ line.text }}</span>
 					</li>
 				</ul>
-				<p v-else class="text-[12.5px] text-muted">
+				<p v-else class="text-xs text-muted">
 					{{ t(`${KEY}.no_changes`) }}
 				</p>
 			</div>
 			<div class="flex flex-col gap-1.5">
 				<DmsEyebrowLabel :label="t(`${KEY}.declared`)" />
-				<p v-if="!declared.length" class="text-[12.5px] text-muted">
+				<p v-if="!declared.length" class="text-xs text-muted">
 					{{ t(`${KEY}.no_variables`) }}
 				</p>
 				<div
 					v-for="variable in declared"
 					:key="variable.path"
-					class="flex items-center gap-2 text-[12px]"
+					class="flex items-center gap-2 text-xs"
 				>
 					<code class="truncate font-mono text-toned">{{ variable.path }}</code>
 					<span
@@ -131,7 +131,7 @@ function onResolved(preview: PreviewResponse): void {
 					>
 						*
 					</span>
-					<span class="ml-auto font-mono text-[11px] text-dimmed">
+					<span class="text-2xs ml-auto font-mono text-dimmed">
 						{{ t(variableTypeLabelKey(variable.type)) }}
 					</span>
 				</div>

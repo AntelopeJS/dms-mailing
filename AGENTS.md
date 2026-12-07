@@ -10,8 +10,10 @@ under `packages/`. `pnpm run knip` checks only the dependencies of
 `packages/dms-mailing`, with that package's own `knip.config.ts`. oxlint lints
 every `.ts` and `.vue` file, the Vue layer (`packages/dms-mailing/frontend-vue`)
 included; ESLint adds `antelopeNuxtConfig` there, type-aware on `.vue` through
-the types its `prepare` script writes to `.dms-types`. Prettier, not oxfmt,
-formats the Vue layer.
+the types its `prepare` script writes to `.dms-types`, and the DMS design lint
+(`dms.configs.recommended` from `@antelopejs/dms-eslint-plugin`). The layer's
+`lint` script ends with `dms-no-suppressions`. Prettier, not oxfmt, formats
+the Vue layer.
 
 - `packages/dms-mailing/src/` — the whole server side. Pages are declared with DMS factories (`TableView`, `KpiCard`, `ChartCard`, `TopListCard`, `Section`, `Form` with sections), custom Vue only where the DMS has no block: `overview`, `templates`, the editor (`templates/:id`), `sends` and `settings`, all in the module sidebar. Every `CustomComponent` and the settings form carry a `.meta()` with `$dms_mailing.permissions.*` keys. Templates keep a draft (`json_draft`) next to the published content (`json_content`); publishing writes a row in `mailing_template_versions`.
 - `packages/dms-mailing/src/engine/` — pure TS, no runtime dependency: a block tree resolves to an e-mail (token interpolation, conditions, list expansion) and can render itself to standalone HTML when the front end is unreachable.
@@ -58,6 +60,22 @@ backend suite runs in its own CI job, so run it when your change touches
 
 `pnpm --dir packages/dms-mailing knip:all` also reports unused files and
 exports. Confirm each finding before you remove it.
+
+## Design lint
+
+`pnpm --dir packages/dms-mailing/frontend-vue lint:design` checks the Vue layer
+against the DMS design system; its `lint` script, which the root `pnpm run
+lint` runs, runs it too. The check fails on a raw HTML control, a hard-coded
+colour, a CSS variable the design does not name, or a size off the type,
+spacing, radius, or shadow scale. Each message
+names the atom or token to use instead. After you write or change a file in
+the Vue layer, run `lint:design` and fix every finding.
+
+A design-lint finding is fixed, never recorded: no `eslint-suppressions.json`
+exists in this repository, and `dms-no-suppressions`, the last step of the
+layer's `lint` script, fails when one does anywhere in the repository. Never
+run `eslint --suppress-all` or `--prune-suppressions`, and never add an
+`eslint-disable` for a `dms/*` rule.
 
 ## Versions and releases
 

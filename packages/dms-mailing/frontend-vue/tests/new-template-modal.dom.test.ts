@@ -12,7 +12,8 @@ import {
 } from './helpers/nuxt-globals'
 import { mailingReads, stubApiData } from './helpers/api-data'
 import { inputAt, elementWithText, submitForm } from './helpers/dom'
-import { expectDefined, queryAll } from './helpers/narrow'
+import { expectDefined, query, queryAll } from './helpers/narrow'
+import { RadioRowStub } from './helpers/radio-row-stub'
 import {
 	mailingWrites,
 	stubAuthFetch,
@@ -27,7 +28,15 @@ const api = {
 
 const globals = {
 	...FORM_STUBS,
+	DmsRadioRow: RadioRowStub,
 	MailingTemplatePreviewFrame: slotStub('MailingTemplatePreviewFrame'),
+}
+
+const TILE = '[data-stub="DmsRadioRow"]'
+
+/** Picks the source tile whose text holds `text`, through its radio. */
+function pickTile(host: HTMLElement, text: string): void {
+	query(elementWithText(host, TILE, text), 'input', HTMLInputElement).click()
 }
 
 let stubs: NuxtStubs
@@ -164,7 +173,7 @@ describe('NewTemplateModal form', () => {
 		await flush()
 		const titles = () =>
 			[...view.host.querySelectorAll('section')].map((section) =>
-				[...section.querySelectorAll('button[role="radio"]')].map(
+				[...section.querySelectorAll(TILE)].map(
 					(tile) => tile.querySelector('span:nth-of-type(2)')?.textContent,
 				),
 			)
@@ -172,7 +181,12 @@ describe('NewTemplateModal form', () => {
 			['dms_mailing.templates.start_from.blank', 'Invoice available'],
 			['Welcome', 'Invoice'],
 		])
-		await typeInto(inputAt(view.host, 2), 'welc')
+		const search = queryAll(
+			view.host,
+			'input:not([type="radio"])',
+			HTMLInputElement,
+		)[2]
+		await typeInto(expectDefined(search), 'welc')
 		expect(titles()[1]).toEqual(['Welcome'])
 		view.unmount()
 	})
@@ -192,11 +206,7 @@ describe('NewTemplateModal submit', () => {
 	it('creates from a starter and opens the editor of the new template', async () => {
 		const view = mount(NewTemplateModal, {}, globals)
 		await flush()
-		elementWithText(
-			view.host,
-			'button[role="radio"]',
-			'Invoice available',
-		).click()
+		pickTile(view.host, 'Invoice available')
 		await flush()
 		expect(inputAt(view.host, 0).value).toBe('Invoice available')
 		submitForm(view.host)
@@ -232,7 +242,7 @@ describe('NewTemplateModal submit', () => {
 			globals,
 		)
 		await flush()
-		elementWithText(view.host, 'button[role="radio"]', 'welcome').click()
+		pickTile(view.host, 'welcome')
 		submitForm(view.host)
 		await flush()
 		expect(api.createTemplate).toHaveBeenCalledWith({

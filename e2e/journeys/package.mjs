@@ -106,7 +106,7 @@ export const apiJourneys = [
       await ctx.verify("the ranges", [
         ...interfaces.map(([name, spec]) => check(`${name} is in the table with the same range`, table.get(name) === packedRange(String(spec)), [table.get(name), packedRange(String(spec))])),
         check("the packed interface-dms-mailing range is ~<interface version>, which accepts the tree's interface and stops below the next minor", range === `~${version}`, [range, version]),
-        check("the dashboard layer pins one renderer minor", /^>=\d+\.\d+\.\d+ <\d+\.\d+\.0$/.test(String(pick(frontend, "engines", "@antelopejs/dms-frontend"))), pick(frontend, "engines")),
+        check("the dashboard layer pins one renderer minor", /^>=\d+\.\d+\.\d+(-0)? <\d+\.\d+\.0$/.test(String(pick(frontend, "engines", "@antelopejs/dms-frontend"))), pick(frontend, "engines")),
       ]);
     },
   },

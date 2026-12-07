@@ -351,11 +351,7 @@ function replayDetails(row: SendRow) {
 /** What goes again, and a warning when a draft test sends today's draft. */
 function replayBody(row: SendRow) {
 	const warning = isDraftTest.value
-		? h(
-				'p',
-				{ class: 'text-warning text-[12.5px]' },
-				key('replay.draft_warning'),
-			)
+		? h('p', { class: 'text-warning text-xs' }, key('replay.draft_warning'))
 		: null
 	return h('div', { class: 'flex flex-col gap-3' }, [
 		replayDetails(row),
@@ -471,7 +467,7 @@ onMounted(() => {
 				<!-- The address gives way first: the date drops to its own line
 					rather than being cut off with it. -->
 				<p
-					class="flex flex-wrap gap-x-1.5 text-[12.5px] text-muted"
+					class="flex flex-wrap gap-x-1.5 text-xs text-muted"
 					data-send-recipient
 				>
 					<span class="min-w-0 truncate font-mono" :title="send.recipientEmail">
@@ -512,7 +508,7 @@ onMounted(() => {
 				>
 					<template #description>
 						<span
-							class="block truncate font-mono text-[12px] text-highlighted"
+							class="block truncate font-mono text-xs text-highlighted"
 							:title="suppression.params.email"
 							data-suppressed-address
 						>
@@ -620,7 +616,7 @@ onMounted(() => {
 							:meta="[formatFileSize(file.size, locale)]"
 							data-send-attachment
 						>
-							<span class="min-w-0 text-[12.5px] [overflow-wrap:anywhere]">
+							<span class="min-w-0 text-xs [overflow-wrap:anywhere]">
 								{{ file.filename }}
 							</span>
 						</DmsListRow>
@@ -635,9 +631,7 @@ onMounted(() => {
 							:meta="[key('source')]"
 							data-send-source
 						>
-							<span
-								class="min-w-0 font-mono text-[12.5px] [overflow-wrap:anywhere]"
-							>
+							<span class="min-w-0 font-mono text-xs [overflow-wrap:anywhere]">
 								{{ send.source }}
 							</span>
 						</DmsListRow>
@@ -657,7 +651,7 @@ onMounted(() => {
 					/>
 				</div>
 				<pre
-					class="max-h-72 overflow-auto rounded-lg border border-default bg-elevated/50 p-3 font-mono text-[11.5px] leading-relaxed text-toned"
+					class="max-h-72 overflow-auto rounded-lg border border-default bg-elevated/50 p-3 font-mono text-xs leading-relaxed text-toned"
 					>{{ payload || '{}' }}</pre>
 			</section>
 

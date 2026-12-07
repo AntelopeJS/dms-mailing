@@ -10,7 +10,7 @@ defineProps<Props>()
 
 <template>
 	<h1
-		class="mb-3 font-semibold text-gray-900"
+		class="mb-3 font-semibold text-highlighted"
 		:style="{ textAlign: block.align, fontSize: `${block.size}px` }"
 	>
 		<MailingTokenText :text="block.text" />

@@ -448,7 +448,7 @@ function onResolved(preview: PreviewResponse): void {
 </script>
 
 <template>
-	<div class="flex w-[30rem] max-w-full flex-1 flex-col">
+	<div class="flex w-120 max-w-full flex-1 flex-col">
 		<USkeleton v-if="loading && !template" class="h-64 w-full" />
 
 		<template v-else-if="template">
@@ -527,7 +527,7 @@ function onResolved(preview: PreviewResponse): void {
 				</form>
 				<h3
 					v-else
-					class="flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-[650] tracking-[-0.02em] [overflow-wrap:anywhere] text-highlighted"
+					class="flex min-w-0 flex-wrap items-center gap-2 text-lg font-semibold tracking-tight [overflow-wrap:anywhere] text-highlighted"
 				>
 					{{ template.name }}
 					<DmsStatusPill
@@ -545,12 +545,12 @@ function onResolved(preview: PreviewResponse): void {
 						@click="startRename"
 					/>
 				</h3>
-				<p class="text-[12.5px] [overflow-wrap:anywhere] text-muted">
+				<p class="text-xs [overflow-wrap:anywhere] text-muted">
 					<span class="font-mono">{{ template.slug }}</span>
 					· {{ versionLabel }} · {{ editedLine }}
 				</p>
 				<div class="flex items-center gap-2 pt-1">
-					<span class="shrink-0 text-[12.5px] text-muted">
+					<span class="shrink-0 text-xs text-muted">
 						{{ t('dms_mailing.templates.drawer.category') }}
 					</span>
 					<MailingCategoryInput
@@ -581,7 +581,7 @@ function onResolved(preview: PreviewResponse): void {
 					/>
 					<span
 						v-if="subject"
-						class="min-w-0 truncate text-[12.5px] text-muted"
+						class="min-w-0 truncate text-xs text-muted"
 						:title="subject"
 					>
 						{{ t('dms_mailing.templates.drawer.subject', { subject }) }}
@@ -659,7 +659,7 @@ function onResolved(preview: PreviewResponse): void {
 			</div>
 
 			<div v-if="tab === 'history'" class="flex flex-col gap-2 py-4">
-				<p class="text-[12.5px] text-muted">
+				<p class="text-xs text-muted">
 					{{ t('dms_mailing.history.intro') }}
 				</p>
 				<MailingVersionHistory

@@ -218,7 +218,7 @@ async function submit(): Promise<void> {
 		@keydown.meta.enter.prevent="submit"
 		@keydown.ctrl.enter.prevent="submit"
 	>
-		<p v-if="template" class="text-[13px] text-muted">
+		<p v-if="template" class="text-md text-muted">
 			{{ template.name }} ·
 			<span class="font-mono">{{ template.slug }}</span>
 			· {{ draftLabel }}

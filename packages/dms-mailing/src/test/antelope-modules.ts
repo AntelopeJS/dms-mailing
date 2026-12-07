@@ -21,7 +21,7 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.25.10",
+    version: "0.25.11-next.1323.gb7fb007",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "auth-jwt": {
@@ -32,7 +32,7 @@ export const SHARED_MODULE_SOURCES = {
   api: {
     type: "package",
     package: "@antelopejs/api",
-    version: "1.7.12",
+    version: "1.7.13-next.205.g93a2765",
   },
   "file-storage-local": {
     type: "package",

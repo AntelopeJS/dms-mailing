@@ -126,7 +126,7 @@ function createTemplate(): void {
 					<h3 class="text-lg font-semibold text-highlighted">
 						{{ key('title') }}
 					</h3>
-					<p class="max-w-[52ch] text-[13.5px] leading-relaxed text-muted">
+					<p class="max-w-[52ch] text-sm leading-relaxed text-muted">
 						{{ key('description') }}
 					</p>
 					<div class="mt-1.5 flex flex-wrap items-center gap-2">
@@ -142,7 +142,7 @@ function createTemplate(): void {
 								:label="key('how_it_works')"
 							/>
 							<template #content>
-								<div class="flex max-w-80 flex-col gap-2 p-4 text-[13px]">
+								<div class="text-md flex max-w-80 flex-col gap-2 p-4">
 									<p class="font-semibold text-highlighted">
 										{{ key('how_it_works') }}
 									</p>
@@ -174,7 +174,7 @@ function createTemplate(): void {
 							<template #leading>
 								<span
 									:class="STEP_MARKER_CLASSES[step.state]"
-									class="grid size-7 shrink-0 place-items-center rounded-full font-mono text-[12px] font-semibold ring"
+									class="grid size-7 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold ring"
 								>
 									<UIcon
 										v-if="step.state === 'done'"

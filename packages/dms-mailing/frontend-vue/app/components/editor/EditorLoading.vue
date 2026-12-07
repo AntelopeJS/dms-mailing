@@ -15,7 +15,7 @@ const { t } = useI18n()
 			<USkeleton class="h-24 rounded-lg" />
 			<USkeleton class="h-3 w-4/5" />
 			<USkeleton class="h-3 w-3/5" />
-			<span class="font-mono text-[11px] text-dimmed">
+			<span class="text-2xs font-mono text-dimmed">
 				{{ t('dms_mailing.editor.loading') }}
 			</span>
 		</div>

@@ -66,25 +66,26 @@ await SendTemplate("order-confirmed", {
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                                     | Supported                 | Tested with               |
-| ------------------------------------------- | ------------------------- | ------------------------- |
-| `@antelopejs/interface-api`                 | `~0.3.3`                  | `0.3.5`                   |
-| `@antelopejs/interface-api-util`            | `~0.3.2`                  | `0.3.3`                   |
-| `@antelopejs/interface-core`                | `~0.5.2`                  | `0.5.4`                   |
-| `@antelopejs/interface-data-api`            | `~0.8.0`                  | `0.8.3`                   |
-| `@antelopejs/interface-database`            | `~0.4.4`                  | `0.4.5`                   |
-| `@antelopejs/interface-database-decorators` | `~0.5.0`                  | `0.5.4`                   |
-| `@antelopejs/interface-dms`                 | `~0.17.3`                 | `0.17.4`                  |
-| `@antelopejs/interface-dms-automation`      | `0.7.5-next.265.gf36c2eb` | `0.7.5-next.265.gf36c2eb` |
-| `@antelopejs/interface-dms-mailing`         | `~0.11.6`                 | `0.11.6`                  |
-| `@antelopejs/interface-email`               | `~0.2.0`                  | `0.2.2`                   |
+| Package                                     | Supported                   | Tested with                 |
+| ------------------------------------------- | --------------------------- | --------------------------- |
+| `@antelopejs/dms-design`                    | `0.0.1-next.1323.gb7fb007`  | `0.0.1-next.1323.gb7fb007`  |
+| `@antelopejs/interface-api`                 | `0.3.6-next.144.gd69ab66`   | `0.3.6-next.144.gd69ab66`   |
+| `@antelopejs/interface-api-util`            | `~0.3.2`                    | `0.3.3`                     |
+| `@antelopejs/interface-core`                | `~0.5.2`                    | `0.5.4`                     |
+| `@antelopejs/interface-data-api`            | `0.8.4-next.178.g31382f5`   | `0.8.4-next.178.g31382f5`   |
+| `@antelopejs/interface-database`            | `0.4.6-next.160.ge6d2fb7`   | `0.4.6-next.160.ge6d2fb7`   |
+| `@antelopejs/interface-database-decorators` | `0.5.5-next.166.gb31e846`   | `0.5.5-next.166.gb31e846`   |
+| `@antelopejs/interface-dms`                 | `0.17.8-next.1323.gb7fb007` | `0.17.8-next.1323.gb7fb007` |
+| `@antelopejs/interface-dms-automation`      | `0.7.5-next.265.gf36c2eb`   | `0.7.5-next.265.gf36c2eb`   |
+| `@antelopejs/interface-dms-mailing`         | `~0.11.6`                   | `0.11.6`                    |
+| `@antelopejs/interface-email`               | `~0.2.0`                    | `0.2.2`                     |
 
 <!-- antelopejs-docs-compat:end -->
 
 The module also needs:
 
 - A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.25.0 or later.
-- The `@antelopejs/dms-frontend` renderer 0.11.11 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
+- The `@antelopejs/dms-frontend` renderer 0.11.19 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.
 
@@ -98,7 +99,8 @@ Sends find a template by its slug, so a slug belongs to one template per workspa
 - [Installation](https://dms.antelopejs.com/docs/modules/mailing/installation)
 - [Configuration](https://dms.antelopejs.com/docs/modules/mailing/configuration)
 - [Usage](https://dms.antelopejs.com/docs/modules/mailing/usage/overview)
-- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends, provider events and webhooks
+- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends and DMS notifications
+- [Webhooks](https://dms.antelopejs.com/docs/modules/mailing/webhooks): the generic provider event format and how to relay a provider
 - [Automation nodes](https://dms.antelopejs.com/docs/modules/mailing/automation): the triggers, actions and data node for procedures
 - [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq)
 

@@ -34,15 +34,9 @@ const totalStyle = { ...cellStyle, fontWeight: '600' }
 const totalValueStyle = { ...valueCellStyle, fontWeight: '600' }
 const codeStyle = { ...emailStyles.otp.code, ...wrap }
 const dividerStyle = { border: '0', ...emailStyles.divider }
-/** Darker than the DMS footer grey: small print stays readable (4.8:1). */
-const FOOTER_TEXT_COLOR = '#71717a'
-const footerStyle = {
-	...emailStyles.footer,
-	color: FOOTER_TEXT_COLOR,
-	...wrap,
-}
+const footerStyle = { ...emailStyles.footer, ...wrap }
 const footerLinkStyle = {
-	color: FOOTER_TEXT_COLOR,
+	color: emailStyles.footer.color,
 	textDecoration: 'underline',
 }
 

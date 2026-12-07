@@ -100,7 +100,7 @@ const buttons = computed(() =>
 
 <template>
 	<div
-		class="flex h-[38px] shrink-0 items-center gap-2.5 border-b bg-gradient-to-r to-transparent px-4 text-[12.5px] text-toned"
+		class="flex h-9.5 shrink-0 items-center gap-2.5 border-b bg-gradient-to-r to-transparent px-4 text-xs text-toned"
 		:class="TONE_CLASSES[notice.tone]"
 		:role="notice.tone === 'error' ? 'alert' : 'status'"
 	>

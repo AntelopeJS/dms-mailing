@@ -26,15 +26,16 @@ function isActive(row: OutlineRow): boolean {
 
 <template>
 	<div v-if="rows.length" class="flex flex-col gap-px">
-		<button
+		<UButton
 			v-for="row in rows"
 			:key="row.key"
-			type="button"
-			class="flex h-8 items-center gap-2 rounded-md pr-2 text-left text-[12.5px] transition-colors"
+			color="neutral"
+			variant="ghost"
+			class="flex h-8 items-center gap-2 rounded-md pr-2 text-left text-xs font-normal transition-colors"
 			:class="
 				isActive(row)
-					? 'bg-primary/10 text-highlighted'
-					: 'text-toned hover:bg-elevated'
+					? 'bg-primary/10 text-highlighted hover:bg-primary/10'
+					: 'text-toned hover:bg-elevated hover:text-toned'
 			"
 			:style="{ paddingLeft: `${BASE_PADDING_PX + row.depth * INDENT_PX}px` }"
 			@click="editor.select(row.blockId)"
@@ -53,11 +54,11 @@ function isActive(row: OutlineRow): boolean {
 			<span class="shrink-0">{{ labelOf(row) }}</span>
 			<code
 				v-if="row.summary"
-				class="min-w-0 truncate font-mono text-[11px] text-dimmed"
+				class="text-2xs min-w-0 truncate font-mono text-dimmed"
 			>
 				{{ row.summary }}
 			</code>
-		</button>
+		</UButton>
 	</div>
 	<p v-else class="text-xs text-muted">
 		{{ t('dms_mailing.editor.outline.empty') }}

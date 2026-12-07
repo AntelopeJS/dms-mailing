@@ -31,9 +31,11 @@ const isHidden = computed(() => {
 
 <template>
 	<div
-		class="group relative -mx-2 cursor-pointer rounded-md px-2 py-1.5 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-cyan-700"
+		class="group relative -mx-2 cursor-pointer rounded-md px-2 py-1.5 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-(--ui-color-info-700)"
 		:class="
-			isSelected ? 'ring-2 ring-cyan-500' : 'hover:ring-1 hover:ring-cyan-300'
+			isSelected
+				? 'ring-2 ring-(--ui-color-info-500)'
+				: 'hover:ring-1 hover:ring-(--ui-color-info-300)'
 		"
 		:data-block-id="block.id"
 		tabindex="0"
@@ -44,7 +46,7 @@ const isHidden = computed(() => {
 		@focus="editor.select(block.id)"
 	>
 		<span
-			class="mailing-drag-handle absolute -top-2.5 left-2 z-10 inline-flex h-[18px] cursor-grab items-center gap-1 rounded bg-cyan-500 px-1.5 font-mono text-[10px] font-semibold tracking-wide text-gray-950 transition-opacity group-hover:opacity-100"
+			class="mailing-drag-handle text-3xs absolute -top-2.5 left-2 z-10 inline-flex h-4.5 cursor-grab items-center gap-1 rounded bg-(--ui-color-info-500) px-1.5 font-mono font-semibold tracking-wide text-highlighted transition-opacity group-hover:opacity-100"
 			:class="isSelected ? 'opacity-100' : 'opacity-0'"
 		>
 			{{ label }}

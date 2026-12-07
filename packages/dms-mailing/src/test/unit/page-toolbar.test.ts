@@ -87,7 +87,6 @@ describe("[unit] pages page toolbar", () => {
           presets,
           defaultPreset,
           comparisons: ["previous-period", "previous-year", "none"],
-          defaultComparison: "previous-period",
           comparisonControl: "menu",
         });
       });

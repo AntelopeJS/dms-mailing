@@ -23,7 +23,7 @@ const options: ChipOption[] = [
 
 <template>
 	<span
-		class="inline-flex rounded-[5px] border border-amber-600/35 bg-white p-px"
+		class="inline-flex rounded-sm border border-(--ui-color-warning-600)/35 bg-default p-px"
 		:title="
 			isLocked
 				? t('dms_mailing.editor.condition.sim_locked')
@@ -31,21 +31,21 @@ const options: ChipOption[] = [
 		"
 		@click.stop
 	>
-		<button
+		<UButton
 			v-for="option in options"
 			:key="String(option.value)"
-			type="button"
-			class="rounded px-1.5 leading-4"
+			color="neutral"
+			variant="link"
+			class="text-2xs rounded px-1.5 py-0 leading-4 font-semibold disabled:opacity-100"
 			:class="[
 				option.value === value
-					? 'bg-amber-600 text-white'
-					: 'text-amber-800/70',
-				isLocked ? 'cursor-default' : 'cursor-pointer',
+					? 'bg-(--ui-color-warning-600) text-(--ui-bg) hover:text-(--ui-bg) disabled:text-(--ui-bg)'
+					: 'text-(--ui-color-warning-800)/70 hover:text-(--ui-color-warning-800)/70 disabled:text-(--ui-color-warning-800)/70',
+				isLocked ? 'disabled:cursor-default' : 'cursor-pointer',
 			]"
 			:disabled="isLocked"
+			:label="option.label"
 			@click="emit('update', option.value)"
-		>
-			{{ option.label }}
-		</button>
+		/>
 	</span>
 </template>

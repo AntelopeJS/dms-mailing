@@ -24,25 +24,25 @@ function openEnvelope(): void {
 	<div
 		class="mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border border-default bg-default text-sm shadow-xs"
 	>
-		<button
-			type="button"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 px-3 text-left hover:bg-elevated/50"
+		<UButton
+			color="neutral"
+			variant="ghost"
+			class="col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
 				:label="t(`${KEY}.subject`)"
-				class="min-w-[78px] whitespace-nowrap"
+				class="min-w-19.5 whitespace-nowrap"
 			/>
 			<span class="flex min-w-0 items-center gap-2.5">
 				<MailingTokenText
 					v-if="subject"
 					:text="subject"
-					variant="ui"
 					class="min-w-0 truncate text-highlighted"
 				/>
 				<span v-else class="text-dimmed">{{ t(`${KEY}.subject_empty`) }}</span>
 				<span
-					class="ml-auto shrink-0 font-mono text-[11px]"
+					class="text-2xs ml-auto shrink-0 font-mono"
 					:class="isTooLong ? 'text-warning' : 'text-dimmed'"
 					:title="
 						t(`${KEY}.subject_length`, { max: SUBJECT_RECOMMENDED_LENGTH })
@@ -51,27 +51,27 @@ function openEnvelope(): void {
 					{{ subject.length }} / {{ SUBJECT_RECOMMENDED_LENGTH }}
 				</span>
 			</span>
-		</button>
-		<button
-			type="button"
-			class="col-span-2 grid min-h-[38px] w-full grid-cols-subgrid items-center gap-x-2.5 border-t border-default px-3 text-left hover:bg-elevated/50"
+		</UButton>
+		<UButton
+			color="neutral"
+			variant="ghost"
+			class="col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-t border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
 				:label="t(`${KEY}.preheader`)"
-				class="min-w-[78px] whitespace-nowrap"
+				class="min-w-19.5 whitespace-nowrap"
 			/>
 			<span class="flex min-w-0 items-center">
 				<MailingTokenText
 					v-if="preheader"
 					:text="preheader"
-					variant="ui"
 					class="min-w-0 truncate text-muted"
 				/>
 				<span v-else class="text-dimmed">
 					{{ t(`${KEY}.preheader_empty`) }}
 				</span>
 			</span>
-		</button>
+		</UButton>
 	</div>
 </template>

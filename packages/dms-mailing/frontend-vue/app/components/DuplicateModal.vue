@@ -136,7 +136,7 @@ async function submit(): Promise<void> {
 		@keydown.meta.enter.prevent="submit"
 		@keydown.ctrl.enter.prevent="submit"
 	>
-		<p v-if="source" class="text-[13px] [overflow-wrap:anywhere] text-muted">
+		<p v-if="source" class="text-md [overflow-wrap:anywhere] text-muted">
 			{{ t('dms_mailing.duplicate.source', { name: source.name }) }}
 			<span class="font-mono">{{ source.slug }}</span>
 		</p>

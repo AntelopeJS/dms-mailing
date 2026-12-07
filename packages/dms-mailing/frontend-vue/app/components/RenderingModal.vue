@@ -2,6 +2,7 @@
 import type { MessageParams } from '../types/component'
 import { useSendHtmlRead, useSendRead } from '../composables/useMailingReads'
 import type { SendHtmlResponse, SendRow } from '../types/mailing'
+import { EMAIL_PAPER_STYLE } from '../utils/email-paper'
 
 const RENDERING_VIEWS = ['desktop', 'mobile', 'html'] as const
 
@@ -117,9 +118,9 @@ onMounted(load)
 <template>
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center gap-3">
-			<p class="min-w-0 flex-1 text-[13px] text-muted">
+			<p class="text-md min-w-0 flex-1 text-muted">
 				{{ key('description') }}
-				<span class="font-mono text-[12px]">{{ sendIdValue }}</span>
+				<span class="font-mono text-xs">{{ sendIdValue }}</span>
 			</p>
 			<DmsSegmentedControl
 				v-model="view"
@@ -154,19 +155,19 @@ onMounted(load)
 			<div class="overflow-hidden rounded-lg border border-default">
 				<div class="flex flex-col gap-0.5 border-b border-default px-4 py-3">
 					<b class="text-sm text-highlighted">{{ rendering.subject }}</b>
-					<span class="truncate text-[12.5px] text-muted">
+					<span class="truncate text-xs text-muted">
 						{{ from }}
 						→ {{ send?.recipientEmail }}
 					</span>
-					<span class="text-[11px] text-dimmed">
+					<span class="text-2xs text-dimmed">
 						{{ key('current_sender') }}
 					</span>
-					<span class="font-mono text-[11px] text-dimmed">{{ meta }}</span>
+					<span class="text-2xs font-mono text-dimmed">{{ meta }}</span>
 				</div>
 
 				<div v-if="view === 'html'" class="relative bg-elevated/40">
 					<pre
-						class="overflow-auto p-4 font-mono text-[11.5px] leading-relaxed text-toned"
+						class="overflow-auto p-4 font-mono text-xs leading-relaxed text-toned"
 						:style="{ maxHeight: `${FRAME_HEIGHT_PX}px` }"
 						>{{ rendering.html }}</pre>
 					<DmsCopyButton
@@ -180,8 +181,9 @@ onMounted(load)
 						:srcdoc="rendering.html"
 						:sandbox="FRAME_SANDBOX"
 						:title="key('frame_title')"
-						class="block rounded-md border-0 bg-white shadow-sm transition-[width]"
+						class="block rounded-md border-0 bg-default shadow-sm transition-[width]"
 						:style="{
+							...EMAIL_PAPER_STYLE,
 							width: FRAME_WIDTHS[view],
 							height: `${FRAME_HEIGHT_PX}px`,
 						}"
