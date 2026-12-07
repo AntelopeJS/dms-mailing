@@ -99,7 +99,8 @@ Sends find a template by its slug, so a slug belongs to one template per workspa
 - [Installation](https://dms.antelopejs.com/docs/modules/mailing/installation)
 - [Configuration](https://dms.antelopejs.com/docs/modules/mailing/configuration)
 - [Usage](https://dms.antelopejs.com/docs/modules/mailing/usage/overview)
-- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends, provider events and webhooks
+- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends and DMS notifications
+- [Webhooks](https://dms.antelopejs.com/docs/modules/mailing/webhooks): the generic provider event format and how to relay a provider
 - [Automation nodes](https://dms.antelopejs.com/docs/modules/mailing/automation): the triggers, actions and data node for procedures
 - [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq)
 
