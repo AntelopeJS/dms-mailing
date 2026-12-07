@@ -12,7 +12,6 @@ import {
   suppressionAddressSchema,
 } from "../validation/suppressions.schema";
 import { parseInput, TENANT_INPUT } from "./action-input";
-import { runAsAutomation } from "./origin";
 import { automationActor, resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -84,13 +83,11 @@ async function lift(
   ctx: ExecutionCtx,
 ): Promise<UnsuppressAddressOutput> {
   const { email, tenantId, mayLift } = await prepareCall(input);
-  const outcome = await runAsAutomation(ctx, () =>
-    liftSuppression(
-      tenantId,
-      { email },
-      automationActor(ctx.procedureId),
-      mayLift,
-    ),
+  const outcome = await liftSuppression(
+    tenantId,
+    { email },
+    automationActor(ctx.procedureId),
+    mayLift,
   );
   return outputOf(email, outcome.row, outcome);
 }

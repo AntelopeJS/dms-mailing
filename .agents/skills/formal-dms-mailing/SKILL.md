@@ -12,7 +12,7 @@ description: "Model-check with TLA+ how dms-mailing folds provider webhook event
 `COVERS` in [`check.mjs`](check.mjs) lists the covered files. See what changed since the model last matched the code:
 
 ```bash
-git diff db6689a8e695c2ee99ca24555d2cb7edc90fa552..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
+git diff 8eb29b48e21eb3d226c6e233e2025ae4ecc25bde..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
 ```
 
 Any change to a covered file breaks `ModelInSync`, which names the files. Read the change against the [coverage record](#coverage-record). A change to a function in it needs the model updated (see [Update the model](#update-the-model)) before the other rules mean anything. A change to the event types, `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS` or to the order of the two `insertImported` calls of `importOne` needs no model edit, because `check.mjs` reads them on every run.
@@ -120,7 +120,7 @@ Left out:
 | `InsertForActiveSendInserts` | `db/models/send-events.model.ts` `insertForActiveSend`: `insert` |
 | `InsertForActiveSendChecksSend` | `insertForActiveSend`: `SendModel.get`, `isRetiring` check |
 | `InsertForActiveSendDeletes` | `insertForActiveSend`: `delete(id)` |
-| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, no database call |
+| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, `publishEmailEvent`; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is the running step's, else parsed from the send's `json_origin` (a corrupt one reads as no origin), and handed to the trigger and the suppression emit, no database call |
 | `WebhookRequestFails` | any of the calls above throwing, so the route answers 500 |
 | `RetentionStarts` | `crons/retention.ts` `purgeTenant` once its `RetentionRunModel.claim` of the tenant's night landed, `purgeInPages` |
 | `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire` |
@@ -141,4 +141,4 @@ Left out:
 | `ImportReports` | `importOne` returning, `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the two `insertImported` calls of `importOne`, read by `check.mjs` |
 
-Sync commit: `db6689a8e695c2ee99ca24555d2cb7edc90fa552` (2026-12-05). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `05f967815b7acf8e2356542186036b284201be05` (2026-12-07). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.

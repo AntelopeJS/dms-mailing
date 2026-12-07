@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { TenantModel } from "@antelopejs/interface-dms/db";
-import type {
-  ActionType,
-  ExecutionCtx,
-  JsonObject,
-  JsonValue,
-  LogLevel,
-  TriggerType,
+import {
+  type ActionType,
+  type ExecutionCtx,
+  internal,
+  type JsonObject,
+  type JsonValue,
+  type LogLevel,
+  type ProcedureOrigin,
+  type TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import { type MailingSend, SendModel } from "../../db";
 import { declaration, mailing } from "./declarations";
@@ -41,9 +43,46 @@ export function stepCtx(
   };
 }
 
+/**
+ * Runs `run` as the step `ctx` describes, as the automation module runs an
+ * action: what it calls reads the step's run, caused by the runs of `chain`,
+ * through `GetProcedureOrigin`.
+ */
+export function asStep<T>(
+  ctx: ExecutionCtx,
+  run: () => Promise<T>,
+  chain: readonly string[] = [],
+): Promise<T> {
+  return internal.RunAsProcedureOrigin(
+    { procedureId: ctx.procedureId, runId: ctx.runId, chain },
+    run,
+  );
+}
+
+/** How many runs of one procedure dms-automation lets a chain of runs hold. */
+const MAX_RUNS_PER_LOOP = 3;
+
+/**
+ * The run of `procedureId` that dms-automation starts for an event a trigger
+ * emits with `origin`, or `undefined` when it stops the loop: its
+ * `causeOfRun` refuses a run whose procedure already ran
+ * {@link MAX_RUNS_PER_LOOP} times in `[...origin.chain, origin.procedureId]`.
+ */
+export function startedRun(
+  procedureId: string,
+  origin: ProcedureOrigin | undefined,
+): ProcedureOrigin | undefined {
+  const causes = origin ? [...origin.chain, origin.procedureId] : [];
+  const runs = causes.filter((id) => id === procedureId).length;
+  if (runs >= MAX_RUNS_PER_LOOP) return undefined;
+  return { procedureId, runId: `run-${randomUUID()}`, chain: causes };
+}
+
 /** What an armed trigger received, and how to disarm it. */
 export interface Capture<TPayload> {
   received: TPayload[];
+  /** The origin each payload came with, in the order of `received`. */
+  origins: (ProcedureOrigin | undefined)[];
   stop: () => Promise<void>;
 }
 
@@ -53,10 +92,12 @@ export async function capture<TConfig, TPayload extends JsonValue>(
   config: TConfig,
 ): Promise<Capture<TPayload>> {
   const received: TPayload[] = [];
-  const handle = await trigger.activate(config, (payload) => {
+  const origins: (ProcedureOrigin | undefined)[] = [];
+  const handle = await trigger.activate(config, (payload, origin) => {
     received.push(payload);
+    origins.push(origin);
   });
-  return { received, stop: () => trigger.deactivate(handle) };
+  return { received, origins, stop: () => trigger.deactivate(handle) };
 }
 
 /** A workspace row of its own, for tests that check isolation. */

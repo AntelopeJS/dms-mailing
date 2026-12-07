@@ -4,8 +4,11 @@ import {
   acceptsReason,
   type SuppressionTriggerConfig,
 } from "./address-suppressed-trigger";
-import { channelTrigger, TriggerChannel } from "./emitter";
-import type { AutomationOriginFields } from "./origin";
+import {
+  type AutomationOriginFields,
+  channelTrigger,
+  TriggerChannel,
+} from "./emitter";
 import { nodeTexts } from "./texts";
 
 export type AddressUnsuppressedPayload = {

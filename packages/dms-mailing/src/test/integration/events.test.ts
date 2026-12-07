@@ -5,13 +5,15 @@ import {
   emailEventTrigger,
 } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
-import {
-  automationLoopGuard,
-  LOOP_GUARD_LIMIT,
-} from "../../automation/loop-guard";
-import { sendTemplateAction } from "../../automation/send-template-action";
-import { capture, stepCtx } from "../helpers/automation";
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
+import { asStep, capture, startedRun, stepCtx } from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
+import {
+  MAX_LOOP_SENDS,
+  PROCEDURE_SLUG,
+  sendAs,
+  webhook,
+} from "../helpers/procedure-sends";
 import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
@@ -262,58 +264,163 @@ describe("[integration] e-mail event trigger on test sends", () => {
   });
 });
 
-describe("[integration] e-mail event trigger on a procedure's sends", () => {
-  afterEach(() => {
-    clearTriggerSubscriptions();
-    automationLoopGuard.reset();
+/**
+ * Runs procedures that each send again on every delivered event of the
+ * sends of the procedure `answers` names for it, starting with one run of
+ * `first`, and answers which procedure made each send. Every event starts
+ * the runs dms-automation would start from the origin it came with.
+ */
+async function sendLoop(
+  first: string,
+  answers: Record<string, string>,
+): Promise<string[]> {
+  const deliver = await webhook();
+  const events = await capture(emailEventTrigger, {
+    includeAutomationWrites: true,
   });
+  const senders: string[] = [];
+  const send = async (run: ProcedureOrigin) => {
+    senders.push(run.procedureId);
+    await deliver(await sendAs(run));
+  };
+  await send({ procedureId: first, runId: "run-first", chain: [] });
+  for (let next = 0; next < events.received.length; next++) {
+    for (const [procedureId, answered] of Object.entries(answers)) {
+      if (events.received[next].originProcedureId !== answered) continue;
+      const run = startedRun(procedureId, events.origins[next]);
+      if (run && senders.length < MAX_LOOP_SENDS) await send(run);
+    }
+  }
+  return senders;
+}
 
-  it("skips a procedure's send by default, and stops a send, event, send chain to one recipient", async () => {
+describe("[integration] e-mail event trigger on a procedure's sends", () => {
+  beforeEach(async () => {
     const { DeclareTemplate } =
       await import("@antelopejs/interface-dms-mailing");
-    await DeclareTemplate(declaration("event-procedure-send"));
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const settings = await client.get("/api/mailing/settings");
-    const secret = checkedText.parse(settings.data.webhookSecret);
+    await DeclareTemplate(declaration(PROCEDURE_SLUG));
+  });
+
+  afterEach(() => {
+    clearTriggerSubscriptions();
+  });
+
+  it("skips a procedure's send by default, and hands each event the run that made the send", async () => {
+    const deliver = await webhook();
     const saved = await capture(emailEventTrigger, {});
     const opted = await capture(emailEventTrigger, {
       includeAutomationWrites: true,
     });
+    const runs: ProcedureOrigin[] = [
+      { procedureId: "procedure-5", runId: "run-5a", chain: [] },
+      { procedureId: "procedure-5", runId: "run-5b", chain: ["procedure-4"] },
+    ];
     const sendIds: string[] = [];
-
-    for (let round = 0; round <= LOOP_GUARD_LIMIT; round++) {
-      const sent = await sendTemplateAction.execute(
-        {
-          slug: "event-procedure-send",
-          to: round % 2 ? "Chain@Example.test" : "chain@example.test",
-          variables: { customer: { firstName: "Ann" } },
-        },
-        stepCtx("procedure-5"),
-      );
-      sendIds.push(sent.sendId);
-      const detail = await client.get(`/api/mailing/sends/${sent.sendId}`);
-      const hook = await client.post(
-        eventsPath("manual"),
-        {
-          messageId: checkedText.parse(detail.data.send.providerMessageId),
-          type: "delivered",
-          details: { eventId: `chain-${round}` },
-        },
-        { headers: { "x-mailing-webhook-secret": secret } },
-      );
-      expect(hook.data.recorded).to.equal(true);
+    for (const run of runs) {
+      const sendId = await sendAs(run);
+      sendIds.push(sendId);
+      await deliver(sendId);
     }
 
     expect(saved.received).to.deep.equal([]);
     expect(opted.received.map((payload) => payload.sendId)).to.deep.equal(
-      sendIds.slice(0, LOOP_GUARD_LIMIT),
+      sendIds,
     );
-    expect(opted.received[0]).to.deep.include({
+    expect(opted.origins).to.deep.equal(runs);
+    expect(opted.received[1]).to.deep.include({
       source: "automation:procedure-5",
       originProcedureId: "procedure-5",
+      originRunId: "run-5b",
     });
-    expect(opted.received[0]).to.not.have.property("originRunId");
+  });
+
+  it("lets dms-automation stop a procedure that sends again on each event of its own sends", async () => {
+    expect(
+      await sendLoop("procedure-a", { "procedure-a": "procedure-a" }),
+    ).to.deep.equal(["procedure-a", "procedure-a", "procedure-a"]);
+  });
+
+  it("lets dms-automation stop two procedures that send on each other's sends", async () => {
+    expect(
+      await sendLoop("procedure-a", {
+        "procedure-a": "procedure-b",
+        "procedure-b": "procedure-a",
+      }),
+    ).to.deep.equal([
+      "procedure-a",
+      "procedure-b",
+      "procedure-a",
+      "procedure-b",
+      "procedure-a",
+      "procedure-b",
+    ]);
+  });
+
+  async function providerMessageIdOf(sendId: string): Promise<string> {
+    const session = await ensureOwnerSession();
+    const detail = await authorizedClient(session.accessToken).get(
+      `/api/mailing/sends/${sendId}`,
+    );
+    return checkedText.parse(detail.data.send.providerMessageId);
+  }
+
+  it("hands an event another procedure's step records that step's run, not the send's", async () => {
+    const opted = await capture(emailEventTrigger, {
+      includeAutomationWrites: true,
+    });
+    const made = { procedureId: "procedure-a", runId: "run-a", chain: ["x"] };
+    const messageId = await providerMessageIdOf(await sendAs(made));
+    const { RecordEmailEvent } =
+      await import("@antelopejs/interface-dms-mailing");
+    const ctx = stepCtx("procedure-c");
+
+    const recorded = await asStep(ctx, () =>
+      RecordEmailEvent("default", {
+        provider: "manual",
+        messageId,
+        type: "opened",
+      }),
+    );
+
+    expect(recorded).to.equal(true);
+    expect(opted.origins).to.deep.equal([
+      { procedureId: "procedure-c", runId: ctx.runId, chain: [] },
+    ]);
+  });
+
+  it("lets dms-automation stop a procedure that records an event on a send each round", async () => {
+    const opted = await capture(emailEventTrigger, {
+      includeAutomationWrites: true,
+    });
+    const { RecordEmailEvent } =
+      await import("@antelopejs/interface-dms-mailing");
+    const messageId = await providerMessageIdOf(
+      await sendAs({ procedureId: "procedure-x", runId: "run-x", chain: [] }),
+    );
+    const rounds: string[] = [];
+    let run: ProcedureOrigin | undefined = {
+      procedureId: "procedure-r",
+      runId: "run-first",
+      chain: [],
+    };
+    while (run && rounds.length < MAX_LOOP_SENDS) {
+      rounds.push(run.runId);
+      const ctx = { ...stepCtx(run.procedureId), runId: run.runId };
+      await asStep(
+        ctx,
+        () =>
+          RecordEmailEvent("default", {
+            provider: "manual",
+            messageId,
+            type: "opened",
+            details: { eventId: `round-${rounds.length}` },
+          }),
+        run.chain,
+      );
+      run = startedRun("procedure-r", opted.origins[opted.origins.length - 1]);
+    }
+
+    expect(rounds).to.have.lengthOf(3);
   });
 });
 

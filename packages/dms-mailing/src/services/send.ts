@@ -11,6 +11,7 @@ import {
   SendBatch,
 } from "@antelopejs/interface-email";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { procedureOriginJson } from "../automation/automation-interface";
 import { MODULE_ID } from "../constants";
 import {
   type MailingTemplate,
@@ -457,6 +458,7 @@ async function record(
     latencyMs: outcome.latencyMs,
     error: outcome.error,
     source: params.source,
+    json_origin: procedureOriginJson(),
     json_variables: JSON.stringify(params.variables ?? {}),
     json_attachments: attachmentsLog(prepared.attachments),
     json_cc: prepared.cc && JSON.stringify(prepared.cc.map(addressOf)),
