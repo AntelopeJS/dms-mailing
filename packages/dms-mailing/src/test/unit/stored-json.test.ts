@@ -13,6 +13,10 @@ import {
   workingVariables,
 } from "../../services/templates";
 import type { TemplateContent, VariableDefinition } from "../../types";
+import {
+  parseStored,
+  storedOriginSchema,
+} from "../../validation/stored.schema";
 import { templateRow } from "../helpers/rows";
 
 const CONDITION = {
@@ -251,4 +255,51 @@ describe("[unit] stored JSON refuses a malformed row", () => {
       expect(read).to.throw(TypeError);
     });
   }
+});
+
+describe("[unit] stored origin", () => {
+  const read = (origin: string) =>
+    parseStored(origin, storedOriginSchema, "a procedure origin");
+
+  it("reads the procedure's name back as it was stored", () => {
+    expect(
+      read(
+        JSON.stringify({
+          procedureId: "p1",
+          procedureName: "Welcome series",
+          runId: "r1",
+          chain: ["p0"],
+        }),
+      ),
+    ).to.deep.equal({
+      procedureId: "p1",
+      procedureName: "Welcome series",
+      runId: "r1",
+      chain: ["p0"],
+    });
+  });
+
+  it("reads a row stored without a name with the procedure's id as its name", () => {
+    expect(
+      read(JSON.stringify({ procedureId: "p1", runId: "r1", chain: [] })),
+    ).to.deep.equal({
+      procedureId: "p1",
+      procedureName: "p1",
+      runId: "r1",
+      chain: [],
+    });
+  });
+
+  it("refuses a name that is not text", () => {
+    expect(() =>
+      read(
+        JSON.stringify({
+          procedureId: "p1",
+          procedureName: 3,
+          runId: "r1",
+          chain: [],
+        }),
+      ),
+    ).to.throw(TypeError);
+  });
 });

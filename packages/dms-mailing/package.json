@@ -92,7 +92,7 @@
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "@antelopejs/interface-dms-automation": "0.7.5-next.261.gf56645a"
+    "@antelopejs/interface-dms-automation": "0.7.5-next.265.gf36c2eb"
   },
   "antelopeJs": {
     "baseUrl": "dist",
