@@ -38,9 +38,11 @@ type LogoMode = keyof LogoModes
 
 /**
  * The logo a block draws, read from the design system the way the DMS e-mails
- * read theirs: the e-mail logo first, then the chosen format's, each made
- * absolute against `clientBaseUrl` and kept only if a mail client can load it
- * (`emailLogoUrl`; a `preview` keeps private hosts and inlined images).
+ * read theirs. The full format reads the e-mail logo first, then the default
+ * one: the DMS draws its e-mail logo in place of the default logo. The
+ * collapsed format reads the collapsed logo. Each is made absolute against
+ * `clientBaseUrl` and kept only if a mail client can load it (`emailLogoUrl`;
+ * a `preview` keeps private hosts and inlined images).
  */
 export function logoSources(
 	logo: BrandingLogos | undefined,
@@ -48,9 +50,14 @@ export function logoSources(
 	clientBaseUrl: string,
 	preview: boolean,
 ): LogoSources {
-	const slot = choice.format === 'full' ? logo?.default : logo?.collapsed
+	const slots =
+		choice.format === 'full' ? [logo?.email, logo?.default] : [logo?.collapsed]
 	const urlOf = (mode: LogoMode): string =>
-		emailLogoUrl(logo?.email?.[mode] || slot?.[mode], clientBaseUrl, preview)
+		emailLogoUrl(
+			slots.map((slot) => slot?.[mode]).find(Boolean),
+			clientBaseUrl,
+			preview,
+		)
 	if (choice.variant === 'light') return { src: urlOf('light'), darkSrc: '' }
 	if (choice.variant === 'dark') return { src: urlOf('dark'), darkSrc: '' }
 	const src = urlOf('light')

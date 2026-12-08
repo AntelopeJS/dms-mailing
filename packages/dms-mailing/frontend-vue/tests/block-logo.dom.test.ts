@@ -85,8 +85,9 @@ describe('logo block on the canvas', () => {
 		expect(imageOf(host)?.getAttribute('src')).toBe(EMAIL_DARK_PNG)
 	})
 
-	it('draws the collapsed logo for the collapsed format when the e-mail logo is unset', () => {
+	it('draws the collapsed logo for the collapsed format, whatever the e-mail logo', () => {
 		const host = render(logo({ format: 'collapsed' }), {
+			email: { light: EMAIL_PNG },
 			default: { light: DEFAULT_PNG },
 			collapsed: { light: 'https://cdn.acme.com/icon.png' },
 		})

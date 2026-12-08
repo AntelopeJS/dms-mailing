@@ -65,7 +65,7 @@ describe('logo sources of a logo block', () => {
 		).toEqual({ src: LIGHT, darkSrc: '' })
 	})
 
-	it('reads the e-mail logo before the format own: a design system with one draws it', () => {
+	it('reads the e-mail logo before the default one for the full format: a design system with one draws it', () => {
 		const logo: BrandingLogos = {
 			...FULL,
 			email: { light: EMAIL_LIGHT, dark: EMAIL_DARK },
@@ -75,7 +75,20 @@ describe('logo sources of a logo block', () => {
 			darkSrc: EMAIL_DARK,
 		})
 		expect(resolve(logo, choice('full', 'dark')).src).toBe(EMAIL_DARK)
-		expect(resolve(logo, choice('collapsed', 'light')).src).toBe(EMAIL_LIGHT)
+	})
+
+	it('keeps the collapsed logo for the collapsed format beside an e-mail logo: a format the e-mail logo overrides fails it', () => {
+		const logo: BrandingLogos = {
+			...FULL,
+			email: { light: EMAIL_LIGHT, dark: EMAIL_DARK },
+		}
+		expect(resolve(logo, choice('collapsed', 'auto'))).toEqual({
+			src: ICON,
+			darkSrc: ICON_DARK,
+		})
+		expect(
+			resolve({ email: { light: EMAIL_LIGHT } }, choice('collapsed', 'light')),
+		).toEqual(NO_LOGO)
 	})
 
 	it('falls back to the format own logo for a mode the e-mail logo leaves out', () => {
