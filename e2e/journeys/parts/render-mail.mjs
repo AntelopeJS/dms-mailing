@@ -75,15 +75,19 @@ export const mailJourneys = [
   },
   {
     id: "use-html-render-picks-the-renderer-and-a-failing-renderer-falls-back",
-    title: "useHtmlRender true (the default) draws the e-mail through the DMS html-render chain, false through the module's standalone renderer; when the DMS renderer fails the module sends with the standalone one and logs `[dms-mailing] html-render unavailable, using fallback`; the plain text is the same either way; the DMS chain draws the branding's e-mail logo and the standalone renderer draws none",
+    title: "useHtmlRender true (the default) draws the e-mail through the DMS html-render chain, false through the module's standalone renderer; when the DMS renderer fails the module sends with the standalone one and logs `[dms-mailing] html-render unavailable, using fallback`; the plain text is the same either way; the DMS chain draws the branding's e-mail logo only through a logo block, and the standalone renderer draws none",
     entryPoint: "VERIFY_MAILING_HTML_RENDER, SendTemplate",
     async run(ctx) {
-      const template = await declareRich(ctx, "render-order", RICH_BLOCKS.filter((entry) => entry.type !== "hero"));
+      const withoutHero = RICH_BLOCKS.filter((entry) => entry.type !== "hero");
+      const template = await declareRich(ctx, "render-order", [block("logo", "logo", { format: "full", variant: "auto", align: "center", width: "auto" }), ...withoutHero]);
+      const unbranded = await declareRich(ctx, "render-order-bare", withoutHero);
       const beforeDefault = logSize(ctx);
       const chain = await sentMessage(ctx, template.slug, "rn-default");
+      const bare = await sentMessage(ctx, unbranded.slug, "rn-bare");
       await ctx.verify("the default is the DMS chain", [
         check("lower-case doctype, the DMS layout and the viewport tag", chain.html.startsWith("<!doctype html>") && chain.html.includes(VIEWPORT) && chain.html.includes("max-width:37.5em"), chain.html.slice(0, 160)),
-        check("the layout draws the branding's e-mail logo", chain.html.includes(`src="${EMAIL_LOGO}"`), chain.html.match(/<img[^>]*>/)?.[0] ?? "no img"),
+        check("a logo block draws the branding's e-mail logo", chain.html.includes(`src="${EMAIL_LOGO}"`), chain.html.match(/<img[^>]*>/)?.[0] ?? "no img"),
+        check("a template without a logo block draws no logo: the layout injects none", bare.html.startsWith("<!doctype html>") && !bare.html.includes("<img") && !bare.html.includes(EMAIL_LOGO), bare.html.match(/<img[^>]*>/)?.[0] ?? "no img"),
         check("nothing logged about a fallback", !logSince(ctx, beforeDefault).includes(FALLBACK_WARNING), "logged"),
       ]);
       /** @type {Record<string, { html: string, plain: string }>} */
