@@ -1,6 +1,34 @@
 # Changelog
 
 
+## v0.11.7
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.6...interface-v0.11.7)
+
+### 🚀 Enhancements
+
+- **declarations:** Refuse declared templates with a missing locale, an emoji or an undeclared variable ([#280](https://github.com/AntelopeJS/dms-mailing/pull/280))
+
+### 🩹 Fixes
+
+- **declarations:** Refuse emoji forms of ©®™, raise on null locales, align docs ([#283](https://github.com/AntelopeJS/dms-mailing/pull/283))
+- Promote work/2026-12-04-design-system-rollout-land-alessaloisio-63196624 to main ([#286](https://github.com/AntelopeJS/dms-mailing/pull/286))
+- **deps:** Depend on the stable @antelopejs/interface-api, @antelopejs/interface-data-api, @antelopejs/interface-database, @antelopejs/interface-database-decorators and @antelopejs/interface-dms
+
+### 📦 Build
+
+- **deps:** Update @antelopejs/tooling-configs to 0.10.20 ([#278](https://github.com/AntelopeJS/dms-mailing/pull/278))
+- **deps:** Update @antelopejs/tooling-configs to 0.10.21 ([#279](https://github.com/AntelopeJS/dms-mailing/pull/279))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#275](https://github.com/AntelopeJS/dms-mailing/pull/275))
+- **deps:** Update antelopejs packages ([#282](https://github.com/AntelopeJS/dms-mailing/pull/282))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.6
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.5...interface-v0.11.6)
