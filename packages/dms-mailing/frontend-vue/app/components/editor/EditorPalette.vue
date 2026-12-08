@@ -104,12 +104,5 @@ watch(
 		<p v-if="groups.length === 0" class="text-xs text-muted">
 			{{ t(`${KEY}.no_match`, { query }) }}
 		</p>
-
-		<div
-			class="flex gap-2 rounded-lg border border-dashed border-default p-3 text-xs leading-relaxed text-muted"
-		>
-			<UIcon name="i-ph-info" class="mt-0.5 size-3.5 shrink-0" />
-			<span>{{ t(`${KEY}.help`) }}</span>
-		</div>
 	</div>
 </template>

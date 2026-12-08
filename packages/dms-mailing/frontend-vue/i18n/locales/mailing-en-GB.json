@@ -57,6 +57,7 @@
 			"hero": "Image",
 			"if": "Condition",
 			"list": "List",
+			"logo": "Logo",
 			"paragraph": "Paragraph",
 			"total": "Total"
 		},
@@ -76,6 +77,9 @@
 				"always_show": "Always show this block",
 				"conditional_help": "The block disappears from the e-mail when the rule is false.",
 				"delete_block": "Delete the block",
+				"format": "Format",
+				"format_collapsed": "Collapsed",
+				"format_full": "Full",
 				"href": "Link",
 				"image_url": "Image URL",
 				"insert_hint": "Type {'{{'} or click a variable below to insert it.",
@@ -90,6 +94,13 @@
 				"unsubscribe_label": "Unsubscribe label",
 				"value": "Displayed value",
 				"value_path": "Value path",
+				"variant": "Version",
+				"variant_auto": "Auto",
+				"variant_dark": "Dark",
+				"variant_light": "Light",
+				"width": "Width",
+				"width_auto": "Auto",
+				"width_custom": "Custom",
 				"unsubscribe_label_help": "Leave empty to leave the link out. Its URL is the unsubscribeUrl your code passes at send time.",
 				"preferences_label_help": "Leave empty to leave the link out. Its URL is the preferencesUrl your code passes at send time."
 			},
@@ -145,10 +156,12 @@
 				"ne": "differs from",
 				"truthy": "is filled in"
 			},
+			"logo": {
+				"missing": "No e-mail-compatible logo — set one in the Design system"
+			},
 			"palette": {
 				"search": "Search blocks",
 				"no_match": "No block matches “{query}”.",
-				"help": "Drag a tile onto the e-mail, or click it to add it under the selected block. Press / on the canvas to search blocks.",
 				"tiles": {
 					"footer": "Footer · legal line & links",
 					"if": "Condition · if / else"
@@ -299,6 +312,7 @@
 				"no_footer": "{locale}: the e-mail has no footer.",
 				"many_footers": "{locale}: the e-mail has more than one footer.",
 				"footer_not_last": "{locale}: the footer is not the last block.",
+				"logo_missing": "{locale}: a logo block draws nothing, as the design system has no logo an e-mail client can load. Set one in the Design system.",
 				"missing_locale": "No {locale} version: those recipients get {fallback}.",
 				"invalid_token": "{locale}: {token} is not a valid variable and goes out as typed.",
 				"token_not_text": "{path} is an object or a list in the test data: as text it prints raw data.",

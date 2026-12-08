@@ -1,6 +1,7 @@
 import type { BlockType } from '../../types/mailing'
 
 export const BLOCK_COMPONENT_NAMES: Record<BlockType, string> = {
+	logo: 'MailingBlockLogo',
 	hero: 'MailingBlockHero',
 	heading: 'MailingBlockHeading',
 	paragraph: 'MailingBlockParagraph',

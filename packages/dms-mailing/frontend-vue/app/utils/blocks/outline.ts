@@ -28,6 +28,7 @@ const field =
 		stringFields(block).get(key) ?? ''
 
 const SUMMARIZERS: Record<BlockType, Summarizer> = {
+	logo: () => '',
 	hero: (block) => field('alt')(block) || field('imageUrl')(block),
 	heading: field('text'),
 	paragraph: field('text'),

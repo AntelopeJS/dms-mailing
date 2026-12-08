@@ -29,6 +29,25 @@ describe('block factory', () => {
 		expect(block.type === 'if' && block.children).toEqual([])
 		expect(block.type === 'if' && block.elseChildren).toBeNull()
 	})
+	it('opens the palette with the logo and builds it full, automatic, centred and as wide as its image', () => {
+		expect(BLOCK_PALETTE[0]?.type).toBe('logo')
+		expect(createBlock('logo')).toMatchObject({
+			type: 'logo',
+			format: 'full',
+			variant: 'auto',
+			align: 'center',
+			width: 'auto',
+			visibleIf: null,
+		})
+	})
+	it('refuses a logo block whose options leave their type, and takes a width in pixels', () => {
+		const logo = createBlock('logo')
+		expect(isBlock({ ...logo, width: 200 })).toBe(true)
+		expect(isBlock({ ...logo, format: 'icon' })).toBe(false)
+		expect(isBlock({ ...logo, variant: 'sepia' })).toBe(false)
+		expect(isBlock({ ...logo, width: '200' })).toBe(false)
+		expect(isBlock({ ...logo, align: 'middle' })).toBe(false)
+	})
 	it('prefixes ids with the type', () => {
 		expect(newBlockId('heading')).toMatch(/^heading_[a-z0-9]{6}$/)
 	})

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import EmailLayout from '#dms-layout/app/emails/components/EmailLayout.vue'
+import { emailStyles } from '#dms-layout/app/emails/components/index'
 import MailingBlocks from './components/MailingBlocks.vue'
 import type { ResolvedEmail } from '../types/mailing'
 
 /**
- * The DMS frame without its heading and separator: the blocks carry the
- * e-mail's own title and footer. The logo is left out unless a mail client can
- * load it (`publicLogoOnly`).
+ * The DMS e-mail frame, the page, the container and the card, without its
+ * logo, heading and separator: the blocks carry the e-mail's own logo, title
+ * and footer.
  */
 interface Props {
 	locale: string
@@ -19,20 +19,19 @@ defineProps<Props>()
 </script>
 
 <template>
-	<EmailLayout
-		:lang="locale"
-		:preheader="email.preheader"
-		:divider="false"
-		logo-alt=""
-		public-logo-only
-	>
-		<template #head>
+	<EHtml :lang="locale">
+		<EHead>
 			<meta name="viewport" :content="VIEWPORT" />
 			<title>{{ email.subject }}</title>
-		</template>
-		<MailingBlocks :blocks="email.blocks" />
-		<template #footer>
-			<MailingBlocks :blocks="email.blocks" footer-only />
-		</template>
-	</EmailLayout>
+		</EHead>
+		<EBody :style="emailStyles.main">
+			<EPreview v-if="email.preheader">{{ email.preheader }}</EPreview>
+			<EContainer :style="emailStyles.container">
+				<ESection :style="emailStyles.card">
+					<MailingBlocks :blocks="email.blocks" />
+					<MailingBlocks :blocks="email.blocks" footer-only />
+				</ESection>
+			</EContainer>
+		</EBody>
+	</EHtml>
 </template>

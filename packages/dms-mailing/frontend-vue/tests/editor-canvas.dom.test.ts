@@ -19,8 +19,6 @@ import { mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
 
 const CLIENT_BASE_URL = 'https://dms.acme.com'
-const LOCAL_BASE_URL = 'http://127.0.0.1:3457'
-const DEFAULT_SVG = '/logo.svg'
 const DEFAULT_PNG = 'https://cdn.acme.com/logo.png'
 const EMAIL_PNG = 'https://cdn.acme.com/email-logo.png'
 const DARK_PNG = 'https://cdn.acme.com/email-logo-dark.png'
@@ -79,7 +77,7 @@ const CanvasInEditor = defineComponent({
 
 let mounted: Mounted | null = null
 
-/** The logo the canvas header shows under `logo`, or null when it shows none. */
+/** The canvas in a design system whose branding holds `logo`. */
 function mountCanvas(logo: LogoBranding): Mounted {
 	vi.stubGlobal('useDmsAppConfig', () => ({ branding: { logo } }))
 	return mount(
@@ -92,11 +90,6 @@ function mountCanvas(logo: LogoBranding): Mounted {
 			MailingEditorBlockList: slotStub('MailingEditorBlockList'),
 		},
 	)
-}
-
-function canvasLogo(logo: LogoBranding): string | null {
-	mounted = mountCanvas(logo)
-	return mounted.host.querySelector('img')?.getAttribute('src') ?? null
 }
 
 beforeEach(() => {
@@ -115,56 +108,13 @@ afterEach(() => {
 	vi.unstubAllGlobals()
 })
 
-describe('editor canvas logo header', () => {
-	it('shows the e-mail logo over an SVG default logo, as the sent e-mail does', () => {
-		expect(
-			canvasLogo({
-				default: { light: DEFAULT_SVG },
-				email: { light: EMAIL_PNG },
-			}),
-		).toBe(EMAIL_PNG)
-	})
-	it('prefers the light e-mail logo over a public default logo and the dark one', () => {
-		expect(
-			canvasLogo({
-				default: { light: DEFAULT_PNG },
-				email: { light: EMAIL_PNG, dark: DARK_PNG },
-			}),
-		).toBe(EMAIL_PNG)
-	})
-	it('falls back to the default logo when no e-mail logo is set', () => {
-		expect(canvasLogo({ default: { light: DEFAULT_PNG } })).toBe(DEFAULT_PNG)
-	})
-	it('shows no logo when the chosen one is an SVG a mail client refuses', () => {
-		expect(canvasLogo({ default: { light: DEFAULT_SVG } })).toBeNull()
-	})
-	it('does not fall back to the default logo when the e-mail logo is refused', () => {
-		expect(
-			canvasLogo({
-				default: { light: DEFAULT_PNG },
-				email: { light: DEFAULT_SVG },
-			}),
-		).toBeNull()
-	})
-})
-
-describe('editor canvas logo header in a preview', () => {
-	it('shows the logo the local dashboard serves, as the e-mail rendered in development does; a canvas that ignores the preview fails it', () => {
-		design.preview = true
-		vi.stubGlobal('useDmsRuntimeConfig', () => ({
-			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
-		}))
-		expect(canvasLogo({ email: { light: '/assets/logo-email.png' } })).toBe(
-			`${LOCAL_BASE_URL}/assets/logo-email.png`,
-		)
-	})
-	it('keeps the public-only rule outside a preview', () => {
-		vi.stubGlobal('useDmsRuntimeConfig', () => ({
-			public: { dms: { clientBaseUrl: LOCAL_BASE_URL } },
-		}))
-		expect(
-			canvasLogo({ email: { light: '/assets/logo-email.png' } }),
-		).toBeNull()
+describe('editor canvas logo', () => {
+	it('draws no logo above the blocks, whatever the design system holds: a canvas that still injects the design logo fails it', () => {
+		mounted = mountCanvas({
+			default: { light: DEFAULT_PNG },
+			email: { light: EMAIL_PNG, dark: DARK_PNG },
+		})
+		expect(mounted.host.querySelectorAll('img')).toHaveLength(0)
 	})
 })
 
