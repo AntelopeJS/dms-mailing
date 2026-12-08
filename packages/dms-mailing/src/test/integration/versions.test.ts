@@ -156,6 +156,15 @@ describe("[integration] template starters and figures", () => {
     ).to.have.members(["en", "fr"]);
     expect(content.data.variables.length).to.be.greaterThan(0);
     expect(content.data.testData.reset.url).to.be.a("string");
+    const logos = z.object({ blocks: z.array(z.object({ type: z.string() })) });
+    for (const locale of Object.values(
+      parsedBody(content, localesBodySchema).content.locales,
+    )) {
+      expect(
+        logos.parse(locale).blocks.filter((block) => block.type === "logo"),
+        "a starter saved without its format marker reads back with a second logo",
+      ).to.have.lengthOf(1);
+    }
 
     const unknown = await api.post(`${TABLE}/new`, {
       slug: "starter-unknown",

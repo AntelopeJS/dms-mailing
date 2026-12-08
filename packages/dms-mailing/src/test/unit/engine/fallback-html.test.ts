@@ -207,3 +207,26 @@ describe("[unit] engine/fallback-html colors", () => {
     expect(html).to.include('style="color:#000009;text-decoration:underline"');
   });
 });
+
+describe("[unit] engine/fallback-html logo", () => {
+  const withLogo: ResolvedEmail = {
+    ...EMAIL,
+    blocks: [
+      {
+        id: "logo",
+        type: "logo",
+        format: "full",
+        variant: "auto",
+        align: "center",
+        width: "auto",
+      },
+      ...EMAIL.blocks,
+    ],
+  };
+
+  it("draws no image for a logo block: it cannot know the design system's logo, so a broken image fails it", () => {
+    const html = renderFallbackHtml(withLogo, "en", PALETTE);
+    expect(html).to.not.include("<img");
+    expect(html).to.equal(renderFallbackHtml(EMAIL, "en", PALETTE));
+  });
+});

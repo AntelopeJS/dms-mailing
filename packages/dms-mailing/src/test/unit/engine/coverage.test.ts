@@ -116,3 +116,24 @@ describe("[unit] engine/coverage across locales", () => {
     expect(collectContentVariablePaths({ locales: {} })).to.deep.equal([]);
   });
 });
+
+describe("[unit] engine/coverage logo", () => {
+  it("references no variable: a logo read as a text block fails it", () => {
+    const content: LocaleContent = {
+      subject: "",
+      preheader: "",
+      blocks: [
+        {
+          id: "logo",
+          type: "logo",
+          format: "full",
+          variant: "auto",
+          align: "center",
+          width: "auto",
+          visibleIf: null,
+        },
+      ],
+    };
+    expect(collectVariablePaths(content)).to.deep.equal([]);
+  });
+});

@@ -152,3 +152,99 @@ describe("[integration] template publish guards", () => {
     expect(JSON.stringify(refused.data)).to.contain("empty_subject");
   });
 });
+
+describe("[integration] a template stored before the logo became a block", () => {
+  const editableSchema = z.object({
+    content: z.object({
+      locales: z.record(
+        z.string(),
+        z.object({
+          subject: z.string(),
+          preheader: z.string(),
+          blocks: z.array(z.object({ type: z.string() }).passthrough()),
+        }),
+      ),
+    }),
+  });
+
+  async function storeLegacy(id: string): Promise<void> {
+    const { GetModel } =
+      await import("@antelopejs/interface-database-decorators");
+    const { DEFAULT_TENANT_ID } =
+      await import("@antelopejs/interface-dms/constants");
+    const { TemplateModel } = await import("../../db");
+    const legacy = JSON.stringify({
+      locales: {
+        en: { subject: "Hello", preheader: "", blocks: [] },
+        fr: { subject: "Bonjour", preheader: "", blocks: [] },
+      },
+    });
+    await GetModel(TemplateModel, DEFAULT_TENANT_ID).updateFields(id, {
+      json_content: legacy,
+      json_draft: legacy,
+      isDraftPending: true,
+    });
+  }
+
+  const logosByLocale = (data: unknown): Record<string, number> =>
+    Object.fromEntries(
+      Object.entries(editableSchema.parse(data).content.locales).map(
+        ([code, locale]) => [
+          code,
+          locale.blocks.filter((block) => block.type === "logo").length,
+        ],
+      ),
+    );
+
+  it("opens every locale with one logo, and keeps one through a save and a publish", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "content-legacy-logo");
+    await storeLegacy(id);
+
+    const opened = await api.get(`${TEMPLATES}/${id}/content`);
+    expect(logosByLocale(opened.data)).to.deep.equal({ en: 1, fr: 1 });
+
+    const saved = await api.post(`${TEMPLATES}/${id}/content`, {
+      content: editableSchema.parse(opened.data).content,
+      revision: await revisionOf(api, id),
+    });
+    expect(saved.status, JSON.stringify(saved.data)).to.equal(HTTP_OK);
+    const reopened = await api.get(`${TEMPLATES}/${id}/content`);
+    expect(logosByLocale(reopened.data)).to.deep.equal({ en: 1, fr: 1 });
+
+    const published = await api.post(`${TEMPLATES}/${id}/publish`, {});
+    expect(published.status, JSON.stringify(published.data)).to.equal(HTTP_OK);
+    const afterPublish = await api.get(`${TEMPLATES}/${id}/content`);
+    expect(logosByLocale(afterPublish.data)).to.deep.equal({ en: 1, fr: 1 });
+  });
+
+  it("keeps a logo the author removed out of the content, published or not", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "content-legacy-logo-removed");
+    await storeLegacy(id);
+    const opened = editableSchema.parse(
+      (await api.get(`${TEMPLATES}/${id}/content`)).data,
+    );
+    const withoutLogo = Object.fromEntries(
+      Object.entries(opened.content.locales).map(([code, locale]) => [
+        code,
+        {
+          ...locale,
+          blocks: locale.blocks.filter((block) => block.type !== "logo"),
+        },
+      ]),
+    );
+    const saved = await api.post(`${TEMPLATES}/${id}/content`, {
+      content: { locales: withoutLogo },
+      revision: await revisionOf(api, id),
+    });
+    expect(saved.status, JSON.stringify(saved.data)).to.equal(HTTP_OK);
+    expect(
+      logosByLocale((await api.get(`${TEMPLATES}/${id}/content`)).data),
+    ).to.deep.equal({ en: 0, fr: 0 });
+    await api.post(`${TEMPLATES}/${id}/publish`, {});
+    expect(
+      logosByLocale((await api.get(`${TEMPLATES}/${id}/content`)).data),
+    ).to.deep.equal({ en: 0, fr: 0 });
+  });
+});
