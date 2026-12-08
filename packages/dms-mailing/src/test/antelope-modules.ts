@@ -21,32 +21,32 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.25.11-next.1323.gb7fb007",
+    version: "0.26.0",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "auth-jwt": {
     type: "package",
     package: "@antelopejs/auth-jwt",
-    version: "1.1.3",
+    version: "1.2.0",
   },
   api: {
     type: "package",
     package: "@antelopejs/api",
-    version: "1.7.13-next.205.g93a2765",
+    version: "1.7.13",
   },
   "file-storage-local": {
     type: "package",
     package: "@antelopejs/file-storage-local",
-    version: "0.2.3",
+    version: "0.2.4",
   },
   nodemailer: {
     type: "package",
     package: "@antelopejs/nodemailer",
-    version: "0.0.16",
+    version: "0.0.17",
   },
   "dms-automation": {
     type: "package",
     package: "@antelopejs/dms-automation",
-    version: "0.12.1-next.266.g77ac820",
+    version: "0.13.0",
   },
 } as const;

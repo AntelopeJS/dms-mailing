@@ -25,14 +25,14 @@ importers:
         specifier: ~1.25.0
         version: 1.25.3(mocha@12.0.3)
       '@antelopejs/dms-design':
-        specifier: 0.0.1-next.1323.gb7fb007
-        version: 0.0.1-next.1323.gb7fb007
+        specifier: ~0.0.1
+        version: 0.0.1
       '@antelopejs/dms-eslint-plugin':
-        specifier: 0.0.1-next.1323.gb7fb007
-        version: 0.0.1-next.1323.gb7fb007(eslint@9.39.5(jiti@2.7.0))
+        specifier: ~0.0.1
+        version: 0.0.1(eslint@9.39.5(jiti@2.7.0))
       '@antelopejs/dms-frontend':
-        specifier: 0.11.19-next.381.geffe3bd
-        version: 0.11.19-next.381.geffe3bd(@antelopejs/core@1.25.3(mocha@12.0.3))
+        specifier: ~0.11.19
+        version: 0.11.19(@antelopejs/core@1.25.3(mocha@12.0.3))
       '@antelopejs/tooling-configs':
         specifier: ~0.10.21
         version: 0.10.21(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))
@@ -89,11 +89,11 @@ packages:
       mocha:
         optional: true
 
-  '@antelopejs/dms-design@0.0.1-next.1323.gb7fb007':
-    resolution: {integrity: sha512-UyFHPTsuol3R2/BemiYZhldYx6O+cOzwbtK2HypXccIpp2UwSpZeo81NW8KstzVHS5FCYiMp9RIbPCgfWDaF9Q==}
+  '@antelopejs/dms-design@0.0.1':
+    resolution: {integrity: sha512-B6ZBfTl7dszzs4lnqhq8oxSWL+wB22uUUOWOiJ/Y4YuxygXtdYZDTomCBlfh1ayQCxnTKv1iUf/4GSxlUyQwGA==}
 
-  '@antelopejs/dms-eslint-plugin@0.0.1-next.1323.gb7fb007':
-    resolution: {integrity: sha512-cB09iep0hgUnVjducdqZn18ICpoSttRXyv37uduHLhhF+2PA9lwyuJqzqFicPv6cnwS6/j37EGaTUs9nO7mvJA==}
+  '@antelopejs/dms-eslint-plugin@0.0.1':
+    resolution: {integrity: sha512-96Y3PQBeSOhQTAVwQFHid4pLf5vcrTKPO9ipIU4Izu/Hn80iskW4DO+Tu4oEyd4t7mI4CLEyo8+F/RC2gTNIcQ==}
     hasBin: true
     peerDependencies:
       eslint: ^9.24.0 || ^10.0.0
@@ -101,8 +101,8 @@ packages:
       eslint:
         optional: true
 
-  '@antelopejs/dms-frontend@0.11.19-next.381.geffe3bd':
-    resolution: {integrity: sha512-C07BWpAXQnalmdNphHfa7FHZNg0W9et13NgIb0vT/qIKQR9Bl1hyH9osOQLBMoGO0EEm3UZrISmX3M43jF+hew==}
+  '@antelopejs/dms-frontend@0.11.19':
+    resolution: {integrity: sha512-AUFsScxmKwl2hIUJ5vwh10NPZz0I3bHvOir1VRDunvWq/0UW1wuJXggVlaCk48bRMq4KuZ5LJOuz4mlwpJO3ug==}
     engines: {node: '>=20.19.0'}
     hasBin: true
     peerDependencies:
@@ -4045,16 +4045,16 @@ snapshots:
     optionalDependencies:
       mocha: 12.0.3
 
-  '@antelopejs/dms-design@0.0.1-next.1323.gb7fb007':
+  '@antelopejs/dms-design@0.0.1':
     dependencies:
       postcss: 8.5.34
       zod: 4.6.7
 
-  '@antelopejs/dms-eslint-plugin@0.0.1-next.1323.gb7fb007(eslint@9.39.5(jiti@2.7.0))':
+  '@antelopejs/dms-eslint-plugin@0.0.1(eslint@9.39.5(jiti@2.7.0))':
     optionalDependencies:
       eslint: 9.39.5(jiti@2.7.0)
 
-  '@antelopejs/dms-frontend@0.11.19-next.381.geffe3bd(@antelopejs/core@1.25.3(mocha@12.0.3))':
+  '@antelopejs/dms-frontend@0.11.19(@antelopejs/core@1.25.3(mocha@12.0.3))':
     dependencies:
       '@antelopejs/core': 1.25.3(mocha@12.0.3)
       '@intlify/message-compiler': 11.4.24
