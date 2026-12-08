@@ -41,6 +41,7 @@ const footerText = (block: ResolvedBlock, separator: string): string => {
 };
 
 const BLOCK_TEXT: Record<ResolvedBlock["type"], BlockText> = {
+  logo: () => "",
   hero: (block) => (block.type === "hero" && block.imageUrl ? block.alt : ""),
   heading: (block) => (block.type === "heading" ? block.text : ""),
   paragraph: (block) => (block.type === "paragraph" ? block.text : ""),

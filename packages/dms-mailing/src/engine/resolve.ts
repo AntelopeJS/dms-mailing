@@ -98,6 +98,19 @@ function branch(block: IfBlock, state: ResolveState): ResolvedBlock[] {
 }
 
 const RESOLVERS: Record<Block["type"], BlockResolver> = {
+  logo: (block) =>
+    block.type === "logo"
+      ? [
+          {
+            id: block.id,
+            type: "logo",
+            format: block.format,
+            variant: block.variant,
+            align: block.align,
+            width: block.width,
+          },
+        ]
+      : [],
   hero: (block, state) =>
     block.type === "hero"
       ? [

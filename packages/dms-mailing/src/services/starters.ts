@@ -91,6 +91,15 @@ function localeContent(
     preheader: copy.preheader,
     blocks: [
       {
+        id: "logo",
+        type: "logo",
+        format: "full",
+        variant: "auto",
+        align: "center",
+        width: "auto",
+        visibleIf: null,
+      },
+      {
         id: "heading",
         type: "heading",
         text: copy.heading,

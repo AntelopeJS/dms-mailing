@@ -5,6 +5,8 @@ import { jsonObjectSchema } from "./json.schema";
 
 const MIN_HEADING_SIZE = 12;
 const MAX_HEADING_SIZE = 48;
+const MIN_LOGO_WIDTH = 40;
+const MAX_LOGO_WIDTH = 520;
 const MAX_TEST_RECIPIENT_COUNT = 5;
 
 export const slugSchema = z
@@ -35,6 +37,17 @@ const base = { id: z.string().min(1), visibleIf: conditionSchema.nullable() };
 
 export const blockSchema: z.ZodType<Block, unknown> = z.lazy(() =>
   z.discriminatedUnion("type", [
+    z.object({
+      ...base,
+      type: z.literal("logo"),
+      format: z.enum(["full", "collapsed"]),
+      variant: z.enum(["light", "dark", "auto"]),
+      align: alignSchema,
+      width: z.union([
+        z.literal("auto"),
+        z.number().int().min(MIN_LOGO_WIDTH).max(MAX_LOGO_WIDTH),
+      ]),
+    }),
     z.object({
       ...base,
       type: z.literal("hero"),

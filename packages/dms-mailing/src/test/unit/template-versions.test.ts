@@ -12,11 +12,12 @@ import {
   workingVariables,
 } from "../../services/templates";
 import type { TemplateContent } from "../../types";
+import { serializeContent } from "../../validation/stored.schema";
 
-const PUBLISHED = JSON.stringify({
+const PUBLISHED = serializeContent({
   locales: { en: { subject: "Hi", preheader: "", blocks: [] } },
 });
-const DRAFT = JSON.stringify({
+const DRAFT = serializeContent({
   locales: { en: { subject: "Hello", preheader: "", blocks: [] } },
 });
 

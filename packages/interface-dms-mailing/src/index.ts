@@ -54,6 +54,7 @@ export interface Condition {
 export type TextAlign = "left" | "center" | "right";
 
 export type BlockType =
+  | "logo"
   | "hero"
   | "heading"
   | "paragraph"
@@ -69,6 +70,32 @@ export interface BlockBase {
   id: string;
   type: BlockType;
   visibleIf: Condition | null;
+}
+
+/** Which logo of the design system: the full one or the icon-only one. */
+export type LogoFormat = "full" | "collapsed";
+
+/** `auto` draws `light` and swaps to `dark` in mail clients in dark mode. */
+export type LogoVariant = "light" | "dark" | "auto";
+
+/**
+ * Pixels (an integer from 40 to 520, the card's content width), or `auto`: 60
+ * px tall at the image's own ratio, as the DMS e-mails draw their logo.
+ */
+export type LogoWidth = number | "auto";
+
+/**
+ * The design system's logo, drawn where the block sits. The block stores no
+ * image address: the logo is read from the design system when the e-mail is
+ * drawn, and nothing is drawn when the design system has no logo a mail client
+ * can load.
+ */
+export interface LogoBlock extends BlockBase {
+  type: "logo";
+  format: LogoFormat;
+  variant: LogoVariant;
+  align: TextAlign;
+  width: LogoWidth;
 }
 
 export interface HeroBlock extends BlockBase {
@@ -134,6 +161,7 @@ export interface FooterBlock extends BlockBase {
 }
 
 export type Block =
+  | LogoBlock
   | HeroBlock
   | HeadingBlock
   | ParagraphBlock

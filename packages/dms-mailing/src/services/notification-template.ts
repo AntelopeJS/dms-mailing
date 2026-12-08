@@ -35,6 +35,15 @@ function notificationLocale(locale: string): LocaleContent {
     preheader: "{{notification.description}}",
     blocks: [
       {
+        id: "logo",
+        type: "logo",
+        format: "full",
+        variant: "auto",
+        align: "center",
+        width: "auto",
+        visibleIf: null,
+      },
+      {
         id: "title",
         type: "heading",
         text: "{{notification.title}}",

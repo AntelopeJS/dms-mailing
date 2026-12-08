@@ -106,6 +106,7 @@ const footerHtml: BlockHtml = (block, palette) => {
 };
 
 const LAYOUT_RENDERERS = {
+  logo: () => "",
   hero: (block) =>
     block.type === "hero" && block.imageUrl
       ? `<img src="${escapeHtml(safeUrl(block.imageUrl))}" alt="${escapeHtml(block.alt)}" style="display:block;width:100%;border-radius:8px;margin:0 0 20px">`
