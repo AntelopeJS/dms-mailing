@@ -6,7 +6,6 @@ import {
   type TableViewTabFilter,
   type TableViewView,
 } from "@antelopejs/interface-dms/base";
-import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { TableView } from "@antelopejs/interface-dms/base/table-view";
 import type { Tone } from "@antelopejs/interface-dms/base/types";
@@ -22,7 +21,7 @@ import {
 import { SendModel } from "../db";
 import { SendsTableAPI } from "../data/sends-table";
 import { RESOLVED_STAGE, type SendStage } from "../types";
-import { permissionMeta } from "./anatomy";
+import { mailingComponent, permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
 import { MAILING_LIVE, NEW_SENDS_LABEL, mailingToolbar } from "./toolbar";
 
@@ -306,8 +305,9 @@ export class SendsPageController extends PageController(
           target: {
             type: "drawer",
             direction: "right",
-            component: CustomComponent("MailingSendDrawer").meta(
-              permissionMeta("MailingSendDrawer", "send_drawer", "i-ph-info"),
+            component: mailingComponent(
+              "MailingSendDrawer",
+              permissionMeta("send_drawer", "i-ph-info"),
             ),
             title: "$dms_mailing.sends.actions.details",
             /** Names the open send: its recipient and the template it used. */
@@ -327,8 +327,9 @@ export class SendsPageController extends PageController(
           target: {
             type: "modal",
             size: "3xl",
-            component: CustomComponent("MailingRenderingModal").meta(
-              permissionMeta("MailingRenderingModal", "rendering", "i-ph-eye"),
+            component: mailingComponent(
+              "MailingRenderingModal",
+              permissionMeta("rendering", "i-ph-eye"),
             ),
             title: "$dms_mailing.rendering.title",
           },

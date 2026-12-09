@@ -32,7 +32,7 @@
     "@antelopejs/interface-data-api": "~0.8.4",
     "@antelopejs/interface-database": "~0.4.6",
     "@antelopejs/interface-database-decorators": "~0.5.5",
-    "@antelopejs/interface-dms": "~0.18.0",
+    "@antelopejs/interface-dms": "0.18.1-next.1272.ga156ba8",
     "@antelopejs/mongodb": "~1.9.0",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@playwright/test": "~1.65.0",

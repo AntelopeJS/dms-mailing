@@ -3,7 +3,6 @@ import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { ButtonVariant, Color } from "@antelopejs/interface-dms/base/types";
 import type { TableViewTab } from "@antelopejs/interface-dms/base";
-import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { TableView } from "@antelopejs/interface-dms/base/table-view";
 import {
   API_BASE_PATH,
@@ -21,7 +20,7 @@ import {
   TemplatesTableAPI,
 } from "../data/templates-table";
 import { localeOfRequest } from "../services/localized-text";
-import { permissionMeta } from "./anatomy";
+import { mailingComponent, permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
 
 const TEMPLATES_ORDER = 1;
@@ -36,17 +35,21 @@ const statusTab = (id: string, icon: string): TableViewTab => ({
   filter: { accessorKey: "status", value: id, mode: "is" },
 });
 
-const templateDrawer = CustomComponent("MailingTemplateDrawer").meta(
-  permissionMeta("MailingTemplateDrawer", "template_drawer", "i-ph-info"),
+const templateDrawer = mailingComponent(
+  "MailingTemplateDrawer",
+  permissionMeta("template_drawer", "i-ph-info"),
 );
-const testSendModal = CustomComponent("MailingTestSendModal").meta(
-  permissionMeta("MailingTestSendModal", "test_send", "i-ph-flask"),
+const testSendModal = mailingComponent(
+  "MailingTestSendModal",
+  permissionMeta("test_send", "i-ph-flask"),
 );
-const realSendModal = CustomComponent("MailingRealSendModal").meta(
-  permissionMeta("MailingRealSendModal", "real_send", "i-ph-paper-plane-right"),
+const realSendModal = mailingComponent(
+  "MailingRealSendModal",
+  permissionMeta("real_send", "i-ph-paper-plane-right"),
 );
-const newTemplateModal = CustomComponent("MailingNewTemplateModal").meta(
-  permissionMeta("MailingNewTemplateModal", "new_template", "i-ph-plus"),
+const newTemplateModal = mailingComponent(
+  "MailingNewTemplateModal",
+  permissionMeta("new_template", "i-ph-plus"),
 );
 
 @RegisterPage()
