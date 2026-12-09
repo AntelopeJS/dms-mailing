@@ -1,7 +1,7 @@
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
-import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { MODULE_ID } from "../constants";
+import { mailingComponent } from "./anatomy";
 import { mailingNavCategory } from "./module";
 
 const EDITOR_PAGE_ORDER = 2;
@@ -25,7 +25,7 @@ export class MailingEditorController extends PageController(
   },
   DefaultLayout({ fullWidth: true, hideHeader: true, fillHeight: true }),
 ) {
-  static editor = CustomComponent("MailingTemplateEditor").meta({
+  static editor = mailingComponent("MailingTemplateEditor", {
     name: "$dms_mailing.permissions.editor.name",
     description: "$dms_mailing.permissions.editor.description",
     icon: "i-ph-pencil-simple",
