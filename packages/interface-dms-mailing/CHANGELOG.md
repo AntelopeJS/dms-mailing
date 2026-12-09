@@ -1,6 +1,19 @@
 # Changelog
 
 
+## v0.11.8
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.7...interface-v0.11.8)
+
+### 🚀 Enhancements
+
+- **mailing:** Make the logo a block instead of injecting it ([#305](https://github.com/AntelopeJS/dms-mailing/pull/305))
+- **pages:** Tag custom components with their level and made-of list ([#306](https://github.com/AntelopeJS/dms-mailing/pull/306))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.7
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.6...interface-v0.11.7)
