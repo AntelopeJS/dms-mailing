@@ -34,8 +34,8 @@ importers:
         specifier: ~0.11.19
         version: 0.11.19(@antelopejs/core@1.25.3(mocha@12.0.3))
       '@antelopejs/tooling-configs':
-        specifier: 0.10.24-next.571.g9cbc319
-        version: 0.10.24-next.571.g9cbc319(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))
+        specifier: 0.11.1-next.573.ge594638
+        version: 0.11.1-next.573.ge594638(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))
       '@nuxt/eslint-config':
         specifier: ^1.17.0
         version: 1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
@@ -108,8 +108,8 @@ packages:
   '@antelopejs/interface-core@0.5.4':
     resolution: {integrity: sha512-5IzF8eGvXugI5KNHj2q+ux3J5AE09Sagul4Sl1k2FFRlfm7WSRE1uzmjL8CT2cqJvWExqW6SGX17InOddI/t/g==}
 
-  '@antelopejs/tooling-configs@0.10.24-next.571.g9cbc319':
-    resolution: {integrity: sha512-gqlz+4P+LF3C31xqKK/Z2ctiHtc0kVNvZti8nM4QnBmS29FEI9yfl7Rd1TqYKQO5R11W8h1J1zmhkd/J9Dk4Kg==}
+  '@antelopejs/tooling-configs@0.11.1-next.573.ge594638':
+    resolution: {integrity: sha512-YqYAN3f7Fp/gJ4cC8AHJAzTUcMZjaGZXNI6m0oi2tHlEoXr5pMaNJnUPv43Zq/5gb8o2z/rcxs66YnExkR0MSA==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -4106,7 +4106,7 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  '@antelopejs/tooling-configs@0.10.24-next.571.g9cbc319(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))':
+  '@antelopejs/tooling-configs@0.11.1-next.573.ge594638(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.47)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))':
     dependencies:
       '@oxlint/plugins': 1.96.0
       dts-bundle-generator: 9.5.1
