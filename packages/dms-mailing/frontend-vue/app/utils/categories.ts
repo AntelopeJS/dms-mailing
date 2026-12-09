@@ -7,10 +7,10 @@ import type {
 const ID_SEPARATOR = '-'
 
 /** The language a localized label falls back to, as the server reads it. */
-export const FALLBACK_LOCALE = 'en'
+const FALLBACK_LOCALE = 'en'
 
 /** A label in `locale`, else in the fallback language. */
-export function labelIn(label: LocalizedText, locale: string): string {
+function labelIn(label: LocalizedText, locale: string): string {
 	const own = (code: string): string | undefined =>
 		Object.hasOwn(label, code) ? label[code] : undefined
 	return own(locale) ?? own(FALLBACK_LOCALE) ?? ''

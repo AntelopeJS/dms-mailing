@@ -16,7 +16,7 @@ import { pickLocale } from './locales'
 import { isPresent, readPath } from './paths'
 import { splitTokens } from './tokens'
 
-export type EditorCheckState = 'ok' | 'warn' | 'info'
+type EditorCheckState = 'ok' | 'warn' | 'info'
 
 /** A check before the i18n pass: its key and the values it interpolates. */
 export interface EditorCheck {

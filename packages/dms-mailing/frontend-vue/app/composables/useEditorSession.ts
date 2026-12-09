@@ -24,14 +24,12 @@ import {
 } from '../utils/api-error'
 import type { ReportedError } from '../utils/api-error'
 
-export type { SaveStatus } from '../utils/lifecycle'
-
 /** The draft is written this long after the last change. */
-export const AUTOSAVE_DELAY_MS = 1500
+const AUTOSAVE_DELAY_MS = 1500
 
 /** A failed save is tried again after this, doubling up to the maximum. */
 export const RETRY_BASE_DELAY_MS = 2000
-export const RETRY_MAX_DELAY_MS = 60_000
+const RETRY_MAX_DELAY_MS = 60_000
 
 /** Browsers refuse a `keepalive` request whose body passes 64 KiB. */
 const KEEPALIVE_MAX_LENGTH = 60_000
@@ -142,7 +140,7 @@ function isTransient(error: ReportedError): boolean {
 	return status === NETWORK_ERROR_STATUS || status >= SERVER_ERROR_STATUS
 }
 
-export function retryDelay(failures: number): number {
+function retryDelay(failures: number): number {
 	return Math.min(RETRY_BASE_DELAY_MS * 2 ** (failures - 1), RETRY_MAX_DELAY_MS)
 }
 

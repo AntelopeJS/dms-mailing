@@ -3,8 +3,8 @@ import CategoryLabel from '../components/CategoryLabel.vue'
 import { isString } from '../utils/guards'
 import { localeChipClass, localeChips } from '../utils/locales'
 
-export const LOCALE_CHIPS_DISPLAY_ID = 'mailing:locale-chips'
-export const CATEGORY_DISPLAY_ID = 'mailing:category'
+const LOCALE_CHIPS_DISPLAY_ID = 'mailing:locale-chips'
+const CATEGORY_DISPLAY_ID = 'mailing:category'
 
 const EMPTY_CELL = '—'
 const CHIP_ROW_CLASS = 'inline-flex items-center gap-1'

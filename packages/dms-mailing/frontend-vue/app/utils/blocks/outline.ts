@@ -2,7 +2,7 @@ import type { Block, BlockType } from '../../types/mailing'
 import { BLOCK_ICONS } from './factory'
 import { stringFields } from './strings'
 
-export type OutlineRowKind = 'block' | 'else'
+type OutlineRowKind = 'block' | 'else'
 
 /** One row of the Outline tab: a block, or the ELSE marker of a condition. */
 export interface OutlineRow {

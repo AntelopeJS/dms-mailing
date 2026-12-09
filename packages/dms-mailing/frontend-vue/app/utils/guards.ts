@@ -44,7 +44,7 @@ export function isJsonObject(
 }
 
 /** Whether `value` is JSON all the way down: scalars, lists and objects of them. */
-export function isJsonValue(value: unknown): value is JsonValue {
+function isJsonValue(value: unknown): value is JsonValue {
 	if (value === null) return true
 	if (Array.isArray(value)) return value.every(isJsonValue)
 	if (isRecord(value)) return Object.values(value).every(isJsonValue)

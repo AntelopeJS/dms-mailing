@@ -47,7 +47,7 @@ export const BLOCK_TYPES: BlockType[] = [
 	'footer',
 ]
 
-export interface BlockBase {
+interface BlockBase {
 	id: string
 	type: BlockType
 	visibleIf: Condition | null
@@ -60,7 +60,7 @@ export type LogoFormat = 'full' | 'collapsed'
 export type LogoVariant = 'light' | 'dark' | 'auto'
 
 /** Pixels, or `auto`: 60 px tall at the image's own ratio. */
-export type LogoWidth = number | 'auto'
+type LogoWidth = number | 'auto'
 
 export interface LogoBlock extends BlockBase {
 	type: 'logo'
@@ -121,7 +121,7 @@ export interface IfBlock extends BlockBase {
 	elseChildren: Block[] | null
 }
 
-export interface DividerBlock extends BlockBase {
+interface DividerBlock extends BlockBase {
 	type: 'divider'
 }
 
@@ -177,9 +177,7 @@ export interface VariableDefinition {
 
 export type TemplateStatus = 'draft' | 'live' | 'archived'
 
-export const TEMPLATE_STATUSES: TemplateStatus[] = ['draft', 'live', 'archived']
-
-export interface ResolvedListRow {
+interface ResolvedListRow {
 	label: string
 	value: string
 }
@@ -193,7 +191,7 @@ export interface ResolvedLogo {
 	width: LogoWidth
 }
 
-export interface ResolvedHero {
+interface ResolvedHero {
 	id: string
 	type: 'hero'
 	imageUrl: string
@@ -215,19 +213,19 @@ export interface ResolvedParagraph {
 	align: TextAlign
 }
 
-export interface ResolvedCode {
+interface ResolvedCode {
 	id: string
 	type: 'code'
 	text: string
 }
 
-export interface ResolvedList {
+interface ResolvedList {
 	id: string
 	type: 'list'
 	rows: ResolvedListRow[]
 }
 
-export interface ResolvedTotal {
+interface ResolvedTotal {
 	id: string
 	type: 'total'
 	label: string
@@ -242,7 +240,7 @@ export interface ResolvedButton {
 	align: TextAlign
 }
 
-export interface ResolvedDivider {
+interface ResolvedDivider {
 	id: string
 	type: 'divider'
 }
@@ -374,7 +372,7 @@ export interface TemplateChange {
 	variable?: string
 }
 
-export interface TemplateSender {
+interface TemplateSender {
 	name: string
 	email: string
 	replyTo: string
@@ -435,13 +433,13 @@ export interface TemplateStats {
 	lastSentAt: string | null
 }
 
-export interface SourceCount {
+interface SourceCount {
 	source: string
 	count: number
 }
 
 /** Recipients who asked for a locale the template did not carry. */
-export interface FallbackCount {
+interface FallbackCount {
 	requested: string
 	used: string
 	count: number
@@ -471,7 +469,7 @@ export interface PreviewResponse {
 	hiddenBlockIds: string[]
 }
 
-export type SendStage =
+type SendStage =
 	| 'problem'
 	| 'resolved'
 	| 'suppressed'
@@ -542,7 +540,7 @@ export interface SuppressionSummary {
 	sendId?: string
 }
 
-export interface SendTemplateSummary {
+interface SendTemplateSummary {
 	id: string
 	name: string
 	status: TemplateStatus
@@ -588,8 +586,6 @@ export interface ProviderInfo {
 	connected: boolean
 	features: Record<string, boolean> | null
 }
-
-export type MissingVariablesPolicy = 'refuse' | 'send'
 
 export interface RetentionPreview {
 	days: number

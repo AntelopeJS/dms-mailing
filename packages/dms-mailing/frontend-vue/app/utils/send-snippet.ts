@@ -3,7 +3,7 @@ import type { JsonObject, JsonValue } from './guards'
 import { readPath } from './paths'
 import type { VariableType } from '../types/mailing'
 
-export interface SnippetVariable {
+interface SnippetVariable {
 	path: string
 	type: VariableType
 }

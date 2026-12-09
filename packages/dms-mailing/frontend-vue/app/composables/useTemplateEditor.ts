@@ -33,9 +33,9 @@ import {
 } from '../utils/history'
 import type { EditorHistory } from '../utils/history'
 
-export type IfBranch = 'children' | 'elseChildren'
+type IfBranch = 'children' | 'elseChildren'
 
-export interface InsertTarget {
+interface InsertTarget {
 	parentId: string
 	branch: IfBranch
 }
@@ -45,21 +45,21 @@ const RIGHT_TABS = ['block', 'data', 'template'] as const
 const EDITOR_DEVICES = ['desktop', 'mobile'] as const
 const PREVIEW_MODES = ['variables', 'data'] as const
 
-export type LeftTab = (typeof LEFT_TABS)[number]
-export type RightTab = (typeof RIGHT_TABS)[number]
+type LeftTab = (typeof LEFT_TABS)[number]
+type RightTab = (typeof RIGHT_TABS)[number]
 export type EditorDevice = (typeof EDITOR_DEVICES)[number]
-export type PreviewMode = (typeof PREVIEW_MODES)[number]
+type PreviewMode = (typeof PREVIEW_MODES)[number]
 
 export const isLeftTab = oneOf(LEFT_TABS)
 export const isRightTab = oneOf(RIGHT_TABS)
 export const isEditorDevice = oneOf(EDITOR_DEVICES)
 export const isPreviewMode = oneOf(PREVIEW_MODES)
-export type LocalePatch = Partial<Pick<LocaleContent, 'subject' | 'preheader'>>
+type LocalePatch = Partial<Pick<LocaleContent, 'subject' | 'preheader'>>
 
 /** A clock, injectable so the history's coalescing is testable. */
 export type EditorClock = () => number
 
-export type AnnouncementKind =
+type AnnouncementKind =
 	'block_removed' | 'undone_in_locale' | 'redone_in_locale'
 
 /**
@@ -76,7 +76,7 @@ export interface EditorAnnouncement {
 	undoable?: string
 }
 
-export type AnnouncementInput = Omit<EditorAnnouncement, 'serial'>
+type AnnouncementInput = Omit<EditorAnnouncement, 'serial'>
 export type Announce = (announcement: AnnouncementInput) => void
 
 interface EditorCore {
@@ -125,7 +125,7 @@ function copyLocale(
 }
 
 /** A declared variable renamed in the content too, as one change. */
-export interface VariableRename {
+interface VariableRename {
 	from: string
 	to: string
 }
