@@ -21,6 +21,7 @@ import {
   TemplatesTableAPI,
 } from "../data/templates-table";
 import { localeOfRequest } from "../services/localized-text";
+import { permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
 
 const TEMPLATES_ORDER = 1;
@@ -35,23 +36,17 @@ const statusTab = (id: string, icon: string): TableViewTab => ({
   filter: { accessorKey: "status", value: id, mode: "is" },
 });
 
-const permissionMeta = (id: string, icon: string) => ({
-  name: `$dms_mailing.permissions.${id}.name`,
-  description: `$dms_mailing.permissions.${id}.description`,
-  icon,
-});
-
 const templateDrawer = CustomComponent("MailingTemplateDrawer").meta(
-  permissionMeta("template_drawer", "i-ph-info"),
+  permissionMeta("MailingTemplateDrawer", "template_drawer", "i-ph-info"),
 );
 const testSendModal = CustomComponent("MailingTestSendModal").meta(
-  permissionMeta("test_send", "i-ph-flask"),
+  permissionMeta("MailingTestSendModal", "test_send", "i-ph-flask"),
 );
 const realSendModal = CustomComponent("MailingRealSendModal").meta(
-  permissionMeta("real_send", "i-ph-paper-plane-right"),
+  permissionMeta("MailingRealSendModal", "real_send", "i-ph-paper-plane-right"),
 );
 const newTemplateModal = CustomComponent("MailingNewTemplateModal").meta(
-  permissionMeta("new_template", "i-ph-plus"),
+  permissionMeta("MailingNewTemplateModal", "new_template", "i-ph-plus"),
 );
 
 @RegisterPage()

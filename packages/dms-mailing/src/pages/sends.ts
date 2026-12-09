@@ -22,6 +22,7 @@ import {
 import { SendModel } from "../db";
 import { SendsTableAPI } from "../data/sends-table";
 import { RESOLVED_STAGE, type SendStage } from "../types";
+import { permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
 import { MAILING_LIVE, NEW_SENDS_LABEL, mailingToolbar } from "./toolbar";
 
@@ -156,12 +157,6 @@ const suppressedAddressAction: SendRowAction = {
     url: `${SUPPRESSIONS_PAGE}?email={{row.suppressionAddress}}`,
   },
 };
-
-const permissionMeta = (id: string, icon: string) => ({
-  name: `$dms_mailing.permissions.${id}.name`,
-  description: `$dms_mailing.permissions.${id}.description`,
-  icon,
-});
 
 /** Problems of the last 24 hours, the red count next to "Sends" in the nav. */
 async function recentProblems(
@@ -312,7 +307,7 @@ export class SendsPageController extends PageController(
             type: "drawer",
             direction: "right",
             component: CustomComponent("MailingSendDrawer").meta(
-              permissionMeta("send_drawer", "i-ph-info"),
+              permissionMeta("MailingSendDrawer", "send_drawer", "i-ph-info"),
             ),
             title: "$dms_mailing.sends.actions.details",
             /** Names the open send: its recipient and the template it used. */
@@ -333,7 +328,7 @@ export class SendsPageController extends PageController(
             type: "modal",
             size: "3xl",
             component: CustomComponent("MailingRenderingModal").meta(
-              permissionMeta("rendering", "i-ph-eye"),
+              permissionMeta("MailingRenderingModal", "rendering", "i-ph-eye"),
             ),
             title: "$dms_mailing.rendering.title",
           },

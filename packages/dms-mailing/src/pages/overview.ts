@@ -22,6 +22,7 @@ import {
   OVERVIEW_PERIOD_SCOPE,
 } from "../constants";
 import { BUSINESS_AUDIENCE, SEND_AUDIENCE_QUERY_KEY } from "../types";
+import { anatomyOf } from "./anatomy";
 import { mailingNavCategory } from "./module";
 import { MAILING_LIVE, mailingToolbar } from "./toolbar";
 
@@ -154,6 +155,7 @@ const breakdown = Grid({ gap: GRID_GAP }).child(
         name: "$dms_mailing.permissions.funnel.name",
         description: "$dms_mailing.permissions.funnel.description",
         icon: "i-ph-funnel",
+        ...anatomyOf("MailingFunnelCard"),
       }),
     )
     .child(
@@ -229,6 +231,7 @@ export class OverviewPageController extends PageController(
       name: "$dms_mailing.permissions.overview_gate.name",
       description: "$dms_mailing.permissions.overview_gate.description",
       icon: "i-ph-squares-four",
+      ...anatomyOf("MailingOverviewGate"),
     })
     .child("kpis", kpis)
     .child("activity", activity)

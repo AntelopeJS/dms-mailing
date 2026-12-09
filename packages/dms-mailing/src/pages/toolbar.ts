@@ -8,6 +8,7 @@ import type { ComponentBuilder } from "@antelopejs/interface-dms/component";
 import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import type { PageLiveOptions } from "@antelopejs/interface-dms/page";
 import { MODULE_ID } from "../constants";
+import { anatomyOf } from "./anatomy";
 
 /** Shortest interval, in seconds, between two refetches of a live block. */
 const LIVE_MAX_RATE_SECONDS = 5;
@@ -58,6 +59,7 @@ export function mailingToolbar(
         name: "$dms_mailing.permissions.provider_pill.name",
         description: "$dms_mailing.permissions.provider_pill.description",
         icon: "i-ph-plugs-connected",
+        ...anatomyOf("MailingProviderPill"),
       }),
     },
     live: { missedLabel: NEW_SENDS_LABEL },
