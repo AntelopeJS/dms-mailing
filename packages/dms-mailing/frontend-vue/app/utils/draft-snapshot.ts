@@ -62,7 +62,24 @@ function hasBranches(value: unknown): boolean {
 	return false
 }
 
+const LOGO_FORMATS = new Set(['full', 'collapsed'])
+const LOGO_VARIANTS = new Set(['light', 'dark', 'auto'])
+const LOGO_AUTO_WIDTH = 'auto'
+
+function hasLogoOptions(value: unknown): boolean {
+	if (isRecord(value))
+		return (
+			isString(value.format) &&
+			LOGO_FORMATS.has(value.format) &&
+			isString(value.variant) &&
+			LOGO_VARIANTS.has(value.variant) &&
+			(value.width === LOGO_AUTO_WIDTH || isNumber(value.width))
+		)
+	return false
+}
+
 const FIELD_CHECKS = new Map([
+	['logo', allOf(hasLogoOptions, hasAlign)],
 	['hero', hasStrings('imageUrl', 'alt')],
 	['heading', allOf(hasStrings('text'), hasAlign, hasNumber('size'))],
 	['paragraph', allOf(hasStrings('text'), hasAlign)],

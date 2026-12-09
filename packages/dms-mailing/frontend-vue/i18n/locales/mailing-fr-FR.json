@@ -57,6 +57,7 @@
 			"hero": "Image",
 			"if": "Condition",
 			"list": "Liste",
+			"logo": "Logo",
 			"paragraph": "Paragraphe",
 			"total": "Total"
 		},
@@ -76,6 +77,9 @@
 				"always_show": "Toujours afficher ce bloc",
 				"conditional_help": "Le bloc disparaît de l’e-mail quand la règle est fausse.",
 				"delete_block": "Supprimer le bloc",
+				"format": "Format",
+				"format_collapsed": "Replié",
+				"format_full": "Complet",
 				"href": "Lien",
 				"image_url": "URL de l’image",
 				"insert_hint": "Tapez {'{{'} ou cliquez sur une variable ci-dessous pour l’insérer.",
@@ -90,6 +94,13 @@
 				"unsubscribe_label": "Libellé de désinscription",
 				"value": "Valeur affichée",
 				"value_path": "Chemin de la valeur",
+				"variant": "Version",
+				"variant_auto": "Auto",
+				"variant_dark": "Sombre",
+				"variant_light": "Clair",
+				"width": "Largeur",
+				"width_auto": "Auto",
+				"width_custom": "Personnalisée",
 				"unsubscribe_label_help": "Laissez vide pour retirer le lien. Son URL est l’unsubscribeUrl que votre code passe à l’envoi.",
 				"preferences_label_help": "Laissez vide pour retirer le lien. Son URL est la preferencesUrl que votre code passe à l’envoi."
 			},
@@ -145,10 +156,12 @@
 				"ne": "est différent de",
 				"truthy": "est renseigné"
 			},
+			"logo": {
+				"missing": "Aucun logo compatible e-mail — configurez-le dans le Design system"
+			},
 			"palette": {
 				"search": "Rechercher un bloc",
 				"no_match": "Aucun bloc ne correspond à « {query} ».",
-				"help": "Glissez une tuile sur l’e-mail, ou cliquez dessus pour l’ajouter sous le bloc sélectionné. Appuyez sur / sur le canevas pour chercher un bloc.",
 				"tiles": {
 					"footer": "Pied de page · mention et liens",
 					"if": "Condition · si / sinon"
@@ -299,6 +312,7 @@
 				"no_footer": "{locale} : l’e-mail n’a pas de pied de page.",
 				"many_footers": "{locale} : l’e-mail a plus d’un pied de page.",
 				"footer_not_last": "{locale} : le pied de page n’est pas le dernier bloc.",
+				"logo_missing": "{locale} : un bloc logo ne dessine rien, car le Design system n’a aucun logo qu’un client e-mail peut charger. Configurez-le dans le Design system.",
 				"missing_locale": "Pas de version {locale} : ces destinataires reçoivent {fallback}.",
 				"invalid_token": "{locale} : {token} n’est pas une variable valide et part tel quel.",
 				"token_not_text": "{path} est un objet ou une liste dans les données de test : en texte, il affiche des données brutes.",

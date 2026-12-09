@@ -141,6 +141,10 @@ export function stubNuxtGlobals(email = 'camille@acme.com'): NuxtStubs {
 		]),
 	}))
 	vi.stubGlobal('useCurrentUser', () => ({ user: ref({ email }) }))
+	vi.stubGlobal('useDmsAppConfig', () => ({ branding: { logo: {} } }))
+	vi.stubGlobal('useDmsRuntimeConfig', () => ({
+		public: { dms: { clientBaseUrl: '' } },
+	}))
 	vi.stubGlobal('resolveComponent', (name: string) => ({ name }))
 	vi.stubGlobal('useModal', () => ({
 		open: (call: OverlayCall) => {

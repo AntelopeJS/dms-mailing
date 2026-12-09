@@ -15,6 +15,7 @@ import {
 import type { TemplateContent, VariableDefinition } from "../../types";
 import {
   parseStored,
+  serializeContent,
   storedOriginSchema,
 } from "../../validation/stored.schema";
 import { templateRow } from "../helpers/rows";
@@ -92,7 +93,7 @@ const VARIABLES: VariableDefinition[] = [
   { path: "items", type: "array", required: true },
 ];
 
-const DRAFT = JSON.stringify(CONTENT);
+const DRAFT = serializeContent(CONTENT);
 const WRONG_CONTENT = JSON.stringify({ locales: { en: { subject: 1 } } });
 const WRONG_VARIABLES = JSON.stringify([{ path: "x", type: "colour" }]);
 
@@ -160,13 +161,23 @@ describe("[unit] stored JSON reads back what the module wrote", () => {
 
 describe("[unit] stored JSON keeps the keys its type does not name", () => {
   const block = '{"id":"b","type":"divider","visibleIf":null,"note":"x"}';
-  const content = `{"locales":{"en":{"subject":"s","preheader":"","blocks":[${block}],"theme":"dark"}},"layout":1}`;
+  const content = `{"formatVersion":2,"locales":{"en":{"subject":"s","preheader":"","blocks":[${block}],"theme":"dark"}},"layout":1}`;
   const variables = '[{"path":"a","type":"string","required":true,"hint":"x"}]';
   const changes =
     '[{"locale":"","kind":"variable_added","variable":"a","by":"x"}]';
 
   it("reads content, declarations and changes back with every extra key", () => {
-    const keptContent: unknown = JSON.parse(content);
+    const keptContent = {
+      locales: {
+        en: {
+          subject: "s",
+          preheader: "",
+          blocks: [{ id: "b", type: "divider", visibleIf: null, note: "x" }],
+          theme: "dark",
+        },
+      },
+      layout: 1,
+    };
     const keptVariables: unknown = JSON.parse(variables);
     const keptChanges: unknown = JSON.parse(changes);
     expect(parseContent(templateRow({ json_content: content }))).to.deep.equal(

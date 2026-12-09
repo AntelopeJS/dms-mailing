@@ -1,5 +1,5 @@
 import { emailStylesOf } from '#dms-layout/app/emails/components/index'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Component, createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import MailingBlocks from '../app/emails/components/MailingBlocks.vue'
@@ -63,6 +63,17 @@ async function render(footerOnly: boolean): Promise<string> {
 	)
 	return renderToString(app)
 }
+
+beforeEach(() => {
+	vi.stubGlobal('useDmsAppConfig', () => ({ branding: { logo: {} } }))
+	vi.stubGlobal('useDmsRuntimeConfig', () => ({
+		public: { dms: { clientBaseUrl: '' } },
+	}))
+})
+
+afterEach(() => {
+	vi.unstubAllGlobals()
+})
 
 describe('e-mail block colors', () => {
 	it('are design values only: a block or footer style with a written hex fails it', async () => {

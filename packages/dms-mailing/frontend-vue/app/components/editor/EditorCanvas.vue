@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import design from 'virtual:dms-design'
 import { computed, nextTick, provide, ref, watch } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
 import { useEditorAnnouncements } from '../../composables/useEditorAnnouncements'
@@ -8,10 +7,7 @@ import { TOKEN_DATA_KEY } from '../../utils/tokens'
 import type { TokenData } from '../../utils/tokens'
 import type { JsonObject } from '../../utils/guards'
 import type { EditorDevice } from '../../composables/useTemplateEditor'
-import {
-	emailFontFamily,
-	emailLogoUrl,
-} from '#dms-layout/app/emails/components/index'
+import { emailFontFamily } from '#dms-layout/app/emails/components/index'
 
 const DEVICE_WIDTHS: Record<EditorDevice, number> = {
 	desktop: 600,
@@ -30,18 +26,6 @@ const SCROLL_OPTIONS: ScrollIntoViewOptions = {
 const { t } = useI18n()
 const { editor, session } = useEditorContext()
 useEditorAnnouncements(editor)
-
-/**
- * The logo header the sent e-mail carries, when it can carry one: the choice
- * and the check `EmailLayout` runs with `publicLogoOnly`. The paper is white,
- * so the dark-mode logo never applies.
- */
-const logo = useDmsAppConfig().branding.logo
-const logoUrl = emailLogoUrl(
-	logo?.email?.light || logo?.default?.light,
-	useDmsRuntimeConfig().public.dms?.clientBaseUrl ?? '',
-	design.preview,
-)
 
 const canvas = ref<HTMLElement | null>(null)
 const lastValidData = ref<JsonObject>({})
@@ -119,12 +103,6 @@ provide(TOKEN_DATA_KEY, tokenData)
 					:style="{ ...EMAIL_PAPER_STYLE, ...PAPER_FONT }"
 					@click.stop="editor.select(null)"
 				>
-					<img
-						v-if="logoUrl"
-						:src="logoUrl"
-						alt=""
-						class="mx-auto mb-8 block h-15"
-					/>
 					<MailingEditorBlockList :list="editor.current.blocks" />
 				</div>
 			</template>

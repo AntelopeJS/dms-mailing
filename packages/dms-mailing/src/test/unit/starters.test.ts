@@ -22,6 +22,19 @@ describe("[unit] services/starters", () => {
       expect(() => templateContentSchema.parse(starter.content)).to.not.throw();
     });
 
+    it(`opens every locale of "${starter.id}" with the full, automatic, centred logo: a starter without one sends a mail with no logo`, () => {
+      expect(Object.keys(starter.content.locales).length).to.be.greaterThan(0);
+      for (const locale of Object.values(starter.content.locales)) {
+        expect(locale.blocks[0]).to.deep.include({
+          type: "logo",
+          format: "full",
+          variant: "auto",
+          align: "center",
+          width: "auto",
+        });
+      }
+    });
+
     it(`gives the transactional "${starter.id}" a footer without unsubscribe link`, () => {
       expect(contentSystemPaths(starter.content)).to.deep.equal([]);
       for (const locale of Object.values(starter.content.locales)) {

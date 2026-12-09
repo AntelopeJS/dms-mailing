@@ -36,6 +36,11 @@ describe("[unit] services/templates blankContent", () => {
     });
   });
 
+  it("has no logo block: a blank template sends no logo until its author adds one", () => {
+    const blocks = blankContent("en").locales.en?.blocks ?? [];
+    expect(blocks.filter((block) => block.type === "logo")).to.deep.equal([]);
+  });
+
   it("invents no subject, preheader or footer prose", () => {
     const locale = blankContent("en").locales.en;
     expect(locale.subject).to.equal("");

@@ -99,3 +99,19 @@ describe("[unit] engine/plain-text punctuation", () => {
     expect(labelSeparatorOf()).to.equal(": ");
   });
 });
+
+describe("[unit] engine/plain-text logo", () => {
+  it("writes nothing for a logo block: a blank paragraph before the first line fails it", () => {
+    const logo: ResolvedEmail["blocks"][number] = {
+      id: "logo",
+      type: "logo",
+      format: "full",
+      variant: "auto",
+      align: "center",
+      width: "auto",
+    };
+    expect(
+      renderPlainText({ ...EMAIL, blocks: [logo, ...EMAIL.blocks] }),
+    ).to.equal(renderPlainText(EMAIL));
+  });
+});

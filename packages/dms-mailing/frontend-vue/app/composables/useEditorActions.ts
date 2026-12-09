@@ -1,3 +1,4 @@
+import { useEmailLogo } from './useEmailLogo'
 import type { MailingApi } from './useMailingApi'
 import type { EditorReads } from './useMailingReads'
 import type { EditorSession } from './useEditorSession'
@@ -49,6 +50,7 @@ interface ActionTools {
 	toast: ReturnType<typeof useToast>
 	modal: ReturnType<typeof useModal>
 	confirm: ReturnType<typeof useConfirm>['confirm']
+	logoOf: ReturnType<typeof useEmailLogo>
 }
 
 function createTestAction(
@@ -106,7 +108,7 @@ function publishDescription(deps: ActionDeps, tools: ActionTools): string {
 	})
 }
 
-function reviewChecks(deps: ActionDeps): EditorCheck[] {
+function reviewChecks(deps: ActionDeps, tools: ActionTools): EditorCheck[] {
 	const { state } = deps.session
 	const { content } = deps.editor
 	const data = deps.session.testData ?? {}
@@ -115,6 +117,7 @@ function reviewChecks(deps: ActionDeps): EditorCheck[] {
 			content,
 			locales: deps.editor.locales,
 			fallback: state.fallbackLocale,
+			hasLogo: (choice) => Boolean(tools.logoOf(choice).src),
 		}),
 		...tokenChecks(content, data),
 		...systemVariableChecks(content, state.template.category, data),
@@ -139,7 +142,7 @@ function reviewOptions(deps: ActionDeps, tools: ActionTools) {
 			translate,
 		),
 		blockers: publishBlockers(deps.editor.content).map(read),
-		warnings: reviewChecks(deps).map(read),
+		warnings: reviewChecks(deps, tools).map(read),
 		nextVersion: targetVersionOf(deps),
 		currentVersion: state.version,
 		isRepublish: publishKindOf(deps) === 'republish',
@@ -352,6 +355,7 @@ export function useEditorActions(deps: ActionDeps) {
 		toast: useToast(),
 		modal: useModal(),
 		confirm: useConfirm().confirm,
+		logoOf: useEmailLogo(),
 	}
 	const test = createTestAction(deps, useTemplateDrawer().openTestSend)
 	return {

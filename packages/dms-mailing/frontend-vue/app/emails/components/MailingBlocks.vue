@@ -2,12 +2,15 @@
 import { computed } from 'vue'
 import { emailStyles } from '#dms-layout/app/emails/components/index'
 import MailingTextLines from './MailingTextLines.vue'
+import { useEmailLogo } from '../../composables/useEmailLogo'
 import type {
 	ResolvedBlock,
 	ResolvedButton,
 	ResolvedFooter,
 	ResolvedHeading,
+	ResolvedLogo,
 	ResolvedParagraph,
+	TextAlign,
 } from '../../types/mailing'
 
 interface FooterLink {
@@ -17,6 +20,13 @@ interface FooterLink {
 
 const FOOTER_TYPE = 'footer'
 const FOOTER_LINK_SEPARATOR = ' · '
+const DARK_SCHEME_MEDIA = '(prefers-color-scheme: dark)'
+const LOGO_AUTO_WIDTH = 'auto'
+const LOGO_MARGINS: Record<TextAlign, string> = {
+	left: '0 auto 0 0',
+	center: '0 auto',
+	right: '0 0 0 auto',
+}
 
 /** Long words (a URL, a reference) wrap instead of widening the e-mail. */
 const wrap = { overflowWrap: 'anywhere', wordBreak: 'break-word' }
@@ -46,6 +56,26 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const logoOf = useEmailLogo()
+
+/**
+ * The logo as the DMS frame drew it: 60 px tall, centred. Another alignment
+ * moves only the margin; a width in pixels sets it and keeps the ratio.
+ */
+function logoImageStyle(block: ResolvedLogo) {
+	const margin = LOGO_MARGINS[block.align]
+	if (block.width === LOGO_AUTO_WIDTH)
+		return block.align === 'center'
+			? emailStyles.logoImage
+			: { ...emailStyles.logoImage, margin }
+	return {
+		width: `${block.width}px`,
+		maxWidth: '100%',
+		height: 'auto',
+		display: 'block',
+		margin,
+	}
+}
 
 /** A footer with neither text nor link would draw a lone divider. */
 const isEmptyFooter = (block: ResolvedBlock): boolean =>
@@ -88,8 +118,27 @@ function footerLinks(block: ResolvedFooter): FooterLink[] {
 
 <template>
 	<template v-for="block in visibleBlocks" :key="block.id">
+		<template v-if="block.type === 'logo'">
+			<ESection v-if="logoOf(block).src" :style="emailStyles.logo">
+				<picture v-if="logoOf(block).darkSrc">
+					<source :media="DARK_SCHEME_MEDIA" :srcset="logoOf(block).darkSrc" />
+					<EImg
+						:src="logoOf(block).src"
+						alt=""
+						:style="logoImageStyle(block)"
+					/>
+				</picture>
+				<EImg
+					v-else
+					:src="logoOf(block).src"
+					alt=""
+					:style="logoImageStyle(block)"
+				/>
+			</ESection>
+		</template>
+
 		<EImg
-			v-if="block.type === 'hero' && block.imageUrl"
+			v-else-if="block.type === 'hero' && block.imageUrl"
 			:src="block.imageUrl"
 			:alt="block.alt"
 			:style="heroStyle"

@@ -2,9 +2,11 @@ import type {
 	Block,
 	IfBlock,
 	LocaleContent,
+	LogoBlock,
 	TemplateContent,
 	VariableDefinition,
 } from '../types/mailing'
+import type { LogoChoice } from './email-logo'
 import { stringFields } from './blocks/strings'
 import { flattenBlocks } from './blocks/tree'
 import { evaluateCondition } from './conditions'
@@ -68,9 +70,12 @@ export interface ContentCheckInput {
 	/** The workspace locales, each of which recipients may ask for. */
 	locales: string[]
 	fallback: string
+	/** Whether the design system has a logo a mail client can load for a logo block's choice. */
+	hasLogo: (choice: LogoChoice) => boolean
 }
 
 const FOOTER_TYPE = 'footer'
+const LOGO_TYPE = 'logo'
 
 const footerCount = (locale: LocaleContent): number =>
 	flattenBlocks(locale.blocks).filter((block) => block.type === FOOTER_TYPE)
@@ -86,7 +91,9 @@ const BODY_RULES: BodyRule[] = [
 	{
 		key: 'no_blocks',
 		isBroken: (locale) =>
-			!locale.blocks.some((block) => block.type !== FOOTER_TYPE),
+			!locale.blocks.some(
+				(block) => block.type !== FOOTER_TYPE && block.type !== LOGO_TYPE,
+			),
 	},
 	{ key: 'no_footer', isBroken: (locale) => footerCount(locale) === 0 },
 	{ key: 'many_footers', isBroken: (locale) => footerCount(locale) > 1 },
@@ -190,9 +197,27 @@ function missingLocaleChecks(input: ContentCheckInput): EditorCheck[] {
 		)
 }
 
+/** A logo block the design system has no mail-compatible logo for draws nothing. */
+function logoChecks(input: ContentCheckInput): EditorCheck[] {
+	return localeEntries(input.content).flatMap(([code, locale]) =>
+		flattenBlocks(locale.blocks)
+			.filter((block): block is LogoBlock => block.type === LOGO_TYPE)
+			.filter((block) => !input.hasLogo(block))
+			.map((block) =>
+				check(`logo-${code}-${block.id}`, 'warn', 'logo_missing', {
+					locale: code.toUpperCase(),
+				}),
+			),
+	)
+}
+
 /** What the publish review warns about the draft's content itself. */
 export function contentChecks(input: ContentCheckInput): EditorCheck[] {
-	return [...bodyChecks(input.content), ...missingLocaleChecks(input)]
+	return [
+		...bodyChecks(input.content),
+		...logoChecks(input),
+		...missingLocaleChecks(input),
+	]
 }
 
 /** The failed checks the publish review warns about. */

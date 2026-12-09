@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { resolveEmail } from "../../../engine";
-import type { LocaleContent } from "../../../types";
+import type { LocaleContent, LogoBlock } from "../../../types";
 import { checkedRow } from "../../helpers/checked";
 
 const CONTENT: LocaleContent = {
@@ -232,5 +232,42 @@ describe("[unit] engine/resolve urls and send mode", () => {
     expect(sent.missing).to.include("user.firstName");
     const button = sent.blocks[1];
     expect(button?.type === "button" && button.href).to.equal("");
+  });
+});
+
+describe("[unit] engine/resolve logo", () => {
+  const logo = (visibleIf: LogoBlock["visibleIf"] = null): LogoBlock => ({
+    id: "logo",
+    type: "logo",
+    format: "collapsed",
+    variant: "dark",
+    align: "right",
+    width: 120,
+    visibleIf,
+  });
+  const content = (block: LogoBlock): LocaleContent => ({
+    subject: "S",
+    preheader: "",
+    blocks: [block],
+  });
+
+  it("passes the block's options through: a resolver that falls back to the defaults fails it", () => {
+    expect(resolveEmail(content(logo()), {}).blocks).to.deep.equal([
+      {
+        id: "logo",
+        type: "logo",
+        format: "collapsed",
+        variant: "dark",
+        align: "right",
+        width: 120,
+      },
+    ]);
+  });
+
+  it("drops a logo whose condition is false and reports it hidden", () => {
+    const condition = { path: "vip", operator: "truthy", value: "" } as const;
+    const email = resolveEmail(content(logo(condition)), { vip: false });
+    expect(email.blocks).to.deep.equal([]);
+    expect(email.hiddenBlockIds).to.deep.equal(["logo"]);
   });
 });

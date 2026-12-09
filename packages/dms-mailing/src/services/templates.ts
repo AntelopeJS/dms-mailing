@@ -31,6 +31,7 @@ import type { JsonObject } from "../types/json";
 import { parseJsonObject } from "../validation/json";
 import {
   parseStored,
+  serializeContent,
   storedChangesSchema,
   storedContentSchema,
   storedVariablesSchema,
@@ -288,7 +289,7 @@ export async function saveDraft(
   const isClean = isPublishedDraft(template, draft);
   const fields = draftWriteFields(template, author);
   await GetModel(TemplateModel, tenantId).updateFields(template._id, {
-    json_draft: isClean ? "" : JSON.stringify(content),
+    json_draft: isClean ? "" : serializeContent(content),
     json_variables_draft: isClean ? "" : JSON.stringify(variables),
     isDraftPending: !isClean,
     ...fields,
@@ -391,7 +392,7 @@ export async function publishSnapshot(
   const shipped: TemplateFields = isUnchanged
     ? {}
     : {
-        json_content: JSON.stringify(draft.content),
+        json_content: serializeContent(draft.content),
         json_variables: JSON.stringify(draft.variables),
         locales: localesOf(draft.content),
         publishedAt: new Date(),
@@ -490,7 +491,7 @@ export function contentFieldsOf(source: MailingTemplate): TemplateFields {
   const content = workingContent(source);
   return {
     json_content: "",
-    json_draft: JSON.stringify(content),
+    json_draft: serializeContent(content),
     isDraftPending: true,
     json_variables: JSON.stringify(workingVariables(source)),
     json_variables_draft: "",
@@ -537,7 +538,7 @@ export function publishedAtCreation(
   author: string,
 ): TemplateFields {
   const shipped: TemplateFields = {
-    json_content: JSON.stringify(draft.content),
+    json_content: serializeContent(draft.content),
     json_variables: JSON.stringify(draft.variables),
     locales: localesOf(draft.content),
     publishedAt: new Date(),
@@ -571,7 +572,7 @@ export function publishedAtCreation(
 export function blankFields(content: TemplateContent): TemplateFields {
   return {
     json_content: "",
-    json_draft: JSON.stringify(content),
+    json_draft: serializeContent(content),
     isDraftPending: true,
     locales: localesOf(content),
     publishedVersion: NEVER_PUBLISHED,

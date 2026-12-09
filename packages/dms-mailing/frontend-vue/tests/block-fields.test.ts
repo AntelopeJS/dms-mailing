@@ -14,6 +14,12 @@ describe('fieldsFor', () => {
 			'align',
 			'size',
 		])
+		expect(fieldsFor('logo').map((field) => [field.key, field.kind])).toEqual([
+			['format', 'format'],
+			['variant', 'variant'],
+			['align', 'align'],
+			['width', 'width'],
+		])
 		expect(fieldsFor('divider')).toEqual([])
 		expect(fieldsFor('list').map((field) => field.kind)).toEqual([
 			'path',

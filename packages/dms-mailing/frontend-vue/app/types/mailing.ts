@@ -21,6 +21,7 @@ export interface Condition {
 export type TextAlign = 'left' | 'center' | 'right'
 
 export type BlockType =
+	| 'logo'
 	| 'hero'
 	| 'heading'
 	| 'paragraph'
@@ -33,6 +34,7 @@ export type BlockType =
 	| 'footer'
 
 export const BLOCK_TYPES: BlockType[] = [
+	'logo',
 	'hero',
 	'heading',
 	'paragraph',
@@ -49,6 +51,23 @@ export interface BlockBase {
 	id: string
 	type: BlockType
 	visibleIf: Condition | null
+}
+
+/** Which logo of the design system: the full one or the icon-only one. */
+export type LogoFormat = 'full' | 'collapsed'
+
+/** `auto` draws `light` and swaps to `dark` in mail clients in dark mode. */
+export type LogoVariant = 'light' | 'dark' | 'auto'
+
+/** Pixels, or `auto`: 60 px tall at the image's own ratio. */
+export type LogoWidth = number | 'auto'
+
+export interface LogoBlock extends BlockBase {
+	type: 'logo'
+	format: LogoFormat
+	variant: LogoVariant
+	align: TextAlign
+	width: LogoWidth
 }
 
 export interface HeroBlock extends BlockBase {
@@ -114,6 +133,7 @@ export interface FooterBlock extends BlockBase {
 }
 
 export type Block =
+	| LogoBlock
 	| HeroBlock
 	| HeadingBlock
 	| ParagraphBlock
@@ -162,6 +182,15 @@ export const TEMPLATE_STATUSES: TemplateStatus[] = ['draft', 'live', 'archived']
 export interface ResolvedListRow {
 	label: string
 	value: string
+}
+
+export interface ResolvedLogo {
+	id: string
+	type: 'logo'
+	format: LogoFormat
+	variant: LogoVariant
+	align: TextAlign
+	width: LogoWidth
 }
 
 export interface ResolvedHero {
@@ -229,6 +258,7 @@ export interface ResolvedFooter {
 }
 
 export type ResolvedBlock =
+	| ResolvedLogo
 	| ResolvedHero
 	| ResolvedHeading
 	| ResolvedParagraph

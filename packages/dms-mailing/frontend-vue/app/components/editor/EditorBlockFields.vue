@@ -22,6 +22,16 @@ const ALIGN_ICONS: Record<TextAlign, string> = {
 	right: 'i-ph-text-align-right',
 }
 const TOKEN_KINDS = ['tokens', 'token']
+const MIN_LOGO_WIDTH = 40
+const MAX_LOGO_WIDTH = 520
+const DEFAULT_LOGO_WIDTH = 200
+const AUTO_WIDTH = 'auto'
+const CUSTOM_WIDTH = 'custom'
+const LOGO_CHOICES = new Map([
+	['format', ['full', 'collapsed']],
+	['variant', ['light', 'dark', 'auto']],
+])
+const CHOICE_KINDS = [...LOGO_CHOICES.keys()]
 
 const { t } = useI18n()
 const { editor, session } = useEditorContext()
@@ -46,6 +56,34 @@ const alignItems = ALIGNMENTS.map((value) => ({
 	label: '',
 	icon: ALIGN_ICONS[value],
 }))
+
+const isAutoWidth = computed(
+	() => props.block.type === 'logo' && props.block.width === AUTO_WIDTH,
+)
+const logoWidth = computed(() => {
+	const { block } = props
+	if (block.type !== 'logo' || block.width === AUTO_WIDTH)
+		return DEFAULT_LOGO_WIDTH
+	return block.width
+})
+const widthItems = computed(() =>
+	[AUTO_WIDTH, CUSTOM_WIDTH].map((value) => ({
+		value,
+		label: t(`${SETTINGS_KEY}.width_${value}`),
+	})),
+)
+
+/** The options of a logo choice (`format`, `variant`), each named in the user's language. */
+function choiceItems(kind: string) {
+	return (LOGO_CHOICES.get(kind) ?? []).map((value) => ({
+		value,
+		label: t(`${SETTINGS_KEY}.${kind}_${value}`),
+	}))
+}
+
+function setWidthMode(mode: string | number | undefined): void {
+	patch('width', mode === CUSTOM_WIDTH ? DEFAULT_LOGO_WIDTH : AUTO_WIDTH)
+}
 
 watch(
 	() => props.block.id,
@@ -111,6 +149,38 @@ function patchChecked(
 				:aria-label="t(field.label)"
 				@update:model-value="patch(field.key, $event)"
 			/>
+			<DmsSegmentedControl
+				v-else-if="CHOICE_KINDS.includes(field.kind)"
+				:model-value="text(field.key)"
+				:items="choiceItems(field.kind)"
+				size="xs"
+				block
+				:aria-label="t(field.label)"
+				@update:model-value="patch(field.key, $event)"
+			/>
+			<div v-else-if="field.kind === 'width'" class="flex flex-col gap-3">
+				<DmsSegmentedControl
+					:model-value="isAutoWidth ? AUTO_WIDTH : CUSTOM_WIDTH"
+					:items="widthItems"
+					size="xs"
+					block
+					:aria-label="t(field.label)"
+					@update:model-value="setWidthMode"
+				/>
+				<div v-if="!isAutoWidth" class="flex items-center gap-3">
+					<USlider
+						:model-value="logoWidth"
+						:min="MIN_LOGO_WIDTH"
+						:max="MAX_LOGO_WIDTH"
+						class="flex-1"
+						:aria-label="t(field.label)"
+						@update:model-value="patch(field.key, $event)"
+					/>
+					<span class="text-2xs w-12 text-right font-mono text-dimmed">
+						{{ logoWidth }} px
+					</span>
+				</div>
+			</div>
 			<div v-else-if="field.kind === 'size'" class="flex items-center gap-3">
 				<USlider
 					:model-value="size"

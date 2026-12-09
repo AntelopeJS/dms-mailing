@@ -1,8 +1,17 @@
-import type { TextAlign } from "./blocks";
+import type { LogoFormat, LogoVariant, LogoWidth, TextAlign } from "./blocks";
 
 export interface ResolvedListRow {
   label: string;
   value: string;
+}
+
+export interface ResolvedLogo {
+  id: string;
+  type: "logo";
+  format: LogoFormat;
+  variant: LogoVariant;
+  align: TextAlign;
+  width: LogoWidth;
 }
 
 export interface ResolvedHero {
@@ -70,6 +79,7 @@ export interface ResolvedFooter {
 }
 
 export type ResolvedBlock =
+  | ResolvedLogo
   | ResolvedHero
   | ResolvedHeading
   | ResolvedParagraph

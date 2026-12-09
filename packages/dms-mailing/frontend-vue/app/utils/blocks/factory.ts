@@ -16,6 +16,7 @@ export interface PaletteEntry {
 
 /** The icon that stands for each block type, in the palette and the outline. */
 export const BLOCK_ICONS: Record<BlockType, string> = nullProto({
+	logo: 'i-ph-seal',
 	heading: 'i-ph-text-h',
 	paragraph: 'i-ph-text-align-left',
 	hero: 'i-ph-image',
@@ -35,6 +36,7 @@ const entry = (type: BlockType, isWide = false): PaletteEntry => ({
 })
 
 export const BLOCK_PALETTE: PaletteEntry[] = [
+	entry('logo'),
 	entry('heading'),
 	entry('paragraph'),
 	entry('hero'),
@@ -187,6 +189,15 @@ function conditionPath(context: BlockContext): string {
 type BlockBuilder = (id: string, context: BlockContext) => Block
 
 const BUILDERS: Record<BlockType, BlockBuilder> = nullProto({
+	logo: (id) => ({
+		id,
+		type: 'logo',
+		format: 'full',
+		variant: 'auto',
+		align: 'center',
+		width: 'auto',
+		visibleIf: null,
+	}),
 	hero: (id) => ({ id, type: 'hero', imageUrl: '', alt: '', visibleIf: null }),
 	heading: (id, context) => ({
 		id,

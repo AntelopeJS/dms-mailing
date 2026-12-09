@@ -112,6 +112,7 @@ describe('content checks', () => {
 			content: CONTENT,
 			locales: ['en', 'fr', 'de', 'nl'],
 			fallback: 'en',
+			hasLogo: () => true,
 		})
 		expect(
 			checks.map((check) => [check.key.split('.').at(-1), check.params]),
@@ -126,8 +127,87 @@ describe('content checks', () => {
 			content: { locales: { fr: expectDefined(CONTENT.locales.fr) } },
 			locales: ['en', 'fr'],
 			fallback: 'en',
+			hasLogo: () => true,
 		})
 		expect(checks.at(-1)?.params).toEqual({ locale: 'EN', fallback: 'FR' })
+	})
+})
+
+const LOGO: Block = {
+	id: 'logo',
+	type: 'logo',
+	format: 'full',
+	variant: 'auto',
+	align: 'center',
+	width: 'auto',
+	visibleIf: null,
+}
+
+const withBlocks = (blocks: Block[]): TemplateContent => ({
+	locales: { en: { subject: 'Hi', preheader: '', blocks } },
+})
+
+const logoWarnings = (
+	content: TemplateContent,
+	hasLogo: (choice: { format: string; variant: string }) => boolean,
+) =>
+	contentChecks({ content, locales: ['en'], fallback: 'en', hasLogo })
+		.filter((check) => check.key.endsWith('.logo_missing'))
+		.map((check) => check.params)
+
+describe('logo checks', () => {
+	it('warns when a logo block resolves to no logo a mail client can load: a publish that says nothing fails it', () => {
+		expect(
+			logoWarnings(withBlocks([LOGO, PARAGRAPH, FOOTER]), () => false),
+		).toEqual([{ locale: 'EN' }])
+	})
+	it('says nothing when the design system has the logo the block chooses', () => {
+		expect(
+			logoWarnings(withBlocks([LOGO, PARAGRAPH, FOOTER]), () => true),
+		).toEqual([])
+	})
+	it('asks about the format and the variant each logo block chooses', () => {
+		const asked: string[] = []
+		logoWarnings(
+			withBlocks([
+				{ ...LOGO, id: 'a', format: 'collapsed', variant: 'dark' },
+				{ ...LOGO, id: 'b' },
+				PARAGRAPH,
+				FOOTER,
+			]),
+			({ format, variant }) => {
+				asked.push(`${format}/${variant}`)
+				return true
+			},
+		)
+		expect(asked).toEqual(['collapsed/dark', 'full/auto'])
+	})
+	it('finds a logo block inside a condition', () => {
+		const gate: Block = {
+			id: 'gate',
+			type: 'if',
+			condition: { path: 'vip', operator: 'truthy', value: '' },
+			children: [LOGO],
+			elseChildren: null,
+			visibleIf: null,
+		}
+		expect(
+			logoWarnings(withBlocks([gate, PARAGRAPH, FOOTER]), () => false),
+		).toHaveLength(1)
+	})
+	it('says nothing for a template with no logo block, whatever the design system has', () => {
+		expect(logoWarnings(withBlocks([PARAGRAPH, FOOTER]), () => false)).toEqual(
+			[],
+		)
+	})
+	it('does not count a logo as the content of an e-mail: a logo and a footer alone still warn about an empty body', () => {
+		const keys = contentChecks({
+			content: withBlocks([LOGO, FOOTER]),
+			locales: ['en'],
+			fallback: 'en',
+			hasLogo: () => true,
+		}).map((check) => check.key.split('.').at(-1))
+		expect(keys).toEqual(['no_blocks'])
 	})
 })
 
@@ -146,6 +226,7 @@ describe('footer and token checks', () => {
 			},
 			locales: ['en', 'fr'],
 			fallback: 'en',
+			hasLogo: () => true,
 		})
 		expect(
 			checks.map((check) => [check.key.split('.').at(-1), check.params.locale]),

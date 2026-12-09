@@ -16,6 +16,7 @@ const textTokens = (...texts: string[]): string[] =>
   texts.flatMap(extractTokens);
 
 const COLLECTORS: Record<Block["type"], PathCollector> = {
+  logo: () => [],
   hero: (block) =>
     block.type === "hero" ? textTokens(block.imageUrl, block.alt) : [],
   heading: (block) => (block.type === "heading" ? textTokens(block.text) : []),

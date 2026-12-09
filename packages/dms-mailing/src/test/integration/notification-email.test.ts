@@ -266,4 +266,30 @@ describe("[integration] notification template locales", () => {
       .parse(JSON.parse(template?.json_content ?? "{}"));
     expect(Object.keys(locales).sort()).to.deep.equal(["en", "fr"]);
   });
+
+  it("opens its template with exactly one logo block in every locale, as the e-mails of an existing workspace do", async () => {
+    await removeNotificationTemplate();
+    const { declareNotificationTemplate } =
+      await import("../../services/notification-template");
+    const { parseContent } = await import("../../services/templates");
+    const previous = getConfig();
+    setConfig({ ...previous, locales: ["en", "fr"] });
+    try {
+      await declareNotificationTemplate(DEFAULT_TENANT_ID);
+    } finally {
+      setConfig(previous);
+    }
+    const { templates } = await models();
+    const template = await templates.getBySlug("dms-notification");
+    if (!template)
+      throw new Error("the notification template was not declared");
+    for (const locale of Object.values(parseContent(template).locales)) {
+      expect(
+        locale.blocks
+          .map((block) => block.type)
+          .filter((type) => type === "logo"),
+      ).to.have.lengthOf(1);
+      expect(locale.blocks[0]?.type).to.equal("logo");
+    }
+  });
 });

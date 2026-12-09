@@ -4,9 +4,20 @@ import { nullProto } from '../null-proto'
 /**
  * `tokens` multi-line text with `{{` autocomplete, `token` the one-line
  * version, `text` plain text, `path` a variable path, `align` the alignment
- * switch, `size` the heading size slider.
+ * switch, `size` the heading size slider, `format` the logo's format switch,
+ * `variant` the logo's color-mode switch, `width` the logo's width: automatic,
+ * or a slider in pixels.
  */
-export type FieldKind = 'tokens' | 'token' | 'text' | 'path' | 'align' | 'size'
+export type FieldKind =
+	| 'tokens'
+	| 'token'
+	| 'text'
+	| 'path'
+	| 'align'
+	| 'size'
+	| 'format'
+	| 'variant'
+	| 'width'
 
 export interface BlockField {
 	key: string
@@ -41,6 +52,12 @@ const field = (
 const REQUIRED: FieldOptions = { isRequired: true }
 
 const FIELDS: Record<BlockType, BlockField[]> = nullProto({
+	logo: [
+		field('format', 'format'),
+		field('variant', 'variant'),
+		field('align', 'align'),
+		field('width', 'width'),
+	],
 	hero: [field('imageUrl', 'token'), field('alt', 'token')],
 	heading: [
 		field('text', 'tokens'),
