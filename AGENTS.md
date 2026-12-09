@@ -23,34 +23,20 @@ the Vue layer.
 
 ## Tests
 
-`pnpm run checks` runs only the Vue layer suite (`test:layer`, vitest). The
-backend suite runs in its own CI job, so run it when your change touches
-`packages/dms-mailing/src`:
+The backend suite (`pnpm --dir packages/dms-mailing test:backend`) runs in its
+own CI job, not in `pnpm run checks`: run it when your change touches
+`packages/dms-mailing/src`.
 
-- `pnpm --dir packages/dms-mailing test:backend` runs `ajs module test`, unit
-  and integration, against a Mongo memory server and an SMTP fixture.
-  `test:unit` and `test:integration` narrow it to one folder.
-- The HTTP and command-line journeys, which each feature module of
-  `e2e/journeys` exports as `apiJourneys`, run in that suite: one test per
-  journey in `src/test/integration/<feature>.journeys.test.ts`, in-process, on
-  a workspace reset before each, judged against its `knownFailures`.
-- The backend scripts build the module first, and the test harness builds it
-  again as the local module's `installCommand`. With `DMS_PREBUILT=1` (set in
-  CI after its single build) both skip the build and test the existing `dist/`.
-  Set it only after building the current sources; otherwise tests use stale
-  output.
-- `pnpm test:repo` runs the journeys suite's shape check
-  (`test/journeys.test.mjs`) and the two TLA+ checks (`test/formal.test.mjs`)
-  as `node:test` tests; `pnpm test` runs it first.
-- `pnpm e2e` runs the browser journeys (`e2e/journeys`) as a Playwright suite
-  through the `@antelopejs/dms/e2e` kit, which reads `e2e/journeys.config.ts`;
-  `--grep @smoke` or `-g <journey id>` narrows it. `pnpm e2e:build` builds the
-  module and the playground (`e2e/playground`, its packages from
-  `e2e/playground-deps`) first;
-  with `DMS_E2E_PREBUILT=1` the suite skips that build, as CI does. CI runs
-  the `@smoke` set on a pull request, and every journey in the merge queue,
-  nightly, on a manual run and with the `ci:full` label.
-  A change to a journey runs that journey.
+- With `DMS_PREBUILT=1` the backend scripts skip the build and test the
+  existing `dist/`. Set it only after building the current sources; otherwise
+  tests use stale output.
+- The HTTP and command-line journeys that each feature module of
+  `e2e/journeys` exports as `apiJourneys` run in the backend suite, in-process,
+  one test per journey in `src/test/integration/<feature>.journeys.test.ts`,
+  judged against its `knownFailures`.
+- CI runs the browser journeys' `@smoke` set on a pull request, and every
+  journey in the merge queue, nightly, on a manual run and with the `ci:full`
+  label. A change to a journey runs that journey.
 - A change to the webhook event handling or the send retention also runs the
   TLA+ check in
   [`.agents/skills/formal-dms-mailing/SKILL.md`](.agents/skills/formal-dms-mailing/SKILL.md).
@@ -61,26 +47,9 @@ backend suite runs in its own CI job, so run it when your change touches
 `pnpm --dir packages/dms-mailing knip:all` also reports unused files and
 exports. Confirm each finding before you remove it.
 
-## Design lint
-
-`pnpm --dir packages/dms-mailing/frontend-vue lint:design` checks the Vue layer
-against the DMS design system; its `lint` script, which the root `pnpm run
-lint` runs, runs it too. The check fails on a raw HTML control, a hard-coded
-colour, a CSS variable the design does not name, or a size off the type,
-spacing, radius, or shadow scale. Each message
-names the atom or token to use instead. After you write or change a file in
-the Vue layer, run `lint:design` and fix every finding.
-
-A design-lint finding is fixed, never recorded: no `eslint-suppressions.json`
-exists in this repository, and `dms-no-suppressions`, the last step of the
-layer's `lint` script, fails when one does anywhere in the repository. Never
-run `eslint --suppress-all` or `--prune-suppressions`, and never add an
-`eslint-disable` for a `dms/*` rule.
-
 ## Versions and releases
 
-The module names its sibling interface with `workspace:~`, so `pnpm pack`
-writes `~<sibling version>` and no release hook rewrites it. Release the interface first, then the module, through the **Release** workflow: dispatch it with `package-directory` set to `packages/interface-dms-mailing`, then to `packages/dms-mailing`.
+Release the interface first, then the module, through the **Release** workflow: dispatch it with `package-directory` set to `packages/interface-dms-mailing`, then to `packages/dms-mailing`.
 
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->
