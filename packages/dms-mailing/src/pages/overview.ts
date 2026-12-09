@@ -11,7 +11,6 @@ import {
   TopListCard,
   VStack,
 } from "@antelopejs/interface-dms/base";
-import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { ButtonVariant } from "@antelopejs/interface-dms/base/types";
 import {
@@ -22,6 +21,7 @@ import {
   OVERVIEW_PERIOD_SCOPE,
 } from "../constants";
 import { BUSINESS_AUDIENCE, SEND_AUDIENCE_QUERY_KEY } from "../types";
+import { mailingComponent } from "./anatomy";
 import { mailingNavCategory } from "./module";
 import { MAILING_LIVE, mailingToolbar } from "./toolbar";
 
@@ -150,7 +150,7 @@ const breakdown = Grid({ gap: GRID_GAP }).child(
   GridRow()
     .child(
       "funnel",
-      CustomComponent("MailingFunnelCard").meta({
+      mailingComponent("MailingFunnelCard", {
         name: "$dms_mailing.permissions.funnel.name",
         description: "$dms_mailing.permissions.funnel.description",
         icon: "i-ph-funnel",
@@ -224,12 +224,11 @@ export class OverviewPageController extends PageController(
     defaultPreset: "last-30-days",
   });
 
-  static dashboard = CustomComponent("MailingOverviewGate")
-    .meta({
-      name: "$dms_mailing.permissions.overview_gate.name",
-      description: "$dms_mailing.permissions.overview_gate.description",
-      icon: "i-ph-squares-four",
-    })
+  static dashboard = mailingComponent("MailingOverviewGate", {
+    name: "$dms_mailing.permissions.overview_gate.name",
+    description: "$dms_mailing.permissions.overview_gate.description",
+    icon: "i-ph-squares-four",
+  })
     .child("kpis", kpis)
     .child("activity", activity)
     .child("breakdown", breakdown);

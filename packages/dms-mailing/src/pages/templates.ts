@@ -3,7 +3,6 @@ import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { ButtonVariant, Color } from "@antelopejs/interface-dms/base/types";
 import type { TableViewTab } from "@antelopejs/interface-dms/base";
-import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { TableView } from "@antelopejs/interface-dms/base/table-view";
 import {
   API_BASE_PATH,
@@ -21,6 +20,7 @@ import {
   TemplatesTableAPI,
 } from "../data/templates-table";
 import { localeOfRequest } from "../services/localized-text";
+import { mailingComponent, permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
 
 const TEMPLATES_ORDER = 1;
@@ -35,22 +35,20 @@ const statusTab = (id: string, icon: string): TableViewTab => ({
   filter: { accessorKey: "status", value: id, mode: "is" },
 });
 
-const permissionMeta = (id: string, icon: string) => ({
-  name: `$dms_mailing.permissions.${id}.name`,
-  description: `$dms_mailing.permissions.${id}.description`,
-  icon,
-});
-
-const templateDrawer = CustomComponent("MailingTemplateDrawer").meta(
+const templateDrawer = mailingComponent(
+  "MailingTemplateDrawer",
   permissionMeta("template_drawer", "i-ph-info"),
 );
-const testSendModal = CustomComponent("MailingTestSendModal").meta(
+const testSendModal = mailingComponent(
+  "MailingTestSendModal",
   permissionMeta("test_send", "i-ph-flask"),
 );
-const realSendModal = CustomComponent("MailingRealSendModal").meta(
+const realSendModal = mailingComponent(
+  "MailingRealSendModal",
   permissionMeta("real_send", "i-ph-paper-plane-right"),
 );
-const newTemplateModal = CustomComponent("MailingNewTemplateModal").meta(
+const newTemplateModal = mailingComponent(
+  "MailingNewTemplateModal",
   permissionMeta("new_template", "i-ph-plus"),
 );
 
