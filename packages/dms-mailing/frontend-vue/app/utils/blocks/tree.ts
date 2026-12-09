@@ -77,10 +77,6 @@ export function removeBlock(blocks: Block[], id: string): boolean {
 	return true
 }
 
-export function insertBlock(list: Block[], index: number, block: Block): void {
-	list.splice(index, 0, block)
-}
-
 /** Every block of the tree, depth first, branches in place. */
 export function flattenBlocks(blocks: Block[]): Block[] {
 	return blocks.flatMap((block) => [

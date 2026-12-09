@@ -1,6 +1,6 @@
 import { SETTINGS_PATH, TEMPLATES_PATH } from './pages'
 
-export type SetupStepId = 'provider' | 'sender' | 'publish' | 'test'
+type SetupStepId = 'provider' | 'sender' | 'publish' | 'test'
 
 export type SetupStepState = 'done' | 'current' | 'todo'
 
@@ -12,7 +12,7 @@ export interface SetupFacts {
 	hasTestSend: boolean
 }
 
-export interface SetupStepDefinition {
+interface SetupStepDefinition {
 	id: SetupStepId
 	/**
 	 * Where the step is done; absent when it is not done in the app (the
@@ -32,7 +32,7 @@ export interface SetupStep {
 /** A settings form section, by the id the DMS form gives its anchor. */
 const SETTINGS_SECTION = `${SETTINGS_PATH}#dms-form-content-section-`
 
-export const SETUP_STEPS: SetupStepDefinition[] = [
+const SETUP_STEPS: SetupStepDefinition[] = [
 	{
 		id: 'provider',
 		isDone: (facts) => facts.isProviderConnected,

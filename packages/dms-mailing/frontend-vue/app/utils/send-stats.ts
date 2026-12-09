@@ -1,5 +1,5 @@
 /** Past this latency the drawer shows the API call in red. */
-export const SLOW_LATENCY_MS = 5000
+const SLOW_LATENCY_MS = 5000
 
 const MS_PER_SECOND = 1000
 const SECONDS_DECIMALS = 1

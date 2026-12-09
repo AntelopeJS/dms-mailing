@@ -4,10 +4,9 @@ import type { JsonObject, JsonValue } from './guards'
 import { isSuppressedStatus, SUPPRESSED_STATUS } from './suppression'
 import { nullProto } from './null-proto'
 
-export type TimelineTone =
-	'neutral' | 'success' | 'primary' | 'error' | 'warning'
+type TimelineTone = 'neutral' | 'success' | 'primary' | 'error' | 'warning'
 
-export interface TimelineMeta {
+interface TimelineMeta {
 	icon: string
 	tone: TimelineTone
 }
@@ -43,7 +42,7 @@ export interface TimelineTracking {
 	clickTracking: boolean
 }
 
-export const TIMELINE_META: Record<SendStatus, TimelineMeta> = {
+const TIMELINE_META: Record<SendStatus, TimelineMeta> = {
 	queued: { icon: 'i-ph-clock', tone: 'neutral' },
 	sent: { icon: 'i-ph-paper-plane-tilt', tone: 'primary' },
 	delivered: { icon: 'i-ph-check', tone: 'success' },
@@ -138,10 +137,7 @@ const textOf = (value: JsonValue | undefined): string =>
  * Whether a bounce event was temporary: the provider's `bounceType` when it
  * gives one, else the SMTP answer's class, else what the send recorded.
  */
-export function isSoftBounceEvent(
-	details: EventDetails,
-	send: TimelineSend,
-): boolean {
+function isSoftBounceEvent(details: EventDetails, send: TimelineSend): boolean {
 	const bounceType = textOf(details.bounceType)
 	if (SOFT_BOUNCE_TYPE.test(bounceType)) return true
 	if (HARD_BOUNCE_TYPE.test(bounceType)) return false

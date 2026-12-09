@@ -114,7 +114,7 @@ export interface FooterLabels {
  * The words a new block starts with. They land in the e-mail itself, so they
  * follow the language of the locale being edited, not the interface's.
  */
-export interface BlockPlaceholders extends FooterLabels {
+interface BlockPlaceholders extends FooterLabels {
 	heading: string
 	paragraph: string
 	button: string
@@ -149,7 +149,7 @@ const NO_FOOTER_LINKS: FooterLabels = { unsubscribe: '', preferences: '' }
 const LANGUAGE_SEPARATOR = /[-_]/
 
 /** The starting words of a locale (`fr`, `fr-BE`…), English otherwise. */
-export function placeholdersFor(locale?: string): BlockPlaceholders {
+function placeholdersFor(locale?: string): BlockPlaceholders {
 	const language = (locale ?? '').split(LANGUAGE_SEPARATOR)[0] ?? ''
 	return BLOCK_PLACEHOLDERS.get(language) ?? ENGLISH_PLACEHOLDERS
 }

@@ -172,10 +172,6 @@ export interface TestSendResponse {
 	ownAddressSuppressed?: SuppressionSummary
 }
 
-export interface HtmlResponse {
-	html: string
-}
-
 export interface StarterPreviewResponse {
 	html: string
 	locale: string

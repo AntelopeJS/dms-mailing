@@ -1,5 +1,5 @@
 /** Mirrors the backend `SLUG_PATTERN`: what `SendTemplate(slug)` accepts. */
-export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 
 export const MAX_SLUG_LENGTH = 64
 

@@ -1,5 +1,3 @@
-import type { JsonValue } from '../utils/guards'
-
 /** The values a translation message interpolates. */
 export type MessageParams = Record<string, string | number>
 
@@ -11,24 +9,4 @@ export type MessageParams = Record<string, string | number>
 export interface MailingComponentProps {
 	componentId?: string
 	pageId?: string
-}
-
-export interface GalleryPagination {
-	pageIndex: number
-	pageSize: number
-	total: number
-	setPage: (index: number) => void
-	setPageSize: (size: number) => void
-}
-
-/**
- * The slice of the DMS `TableViewDisplayContext` the gallery display consumes.
- * Declared structurally so the layer does not import from the dms-ui layer.
- */
-export interface GalleryDisplayContext<T> {
-	items: T[]
-	loading: boolean
-	pagination: GalleryPagination
-	options?: Record<string, JsonValue | undefined>
-	refresh: () => Promise<void> | void
 }

@@ -27,7 +27,7 @@ export function tokenQueryAt(text: string, caret: number): TokenQuery | null {
 	return { start, query }
 }
 
-export type SuggestionStatus = 'declared' | 'undeclared' | 'system'
+type SuggestionStatus = 'declared' | 'undeclared' | 'system'
 
 export interface PathSuggestion {
 	path: string

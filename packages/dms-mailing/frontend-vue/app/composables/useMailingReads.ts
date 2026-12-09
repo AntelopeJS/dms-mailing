@@ -151,7 +151,7 @@ export function useTemplatePerformanceRead(
 }
 
 /** What publishing the template's draft would change. */
-export function useTemplateChangesRead(
+function useTemplateChangesRead(
 	id: MaybeRefOrGetter<string>,
 ): ReadOnDemand<ChangesResponse> {
 	return useReadOnDemand(templatePath(id, 'changes'))

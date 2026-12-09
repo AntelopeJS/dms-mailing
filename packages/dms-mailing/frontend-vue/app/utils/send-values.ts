@@ -15,7 +15,7 @@ import { isPresent, readPath } from './paths'
  * How a value of a real send is entered: typed, ticked, or a list or an object
  * taken as is from the test data (neither has a one-line form).
  */
-export type SendValueKind = 'text' | 'boolean' | 'list' | 'object'
+type SendValueKind = 'text' | 'boolean' | 'list' | 'object'
 
 /** One variable the real-send dialog asks a value for. */
 export interface SendField {

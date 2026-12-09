@@ -2,7 +2,7 @@
  * `token` is a `{{path}}` the engine fills in; `invalid` looks like one but
  * breaks its grammar, so the engine leaves it as typed.
  */
-export type TextPartKind = 'text' | 'token' | 'invalid'
+type TextPartKind = 'text' | 'token' | 'invalid'
 
 export interface TextPart {
 	kind: TextPartKind
