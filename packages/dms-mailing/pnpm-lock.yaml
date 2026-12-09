@@ -50,13 +50,13 @@ importers:
         version: 1.25.0(mocha@12.0.3)
       '@antelopejs/dms':
         specifier: ~0.26.1
-        version: 0.26.1(@antelopejs/core@1.25.0(mocha@12.0.3))(typescript@6.0.3)
+        version: 0.26.1(@antelopejs/core@1.25.0(mocha@12.0.3))(supports-color@8.1.1)(typescript@6.0.3)
       '@antelopejs/mongodb':
         specifier: ~1.9.0
         version: 1.9.0(socks@2.8.10)
       '@antelopejs/tooling-configs':
-        specifier: ~0.10.21
-        version: 0.10.21(knip@6.35.1)(oxfmt@0.66.0)(oxlint@1.81.0(oxlint-tsgolint@7.0.2001))(playwright-core@1.65.1)
+        specifier: 0.11.1-next.574.gecdfd13
+        version: 0.11.1-next.574.gecdfd13(knip@6.35.1)(oxfmt@0.66.0)(oxlint@1.81.0(oxlint-tsgolint@7.0.2001))(playwright-core@1.65.1)
       '@types/chai':
         specifier: ^4.3.20
         version: 4.3.20
@@ -71,7 +71,7 @@ importers:
         version: 7.8.0
       axios:
         specifier: ^1.7.9
-        version: 1.20.0
+        version: 1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chai:
         specifier: ^4.5.0
         version: 4.5.0
@@ -80,13 +80,13 @@ importers:
         version: 6.35.1
       mongodb-memory-server-core:
         specifier: ^11.0.1
-        version: 11.2.0(socks@2.8.10)
+        version: 11.2.0(socks@2.8.10)(supports-color@8.1.1)
       release-it:
         specifier: ^19.2.4
-        version: 19.2.4(@types/node@24.13.3)
+        version: 19.2.4(@types/node@24.13.3)(supports-color@8.1.1)
       release-it-changelogen:
         specifier: ^0.1.0
-        version: 0.1.0(changelogen@0.5.7)(release-it@19.2.4(@types/node@24.13.3))(semver@7.8.5)
+        version: 0.1.0(changelogen@0.5.7)(release-it@19.2.4(@types/node@24.13.3)(supports-color@8.1.1))(semver@7.8.5)
       rimraf:
         specifier: ^6.1.3
         version: 6.1.3
@@ -97,6 +97,52 @@ importers:
       '@antelopejs/interface-dms-automation':
         specifier: ~0.7.5
         version: 0.7.5(@antelopejs/interface-core@0.5.4)
+
+  ../interface-dms-mailing:
+    dependencies:
+      '@antelopejs/interface-core':
+        specifier: ~0.5.2
+        version: 0.5.4
+      '@antelopejs/interface-email':
+        specifier: ~0.2.0
+        version: 0.2.2(@antelopejs/interface-core@0.5.4)
+    devDependencies:
+      '@antelopejs/interface-api':
+        specifier: ~0.3.6
+        version: 0.3.6(@antelopejs/interface-core@0.5.4)
+      '@antelopejs/interface-api-util':
+        specifier: ~0.3.2
+        version: 0.3.3(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
+      '@antelopejs/interface-data-api':
+        specifier: ~0.8.4
+        version: 0.8.4(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.5(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.4))
+      '@antelopejs/interface-database':
+        specifier: ~0.4.6
+        version: 0.4.6(@antelopejs/interface-core@0.5.4)
+      '@antelopejs/interface-database-decorators':
+        specifier: ~0.5.5
+        version: 0.5.5(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.4))
+      '@antelopejs/interface-dms':
+        specifier: ~0.18.1
+        version: 0.18.1(7469ae6364e412711f7a5c1ade7c89a5)
+      '@antelopejs/tooling-configs':
+        specifier: 0.11.1-next.574.gecdfd13
+        version: 0.11.1-next.574.gecdfd13(knip@6.35.1)(oxfmt@0.66.0)(oxlint@1.81.0(oxlint-tsgolint@7.0.2001))(playwright-core@1.65.1)
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.3
+      release-it:
+        specifier: ^19.2.4
+        version: 19.2.4(@types/node@24.13.3)(supports-color@8.1.1)
+      release-it-changelogen:
+        specifier: ^0.1.0
+        version: 0.1.0(changelogen@0.5.7)(release-it@19.2.4(@types/node@24.13.3)(supports-color@8.1.1))(semver@7.8.5)
+      rimraf:
+        specifier: ^6.1.3
+        version: 6.1.3
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
 
 packages:
 
@@ -226,8 +272,8 @@ packages:
     resolution: {integrity: sha512-9YyuHfzq3VYBZUO7FIxCSAUF3eT945lBaoRWFRwI4OrwlLKoX7/85paf0Wzy0VvcVvq6wqJkxmRTS5z97z2KyQ==}
     engines: {node: '>=20.19.0'}
 
-  '@antelopejs/tooling-configs@0.10.21':
-    resolution: {integrity: sha512-FqMbEuOpXwUto8pPhTIF7mdfH31fqJfPPCaosmV1pbrod6CowijRBFqDTnkkGfnecToqb/zj7zyOx1i4v7Q9/A==}
+  '@antelopejs/tooling-configs@0.11.1-next.574.gecdfd13':
+    resolution: {integrity: sha512-DdqJRJU+V8FI5HsVcFNF0pziy2GK7VQY1QlJOG0Jwek0Ok6NJKgHG0sMwuARwIkicUmBseo026/6kUTdNueEEQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -1503,6 +1549,10 @@ packages:
     resolution: {integrity: sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ==}
     engines: {node: '>= 12'}
 
+  cliui@8.0.1:
+    resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
+    engines: {node: '>=12'}
+
   cluster-key-slot@1.1.1:
     resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
     engines: {node: '>=0.10.0'}
@@ -1527,10 +1577,6 @@ packages:
   commander@13.1.0:
     resolution: {integrity: sha512-/rFeCpNJQbhSZjGVwO9RFV3xPqbnERS8MmIQzCtD/zl6gpJuV/bMLuN92oG3F7d8oDEHHRrujSXNUr8fpjntKw==}
     engines: {node: '>=18'}
-
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
 
   commondir@1.0.1:
     resolution: {integrity: sha512-W9pAhw0ja1Edb5GVdIF1mjZw/ASI0AlShXM83UUGe2DVr5TdAPEA1OA8m/g8zWp9x6On7gqufY+FatDbC3MDQg==}
@@ -1654,9 +1700,9 @@ packages:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
-  dts-bundle-generator@10.0.0:
-    resolution: {integrity: sha512-1K3NXbPWfAEVPqnNFprwsomTRK4BcL3hkjh4XosuUiPKq8Hf0oVmBVHtMeS303UsooDfD3q3//K5+OmhbxRqhg==}
-    engines: {node: '>=24.0.0'}
+  dts-bundle-generator@9.5.1:
+    resolution: {integrity: sha512-DxpJOb2FNnEyOzMkG11sxO2dmxPjthoVWxfKqWYJ/bI/rT1rvTMktF5EKjAYrRZu6Z6t3NhOUZ0sZ5ZXevOfbA==}
+    engines: {node: '>=14.0.0'}
     hasBin: true
 
   dunder-proto@1.0.1:
@@ -1698,6 +1744,10 @@ packages:
   es-set-tostringtag@2.1.0:
     resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
     engines: {node: '>= 0.4'}
+
+  escalade@3.2.0:
+    resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
+    engines: {node: '>=6'}
 
   escodegen@2.1.0:
     resolution: {integrity: sha512-2NlIDTwUWJN0mRPQOdtQBzbUHvdGY2P1VXSyU83Q3xKxM7WHX2Ql8dKq782Q9TgQUNOLEzEYu9bzLNj1q88I5w==}
@@ -1812,6 +1862,10 @@ packages:
 
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
+
+  get-caller-file@2.0.5:
+    resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
+    engines: {node: 6.* || 8.* || >= 10.*}
 
   get-east-asian-width@1.7.0:
     resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
@@ -2573,6 +2627,10 @@ packages:
     engines: {node: ^20.12.0 || >=22.0.0}
     hasBin: true
 
+  require-directory@2.1.1:
+    resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
+    engines: {node: '>=0.10.0'}
+
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
@@ -2938,6 +2996,10 @@ packages:
   xmlchars@2.2.0:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
+  y18n@5.0.8:
+    resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
+    engines: {node: '>=10'}
+
   yallist@4.0.0:
     resolution: {integrity: sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A==}
 
@@ -2957,6 +3019,10 @@ packages:
 
   yargs-parser@21.1.1:
     resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
+    engines: {node: '>=12'}
+
+  yargs@17.7.3:
+    resolution: {integrity: sha512-GZtjxm/J/4TSxuL3FNYjCmLktBTnIw/rVmKSIyKeYAZpmJB2ig9VauCC5xsa82GNKVKDAqpOn3KVzNt0zmrU0g==}
     engines: {node: '>=12'}
 
   yauzl@3.4.0:
@@ -3015,7 +3081,7 @@ snapshots:
 
   '@antelopejs/dms-eslint-plugin@0.0.1': {}
 
-  '@antelopejs/dms@0.26.1(@antelopejs/core@1.25.0(mocha@12.0.3))(typescript@6.0.3)':
+  '@antelopejs/dms@0.26.1(@antelopejs/core@1.25.0(mocha@12.0.3))(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       2fa: 0.1.2
       '@antelopejs/dms-design': 0.0.2
@@ -3055,7 +3121,7 @@ snapshots:
       '@antelopejs/core': 1.25.0(mocha@12.0.3)
       '@antelopejs/interface-database-catalog': 0.1.1(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-dms-automation': 0.7.5(@antelopejs/interface-core@0.5.4)
-      '@antelopejs/interface-redis': 0.0.9(@antelopejs/interface-core@0.5.4)
+      '@antelopejs/interface-redis': 0.0.9(@antelopejs/interface-core@0.5.4)(supports-color@8.1.1)
       playwright-core: 1.65.1
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -3146,10 +3212,10 @@ snapshots:
       - socks
     optional: true
 
-  '@antelopejs/interface-redis@0.0.9(@antelopejs/interface-core@0.5.4)':
+  '@antelopejs/interface-redis@0.0.9(@antelopejs/interface-core@0.5.4)(supports-color@8.1.1)':
     dependencies:
       '@antelopejs/interface-core': 0.5.4
-      ioredis: 5.11.1
+      ioredis: 5.11.1(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -3176,10 +3242,10 @@ snapshots:
       - snappy
       - socks
 
-  '@antelopejs/tooling-configs@0.10.21(knip@6.35.1)(oxfmt@0.66.0)(oxlint@1.81.0(oxlint-tsgolint@7.0.2001))(playwright-core@1.65.1)':
+  '@antelopejs/tooling-configs@0.11.1-next.574.gecdfd13(knip@6.35.1)(oxfmt@0.66.0)(oxlint@1.81.0(oxlint-tsgolint@7.0.2001))(playwright-core@1.65.1)':
     dependencies:
       '@oxlint/plugins': 1.96.0
-      dts-bundle-generator: 10.0.0
+      dts-bundle-generator: 9.5.1
       minimatch: 10.2.6
       semver: 7.8.5
       typescript: 6.0.3
@@ -3906,7 +3972,7 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  agent-base@6.0.2:
+  agent-base@6.0.2(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -3974,11 +4040,11 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  axios@1.20.0:
+  axios@1.20.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
-      follow-redirects: 1.16.0(debug@4.4.3)
+      follow-redirects: 1.16.0(debug@4.4.3(supports-color@8.1.1))
       form-data: 4.0.6
-      https-proxy-agent: 5.0.1
+      https-proxy-agent: 5.0.1(supports-color@8.1.1)
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
@@ -4171,6 +4237,12 @@ snapshots:
 
   cli-width@4.1.0: {}
 
+  cliui@8.0.1:
+    dependencies:
+      string-width: 4.2.3
+      strip-ansi: 6.0.1
+      wrap-ansi: 7.0.0
+
   cluster-key-slot@1.1.1:
     optional: true
 
@@ -4189,8 +4261,6 @@ snapshots:
       delayed-stream: 1.0.0
 
   commander@13.1.0: {}
-
-  commander@15.1.0: {}
 
   commondir@1.0.1: {}
 
@@ -4293,10 +4363,10 @@ snapshots:
 
   dotenv@17.4.2: {}
 
-  dts-bundle-generator@10.0.0:
+  dts-bundle-generator@9.5.1:
     dependencies:
-      commander: 15.1.0
       typescript: 6.0.3
+      yargs: 17.7.3
 
   dunder-proto@1.0.1:
     dependencies:
@@ -4332,6 +4402,8 @@ snapshots:
       get-intrinsic: 1.3.0
       has-tostringtag: 1.0.2
       hasown: 2.0.4
+
+  escalade@3.2.0: {}
 
   escodegen@2.1.0:
     dependencies:
@@ -4411,7 +4483,7 @@ snapshots:
       locate-path: 5.0.0
       path-exists: 4.0.0
 
-  follow-redirects@1.16.0(debug@4.4.3):
+  follow-redirects@1.16.0(debug@4.4.3(supports-color@8.1.1)):
     optionalDependencies:
       debug: 4.4.3(supports-color@8.1.1)
 
@@ -4442,6 +4514,8 @@ snapshots:
 
   function-bind@1.1.2: {}
 
+  get-caller-file@2.0.5: {}
+
   get-east-asian-width@1.7.0: {}
 
   get-func-name@2.0.2: {}
@@ -4470,7 +4544,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  get-uri@6.0.5:
+  get-uri@6.0.5(supports-color@8.1.1):
     dependencies:
       basic-ftp: 5.3.1
       data-uri-to-buffer: 6.0.2
@@ -4555,21 +4629,21 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
-  http-proxy-agent@7.0.2:
+  http-proxy-agent@7.0.2(supports-color@8.1.1):
     dependencies:
       agent-base: 7.1.4
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@5.0.1:
+  https-proxy-agent@5.0.1(supports-color@8.1.1):
     dependencies:
-      agent-base: 6.0.2
+      agent-base: 6.0.2(supports-color@8.1.1)
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@7.0.6:
+  https-proxy-agent@7.0.6(supports-color@8.1.1):
     dependencies:
       agent-base: 7.1.4
       debug: 4.4.3(supports-color@8.1.1)
@@ -4598,7 +4672,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.13.3
 
-  ioredis@5.11.1:
+  ioredis@5.11.1(supports-color@8.1.1):
     dependencies:
       '@ioredis/commands': 1.10.0
       cluster-key-slot: 1.1.1
@@ -4898,16 +4972,16 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb-memory-server-core@11.2.0(socks@2.8.10):
+  mongodb-memory-server-core@11.2.0(socks@2.8.10)(supports-color@8.1.1):
     dependencies:
       async-mutex: 0.5.0
       camelcase: 6.3.0
       debug: 4.4.3(supports-color@8.1.1)
       find-cache-dir: 3.3.2
-      follow-redirects: 1.16.0(debug@4.4.3)
-      https-proxy-agent: 7.0.6
+      follow-redirects: 1.16.0(debug@4.4.3(supports-color@8.1.1))
+      https-proxy-agent: 7.0.6(supports-color@8.1.1)
       mongodb: 7.6.0(socks@2.8.10)
-      new-find-package-json: 2.0.0
+      new-find-package-json: 2.0.0(supports-color@8.1.1)
       semver: 7.8.5
       tar-stream: 3.2.1
       tslib: 2.8.1
@@ -4943,7 +5017,7 @@ snapshots:
 
   netmask@2.1.2: {}
 
-  new-find-package-json@2.0.0:
+  new-find-package-json@2.0.0(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -5135,16 +5209,16 @@ snapshots:
 
   p-try@2.2.0: {}
 
-  pac-proxy-agent@7.2.0:
+  pac-proxy-agent@7.2.0(supports-color@8.1.1):
     dependencies:
       '@tootallnate/quickjs-emscripten': 0.23.0
       agent-base: 7.1.4
       debug: 4.4.3(supports-color@8.1.1)
-      get-uri: 6.0.5
-      http-proxy-agent: 7.0.2
-      https-proxy-agent: 7.0.6
+      get-uri: 6.0.5(supports-color@8.1.1)
+      http-proxy-agent: 7.0.2(supports-color@8.1.1)
+      https-proxy-agent: 7.0.6(supports-color@8.1.1)
       pac-resolver: 7.0.1
-      socks-proxy-agent: 8.0.5
+      socks-proxy-agent: 8.0.5(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -5247,16 +5321,16 @@ snapshots:
 
   protocols@2.0.2: {}
 
-  proxy-agent@6.5.0:
+  proxy-agent@6.5.0(supports-color@8.1.1):
     dependencies:
       agent-base: 7.1.4
       debug: 4.4.3(supports-color@8.1.1)
-      http-proxy-agent: 7.0.2
-      https-proxy-agent: 7.0.6
+      http-proxy-agent: 7.0.2(supports-color@8.1.1)
+      https-proxy-agent: 7.0.6(supports-color@8.1.1)
       lru-cache: 7.18.3
-      pac-proxy-agent: 7.2.0
+      pac-proxy-agent: 7.2.0(supports-color@8.1.1)
       proxy-from-env: 1.1.0
-      socks-proxy-agent: 8.0.5
+      socks-proxy-agent: 8.0.5(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -5331,7 +5405,7 @@ snapshots:
 
   reflect-metadata@0.2.2: {}
 
-  release-it-changelogen@0.1.0(changelogen@0.5.7)(release-it@19.2.4(@types/node@24.13.3))(semver@7.8.5):
+  release-it-changelogen@0.1.0(changelogen@0.5.7)(release-it@19.2.4(@types/node@24.13.3)(supports-color@8.1.1))(semver@7.8.5):
     dependencies:
       chalk: 5.6.2
       changelogen: 0.5.7
@@ -5339,11 +5413,11 @@ snapshots:
       dotenv: 16.6.1
       execa: 8.0.1
       pathe: 1.1.2
-      release-it: 19.2.4(@types/node@24.13.3)
+      release-it: 19.2.4(@types/node@24.13.3)(supports-color@8.1.1)
       semver: 7.8.5
       yargs-parser: 21.1.1
 
-  release-it@19.2.4(@types/node@24.13.3):
+  release-it@19.2.4(@types/node@24.13.3)(supports-color@8.1.1):
     dependencies:
       '@nodeutils/defaults-deep': 1.1.0
       '@octokit/rest': 22.0.1
@@ -5361,7 +5435,7 @@ snapshots:
       open: 10.2.0
       ora: 9.0.0
       os-name: 6.1.0
-      proxy-agent: 6.5.0
+      proxy-agent: 6.5.0(supports-color@8.1.1)
       semver: 7.7.3
       tinyglobby: 0.2.15
       undici: 6.23.0
@@ -5372,6 +5446,8 @@ snapshots:
       - '@types/node'
       - magicast
       - supports-color
+
+  require-directory@2.1.1: {}
 
   require-from-string@2.0.2: {}
 
@@ -5438,7 +5514,7 @@ snapshots:
 
   smol-toml@1.9.1: {}
 
-  socks-proxy-agent@8.0.5:
+  socks-proxy-agent@8.0.5(supports-color@8.1.1):
     dependencies:
       agent-base: 7.1.4
       debug: 4.4.3(supports-color@8.1.1)
@@ -5706,6 +5782,8 @@ snapshots:
 
   xmlchars@2.2.0: {}
 
+  y18n@5.0.8: {}
+
   yallist@4.0.0: {}
 
   yallist@5.0.0: {}
@@ -5715,6 +5793,16 @@ snapshots:
   yaml@2.9.1: {}
 
   yargs-parser@21.1.1: {}
+
+  yargs@17.7.3:
+    dependencies:
+      cliui: 8.0.1
+      escalade: 3.2.0
+      get-caller-file: 2.0.5
+      require-directory: 2.1.1
+      string-width: 4.2.3
+      y18n: 5.0.8
+      yargs-parser: 21.1.1
 
   yauzl@3.4.0:
     dependencies:

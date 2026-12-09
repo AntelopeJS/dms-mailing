@@ -47,22 +47,6 @@ own CI job, not in `pnpm run checks`: run it when your change touches
 `pnpm --dir packages/dms-mailing knip:all` also reports unused files and
 exports. Confirm each finding before you remove it.
 
-## Design lint
-
-`pnpm --dir packages/dms-mailing/frontend-vue lint:design` checks the Vue layer
-against the DMS design system; its `lint` script, which the root `pnpm run
-lint` runs, runs it too. The check fails on a raw HTML control, a hard-coded
-colour, a CSS variable the design does not name, or a size off the type,
-spacing, radius, or shadow scale. Each message
-names the atom or token to use instead. After you write or change a file in
-the Vue layer, run `lint:design` and fix every finding.
-
-A design-lint finding is fixed, never recorded: no `eslint-suppressions.json`
-exists in this repository, and `dms-no-suppressions`, the last step of the
-layer's `lint` script, fails when one does anywhere in the repository. Never
-run `eslint --suppress-all` or `--prune-suppressions`, and never add an
-`eslint-disable` for a `dms/*` rule.
-
 ## Versions and releases
 
 Release the interface first, then the module, through the **Release** workflow: dispatch it with `package-directory` set to `packages/interface-dms-mailing`, then to `packages/dms-mailing`.
