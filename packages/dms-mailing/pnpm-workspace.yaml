@@ -1,5 +1,6 @@
 packages:
   - "."
+  - "../interface-dms-mailing"
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@antelopejs/*"
