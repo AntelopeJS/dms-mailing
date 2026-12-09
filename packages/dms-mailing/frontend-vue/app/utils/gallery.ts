@@ -43,7 +43,7 @@ export function groupByCategory<T extends CategorizedRow>(
 }
 
 /** The slice of the DMS `TableViewDisplayPagination` the gallery reads. */
-export interface GalleryPagination {
+interface GalleryPagination {
 	pageIndex: number
 	pageSize: number
 	total: number
@@ -54,12 +54,12 @@ export interface GalleryPagination {
 }
 
 /** The slice of the DMS `TableViewDisplayActions` the gallery reads. */
-export interface GalleryActions<T> {
+interface GalleryActions<T> {
 	open: (item: T) => void
 }
 
 /** The slice of the TanStack table the gallery reaches for its reset. */
-export interface GalleryTable {
+interface GalleryTable {
 	setGlobalFilter: (value: string) => void
 }
 

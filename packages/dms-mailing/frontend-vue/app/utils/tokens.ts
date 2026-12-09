@@ -5,7 +5,6 @@ import { isPresent, readPath } from './paths'
 import { splitTokens } from './token-segments'
 
 export { splitRawSegments, splitTokens } from './token-segments'
-export type { RawSegment, TextPart, TextPartKind } from './token-segments'
 
 /** A token read against test data: its value when the data provides one. */
 export interface ResolvedToken {

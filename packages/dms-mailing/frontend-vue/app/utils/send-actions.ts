@@ -4,7 +4,7 @@ import { isSuppressedStatus } from './suppression'
 export type SendActionId =
 	'rendering' | 'copy_address' | 'fix_address' | 'send_again'
 
-export type SendActionVariant = 'ghost' | 'outline' | 'solid'
+type SendActionVariant = 'ghost' | 'outline' | 'solid'
 
 export interface SendAction {
 	id: SendActionId

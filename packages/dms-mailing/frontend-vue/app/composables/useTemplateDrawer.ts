@@ -27,15 +27,15 @@ const NEW_TEMPLATE_MODAL_SIZE = 'lg'
 const DUPLICATE_MODAL_SIZE = 'md'
 
 /** Called once an overlay closes after changing something. */
-export type OverlayDone = () => void
+type OverlayDone = () => void
 
-export interface DetailsOptions {
+interface DetailsOptions {
 	/** The rows shown around it, for the drawer's previous / next buttons. */
 	rows?: TemplateRow[]
 	onDone?: OverlayDone
 }
 
-export interface TestSendOptions {
+interface TestSendOptions {
 	/** Locale preselected in the dialog. */
 	locale?: string
 	/** The editor's unsaved draft, sent instead of the saved content. */
@@ -45,13 +45,13 @@ export interface TestSendOptions {
 	onDone?: OverlayDone
 }
 
-export interface RealSendOptions {
+interface RealSendOptions {
 	/** The row when the caller has it: saves a round trip for the status. */
 	rowData?: TemplateRow
 	onDone?: OverlayDone
 }
 
-export interface NewTemplateOptions {
+interface NewTemplateOptions {
 	/** Prefills the name (a search with no match, a starter whose slug is taken). */
 	initialName?: string
 	/** Preselects a starter in "Start from". */
@@ -59,7 +59,7 @@ export interface NewTemplateOptions {
 	onDone?: OverlayDone
 }
 
-export interface DuplicateOptions {
+interface DuplicateOptions {
 	rowData?: TemplateRow
 	onDone?: OverlayDone
 }

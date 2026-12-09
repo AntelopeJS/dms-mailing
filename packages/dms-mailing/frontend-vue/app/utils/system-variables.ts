@@ -17,7 +17,7 @@ import {
 } from './paths'
 
 /** The category whose e-mails are campaigns; the settings never remove it. */
-export const MARKETING_CATEGORY = 'marketing'
+const MARKETING_CATEGORY = 'marketing'
 
 export const FOOTER_LABEL_KEYS = [
 	'unsubscribeLabel',
@@ -61,7 +61,7 @@ export function hasFooterLinksByDefault(category?: string | null): boolean {
 const isFooter = (block: Block): block is FooterBlock => block.type === 'footer'
 
 /** The URL paths a footer shows a link for: the ones with a label. */
-export function footerLinkPaths(block: FooterBlock): string[] {
+function footerLinkPaths(block: FooterBlock): string[] {
 	return FOOTER_LABEL_KEYS.filter((key) => block[key].trim()).map(
 		(key) => FOOTER_LINK_PATHS[key],
 	)

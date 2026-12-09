@@ -8,7 +8,7 @@ const PATH_SEPARATOR = '/'
  */
 export const RECORD_LABEL_STATE_KEY = 'dms-page-record-label'
 
-export interface EditorRouteQuery extends Record<string, string | undefined> {
+interface EditorRouteQuery extends Record<string, string | undefined> {
 	locale?: string
 }
 

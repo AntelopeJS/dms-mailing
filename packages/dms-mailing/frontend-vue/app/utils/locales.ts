@@ -6,11 +6,11 @@ export interface LocalePresence {
 const LOCALE_LIST_SEPARATOR = ','
 
 /** Base look of a locale chip, on a card, in a table cell or a review box. */
-export const LOCALE_CHIP_CLASS =
+const LOCALE_CHIP_CLASS =
 	'inline-flex h-4.5 items-center rounded px-1.5 font-mono text-2xs font-semibold uppercase leading-none'
 
 /** A locale the template carries. */
-export const LOCALE_CHIP_PRESENT_CLASS = 'bg-elevated text-toned'
+const LOCALE_CHIP_PRESENT_CLASS = 'bg-elevated text-toned'
 
 /** A workspace locale the template lacks: its recipients get the fallback. */
 export const LOCALE_CHIP_MISSING_CLASS =

@@ -8,7 +8,7 @@ import { nullProto } from '../null-proto'
  * `variant` the logo's color-mode switch, `width` the logo's width: automatic,
  * or a slider in pixels.
  */
-export type FieldKind =
+type FieldKind =
 	| 'tokens'
 	| 'token'
 	| 'text'

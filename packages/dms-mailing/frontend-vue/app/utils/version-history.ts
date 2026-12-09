@@ -6,7 +6,7 @@ import type { ChangeTranslator } from './changes'
 export type VersionPreviewChoice = 'restore' | 'close'
 
 /** Changes a history row names; the others are counted. */
-export const SUMMARY_CHANGE_COUNT = 2
+const SUMMARY_CHANGE_COUNT = 2
 
 const VERSION_DATE_FORMAT: Intl.DateTimeFormatOptions = {
 	year: 'numeric',

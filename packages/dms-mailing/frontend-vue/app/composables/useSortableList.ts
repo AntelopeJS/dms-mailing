@@ -9,7 +9,7 @@ export interface SortableListChange<Item> {
 	moved?: { element: Item; oldIndex: number; newIndex: number }
 }
 
-export interface SortableGroup {
+interface SortableGroup {
 	name: string
 	/** `'clone'`: the list keeps its items and hands a copy to the other list. */
 	pull?: boolean | 'clone'

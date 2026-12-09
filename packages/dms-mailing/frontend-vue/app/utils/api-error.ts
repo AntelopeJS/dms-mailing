@@ -1,7 +1,7 @@
 import { isNumber, isPrimitive, isRecord, isString } from './guards'
 
 /** What a failed `$authFetch` call carries, as far as the module reads it. */
-export interface FetchFailure {
+interface FetchFailure {
 	statusCode?: number
 	status?: number
 	data?: unknown

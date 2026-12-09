@@ -18,7 +18,7 @@ import { pathsInBlocks, textPaths } from './paths'
  * `detected` — the content uses it, nobody declared it;
  * `unused` — declared but the content no longer references it.
  */
-export type VariableUsage = 'declared' | 'detected' | 'unused'
+type VariableUsage = 'declared' | 'detected' | 'unused'
 
 export interface MergedVariable {
 	path: string
@@ -104,7 +104,7 @@ export interface VariableSubmission {
 }
 
 /** What a variable path may hold: letters, digits, `.`, `_` and `[]`. */
-export const VARIABLE_PATH_PATTERN = /^[\w.[\]]+$/
+const VARIABLE_PATH_PATTERN = /^[\w.[\]]+$/
 
 const INVALID_PATH_CHARACTERS = /[^\w.[\]]+/g
 const PATH_FILLER = '_'
