@@ -119,4 +119,4 @@ Left out:
 
 `check.mjs` reads the five guards of `SlugGuards.tla` out of the code with patterns. It reads a missing guard as `FALSE`, and exits 2 only when a covered file cannot be read.
 
-Sync commit: `e7ae1d0b4582790fe941d961c53af5fdc99d9a37` (2026-12-08). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `8fd87716caea4533c1349e3895f87ddc81ceb077` (2026-12-10). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.

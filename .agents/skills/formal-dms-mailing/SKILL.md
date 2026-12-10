@@ -141,4 +141,4 @@ Left out:
 | `ImportReports` | `importOne` returning, `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the two `insertImported` calls of `importOne`, read by `check.mjs` |
 
-Sync commit: `16f66e4d3eb4b53fe2d7719601a8bd5cc678af2f` (2026-12-07). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `8fd87716caea4533c1349e3895f87ddc81ceb077` (2026-12-10). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
