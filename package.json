@@ -12,6 +12,7 @@
     "knip": "pnpm --filter @antelopejs/dms-mailing knip",
     "test": "pnpm run test:repo && pnpm --dir packages/dms-mailing test:layer",
     "test:repo": "node --test \"test/*.test.mjs\"",
+    "postinstall": "pnpm --dir packages/dms-mailing install --lockfile-only",
     "prepare": "node -e \"const{existsSync}=require('fs'),{spawnSync}=require('child_process');const env=Object.assign({},process.env,{GIT_DIR:'.git',GIT_WORK_TREE:'.'});const run=(command,stdio)=>spawnSync(command,{env,stdio,shell:true}).status;if(existsSync('.git')&&run('git rev-parse --git-dir','ignore')===0&&run('lefthook version','ignore')===0)process.exitCode=run('lefthook install','inherit')\"",
     "checks": "antelopejs-checks",
     "size": "antelopejs-check-size",
