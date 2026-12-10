@@ -238,4 +238,3 @@ export const settingsPatchSchema = settingsSchema
   .strict();
 
 export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
-export type SettingsInput = z.input<typeof settingsSchema>;

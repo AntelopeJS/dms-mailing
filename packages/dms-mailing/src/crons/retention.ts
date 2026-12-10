@@ -164,7 +164,7 @@ export async function purgeTenant(
   return outcome.purged;
 }
 
-export async function runRetention(now: Date = new Date()): Promise<number> {
+async function runRetention(now: Date = new Date()): Promise<number> {
   const tenants = await GetModel(TenantModel).getAll();
   let purged = 0;
   for (const tenant of tenants) purged += await purgeTenant(tenant._id, now);

@@ -17,7 +17,7 @@ import {
 } from "./metrics";
 import { isNumber } from "../validation/guards";
 
-export type AttentionTone = "error" | "warning" | "neutral";
+type AttentionTone = "error" | "warning" | "neutral";
 
 export interface AttentionItem {
   id: string;

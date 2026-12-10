@@ -9,7 +9,7 @@ import type { CronJob } from "./jobs";
  */
 const ATTENTION_SCHEDULE = "5 * * * *";
 
-export async function runAttentionRefresh(): Promise<void> {
+async function runAttentionRefresh(): Promise<void> {
   const tenants = await GetModel(TenantModel).getAll();
   for (const tenant of tenants) await refreshTemplateAttention(tenant._id);
 }

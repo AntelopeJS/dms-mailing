@@ -15,7 +15,7 @@ export const CONTENT_LANGUAGE_HEADER = "x-content-language";
  *
  * @param header Value of {@link CONTENT_LANGUAGE_HEADER}
  */
-export function requestLocale(header: IncomingHttpHeaders[string]): string {
+function requestLocale(header: IncomingHttpHeaders[string]): string {
   return isText(header) && header.length > 0
     ? header
     : LOCALIZED_TEXT_FALLBACK_LOCALE;

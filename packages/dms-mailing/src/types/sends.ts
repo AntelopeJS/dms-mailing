@@ -57,7 +57,7 @@ export const SEND_STAGES: SendStage[] = [
   "resolved",
 ];
 
-export const STAGE_BY_STATUS: Record<SendStatus, SendStage> = nullProto({
+const STAGE_BY_STATUS: Record<SendStatus, SendStage> = nullProto({
   queued: "in_progress",
   sent: "in_progress",
   delivered: "delivered",
@@ -94,14 +94,3 @@ export const SEND_AUDIENCE_QUERY_KEY = "audience";
 
 export const BUSINESS_AUDIENCE = "business";
 export const OPERATIONAL_AUDIENCE = "operational";
-
-export interface SendEventDetails {
-  url?: string;
-  userAgent?: string;
-  reason?: string;
-  code?: string;
-  /** The provider's own id of the event, to ignore a webhook it retries. */
-  eventId?: string;
-  /** `soft`/`transient` or `hard`/`permanent`, when the provider says so. */
-  bounceType?: string;
-}

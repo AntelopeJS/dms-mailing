@@ -7,9 +7,9 @@ import { deltaPercent } from "./metrics";
 import type { SendStats } from "./send-stats";
 
 /** Past this wait the oldest queued send is worth a warning. */
-export const QUEUE_WARNING_MS = 10 * 60_000;
+const QUEUE_WARNING_MS = 10 * 60_000;
 /** Past this latency the figure switches to seconds. */
-export const SLOW_LATENCY_MS = 5000;
+const SLOW_LATENCY_MS = 5000;
 
 const KEY = "$dms_mailing.sends.stats.";
 const PERCENT = 100;

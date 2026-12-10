@@ -78,7 +78,7 @@ import type { CategoryInLocale } from "../types";
 import {
   duplicateSchema,
   previewSchema,
-  publishSchema,
+  revisionBodySchema,
   saveContentSchema,
   templateDetailsSchema,
   testDataSchema,
@@ -319,7 +319,7 @@ export class TemplatesController extends Controller(
     @JSONBody() body: unknown,
   ) {
     const { revision } = assertValidation(body ?? {}, (value) =>
-      publishSchema.parse(value),
+      revisionBodySchema.parse(value),
     );
     const template = await this.requireTransition(id, "publish");
     assertCurrentDraft(template, revision);

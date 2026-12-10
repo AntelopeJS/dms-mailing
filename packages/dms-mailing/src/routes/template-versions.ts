@@ -25,7 +25,7 @@ import {
 } from "../services/templates";
 import type { VariableDefinition } from "../types";
 import {
-  restoreVersionSchema,
+  revisionBodySchema,
   versionNumberSchema,
 } from "../validation/templates.schema";
 import { assertCurrentDraft } from "./templates";
@@ -93,7 +93,7 @@ export class TemplateVersionsController extends Controller(
     @JSONBody() body: unknown,
   ): Promise<RestoredVersion> {
     const { revision } = assertValidation(body ?? {}, (value) =>
-      restoreVersionSchema.parse(value),
+      revisionBodySchema.parse(value),
     );
     const number = assertValidation(
       version,

@@ -29,10 +29,10 @@ export interface ProblemNotificationData extends NotificationData {
 }
 
 /** Below this many problems in the hour a template is not worth a ping. */
-export const ALERT_MIN_PROBLEMS = 3;
+const ALERT_MIN_PROBLEMS = 3;
 /** Share of the hour's sends, in percent, that must have had a problem. */
-export const ALERT_MIN_RATE = 5;
-export const ALERT_WINDOW_MS = 3_600_000;
+const ALERT_MIN_RATE = 5;
+const ALERT_WINDOW_MS = 3_600_000;
 
 const PERCENT = 100;
 const SENDS_PAGE = "/modules/mailing/sends";

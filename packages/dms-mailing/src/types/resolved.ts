@@ -5,7 +5,7 @@ export interface ResolvedListRow {
   value: string;
 }
 
-export interface ResolvedLogo {
+interface ResolvedLogo {
   id: string;
   type: "logo";
   format: LogoFormat;
@@ -14,14 +14,14 @@ export interface ResolvedLogo {
   width: LogoWidth;
 }
 
-export interface ResolvedHero {
+interface ResolvedHero {
   id: string;
   type: "hero";
   imageUrl: string;
   alt: string;
 }
 
-export interface ResolvedHeading {
+interface ResolvedHeading {
   id: string;
   type: "heading";
   text: string;
@@ -29,33 +29,33 @@ export interface ResolvedHeading {
   size: number;
 }
 
-export interface ResolvedParagraph {
+interface ResolvedParagraph {
   id: string;
   type: "paragraph";
   text: string;
   align: TextAlign;
 }
 
-export interface ResolvedCode {
+interface ResolvedCode {
   id: string;
   type: "code";
   text: string;
 }
 
-export interface ResolvedList {
+interface ResolvedList {
   id: string;
   type: "list";
   rows: ResolvedListRow[];
 }
 
-export interface ResolvedTotal {
+interface ResolvedTotal {
   id: string;
   type: "total";
   label: string;
   value: string;
 }
 
-export interface ResolvedButton {
+interface ResolvedButton {
   id: string;
   type: "button";
   text: string;
@@ -63,12 +63,12 @@ export interface ResolvedButton {
   align: TextAlign;
 }
 
-export interface ResolvedDivider {
+interface ResolvedDivider {
   id: string;
   type: "divider";
 }
 
-export interface ResolvedFooter {
+interface ResolvedFooter {
   id: string;
   type: "footer";
   text: string;

@@ -26,7 +26,7 @@ export const createTemplateSchema = z.object({
   starterId: z.string().optional(),
 });
 
-export const conditionSchema = z.object({
+const conditionSchema = z.object({
   path: z.string().min(1),
   operator: z.enum(["truthy", "falsy", "eq", "ne", "gt", "lt"]),
   value: z.string(),
@@ -106,7 +106,7 @@ export const blockSchema: z.ZodType<Block, unknown> = z.lazy(() =>
   ]),
 );
 
-export const localeContentSchema = z.object({
+const localeContentSchema = z.object({
   subject: z.string(),
   preheader: z.string(),
   blocks: z.array(blockSchema),
@@ -120,17 +120,15 @@ export const templateContentSchema = z.object({
  * The draft revision the writer last saw; a write behind the stored draft is
  * refused. Absent writes unconditionally.
  */
-export const draftRevisionSchema = z.number().int().min(0).optional();
+const draftRevisionSchema = z.number().int().min(0).optional();
 
-export const publishSchema = z.object({ revision: draftRevisionSchema });
-
-/** Restoring a version writes the draft: it carries the revision too. */
-export const restoreVersionSchema = publishSchema;
+/** The body of a publish or of a version restore, which writes the draft. */
+export const revisionBodySchema = z.object({ revision: draftRevisionSchema });
 
 /** A published version's number, as the route's parameter spells it. */
 export const versionNumberSchema = z.coerce.number().int().min(1);
 
-export const variableSchema = z.object({
+const variableSchema = z.object({
   path: z.string().min(1),
   type: z.enum([
     "string",

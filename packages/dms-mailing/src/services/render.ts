@@ -10,7 +10,7 @@ import type { ResolvedEmail } from "../types";
 import { projectEmailPalette } from "./email-palette";
 
 /** Props the `EmailMailingTemplate` Vue component receives from the DMS renderer. */
-export interface MailingEmailProps {
+interface MailingEmailProps {
   locale: string;
   email: ResolvedEmail;
 }

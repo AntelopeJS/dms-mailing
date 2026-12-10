@@ -130,7 +130,7 @@ const wasClicked = (send: SendTraits): boolean =>
 const wasOpened = (send: SendTraits): boolean =>
   isDelivered(send) && (OPENED_LIKE.includes(send.status) || send.hasOpens);
 
-export function median(values: number[]): number {
+function median(values: number[]): number {
   if (!values.length) return 0;
   const sorted = [...values].sort((left, right) => left - right);
   return sorted[Math.floor(sorted.length / 2)];

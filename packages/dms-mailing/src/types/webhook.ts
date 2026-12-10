@@ -16,7 +16,7 @@ export interface WebhookReceipt {
 }
 
 /** The last request the webhook refused. */
-export interface WebhookRejection {
+interface WebhookRejection {
   at: Date;
   provider: string;
   reason: WebhookRefusal;

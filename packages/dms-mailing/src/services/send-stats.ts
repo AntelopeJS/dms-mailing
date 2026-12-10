@@ -62,7 +62,7 @@ export interface SendStats {
  * The figures of the strip a comparison window states. The queue is left out:
  * it is what waits now, and what waited back then has long left.
  */
-export interface ComparedSendStats {
+interface ComparedSendStats {
   sends: number;
   /** `null` without a real send, or when nothing reported deliveries. */
   deliverability: number | null;

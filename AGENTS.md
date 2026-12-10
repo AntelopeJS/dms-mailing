@@ -6,8 +6,9 @@
 
 The repository is a pnpm workspace: the root holds the tool configs (one
 oxlint and oxfmt config for both packages), the two published packages live
-under `packages/`. `pnpm run knip` checks only the dependencies of
-`packages/dms-mailing`, with that package's own `knip.config.ts`. oxlint lints
+under `packages/`. `pnpm run knip` checks the dependencies, files and exports
+of `packages/dms-mailing`, with that package's own `knip.config.ts`, and
+`pnpm run checks` fails on any finding. oxlint lints
 every `.ts` and `.vue` file, the Vue layer (`packages/dms-mailing/frontend-vue`)
 included; ESLint adds `antelopeNuxtConfig` there, type-aware on `.vue` through
 the types its `prepare` script writes to `.dms-types`, and the DMS design lint
@@ -44,8 +45,8 @@ own CI job, not in `pnpm run checks`: run it when your change touches
   `refuseTakenSlug` also runs the TLA+ check in
   [`.agents/skills/formal-template-slugs/SKILL.md`](.agents/skills/formal-template-slugs/SKILL.md).
 
-`pnpm --dir packages/dms-mailing knip:all` also reports unused files and
-exports. Confirm each finding before you remove it.
+Confirm each knip finding before you remove it: never remove an export the
+package entry point reaches.
 
 ## Versions and releases
 

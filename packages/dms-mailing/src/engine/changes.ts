@@ -37,7 +37,7 @@ export interface TemplateChange {
 }
 
 /** The locale a change of the variable declarations carries: none. */
-export const CONTRACT_LOCALE = "";
+const CONTRACT_LOCALE = "";
 
 interface BlockSnapshot {
   type: BlockType;

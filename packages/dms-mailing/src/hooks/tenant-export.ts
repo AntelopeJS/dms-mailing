@@ -20,7 +20,7 @@ import {
 import { findSettings } from "../services/settings";
 import type { MailingSettingsValues } from "../types";
 
-export type ExportedSettings = Omit<
+type ExportedSettings = Omit<
   MailingSettingsValues,
   "webhookSecret" | "webhookSecretSource"
 >;
@@ -40,7 +40,7 @@ export interface ExportedCollection {
 }
 
 /** How many rows one archive entry reads at a time while it streams. */
-export const TENANT_EXPORT_PAGE_SIZE = 200;
+const TENANT_EXPORT_PAGE_SIZE = 200;
 
 const TEMPLATES_ENTRY = "templates.json";
 const TEMPLATE_VERSIONS_ENTRY = "template-versions.json";

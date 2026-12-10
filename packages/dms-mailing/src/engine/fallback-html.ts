@@ -9,7 +9,7 @@ const ESCAPES = new Map([
   ["'", "&#39;"],
 ]);
 
-export const escapeHtml = (value: string): string =>
+const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (char) => ESCAPES.get(char) ?? char);
 
 const LINE_BREAK = /\r?\n/g;
