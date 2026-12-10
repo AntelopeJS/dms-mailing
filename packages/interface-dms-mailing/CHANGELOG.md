@@ -1,6 +1,33 @@
 # Changelog
 
 
+## v0.11.9
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.8...interface-v0.11.9)
+
+### 💅 Refactors
+
+- **frontend-vue:** Remove the dead code Knip reports ([#307](https://github.com/AntelopeJS/dms-mailing/pull/307))
+
+### 📖 Documentation
+
+- Trim AGENTS.md lines a check or script already states ([#308](https://github.com/AntelopeJS/dms-mailing/pull/308))
+
+### 📦 Build
+
+- **deps:** Depend on the stable tooling-configs 0.11.1 ([#309](https://github.com/AntelopeJS/dms-mailing/pull/309))
+- **deps:** Update the AntelopeJS module locks ([#315](https://github.com/AntelopeJS/dms-mailing/pull/315))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @types/node to ^24.19.4 ([#298](https://github.com/AntelopeJS/dms-mailing/pull/298))
+- **deps:** Update antelopejs tooling configs ([#285](https://github.com/AntelopeJS/dms-mailing/pull/285))
+- Run knip in full in checks and remove the dead exports ([#316](https://github.com/AntelopeJS/dms-mailing/pull/316))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.8
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.7...interface-v0.11.8)
