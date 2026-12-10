@@ -1,6 +1,42 @@
 # Changelog
 
 
+## v0.12.2
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.12.1...v0.12.2)
+
+### 🩹 Fixes
+
+- Install mocha for the backend tests and hoist an await out of Promise.all ([#311](https://github.com/AntelopeJS/dms-mailing/pull/311))
+
+### 💅 Refactors
+
+- **frontend-vue:** Remove the dead code Knip reports ([#307](https://github.com/AntelopeJS/dms-mailing/pull/307))
+
+### 📖 Documentation
+
+- Trim AGENTS.md lines a check or script already states ([#308](https://github.com/AntelopeJS/dms-mailing/pull/308))
+
+### 📦 Build
+
+- **deps:** Depend on the stable tooling-configs 0.11.1 ([#309](https://github.com/AntelopeJS/dms-mailing/pull/309))
+- **deps:** Update the AntelopeJS module locks ([#312](https://github.com/AntelopeJS/dms-mailing/pull/312))
+- **deps:** Update the AntelopeJS module locks ([#314](https://github.com/AntelopeJS/dms-mailing/pull/314))
+- **deps:** Update the AntelopeJS module locks ([#315](https://github.com/AntelopeJS/dms-mailing/pull/315))
+- Keep the dms-mailing lockfile importers on a root install ([#317](https://github.com/AntelopeJS/dms-mailing/pull/317))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @types/node to ^24.19.4 ([#298](https://github.com/AntelopeJS/dms-mailing/pull/298))
+- **deps:** Update antelopejs tooling configs ([#285](https://github.com/AntelopeJS/dms-mailing/pull/285))
+- **deps:** Update antelopejs packages ([#310](https://github.com/AntelopeJS/dms-mailing/pull/310))
+- **deps:** Update dependency @antelopejs/dms to v0.26.2 ([#313](https://github.com/AntelopeJS/dms-mailing/pull/313))
+- Run knip in full in checks and remove the dead exports ([#316](https://github.com/AntelopeJS/dms-mailing/pull/316))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.12.1
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.12.0...v0.12.1)
