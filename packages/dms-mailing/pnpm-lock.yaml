@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@antelopejs/dms-design':
         specifier: ~0.0.1
-        version: 0.0.1
+        version: 0.0.2
       '@antelopejs/interface-api':
         specifier: ~0.3.6
         version: 0.3.6(@antelopejs/interface-core@0.5.4)
@@ -47,10 +47,10 @@ importers:
     devDependencies:
       '@antelopejs/core':
         specifier: ~1.25.0
-        version: 1.25.0(mocha@11.8.0)
+        version: 1.25.5(mocha@11.8.0)
       '@antelopejs/dms':
         specifier: ~0.26.1
-        version: 0.26.1(@antelopejs/core@1.25.0(mocha@11.8.0))(supports-color@8.1.1)(typescript@6.0.3)
+        version: 0.26.1(@antelopejs/core@1.25.5(mocha@11.8.0))(supports-color@8.1.1)(typescript@6.0.3)
       '@antelopejs/mongodb':
         specifier: ~1.9.0
         version: 1.9.0(socks@2.8.10)
@@ -152,8 +152,8 @@ packages:
   2fa@0.1.2:
     resolution: {integrity: sha512-PbQttc6USc2TmZwOPE/zlNWTJTySLt50rWhUbZgPkZ5LAOLpgShT3yclbxwHPfHGUXEjfLrTo3Lunyx8onGnXw==}
 
-  '@antelopejs/core@1.25.0':
-    resolution: {integrity: sha512-75OjI96RreWTQDGMMSZy5MXv8K424EvxNx1nn02UN2T+cM6KpwCs5DmU7F99uL26ENEtHtkMmtSY9OMRvlU8ew==}
+  '@antelopejs/core@1.25.5':
+    resolution: {integrity: sha512-mwB1XjL9ok3lf86KXVoz6TzF753XMFwk2wc8eQPlAE1tAtEack1T8Hja3El9xTJ+HWx0fjYVLdZCbYuKKUjv1w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -161,9 +161,6 @@ packages:
     peerDependenciesMeta:
       mocha:
         optional: true
-
-  '@antelopejs/dms-design@0.0.1':
-    resolution: {integrity: sha512-B6ZBfTl7dszzs4lnqhq8oxSWL+wB22uUUOWOiJ/Y4YuxygXtdYZDTomCBlfh1ayQCxnTKv1iUf/4GSxlUyQwGA==}
 
   '@antelopejs/dms-design@0.0.2':
     resolution: {integrity: sha512-qWJsFmeuIc8fpp/lZigdk+94eDpsVxI/vrV3RSQzETCBRDKC11QxvXR14fKT1dcOH1uxqMpYZQ8kCvCZYDshlQ==}
@@ -2805,7 +2802,7 @@ snapshots:
       qr-image: 3.2.0
       thirty-two: 0.0.2
 
-  '@antelopejs/core@1.25.0(mocha@11.8.0)':
+  '@antelopejs/core@1.25.5(mocha@11.8.0)':
     dependencies:
       '@antelopejs/interface-core': 0.5.4
       '@clack/prompts': 1.9.0
@@ -2823,11 +2820,6 @@ snapshots:
     optionalDependencies:
       mocha: 11.8.0
 
-  '@antelopejs/dms-design@0.0.1':
-    dependencies:
-      postcss: 8.5.34
-      zod: 4.6.7
-
   '@antelopejs/dms-design@0.0.2':
     dependencies:
       postcss: 8.5.34
@@ -2835,7 +2827,7 @@ snapshots:
 
   '@antelopejs/dms-eslint-plugin@0.0.1': {}
 
-  '@antelopejs/dms@0.26.1(@antelopejs/core@1.25.0(mocha@11.8.0))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@antelopejs/dms@0.26.1(@antelopejs/core@1.25.5(mocha@11.8.0))(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       2fa: 0.1.2
       '@antelopejs/dms-design': 0.0.2
@@ -2872,7 +2864,7 @@ snapshots:
       ua-parser-js: 2.0.10
       zod: 4.6.7
     optionalDependencies:
-      '@antelopejs/core': 1.25.0(mocha@11.8.0)
+      '@antelopejs/core': 1.25.5(mocha@11.8.0)
       '@antelopejs/interface-database-catalog': 0.1.1(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-dms-automation': 0.7.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-redis': 0.0.9(@antelopejs/interface-core@0.5.4)(supports-color@8.1.1)
