@@ -41,7 +41,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "0.26.1",
+        version: "0.26.2",
       },
       config: {
         homepage: "/modules/mailing/overview",
