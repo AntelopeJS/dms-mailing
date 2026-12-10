@@ -28,7 +28,7 @@ export interface EmailEventTriggerConfig extends TriggerSettings {
   includeTests?: boolean;
 }
 
-export const EMAIL_EVENT_TRIGGER_ID = "mailing.email-event";
+const EMAIL_EVENT_TRIGGER_ID = "mailing.email-event";
 const texts = nodeTexts("triggers", EMAIL_EVENT_TRIGGER_ID);
 
 const accepts = (

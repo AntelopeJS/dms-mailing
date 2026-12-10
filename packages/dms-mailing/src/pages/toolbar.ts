@@ -29,7 +29,7 @@ export const NEW_SENDS_LABEL = "$dms_mailing.live.new_sends";
  * previous period by default, the same window a year back, or none, which
  * leaves the cards without a delta.
  */
-export const MAILING_COMPARISONS: PeriodComparison[] = [
+const MAILING_COMPARISONS: PeriodComparison[] = [
   "previous-period",
   "previous-year",
   "none",

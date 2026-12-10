@@ -28,7 +28,7 @@ export class MailingSendEvent extends Table {
   @Field("date")
   declare at: Date;
 
-  /** JSON-serialized SendEventDetails reported by the provider. */
+  /** The JSON-serialized details the provider reported. */
   @Field("string")
   declare json_details: string;
 }

@@ -27,7 +27,7 @@ export interface SendTemplateActionInput {
   source?: string;
 }
 
-export const SEND_TEMPLATE_ACTION_ID = "mailing.send-template";
+const SEND_TEMPLATE_ACTION_ID = "mailing.send-template";
 const texts = nodeTexts("actions", SEND_TEMPLATE_ACTION_ID);
 
 const INPUT_SCHEMA: JsonSchema = {

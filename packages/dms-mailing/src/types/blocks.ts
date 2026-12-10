@@ -6,16 +6,10 @@
  */
 export type {
   Block,
-  BlockBase,
   BlockType,
-  ButtonBlock,
-  CodeBlock,
   Condition,
   ConditionOperator,
-  DividerBlock,
   FooterBlock,
-  HeadingBlock,
-  HeroBlock,
   IfBlock,
   ListBlock,
   LocaleContent,
@@ -23,10 +17,8 @@ export type {
   LogoFormat,
   LogoVariant,
   LogoWidth,
-  ParagraphBlock,
   TemplateContent,
   TextAlign,
-  TotalBlock,
   VariableDefinition,
   VariableType,
 } from "@antelopejs/interface-dms-mailing";

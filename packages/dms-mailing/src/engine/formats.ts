@@ -49,7 +49,7 @@ export function valueFormatOf(
   };
 }
 
-export function isMoneyValue(
+function isMoneyValue(
   value: TemplateVariableValue | undefined,
 ): value is MoneyValue {
   if (!isRecord(value)) return false;

@@ -20,7 +20,7 @@ const tenantIdSchema = z.string().trim().min(1);
  * fallback language's required, since every reader without a text of their
  * own reads it.
  */
-export const localizedTextSchema = z
+const localizedTextSchema = z
   .record(z.string(), z.string().trim().min(1).max(MAX_NAME_LENGTH))
   .refine((text) => Boolean(text[LOCALIZED_TEXT_FALLBACK_LOCALE]), {
     message: `a text in "${LOCALIZED_TEXT_FALLBACK_LOCALE}" is required`,
@@ -65,8 +65,6 @@ export const senderDeclarationSchema = z.object({
   name: settingsSchema.shape.senderName.default(""),
   replyTo: settingsSchema.shape.replyTo.default(""),
 });
-
-export type ParsedSenderDeclaration = z.infer<typeof senderDeclarationSchema>;
 
 /** A webhook secret declared from code: the settings form's rule. */
 export const webhookSecretDeclarationSchema = z.object({

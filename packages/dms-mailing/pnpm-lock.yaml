@@ -55,8 +55,8 @@ importers:
         specifier: ~1.9.0
         version: 1.9.0(socks@2.8.11)
       '@antelopejs/tooling-configs':
-        specifier: ~0.11.1
-        version: 0.11.3(knip@6.35.1)(playwright-core@1.65.1)
+        specifier: ~0.11.4
+        version: 0.11.4(knip@6.35.1)(playwright-core@1.65.1)
       '@types/chai':
         specifier: ^4.3.20
         version: 4.3.20
@@ -129,8 +129,8 @@ importers:
         specifier: ~0.18.1
         version: 0.18.1(7469ae6364e412711f7a5c1ade7c89a5)
       '@antelopejs/tooling-configs':
-        specifier: ~0.11.1
-        version: 0.11.3(knip@6.35.1)(playwright-core@1.65.1)
+        specifier: ~0.11.4
+        version: 0.11.4(knip@6.35.1)(playwright-core@1.65.1)
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
@@ -272,8 +272,8 @@ packages:
     resolution: {integrity: sha512-9YyuHfzq3VYBZUO7FIxCSAUF3eT945lBaoRWFRwI4OrwlLKoX7/85paf0Wzy0VvcVvq6wqJkxmRTS5z97z2KyQ==}
     engines: {node: '>=20.19.0'}
 
-  '@antelopejs/tooling-configs@0.11.3':
-    resolution: {integrity: sha512-5ri2Uv9wDC2967paogeRbZ8miI3+d68KDg98EWJxdrDONmtO6TpdU+Z4ecfyDEkRz0GjTCudjOlpe1k6jin5lg==}
+  '@antelopejs/tooling-configs@0.11.4':
+    resolution: {integrity: sha512-f93OFCI85tGOlYKkgVRUCYj1ycYSC3tYYMkiE0gE1GE2o00vhzNt8UMMkMeYuUJKBfPPnuLlZCxotSMkz/5pFw==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -2985,7 +2985,7 @@ snapshots:
       - snappy
       - socks
 
-  '@antelopejs/tooling-configs@0.11.3(knip@6.35.1)(playwright-core@1.65.1)':
+  '@antelopejs/tooling-configs@0.11.4(knip@6.35.1)(playwright-core@1.65.1)':
     dependencies:
       '@oxlint/plugins': 1.96.0
       dts-bundle-generator: 9.5.1

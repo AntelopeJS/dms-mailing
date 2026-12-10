@@ -77,12 +77,12 @@ export interface SendScope {
  * The recipient's domain, lower-cased once the query answered: the database
  * folds ASCII letters only. Two tallies can then share a domain.
  */
-export interface DomainTallyGroup {
+interface DomainTallyGroup {
   by: "domain";
 }
 
 /** The day of the window, counted from `from` in whole days. */
-export interface DayTallyGroup {
+interface DayTallyGroup {
   by: "day";
   from: Date;
 }

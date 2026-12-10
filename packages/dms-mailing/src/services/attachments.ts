@@ -4,7 +4,7 @@ import type { SendAttachment } from "@antelopejs/interface-dms-mailing";
 import { SendError } from "./send-error";
 
 /** Most files one send carries. */
-export const MAX_ATTACHMENTS = 10;
+const MAX_ATTACHMENTS = 10;
 /** Most bytes the files of one send add up to: base64 grows them by a third, under the 20 MB most mail servers accept. */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 

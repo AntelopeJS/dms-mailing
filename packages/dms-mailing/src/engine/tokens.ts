@@ -2,7 +2,7 @@ import type { TemplateVariables } from "@antelopejs/interface-dms-mailing";
 import { formatValue, type ValueFormat } from "./formats";
 import { getPath, isPresent } from "./paths";
 
-export const TOKEN_PATTERN = /\{\{\s*([A-Za-z0-9_.[\]]+)\s*\}\}/g;
+const TOKEN_PATTERN = /\{\{\s*([A-Za-z0-9_.[\]]+)\s*\}\}/g;
 
 /**
  * How a token without a value prints. `preview` keeps it visible so an author

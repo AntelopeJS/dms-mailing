@@ -31,7 +31,7 @@ export interface CheckedSendParams extends ModuleSendParams {
 const INVALID_RECIPIENT_ERROR = "$dms_mailing.errors.invalid_recipient";
 
 /** Why nothing was sent to a recipient, as the log and the dialogs say it. */
-export const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
+const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
 
 const NO_LATENCY = null;
 
