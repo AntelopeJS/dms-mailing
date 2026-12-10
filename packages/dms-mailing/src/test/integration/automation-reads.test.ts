@@ -189,10 +189,11 @@ describe("[integration] get-send action", () => {
       .update({ isRetiring: true })
       .run();
 
+    const otherTenantId = await newTenant();
     const results = await Promise.all([
       getSendAction.execute({ tenantId, sendId: "no-such-send" }, stepCtx()),
       getSendAction.execute(
-        { tenantId: await newTenant(), sendId: kept },
+        { tenantId: otherTenantId, sendId: kept },
         stepCtx(),
       ),
       getSendAction.execute({ tenantId, sendId: retiring }, stepCtx()),
