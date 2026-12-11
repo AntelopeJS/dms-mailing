@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.11.10
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.9...interface-v0.11.10)
+
+### 🩹 Fixes
+
+- **deps:** Take interface-dms 0.19, dms 0.28 and dms-automation 0.15 ([#320](https://github.com/AntelopeJS/dms-mailing/pull/320))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.9
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.8...interface-v0.11.9)
