@@ -35,7 +35,7 @@ importers:
         version: 0.19.0(7469ae6364e412711f7a5c1ade7c89a5)
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
-        version: 0.11.4
+        version: 0.11.7
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
@@ -110,8 +110,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': '>=0.5.1 <0.6.0'
 
-  '@antelopejs/tooling-configs@0.11.4':
-    resolution: {integrity: sha512-f93OFCI85tGOlYKkgVRUCYj1ycYSC3tYYMkiE0gE1GE2o00vhzNt8UMMkMeYuUJKBfPPnuLlZCxotSMkz/5pFw==}
+  '@antelopejs/tooling-configs@0.11.7':
+    resolution: {integrity: sha512-qL9nfXJjTPNf2aaPoF3t4LItQCodeXyufU8fxa9I1EPapJz24CZEKYKdOSndikRwDGBryJ1D1gk2wYKgMju+0w==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -119,8 +119,8 @@ packages:
       eslint-plugin-perfectionist: '>=5.0.0'
       knip: '>=6.0.0'
       mongodb-memory-server: '>=10.0.0'
-      oxfmt: ^0.66.0 || ^0.77.0 || ^0.79.0 || ^0.80.0 || ^0.81.0
-      oxlint: 1.81.0 || 1.94.0 || 1.95.0 || 1.96.0
+      oxfmt: ^0.66.0 || ^0.77.0 || ^0.79.0 || ^0.80.0 || ^0.81.0 || ^0.82.0
+      oxlint: 1.81.0 || 1.94.0 || 1.95.0 || 1.96.0 || 1.97.0
       pixelmatch: '>=7.0.0'
       playwright-core: '>=1.56.0'
       sharp: '>=0.34.0'
@@ -342,8 +342,8 @@ packages:
   '@octokit/types@18.0.0':
     resolution: {integrity: sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==}
 
-  '@oxlint/plugins@1.96.0':
-    resolution: {integrity: sha512-BeFxs0TMVwJgHRbGGRsnTqgCgs3nst0VcCirPJAlxxezvJekrL321ZIpyQ5TwP3QomZtYzeL494gys/kmeM1ZQ==}
+  '@oxlint/plugins@1.97.0':
+    resolution: {integrity: sha512-8gNwgIg89/v9asupdwKOOapwDbDBDsLO9h9YYGCbg7oUe6UECENHST/4r92L5kwOOR+y853P2SI190gWru4K4g==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@phun-ky/typeof@2.0.3':
@@ -1396,9 +1396,9 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.4
 
-  '@antelopejs/tooling-configs@0.11.4':
+  '@antelopejs/tooling-configs@0.11.7':
     dependencies:
-      '@oxlint/plugins': 1.96.0
+      '@oxlint/plugins': 1.97.0
       dts-bundle-generator: 9.5.1
       minimatch: 10.2.6
       semver: 7.8.5
@@ -1626,7 +1626,7 @@ snapshots:
     dependencies:
       '@octokit/openapi-types': 29.0.1
 
-  '@oxlint/plugins@1.96.0': {}
+  '@oxlint/plugins@1.97.0': {}
 
   '@phun-ky/typeof@2.0.3': {}
 
