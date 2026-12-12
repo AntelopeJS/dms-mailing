@@ -16,8 +16,8 @@ import { API_BASE_PATH, HTTP_NOT_FOUND } from "../constants";
 import type { TemplateChange } from "../engine";
 import { TemplateModel, TemplateVersionModel } from "../db";
 import { TemplatesPageController } from "../pages/templates";
+import { authorNames, memberAuthor } from "../services/authors";
 import {
-  displayName,
   parseVersionChanges,
   parseVersionVariables,
   restoreVersionAsDraft,
@@ -69,11 +69,12 @@ export class TemplateVersionsController extends Controller(
   ): Promise<{ versions: TemplateVersionSummary[] }> {
     await requireTemplate(this.templates, id);
     const rows = await this.versions.listForTemplate(id);
+    const names = await authorNames(rows.map((row) => row.publishedBy));
     return {
       versions: rows.map((row) => ({
         version: row.version,
         publishedAt: row.publishedAt,
-        publishedBy: row.publishedBy,
+        publishedBy: names.get(row.publishedBy) ?? row.publishedBy,
         locales: row.locales,
         changes: parseVersionChanges(row),
         variables: parseVersionVariables(row),
@@ -109,7 +110,7 @@ export class TemplateVersionsController extends Controller(
       getRequestTenantId(this.ctx),
       template,
       row,
-      displayName(this.user),
+      memberAuthor(this.user),
     );
     return { revision: next };
   }

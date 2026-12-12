@@ -71,6 +71,7 @@ import {
   localeOfRequest,
   withTextIn,
 } from "../services/localized-text";
+import { type Author, authorName, memberAuthor } from "../services/authors";
 import { findCategory, getSettings } from "../services/settings";
 import { findStarter, starterFields } from "../services/starters";
 import { refreshTemplateAttention } from "../services/template-attention";
@@ -78,7 +79,6 @@ import {
   blankContent,
   blankFields,
   contentFieldsOf,
-  displayName,
   initializeTemplate,
   refuseTakenSlug,
 } from "../services/templates";
@@ -227,7 +227,12 @@ function withSeeding(base: DataControllerCallback): DataControllerCallback {
       );
       const templateId = createdRowSchema.parse(created)._id;
       const user = await authenticateTenantRequest(ctx);
-      await initializeTemplate(tenantId, templateId, displayName(user), fields);
+      await initializeTemplate(
+        tenantId,
+        templateId,
+        memberAuthor(user),
+        fields,
+      );
       return created;
     },
   };
@@ -323,7 +328,7 @@ export async function saveDetails(
   ctx: RequestContext,
   template: MailingTemplate,
   details: TemplateDetails,
-  author: string,
+  author: Author,
 ): Promise<void> {
   const tenantId = getRequestTenantId(ctx);
   await assertEditable(tenantId, details, template);
@@ -333,7 +338,7 @@ export async function saveDetails(
     ...(details.category !== undefined && {
       category: details.category ?? "",
     }),
-    updatedBy: author,
+    updatedBy: author.ref,
   });
 }
 
@@ -491,15 +496,17 @@ export class TemplatesTableAPI extends DataController(
   })
   declare locales: string;
 
-  @Listable()
-  @Exported()
+  @Listable(["updatedBy"])
+  @Exported(["updatedBy"])
   @Access(AccessMode.ReadOnly)
   @Column({
     name: "$dms_mailing.templates.cols.updatedBy",
     type: new DefaultDataTypes.StringType({}),
     readonlyBehavior: NEVER_IN_FORMS,
   })
-  declare updatedBy: string;
+  get updatedBy(): Promise<string> {
+    return authorName(this.table.updatedBy);
+  }
 
   @Listable()
   @Access(AccessMode.ReadOnly)
