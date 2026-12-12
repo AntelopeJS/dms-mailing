@@ -85,6 +85,11 @@ export const storedVariablesSchema: StoredSchema<VariableDefinition[]> =
       .passthrough(),
   );
 
+/** A send's `json_cc`: the addresses copied on the e-mail. */
+export const storedAddressesSchema: StoredSchema<string[]> = z.array(
+  z.string(),
+);
+
 /** A version's `json_changes`, as {@link TemplateChange} lists them. */
 export const storedChangesSchema: StoredSchema<TemplateChange[]> = z.array(
   z

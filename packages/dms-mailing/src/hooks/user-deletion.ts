@@ -7,7 +7,13 @@ import {
   UnregisterHook,
 } from "@antelopejs/interface-dms/hooks";
 import { MODULE_ID } from "../constants";
-import { SendEventModel, SendModel } from "../db";
+import {
+  SendEventModel,
+  SendModel,
+  SuppressionModel,
+  TemplateModel,
+  TemplateVersionModel,
+} from "../db";
 
 const PSEUDONYM_LENGTH = 16;
 const PSEUDONYM_DOMAIN = "pseudonymised.invalid";
@@ -21,24 +27,81 @@ export function pseudonymOf(userId: string): string {
   return `deleted-${digest}@${PSEUDONYM_DOMAIN}`;
 }
 
+/** The deleted user, and the address that stands in for them. */
+interface ErasedUser {
+  userId: string;
+  email: string;
+  replacement: string;
+}
+
+type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
+
 /**
- * Pseudonymises, in each workspace the deleted user belonged to, the sends
- * addressed to them: the row stays for history, what identifies the person
- * goes. A repeated run finds no send left addressed to the user.
+ * Sends keep their row for history: those addressed to the user lose what
+ * identifies them and their events' details; those addressed to someone else
+ * lose the user as a resolver and as a copied address.
+ */
+const eraseFromSends: ErasureStep = async (tenantId, user) => {
+  const sends = GetModel(SendModel, tenantId);
+  const events = GetModel(SendEventModel, tenantId);
+  for (const send of await sends.listToRecipient(user.email)) {
+    await events.clearDetailsBySend(send._id);
+    await sends.pseudonymise(send._id, user.replacement);
+  }
+  for (const send of await sends.listCopyingOrResolvedBy(
+    user.userId,
+    user.email,
+  )) {
+    await sends.removeUserFrom(send._id, user);
+  }
+};
+
+/**
+ * The entry of the user's own address goes: erasure wins over the list. The
+ * entries they added by hand for other addresses stay, under the pseudonym.
+ */
+const eraseFromSuppressions: ErasureStep = async (
+  tenantId,
+  { userId, email, replacement },
+) => {
+  const suppressions = GetModel(SuppressionModel, tenantId);
+  await suppressions.removeByEmail(email);
+  await suppressions.replaceCreator(userId, replacement);
+};
+
+const eraseFromTemplates: ErasureStep = (tenantId, { email, replacement }) =>
+  GetModel(TemplateModel, tenantId).replaceAuthor(email, replacement);
+
+const eraseFromTemplateVersions: ErasureStep = async (
+  tenantId,
+  { email, replacement },
+) => {
+  await GetModel(TemplateVersionModel, tenantId).replaceAuthor(
+    email,
+    replacement,
+  );
+};
+
+/** One step per table holding data about a user, each safe to run again. */
+const ERASURE_STEPS: readonly ErasureStep[] = [
+  eraseFromSends,
+  eraseFromSuppressions,
+  eraseFromTemplates,
+  eraseFromTemplateVersions,
+];
+
+/**
+ * Erases, in each workspace the deleted user belonged to, what the module
+ * keeps about them. A repeated run finds nothing left to change.
  */
 export const pseudonymiseDeletedUser: HookHandler<Hook.USER_DELETED> = async ({
   userId,
   email,
   tenantIds,
 }) => {
-  const replacement = pseudonymOf(userId);
+  const user = { userId, email, replacement: pseudonymOf(userId) };
   for (const tenantId of tenantIds) {
-    const sends = GetModel(SendModel, tenantId);
-    const events = GetModel(SendEventModel, tenantId);
-    for (const send of await sends.listToRecipient(email)) {
-      await events.clearDetailsBySend(send._id);
-      await sends.pseudonymise(send._id, replacement);
-    }
+    for (const step of ERASURE_STEPS) await step(tenantId, user);
   }
 };
 

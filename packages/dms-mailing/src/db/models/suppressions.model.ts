@@ -34,6 +34,19 @@ export class SuppressionModel extends BasicDataModel(
     return this.getBy("email", ...unique);
   }
 
+  /** Takes an address off the list, its entry with it. */
+  removeByEmail(email: string): Promise<number> {
+    return this.delete(suppressionIdOf(email));
+  }
+
+  /** Hands the entries `userId` added by hand to `replacement`. */
+  replaceCreator(userId: string, replacement: string): Promise<number> {
+    return this.table
+      .filter((row) => row.key("createdBy").default("").eq(userId))
+      .update({ createdBy: replacement })
+      .run();
+  }
+
   /**
    * Puts an address on the list unless it already is.
    * @returns Whether this call added it
