@@ -73,6 +73,8 @@ describe("[integration] tenant export", () => {
       SUPPRESSIONS_ENTRY,
       "sends.json",
       "send-events.json",
+      "retention-runs.json",
+      "webhook-status.json",
       SETTINGS_ENTRY,
     ]);
     expect(

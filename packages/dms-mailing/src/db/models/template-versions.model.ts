@@ -49,6 +49,15 @@ export class TemplateVersionModel extends BasicDataModel(
     }
   }
 
+  /** Replaces `author` where a version names them as its publisher, whatever the case. */
+  replaceAuthor(author: string, replacement: string): Promise<number> {
+    const lowered = author.toLowerCase();
+    return this.table
+      .filter((row) => row.key("publishedBy").downcase().eq(lowered))
+      .update({ publishedBy: replacement })
+      .run();
+  }
+
   /**
    * The published versions of a template, newest first. It reads the
    * template's publication before the version rows: any later publication

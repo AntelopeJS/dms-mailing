@@ -13,6 +13,7 @@ import {
   SettingsModel,
   SuppressionModel,
   TemplateModel,
+  suppressionIdOf,
 } from "../../db";
 import { contributeTenantExport } from "../../hooks/tenant-export";
 import { purgeTenantMailingData } from "../../hooks/tenant-deletion";
@@ -178,5 +179,52 @@ describe("[integration] mailing GDPR hooks", () => {
       expect(other.recipientEmail).to.equal(OTHER_EMAIL);
       expect(other.json_variables).to.equal(PERSONAL_VARIABLES);
     });
+  });
+});
+
+describe("[integration] mailing user erasure", () => {
+  it("leaves no trace of the member in other people's sends, suppressions or template authors, and a second run changes nothing", async () => {
+    const tenantId = randomUUID();
+    const colleague = "colleague@example.test";
+    const sendId = await seedSend(tenantId, OTHER_EMAIL, {
+      resolvedBy: MEMBER_ID,
+      json_cc: JSON.stringify([MEMBER_EMAIL, colleague]),
+    });
+    const suppressions = GetModel(SuppressionModel, tenantId);
+    await suppressions.add({ email: MEMBER_EMAIL, reason: "hard_bounce" });
+    await suppressions.add({
+      email: OTHER_EMAIL,
+      reason: "manual",
+      createdBy: MEMBER_ID,
+    });
+    const [templateId] = await GetModel(TemplateModel, tenantId).insertFields({
+      slug: "authored",
+      updatedBy: MEMBER_EMAIL,
+    });
+
+    const payload: UserDeletedHookPayload = {
+      userId: MEMBER_ID,
+      email: MEMBER_EMAIL.toLowerCase(),
+      tenantIds: [tenantId],
+      reason: "self",
+    };
+    await pseudonymiseDeletedUser(payload);
+    await pseudonymiseDeletedUser(payload);
+
+    const send = checkedRow(await GetModel(SendModel, tenantId).get(sendId));
+    expect(send.resolvedBy).to.equal(pseudonymOf(MEMBER_ID));
+    expect(send.recipientEmail).to.equal(OTHER_EMAIL);
+    expect(send.json_cc).to.equal(JSON.stringify([colleague]));
+    expect(await suppressions.get(suppressionIdOf(MEMBER_EMAIL))).to.equal(
+      undefined,
+    );
+    const manual = checkedRow(
+      await suppressions.get(suppressionIdOf(OTHER_EMAIL)),
+    );
+    expect(manual.createdBy).to.equal(pseudonymOf(MEMBER_ID));
+    const template = checkedRow(
+      await GetModel(TemplateModel, tenantId).get(templateId),
+    );
+    expect(template.updatedBy).to.equal(pseudonymOf(MEMBER_ID));
   });
 });

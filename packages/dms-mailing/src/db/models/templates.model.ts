@@ -6,6 +6,10 @@ import {
 import type { LocalizedText } from "@antelopejs/interface-dms-mailing";
 import { MAILING_TEMPLATES_TABLE_NAME, MailingTemplate } from "../tables";
 import { isText } from "../../validation/guards";
+import { parseJsonObject } from "../../validation/json";
+import { literalPattern } from "./literal-pattern";
+
+const AUTHOR_FIELDS = ["updatedBy", "draftUpdatedBy", "publishedBy"] as const;
 
 /** The attention fields of a template, as the refresh writes them. */
 export type TemplateAttentionFields = Pick<
@@ -122,6 +126,48 @@ export class TemplateModel extends BasicDataModel(
     nextRevision: string = randomUUID(),
   ): Promise<boolean> {
     return this.updateIfCurrent(template, patch, nextRevision);
+  }
+
+  /**
+   * Replaces `author` with `replacement` where a template names them: as its
+   * last editor, its draft's editor and its publisher, and as the publisher
+   * its latest version row carries. The write goes straight to the table: it
+   * edits no template, so `updatedAt` and the revision stay where they were.
+   */
+  async replaceAuthor(author: string, replacement: string): Promise<void> {
+    const lowered = author.toLowerCase();
+    for (const field of AUTHOR_FIELDS) {
+      await this.table
+        .filter((row) => row.key(field).default("").downcase().eq(lowered))
+        .update({ [field]: replacement })
+        .run();
+    }
+    const published = await this.table
+      .filter((row) =>
+        row
+          .key("json_published_version")
+          .default("")
+          .downcase()
+          .match(literalPattern(author)),
+      )
+      .pluck("_id", "json_published_version")
+      .run();
+    for (const { _id, json_published_version } of published) {
+      if (!json_published_version) continue;
+      const version = parseJsonObject(json_published_version);
+      const { publishedBy } = version;
+      if (!isText(publishedBy) || publishedBy.toLowerCase() !== lowered)
+        continue;
+      await this.table
+        .get(_id)
+        .update({
+          json_published_version: JSON.stringify({
+            ...version,
+            publishedBy: replacement,
+          }),
+        })
+        .run();
+    }
   }
 
   /** The template holding `slug`: the unique index keeps it to one. */

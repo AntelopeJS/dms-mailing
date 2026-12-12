@@ -12,7 +12,13 @@ import {
   type SendStatus,
   stageOf,
 } from "../../types";
+import {
+  parseStored,
+  storedAddressesSchema,
+} from "../../validation/stored.schema";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
+import { literalPattern } from "./literal-pattern";
+import { normalizeAddress } from "./suppressions.model";
 
 const FIRST_ROW_OFFSET = 0;
 const SINGLE_ROW = 1;
@@ -489,6 +495,54 @@ export class SendModel extends BasicDataModel(
           .or(row.key("recipientEmail").eq(email)),
       )
       .run();
+  }
+
+  /**
+   * The sends that copied `email` or were resolved by `userId`, whatever the
+   * address they were sent to. The database picks the candidates, a copy
+   * list that only contains the address included.
+   */
+  listCopyingOrResolvedBy(
+    userId: string,
+    email: string,
+  ): Promise<MailingSend[]> {
+    const copied = literalPattern(email);
+    return this.table
+      .filter((row) =>
+        row
+          .key("resolvedBy")
+          .default("")
+          .eq(userId)
+          .or(row.key("json_cc").default("").downcase().match(copied)),
+      )
+      .run();
+  }
+
+  /**
+   * Takes a user out of a send addressed to someone else: `replacement`
+   * stands where the user resolved it, and the address leaves the copy list.
+   * `false` when the send is gone or names the user no more.
+   */
+  removeUserFrom(
+    sendId: string,
+    user: { userId: string; email: string; replacement: string },
+  ): Promise<boolean> {
+    const address = normalizeAddress(user.email);
+    return this.mutateLatest(
+      sendId,
+      (send) => {
+        const patch: SendPatch = {};
+        if (send.resolvedBy === user.userId)
+          patch.resolvedBy = user.replacement;
+        const copied = send.json_cc
+          ? parseStored(send.json_cc, storedAddressesSchema, "a copy list")
+          : [];
+        const kept = copied.filter((cc) => normalizeAddress(cc) !== address);
+        if (kept.length !== copied.length) patch.json_cc = JSON.stringify(kept);
+        return Object.keys(patch).length ? patch : null;
+      },
+      { isRetiringIncluded: true },
+    );
   }
 
   private async mutateLatest(

@@ -11,11 +11,13 @@ import {
 import { MODULE_ID } from "../constants";
 import {
   type MailingTemplate,
+  RetentionRunModel,
   SendEventModel,
   SendModel,
   SuppressionModel,
   TemplateModel,
   TemplateVersionModel,
+  WebhookStatusModel,
 } from "../db";
 import { findSettings } from "../services/settings";
 import type { MailingSettingsValues } from "../types";
@@ -23,7 +25,7 @@ import type { MailingSettingsValues } from "../types";
 type ExportedSettings = Omit<
   MailingSettingsValues,
   "webhookSecret" | "webhookSecretSource"
->;
+> & { _id: string };
 
 export type ExportPageLoader<T> = (
   offset: number,
@@ -48,6 +50,8 @@ const SETTINGS_ENTRY = "settings.json";
 const SUPPRESSIONS_ENTRY = "suppressions.json";
 const SENDS_ENTRY = "sends.json";
 const SEND_EVENTS_ENTRY = "send-events.json";
+const RETENTION_RUNS_ENTRY = "retention-runs.json";
+const WEBHOOK_STATUS_ENTRY = "webhook-status.json";
 
 const ARRAY_OPEN = "[";
 const ARRAY_CLOSE = "]";
@@ -82,6 +86,7 @@ async function exportedSettings(
   const settings = await findSettings(tenantId);
   if (!settings) return null;
   return {
+    _id: tenantId,
     fallbackLocale: settings.fallbackLocale,
     logRetentionDays: settings.logRetentionDays,
     blockOnMissingVariables: settings.blockOnMissingVariables,
@@ -119,6 +124,8 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
   const suppressions = GetModel(SuppressionModel, tenantId);
   const sends = GetModel(SendModel, tenantId);
   const events = GetModel(SendEventModel, tenantId);
+  const retentionRuns = GetModel(RetentionRunModel, tenantId);
+  const webhookStatus = GetModel(WebhookStatusModel, tenantId);
   return [
     {
       entry: TEMPLATES_ENTRY,
@@ -143,6 +150,16 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
       entry: SEND_EVENTS_ENTRY,
       load: (offset, size) =>
         loadPage(events.table, SendEventModel, offset, size),
+    },
+    {
+      entry: RETENTION_RUNS_ENTRY,
+      load: (offset, size) =>
+        loadPage(retentionRuns.table, RetentionRunModel, offset, size),
+    },
+    {
+      entry: WEBHOOK_STATUS_ENTRY,
+      load: (offset, size) =>
+        loadPage(webhookStatus.table, WebhookStatusModel, offset, size),
     },
   ];
 }
