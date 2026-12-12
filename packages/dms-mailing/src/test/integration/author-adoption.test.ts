@@ -25,11 +25,7 @@ async function addMember(tenantId: string, name: string, email: string) {
     joinedAt: new Date(),
     invitedBy: null,
   });
-  return { id: id ?? "", name, email };
-}
-
-function checkedId(id: string | undefined): string {
-  return checkedRow(id);
+  return { id: checkedRow(id), name, email };
 }
 
 function versionFields(templateId: string, publishedBy: string) {
@@ -80,23 +76,21 @@ describe("[integration] template author adoption", () => {
       publishedBy: "",
     });
     const [adoptedVersion] = await versions.insert(
-      versionFields(checkedId(mixed), ana.name),
+      versionFields(checkedRow(mixed), ana.name),
     );
     const [keptVersion] = await versions.insert(
-      versionFields(checkedId(untouched), SYSTEM),
+      versionFields(checkedRow(untouched), SYSTEM),
     );
 
     async function snapshot() {
-      const first = checkedRow(await templates.get(checkedId(mixed)));
-      const second = checkedRow(await templates.get(checkedId(untouched)));
+      const first = checkedRow(await templates.get(checkedRow(mixed)));
+      const second = checkedRow(await templates.get(checkedRow(untouched)));
       return {
         mixed: {
           updatedBy: first.updatedBy,
           draftUpdatedBy: first.draftUpdatedBy,
           publishedBy: first.publishedBy,
-          latest: JSON.stringify(
-            JSON.parse(first.json_published_version ?? "{}"),
-          ),
+          latest: first.json_published_version,
         },
         untouched: {
           updatedBy: second.updatedBy,
@@ -104,8 +98,9 @@ describe("[integration] template author adoption", () => {
           publishedBy: second.publishedBy,
         },
         versions: [
-          checkedRow(await versions.get(checkedId(adoptedVersion))).publishedBy,
-          checkedRow(await versions.get(checkedId(keptVersion))).publishedBy,
+          checkedRow(await versions.get(checkedRow(adoptedVersion)))
+            .publishedBy,
+          checkedRow(await versions.get(checkedRow(keptVersion))).publishedBy,
         ],
       };
     }

@@ -9,18 +9,17 @@ import { MODULE_ID } from "../constants";
 import { adoptAllMemberAuthors } from "../services/author-adoption";
 
 /**
- * Once the DMS database is ready, converts the authors stored as names into
- * user ids. A failure is logged and never reaches the DMS start; the hook
- * fires on every start, and each run finds nothing left to change.
+ * Once the DMS database is ready, starts converting the authors stored as
+ * names into user ids, in the background: the DMS awaits this hook before it
+ * serves. A failure is logged; the hook fires on every start, and each run
+ * finds nothing left to change.
  */
 const adoptAuthorsOnDatabaseReady: HookHandler<
   Hook.DATABASE_INITIALIZED
-> = async () => {
-  try {
-    await adoptAllMemberAuthors();
-  } catch (error) {
+> = () => {
+  void adoptAllMemberAuthors().catch((error: unknown) => {
     Logging.Error("Adopting the template authors failed:", error);
-  }
+  });
 };
 
 export function registerAuthorAdoption(): void {
