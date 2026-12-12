@@ -21,6 +21,7 @@ import {
   templateDeclarationSchema,
 } from "../validation/declarations.schema";
 import { categoriesSchema } from "../validation/settings.schema";
+import { labelAuthor } from "./authors";
 import { assertDeclaredContent } from "./declared-content";
 import { DeclarationError, parseDeclared } from "./declaration-error";
 import { findCategory, getSettings, saveSettings } from "./settings";
@@ -70,7 +71,7 @@ async function createDeclared(
 ): Promise<MailingTemplate | undefined> {
   const { tenantId, slug } = declaration;
   const model = GetModel(TemplateModel, tenantId);
-  const author = declaration.author ?? DECLARATION_AUTHOR;
+  const author = labelAuthor(declaration.author ?? DECLARATION_AUTHOR);
   let template: MailingTemplate;
   try {
     const [id] = await model.insertFields({

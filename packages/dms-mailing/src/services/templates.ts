@@ -15,6 +15,7 @@ import {
   TemplateVersionModel,
 } from "../db";
 import { diffContents, diffVariables, type TemplateChange } from "../engine";
+import type { Author } from "./authors";
 import {
   refreshAttentionIfFlagged,
   refreshTemplateAttention,
@@ -36,11 +37,6 @@ import {
   storedContentSchema,
   storedVariablesSchema,
 } from "../validation/stored.schema";
-
-export interface TemplateAuthor {
-  name?: string;
-  email: string;
-}
 
 /** Locale codes a content tree carries, in the `locales` column's format. */
 export function localesOf(content: TemplateContent): string {
@@ -254,12 +250,12 @@ export function isStaleRevision(
   return revision !== undefined && revision !== template.draftRevision;
 }
 
-function draftWriteFields(template: MailingTemplate, author: string) {
+function draftWriteFields(template: MailingTemplate, author: Author) {
   return {
     draftRevision: template.draftRevision + 1,
     draftUpdatedAt: new Date(),
-    draftUpdatedBy: author,
-    updatedBy: author,
+    draftUpdatedBy: author.ref,
+    updatedBy: author.ref,
   } satisfies TemplateFields;
 }
 
@@ -282,7 +278,7 @@ export async function saveDraft(
   tenantId: string,
   template: MailingTemplate,
   draft: TemplateDraft,
-  author: string,
+  author: Author,
 ): Promise<number> {
   const { content, variables } = draft;
   const locales = isPublished(template) ? {} : { locales: localesOf(content) };
@@ -302,7 +298,7 @@ export async function saveDraft(
 export async function discardDraft(
   tenantId: string,
   template: MailingTemplate,
-  author: string,
+  author: Author,
 ): Promise<void> {
   await GetModel(TemplateModel, tenantId).updateFields(template._id, {
     json_draft: "",
@@ -339,7 +335,7 @@ export function restoreVersionAsDraft(
   tenantId: string,
   template: MailingTemplate,
   row: MailingTemplateVersion,
-  author: string,
+  author: Author,
 ): Promise<number> {
   const draft = {
     content: parseVersionContent(row),
@@ -380,7 +376,7 @@ export async function publishSnapshot(
   tenantId: string,
   template: MailingTemplate,
   draft: TemplateDraft,
-  author: string,
+  author: Author,
   metadata: TemplateFields = {},
 ): Promise<AppliedPublish | undefined> {
   const previous = publishedVersionOf(template);
@@ -396,7 +392,7 @@ export async function publishSnapshot(
         json_variables: JSON.stringify(draft.variables),
         locales: localesOf(draft.content),
         publishedAt: new Date(),
-        publishedBy: author,
+        publishedBy: author.ref,
       };
   const history = isUnchanged
     ? {}
@@ -421,7 +417,7 @@ export async function publishSnapshot(
     status: "live",
     publishedVersion: version,
     publishedAt: shipped.publishedAt ?? template.publishedAt ?? new Date(),
-    updatedBy: author,
+    updatedBy: author.ref,
   };
   const revision = randomUUID();
   if (
@@ -442,7 +438,7 @@ export async function publishSnapshot(
     changes,
     revision,
     publishedAt: shipped.publishedAt ?? new Date(),
-    publishedBy: author,
+    publishedBy: author.name,
   };
 }
 
@@ -510,7 +506,7 @@ export function contentFieldsOf(source: MailingTemplate): TemplateFields {
 export async function initializeTemplate(
   tenantId: string,
   templateId: string,
-  author: string,
+  author: Author,
   fields: TemplateFields,
 ): Promise<void> {
   await GetModel(TemplateModel, tenantId).updateFields(templateId, {
@@ -518,7 +514,7 @@ export async function initializeTemplate(
     json_variables: "[]",
     json_test_data: "{}",
     ...fields,
-    updatedBy: author,
+    updatedBy: author.ref,
   });
   await refreshTemplateAttention(tenantId);
 }
@@ -535,14 +531,14 @@ const FIRST_VERSION = 1;
 export function publishedAtCreation(
   id: string,
   draft: TemplateDraft,
-  author: string,
+  author: Author,
 ): TemplateFields {
   const shipped: TemplateFields = {
     json_content: serializeContent(draft.content),
     json_variables: JSON.stringify(draft.variables),
     locales: localesOf(draft.content),
     publishedAt: new Date(),
-    publishedBy: author,
+    publishedBy: author.ref,
   };
   const changes = [
     ...diffContents({ locales: {} }, draft.content),
@@ -564,7 +560,7 @@ export function publishedAtCreation(
     draftRevision: FIRST_DRAFT_REVISION,
     status: "live",
     publishedVersion: FIRST_VERSION,
-    updatedBy: author,
+    updatedBy: author.ref,
     ...NO_ATTENTION,
   };
 }
@@ -628,8 +624,4 @@ export function pickLocale(
     .map((locale) => (locale ? byCode.get(locale.toLowerCase()) : undefined))
     .find((code): code is string => Boolean(code));
   return match ?? DEFAULT_FALLBACK_LOCALE;
-}
-
-export function displayName(user: TemplateAuthor): string {
-  return user.name || user.email;
 }

@@ -17,12 +17,12 @@ import {
   SendModel,
   TemplateModel,
 } from "../../db";
+import { memberAuthor } from "../../services/authors";
 import { suppressAddress } from "../../services/suppressions";
 import { publishTemplate } from "../../services/template-lifecycle";
 import {
   blankContent,
   blankFields,
-  displayName,
   initializeTemplate,
   saveDraft,
 } from "../../services/templates";
@@ -85,8 +85,8 @@ async function storeSuppressions({
   });
 }
 
-async function storeTemplate({ email, tenantId }: UserDataSubject) {
-  const author = displayName({ email });
+async function storeTemplate({ userId, email, tenantId }: UserDataSubject) {
+  const author = memberAuthor({ _id: userId, name: "Contract Member", email });
   const templates = GetModel(TemplateModel, tenantId);
   const [id] = await templates.insertFields({
     slug: `user-data-contract-template-${stamp}`,

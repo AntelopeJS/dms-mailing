@@ -33,6 +33,11 @@ import { refreshTemplateAttention } from "../services/template-attention";
 import { renderEmailHtml } from "../services/render";
 import { categoriesIn } from "../services/categories";
 import { localeOfRequest, withTextIn } from "../services/localized-text";
+import {
+  type Author,
+  memberAuthor,
+  withAuthorNames,
+} from "../services/authors";
 import { getSettings } from "../services/settings";
 import { findStarter, STARTER_TEMPLATES } from "../services/starters";
 import {
@@ -44,7 +49,6 @@ import {
 import {
   contentFieldsOf,
   discardDraft,
-  displayName,
   hasDraft,
   isPublished,
   isStaleRevision,
@@ -135,8 +139,8 @@ export class TemplatesController extends Controller(
     return getRequestTenantId(this.ctx);
   }
 
-  private get author(): string {
-    return displayName(this.user);
+  private get author(): Author {
+    return memberAuthor(this.user);
   }
 
   /** The language the reader reads names and labels in. */
@@ -239,7 +243,7 @@ export class TemplatesController extends Controller(
       ? parseContent(template)
       : null;
     return {
-      template: template.localize(this.locale, ["name"]),
+      template: await withAuthorNames(template.localize(this.locale, ["name"])),
       content,
       publishedContent,
       hasDraft: hasDraft(template),
@@ -503,7 +507,7 @@ export class TemplatesController extends Controller(
         category: source.category,
         status: "draft",
         ...contentFieldsOf(source),
-        updatedBy: this.author,
+        updatedBy: this.author.ref,
       }),
     );
     await refreshTemplateAttention(this.tenantId);

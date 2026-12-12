@@ -16,9 +16,11 @@ import {
   stopJob,
 } from "./crons";
 import {
+  registerAuthorAdoption,
   registerTenantDeletion,
   registerTenantExport,
   registerUserDeletion,
+  unregisterAuthorAdoption,
   unregisterTenantDeletion,
   unregisterTenantExport,
   unregisterUserDeletion,
@@ -48,6 +50,7 @@ export async function construct(config: DmsMailingConfig = {}): Promise<void> {
   registerTenantExport();
   registerTenantDeletion();
   registerUserDeletion();
+  registerAuthorAdoption();
   registerRealtimeTopics();
   registerNotificationEmailChannel();
   await AddFrontendModule(frontendModule());
@@ -57,6 +60,7 @@ export function destroy(): void {
   unregisterTenantExport();
   unregisterTenantDeletion();
   unregisterUserDeletion();
+  unregisterAuthorAdoption();
 }
 
 export async function start(): Promise<void> {
