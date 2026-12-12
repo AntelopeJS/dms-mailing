@@ -16,6 +16,7 @@ import {
 import { diffContents, diffVariables } from "../engine";
 import type { TemplateContent, TemplateStatus } from "../types";
 import { nullProto } from "../types/null-proto";
+import type { Author } from "./authors";
 import { refreshTemplateAttention } from "./template-attention";
 import {
   type AppliedPublish,
@@ -73,7 +74,7 @@ function emitStatusChanged(
     status: TemplateStatus;
     action: TemplateAction;
     publishedVersion: number;
-    author: string;
+    author: Author;
     revision: string;
   },
 ): void {
@@ -86,7 +87,7 @@ function emitStatusChanged(
       status: change.status,
       action: change.action,
       publishedVersion: change.publishedVersion,
-      changedBy: change.author,
+      changedBy: change.author.name,
       changedAt: new Date().toISOString(),
       deliveryId: `${template._id}:${change.revision}`,
     });
@@ -129,7 +130,7 @@ function emitEditorPublish(
 export async function publishTemplate(
   tenantId: string,
   template: MailingTemplate,
-  author: string,
+  author: Author,
 ): Promise<PublishOutcome> {
   const draft = workingSnapshot(template);
   const outcome = await publishSnapshot(tenantId, template, draft, author);
@@ -182,13 +183,13 @@ async function applyTransition(
   tenantId: string,
   template: MailingTemplate,
   action: StatusAction,
-  author: string,
+  author: Author,
 ): Promise<boolean> {
   const status = TARGET_STATUS[action];
   const revision = randomUUID();
   const applied = await GetModel(TemplateModel, tenantId).updateIfCurrent(
     template,
-    { status, updatedBy: author, ...TRANSITION_FIELDS[action]?.() },
+    { status, updatedBy: author.ref, ...TRANSITION_FIELDS[action]?.() },
     revision,
   );
   if (!applied) return false;
@@ -213,7 +214,7 @@ export async function transitionTemplate(
   tenantId: string,
   templateId: string,
   action: StatusAction,
-  author: string,
+  author: Author,
 ): Promise<TemplateStatus> {
   const model = GetModel(TemplateModel, tenantId);
   for (let attempt = 0; attempt < TRANSITION_ATTEMPTS; attempt++) {

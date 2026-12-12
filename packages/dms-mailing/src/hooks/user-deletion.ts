@@ -69,17 +69,26 @@ const eraseFromSuppressions: ErasureStep = async (
   await suppressions.replaceCreator(userId, replacement);
 };
 
-const eraseFromTemplates: ErasureStep = (tenantId, { email, replacement }) =>
-  GetModel(TemplateModel, tenantId).replaceAuthor(email, replacement);
+/**
+ * A template stores its author by user id; rows written before that, and not
+ * yet converted, hold the e-mail.
+ */
+const eraseFromTemplates: ErasureStep = async (
+  tenantId,
+  { userId, email, replacement },
+) => {
+  const templates = GetModel(TemplateModel, tenantId);
+  await templates.replaceAuthor(userId, replacement);
+  await templates.replaceAuthor(email, replacement);
+};
 
 const eraseFromTemplateVersions: ErasureStep = async (
   tenantId,
-  { email, replacement },
+  { userId, email, replacement },
 ) => {
-  await GetModel(TemplateVersionModel, tenantId).replaceAuthor(
-    email,
-    replacement,
-  );
+  const versions = GetModel(TemplateVersionModel, tenantId);
+  await versions.replaceAuthor(userId, replacement);
+  await versions.replaceAuthor(email, replacement);
 };
 
 /** One step per table holding data about a user, each safe to run again. */

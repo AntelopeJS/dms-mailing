@@ -13,6 +13,7 @@ import {
   SettingsModel,
   SuppressionModel,
   TemplateModel,
+  TemplateVersionModel,
   suppressionIdOf,
 } from "../../db";
 import { contributeTenantExport } from "../../hooks/tenant-export";
@@ -201,6 +202,26 @@ describe("[integration] mailing user erasure", () => {
       slug: "authored",
       updatedBy: MEMBER_EMAIL,
     });
+    const [authoredById] = await GetModel(TemplateModel, tenantId).insertFields(
+      {
+        slug: "authored-by-id",
+        updatedBy: MEMBER_ID,
+        draftUpdatedBy: MEMBER_ID,
+        publishedBy: MEMBER_ID,
+        json_published_version: JSON.stringify({ publishedBy: MEMBER_ID }),
+      },
+    );
+    const versions = GetModel(TemplateVersionModel, tenantId);
+    const [versionId] = await versions.insert({
+      templateId: authoredById,
+      version: 1,
+      json_content: "{}",
+      json_variables: "[]",
+      locales: "en",
+      publishedAt: new Date(),
+      publishedBy: MEMBER_ID,
+      json_changes: "[]",
+    });
 
     const payload: UserDeletedHookPayload = {
       userId: MEMBER_ID,
@@ -226,5 +247,22 @@ describe("[integration] mailing user erasure", () => {
       await GetModel(TemplateModel, tenantId).get(templateId),
     );
     expect(template.updatedBy).to.equal(pseudonymOf(MEMBER_ID));
+    const byId = checkedRow(
+      await GetModel(TemplateModel, tenantId).get(authoredById),
+    );
+    expect({
+      updatedBy: byId.updatedBy,
+      draftUpdatedBy: byId.draftUpdatedBy,
+      publishedBy: byId.publishedBy,
+      latest: JSON.stringify(JSON.parse(byId.json_published_version ?? "{}")),
+      version: checkedRow(await versions.get(checkedText.parse(versionId)))
+        .publishedBy,
+    }).to.deep.equal({
+      updatedBy: pseudonymOf(MEMBER_ID),
+      draftUpdatedBy: pseudonymOf(MEMBER_ID),
+      publishedBy: pseudonymOf(MEMBER_ID),
+      latest: JSON.stringify({ publishedBy: pseudonymOf(MEMBER_ID) }),
+      version: pseudonymOf(MEMBER_ID),
+    });
   });
 });
