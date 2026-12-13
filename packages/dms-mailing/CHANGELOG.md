@@ -1,6 +1,24 @@
 # Changelog
 
 
+## v0.13.1
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.13.0...v0.13.1)
+
+### 🩹 Fixes
+
+- **gdpr:** Erase a deleted user from every mailing table and run the user-data contract ([#322](https://github.com/AntelopeJS/dms-mailing/pull/322))
+- **templates:** Store template authors by user id and resolve their name when read ([#323](https://github.com/AntelopeJS/dms-mailing/pull/323))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.7 ([#318](https://github.com/AntelopeJS/dms-mailing/pull/318))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#324](https://github.com/AntelopeJS/dms-mailing/pull/324))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.12.2...v0.13.0)
