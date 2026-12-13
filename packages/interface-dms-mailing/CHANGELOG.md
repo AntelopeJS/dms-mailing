@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v0.11.11
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.10...interface-v0.11.11)
+
+### 🩹 Fixes
+
+- **deps:** Dms, dms-frontend and api ready to release together on… ([#326](https://github.com/AntelopeJS/dms-mailing/pull/326))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.7 ([#318](https://github.com/AntelopeJS/dms-mailing/pull/318))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#324](https://github.com/AntelopeJS/dms-mailing/pull/324))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.10
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.9...interface-v0.11.10)
