@@ -21,23 +21,23 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.28.0",
+    version: "0.30.0",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "auth-jwt": {
     type: "package",
     package: "@antelopejs/auth-jwt",
-    version: "1.2.0",
+    version: "1.3.0",
   },
   api: {
     type: "package",
     package: "@antelopejs/api",
-    version: "1.7.13",
+    version: "1.8.0",
   },
   "file-storage-local": {
     type: "package",
     package: "@antelopejs/file-storage-local",
-    version: "0.2.4",
+    version: "0.3.0",
   },
   nodemailer: {
     type: "package",
