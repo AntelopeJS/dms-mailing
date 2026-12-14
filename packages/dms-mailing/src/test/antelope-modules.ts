@@ -27,7 +27,7 @@ export const SHARED_MODULE_SOURCES = {
   "auth-jwt": {
     type: "package",
     package: "@antelopejs/auth-jwt",
-    version: "1.3.0",
+    version: "1.3.1",
   },
   api: {
     type: "package",
