@@ -77,7 +77,7 @@ await SendTemplate("order-confirmed", {
 | `@antelopejs/interface-database-decorators` | `~0.6.0`   | `0.6.0`     |
 | `@antelopejs/interface-dms`                 | `~0.21.0`  | `0.21.0`    |
 | `@antelopejs/interface-dms-automation`      | `~0.7.5`   | `0.7.5`     |
-| `@antelopejs/interface-dms-mailing`         | `~0.11.11` | `0.11.11`   |
+| `@antelopejs/interface-dms-mailing`         | `~0.11.12` | `0.11.12`   |
 | `@antelopejs/interface-email`               | `~0.2.0`   | `0.2.2`     |
 
 <!-- antelopejs-docs-compat:end -->
