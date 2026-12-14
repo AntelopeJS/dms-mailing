@@ -1,6 +1,28 @@
 # Changelog
 
 
+## v0.15.0
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.14.0...v0.15.0)
+
+### 🩹 Fixes
+
+- **deps:** Accept interface-dms 0.21.0 and dms 0.31.1 ([#335](https://github.com/AntelopeJS/dms-mailing/pull/335))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#333](https://github.com/AntelopeJS/dms-mailing/pull/333))
+
+### 🏡 Chore
+
+- **deps:** Dms, dms-frontend and api ready to release together on… ([#330](https://github.com/AntelopeJS/dms-mailing/pull/330))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.9 ([#332](https://github.com/AntelopeJS/dms-mailing/pull/332))
+- **deps:** Update antelopejs packages ([#331](https://github.com/AntelopeJS/dms-mailing/pull/331))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.14.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.13.1...v0.14.0)
