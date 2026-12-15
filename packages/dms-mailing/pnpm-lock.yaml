@@ -50,7 +50,7 @@ importers:
         version: 1.26.1(mocha@11.8.0)
       '@antelopejs/dms':
         specifier: ~0.31.0
-        version: 0.31.0(@antelopejs/core@1.26.1(mocha@11.8.0))(typescript@6.0.3)
+        version: 0.31.1(@antelopejs/core@1.26.1(mocha@11.8.0))(typescript@6.0.3)
       '@antelopejs/mongodb':
         specifier: ~1.9.0
         version: 1.9.1(socks@2.8.11)
@@ -174,8 +174,8 @@ packages:
       eslint:
         optional: true
 
-  '@antelopejs/dms@0.31.0':
-    resolution: {integrity: sha512-HcUETFR0Act9diH8TkPxaMmA3a3WJCUDpheNHaU7IS1TMrTTdeZO3v83l4r4769UIsS2WAV1bqn+JqZBmtRbMQ==}
+  '@antelopejs/dms@0.31.1':
+    resolution: {integrity: sha512-Fdkdp0SZXBoQgV2W39hGJ3V1jQwx7M5OSCeoKE143zPdbvq54VO7EEgEdAqLiEGw6O1VHyptIUn3CncayxI3rg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@antelopejs/core': ~1.26.0
@@ -2218,8 +2218,8 @@ packages:
     resolution: {integrity: sha512-Xa4Nw17FS9ApQFJ9umLiJS4orGjm7ZzwUrwamcGQuHSzDyth9boKDaycYdDcZDuqYATXw4HFXgaqWTctW/v1HA==}
     engines: {node: '>=16 || 14 >=14.18'}
 
-  path-scurry@4.1.1:
-    resolution: {integrity: sha512-OUNyapo6VSWqXnt5z4+jhcd6/f8wYPXsxSPPkZXCI6fNHj+2AQk4wmc1KzDMVTKdSMNFjUbTOQGam3WNMIQ+LQ==}
+  path-scurry@4.1.2:
+    resolution: {integrity: sha512-oq4e9nNEdqaaFQVKfx2agcXj8kQbUq0R3dHXYuI5vOUfDKgCamsNKqvpeEaCTJa2MkYSvsfH9s2RH0CSIzoBug==}
     engines: {node: 20 || >=22}
 
   pathe@1.1.2:
@@ -2803,7 +2803,7 @@ snapshots:
 
   '@antelopejs/dms-eslint-plugin@0.0.2': {}
 
-  '@antelopejs/dms@0.31.0(@antelopejs/core@1.26.1(mocha@11.8.0))(typescript@6.0.3)':
+  '@antelopejs/dms@0.31.1(@antelopejs/core@1.26.1(mocha@11.8.0))(typescript@6.0.3)':
     dependencies:
       2fa: 0.1.2
       '@antelopejs/dms-design': 0.0.2
@@ -4197,7 +4197,7 @@ snapshots:
   glob@15.0.3:
     dependencies:
       minimatch: 11.0.13
-      path-scurry: 4.1.1
+      path-scurry: 4.1.2
 
   gopd@1.2.0: {}
 
@@ -4815,7 +4815,7 @@ snapshots:
       lru-cache: 10.4.3
       minipass: 7.1.3
 
-  path-scurry@4.1.1: {}
+  path-scurry@4.1.2: {}
 
   pathe@1.1.2: {}
 
