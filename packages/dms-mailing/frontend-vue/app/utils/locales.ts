@@ -7,14 +7,14 @@ const LOCALE_LIST_SEPARATOR = ','
 
 /** Base look of a locale chip, on a card, in a table cell or a review box. */
 const LOCALE_CHIP_CLASS =
-	'inline-flex h-4.5 items-center rounded px-1.5 font-mono text-2xs font-semibold uppercase leading-none'
+	'inline-flex h-4.5 items-center rounded px-1.5 font-label text-2xs font-semibold uppercase leading-none'
 
 /** A locale the template carries. */
 const LOCALE_CHIP_PRESENT_CLASS = 'bg-elevated text-toned'
 
 /** A workspace locale the template lacks: its recipients get the fallback. */
 export const LOCALE_CHIP_MISSING_CLASS =
-	'text-warning border-warning/60 border border-dashed'
+	'text-warning border-warning/60 border-thin border-dashed'
 
 /** Reads the `locales` column, whose format is a comma-separated code list. */
 export function parseLocaleList(value: string | undefined | null): string[] {

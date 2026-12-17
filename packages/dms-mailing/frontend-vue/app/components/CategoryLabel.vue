@@ -27,7 +27,7 @@ const category = computed(() =>
 			:name="category?.icon || UNKNOWN_ICON"
 			class="size-4 shrink-0 text-dimmed"
 		/>
-		<span class="truncate" :class="category ? '' : 'font-mono text-dimmed'">
+		<span class="truncate" :class="category ? '' : 'font-label text-dimmed'">
 			{{ category?.label ?? value }}
 		</span>
 	</span>

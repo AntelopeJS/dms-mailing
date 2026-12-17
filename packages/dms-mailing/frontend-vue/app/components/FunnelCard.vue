@@ -166,12 +166,12 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 					/>
 					<template v-if="isMeasured(step)">
 						<span
-							class="min-w-18 text-right font-mono text-xs font-semibold text-highlighted tabular-nums @md:min-w-0"
+							class="min-w-18 text-right font-label text-xs font-semibold text-highlighted tabular-nums @md:min-w-0"
 						>
 							{{ numberFormat.format(step.count) }}
 						</span>
 						<span
-							class="min-w-14 text-right font-mono text-xs tabular-nums @md:min-w-0"
+							class="min-w-14 text-right font-label text-xs tabular-nums @md:min-w-0"
 							:class="isLeak(step) ? 'text-warning' : 'text-dimmed'"
 						>
 							{{ formatRate(step.rate, locale) }}
@@ -179,7 +179,7 @@ const deltaTitle = (step: FunnelStepReading): string | undefined =>
 						<span
 							v-if="layout === 'compared'"
 							data-funnel-delta
-							class="text-right font-mono text-xs tabular-nums"
+							class="text-right font-label text-xs tabular-nums"
 							:class="DELTA_TONE_CLASSES[deltaTone(step)]"
 							:title="deltaTitle(step)"
 						>

@@ -40,7 +40,7 @@ const imageStyle = computed(() =>
 		/>
 		<div
 			v-else
-			class="flex items-center gap-2 rounded-lg border border-dashed border-default px-3 py-2 text-xs text-muted"
+			class="flex items-center gap-2 rounded-lg border-thin border-dashed border-default px-3 py-2 text-xs text-muted"
 		>
 			<UIcon name="i-ph-warning" class="size-3.5 shrink-0" />
 			<span>{{ t('dms_mailing.editor.logo.missing') }}</span>

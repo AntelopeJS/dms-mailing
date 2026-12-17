@@ -22,7 +22,7 @@ function trailOf(item: PathSuggestion): string {
 <template>
 	<div
 		role="listbox"
-		class="absolute inset-x-0 top-full z-30 mt-1 flex flex-col rounded-md border border-default bg-default p-1 shadow-lg"
+		class="absolute inset-x-0 top-full z-30 mt-1 flex flex-col rounded-md border-thin border-default bg-default p-1 shadow-lg"
 	>
 		<UButton
 			v-for="(item, index) in items"
@@ -41,7 +41,7 @@ function trailOf(item: PathSuggestion): string {
 				{{ item.path }}
 			</code>
 			<span
-				class="text-2xs font-mono"
+				class="text-2xs font-label"
 				:class="item.status === 'undeclared' ? 'text-warning' : 'text-dimmed'"
 			>
 				{{ trailOf(item) }}

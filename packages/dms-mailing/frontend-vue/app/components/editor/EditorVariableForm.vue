@@ -57,13 +57,13 @@ function submit(): void {
 
 <template>
 	<form
-		class="mt-1 flex flex-col gap-2.5 rounded-md border border-default bg-default p-2.5"
+		class="mt-1 flex flex-col gap-2.5 rounded-md border-thin border-default bg-default p-2.5"
 		@submit.prevent="submit()"
 	>
 		<UFormField :label="t(`${KEY}.path`)" :error="pathError" size="xs">
 			<UInput
 				v-model="draft.path"
-				class="w-full font-mono"
+				class="w-full font-label"
 				placeholder="order.total"
 				autofocus
 			/>

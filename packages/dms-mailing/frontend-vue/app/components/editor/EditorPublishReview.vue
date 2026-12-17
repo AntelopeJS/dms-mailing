@@ -69,7 +69,7 @@ const { t } = useI18n()
 			</template>
 		</DmsNoticeBanner>
 
-		<div class="-mx-1 flex items-center gap-2 border-t border-default pt-4">
+		<div class="-mx-1 flex items-center gap-2 border-t-thin border-default pt-4">
 			<UButton
 				color="neutral"
 				variant="ghost"

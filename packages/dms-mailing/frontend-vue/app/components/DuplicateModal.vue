@@ -138,7 +138,7 @@ async function submit(): Promise<void> {
 	>
 		<p v-if="source" class="text-md [overflow-wrap:anywhere] text-muted">
 			{{ t('dms_mailing.duplicate.source', { name: source.name }) }}
-			<span class="font-mono">{{ source.slug }}</span>
+			<span class="font-label">{{ source.slug }}</span>
 		</p>
 		<USkeleton v-else-if="loading" class="h-4 w-2/3" />
 
@@ -174,7 +174,7 @@ async function submit(): Promise<void> {
 						:id="id"
 						:model-value="slug"
 						class="w-full"
-						:ui="{ base: 'font-mono' }"
+						:ui="{ base: 'font-label' }"
 						:disabled="loading"
 						:trailing-icon="slugIssue ? undefined : 'i-ph-check-circle'"
 						@update:model-value="(value: unknown) => onSlugInput(String(value))"
@@ -184,7 +184,7 @@ async function submit(): Promise<void> {
 		</FormRows>
 
 		<div
-			class="flex items-center justify-end gap-2 border-t border-default pt-4"
+			class="flex items-center justify-end gap-2 border-t-thin border-default pt-4"
 		>
 			<UButton
 				color="neutral"

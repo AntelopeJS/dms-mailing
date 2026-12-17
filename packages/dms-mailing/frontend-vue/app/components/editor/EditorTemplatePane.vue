@@ -85,7 +85,7 @@ const preheader = computed({
 			<UInput
 				:model-value="template.slug"
 				icon="i-ph-lock"
-				class="w-full font-mono"
+				class="w-full font-label"
 				disabled
 			/>
 			<template #help>{{ t(`${KEY}.slug_help`) }}</template>

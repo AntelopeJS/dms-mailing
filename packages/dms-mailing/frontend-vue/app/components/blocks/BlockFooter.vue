@@ -42,7 +42,7 @@ const hasPendingUrl = computed(() => links.value.some((link) => !link.hasUrl))
 
 <template>
 	<div
-		class="mt-6 border-t border-default pt-4 text-center text-xs leading-relaxed text-dimmed"
+		class="mt-6 border-t-thin border-default pt-4 text-center text-xs leading-relaxed text-dimmed"
 	>
 		<p v-if="isEmpty" class="text-dimmed italic">
 			{{ t(`${KEY}.empty`) }}

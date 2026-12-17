@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const CHIP_BASE =
-	'rounded px-1 py-px font-mono text-[.86em] font-medium whitespace-nowrap'
+	'rounded px-1 py-px font-label text-[.86em] font-medium whitespace-nowrap'
 const CHIP_CLASS = `${CHIP_BASE} bg-primary/10 text-primary ring-1 ring-inset ring-primary/25`
 const VALUE_CLASS = 'rounded-sm bg-(--ui-color-warning-400)/20 px-0.5'
 const MISSING_CLASS =

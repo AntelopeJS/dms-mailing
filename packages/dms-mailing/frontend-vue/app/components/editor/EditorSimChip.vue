@@ -23,7 +23,7 @@ const options: ChipOption[] = [
 
 <template>
 	<span
-		class="inline-flex rounded-sm border border-(--ui-color-warning-600)/35 bg-default p-px"
+		class="inline-flex rounded-sm border-thin border-(--ui-color-warning-600)/35 bg-default p-px"
 		:title="
 			isLocked
 				? t('dms_mailing.editor.condition.sim_locked')

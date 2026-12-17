@@ -32,7 +32,7 @@ const emit = defineEmits<{ pick: [] }>()
 		<template #media>
 			<span
 				v-if="isBlank"
-				class="flex h-18 items-center justify-center rounded border border-dashed border-default text-dimmed"
+				class="flex h-18 items-center justify-center rounded border-thin border-dashed border-default text-dimmed"
 			>
 				<UIcon name="i-ph-plus" class="size-5" />
 			</span>
@@ -60,7 +60,7 @@ const emit = defineEmits<{ pick: [] }>()
 			</span>
 		</template>
 		<template #description>
-			<span class="text-2xs block truncate font-mono" :title="subtitle">
+			<span class="text-2xs block truncate font-label" :title="subtitle">
 				{{ subtitle }}
 			</span>
 		</template>

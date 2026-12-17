@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
 <template>
 	<div class="relative w-full">
 		<div
-			class="relative rounded-md border border-default bg-default transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+			class="relative rounded-md border-thin border-default bg-default transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
 		>
 			<div
 				aria-hidden="true"

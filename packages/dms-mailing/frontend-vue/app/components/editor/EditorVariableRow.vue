@@ -17,7 +17,7 @@ const { t } = useI18n()
 
 <template>
 	<div
-		class="group flex flex-col gap-1 rounded-md border border-default bg-default px-2 py-1.5 transition-colors hover:border-primary/50"
+		class="group flex flex-col gap-1 rounded-md border-thin border-default bg-default px-2 py-1.5 transition-colors hover:border-primary/50"
 		:class="{ 'border-warning/50 bg-warning/5': variable.usage === 'detected' }"
 	>
 		<div class="flex items-center gap-2">

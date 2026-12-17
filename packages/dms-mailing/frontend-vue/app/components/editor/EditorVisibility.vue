@@ -82,7 +82,7 @@ const mode = computed({
 				:items="[]"
 				create-item
 				icon="i-ph-brackets-curly"
-				class="w-full font-mono"
+				class="w-full font-label"
 				size="sm"
 				:placeholder="t(`${KEY}.pick_path`)"
 				:aria-label="t(`${KEY}.pick_path`)"
