@@ -42,7 +42,7 @@ useSortableList(root, () => props.entries, {
 				<UButton
 					color="neutral"
 					variant="link"
-					class="group flex min-h-9 cursor-grab items-center gap-2 rounded-md border border-default bg-default px-2.5 py-1 text-left text-xs font-normal text-toned transition hover:border-primary/60 hover:text-highlighted disabled:cursor-not-allowed disabled:text-toned disabled:opacity-50"
+					class="group flex min-h-9 cursor-grab items-center gap-2 rounded-md border-thin border-default bg-default px-2.5 py-1 text-left text-xs font-normal text-toned transition hover:border-primary/60 hover:text-highlighted disabled:cursor-not-allowed disabled:text-toned disabled:opacity-50"
 					:class="{ 'col-span-2': element.isWide }"
 					:disabled="disabled"
 					@click="emit('add', element)"

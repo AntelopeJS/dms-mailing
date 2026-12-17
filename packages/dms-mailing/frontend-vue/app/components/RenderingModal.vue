@@ -120,7 +120,7 @@ onMounted(load)
 		<div class="flex flex-wrap items-center gap-3">
 			<p class="text-md min-w-0 flex-1 text-muted">
 				{{ key('description') }}
-				<span class="font-mono text-xs">{{ sendIdValue }}</span>
+				<span class="font-label text-xs">{{ sendIdValue }}</span>
 			</p>
 			<DmsSegmentedControl
 				v-model="view"
@@ -152,8 +152,8 @@ onMounted(load)
 				:title="key('approximate')"
 			/>
 
-			<div class="overflow-hidden rounded-lg border border-default">
-				<div class="flex flex-col gap-0.5 border-b border-default px-4 py-3">
+			<div class="overflow-hidden rounded-lg border-thin border-default">
+				<div class="flex flex-col gap-0.5 border-b-thin border-default px-4 py-3">
 					<b class="text-sm text-highlighted">{{ rendering.subject }}</b>
 					<span class="truncate text-xs text-muted">
 						{{ from }}
@@ -162,7 +162,7 @@ onMounted(load)
 					<span class="text-2xs text-dimmed">
 						{{ key('current_sender') }}
 					</span>
-					<span class="text-2xs font-mono text-dimmed">{{ meta }}</span>
+					<span class="text-2xs font-label text-dimmed">{{ meta }}</span>
 				</div>
 
 				<div v-if="view === 'html'" class="relative bg-elevated/40">

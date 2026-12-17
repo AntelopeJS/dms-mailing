@@ -78,7 +78,7 @@ function onResolved(preview: PreviewResponse): void {
 			</span>
 		</div>
 		<div
-			class="overflow-hidden rounded-lg border border-default bg-elevated/40 p-3"
+			class="overflow-hidden rounded-lg border-thin border-default bg-elevated/40 p-3"
 		>
 			<div ref="previewBox" class="flex justify-center">
 				<MailingTemplatePreviewFrame
@@ -131,7 +131,7 @@ function onResolved(preview: PreviewResponse): void {
 					>
 						*
 					</span>
-					<span class="text-2xs ml-auto font-mono text-dimmed">
+					<span class="text-2xs ml-auto font-label text-dimmed">
 						{{ t(variableTypeLabelKey(variable.type)) }}
 					</span>
 				</div>
@@ -139,7 +139,7 @@ function onResolved(preview: PreviewResponse): void {
 		</div>
 
 		<div
-			class="-mx-1 flex flex-wrap items-center gap-2 border-t border-default pt-4"
+			class="-mx-1 flex flex-wrap items-center gap-2 border-t-thin border-default pt-4"
 		>
 			<p v-if="!isCurrent" class="min-w-0 flex-1 text-xs text-muted">
 				{{ t(`${KEY}.restore_hint`) }}

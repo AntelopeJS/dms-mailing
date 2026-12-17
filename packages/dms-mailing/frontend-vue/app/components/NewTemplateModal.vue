@@ -323,14 +323,14 @@ async function submit(): Promise<void> {
 							color="neutral"
 							variant="outline"
 							size="lg"
-							class="font-mono text-dimmed"
+							class="font-label text-dimmed"
 							label="SendTemplate("
 						/>
 						<UInput
 							:id="id"
 							:model-value="slug"
 							class="w-full"
-							:ui="{ base: 'font-mono' }"
+							:ui="{ base: 'font-label' }"
 							:trailing-icon="slugIssue ? undefined : 'i-ph-check-circle'"
 							:aria-invalid="Boolean(slugError)"
 							@update:model-value="
@@ -341,7 +341,7 @@ async function submit(): Promise<void> {
 							color="neutral"
 							variant="outline"
 							size="lg"
-							class="font-mono text-dimmed"
+							class="font-label text-dimmed"
 							label=")"
 						/>
 					</UFieldGroup>
@@ -430,7 +430,7 @@ async function submit(): Promise<void> {
 			</FormFieldRow>
 		</FormRows>
 
-		<div class="-mx-1 flex items-center gap-2 border-t border-default pt-4">
+		<div class="-mx-1 flex items-center gap-2 border-t-thin border-default pt-4">
 			<span class="hidden items-center gap-1 text-xs text-dimmed sm:flex">
 				<UKbd value="meta" size="sm" />
 				<UKbd value="enter" size="sm" />

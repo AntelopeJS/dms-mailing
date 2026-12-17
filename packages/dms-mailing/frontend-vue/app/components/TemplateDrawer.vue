@@ -546,7 +546,7 @@ function onResolved(preview: PreviewResponse): void {
 					/>
 				</h3>
 				<p class="text-xs [overflow-wrap:anywhere] text-muted">
-					<span class="font-mono">{{ template.slug }}</span>
+					<span class="font-label">{{ template.slug }}</span>
 					· {{ versionLabel }} · {{ editedLine }}
 				</p>
 				<div class="flex items-center gap-2 pt-1">
@@ -567,7 +567,7 @@ function onResolved(preview: PreviewResponse): void {
 				:content="false"
 				variant="link"
 				size="sm"
-				class="-mx-1 border-b border-default"
+				class="-mx-1 border-b-thin border-default"
 			/>
 
 			<div v-show="tab === 'preview'" class="flex flex-col gap-3 py-4">
@@ -588,7 +588,7 @@ function onResolved(preview: PreviewResponse): void {
 					</span>
 				</div>
 				<div
-					class="overflow-hidden rounded-lg border border-default bg-elevated/40 p-3"
+					class="overflow-hidden rounded-lg border-thin border-default bg-elevated/40 p-3"
 				>
 					<div ref="previewBox" class="flex justify-center">
 						<MailingTemplatePreviewFrame
