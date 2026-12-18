@@ -29,7 +29,7 @@ const { t } = useI18n()
 		<div
 			v-for="variable in variables"
 			:key="variable.path"
-			class="flex flex-col items-start gap-1 border-b-thin border-default py-1.5 last:border-b-0"
+			class="border-b-thin flex flex-col items-start gap-1 border-default py-1.5 last:border-b-0"
 		>
 			<div class="flex w-full min-w-0 items-center gap-2">
 				<VariablePath :path="variable.path" class="text-xs text-toned" />

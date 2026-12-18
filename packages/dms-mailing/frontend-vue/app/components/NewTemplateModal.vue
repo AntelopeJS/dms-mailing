@@ -430,7 +430,9 @@ async function submit(): Promise<void> {
 			</FormFieldRow>
 		</FormRows>
 
-		<div class="-mx-1 flex items-center gap-2 border-t-thin border-default pt-4">
+		<div
+			class="border-t-thin -mx-1 flex items-center gap-2 border-default pt-4"
+		>
 			<span class="hidden items-center gap-1 text-xs text-dimmed sm:flex">
 				<UKbd value="meta" size="sm" />
 				<UKbd value="enter" size="sm" />

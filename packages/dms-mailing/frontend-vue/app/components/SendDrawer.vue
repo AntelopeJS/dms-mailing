@@ -429,7 +429,7 @@ onMounted(() => {
 		<USkeleton v-if="loading && !send" class="h-64" />
 
 		<template v-else-if="send">
-			<header class="flex flex-col gap-1.5 border-b-thin border-default pb-4">
+			<header class="border-b-thin flex flex-col gap-1.5 border-default pb-4">
 				<div class="flex items-center gap-1">
 					<DmsEyebrowLabel
 						class="min-w-0 flex-1"
@@ -470,7 +470,10 @@ onMounted(() => {
 					class="flex flex-wrap gap-x-1.5 text-xs text-muted"
 					data-send-recipient
 				>
-					<span class="min-w-0 truncate font-label" :title="send.recipientEmail">
+					<span
+						class="font-label min-w-0 truncate"
+						:title="send.recipientEmail"
+					>
 						{{ send.recipientEmail }}
 					</span>
 					<span class="whitespace-nowrap">
@@ -508,7 +511,7 @@ onMounted(() => {
 				>
 					<template #description>
 						<span
-							class="block truncate font-label text-xs text-highlighted"
+							class="font-label block truncate text-xs text-highlighted"
 							:title="suppression.params.email"
 							data-suppressed-address
 						>
@@ -590,7 +593,7 @@ onMounted(() => {
 				<section class="flex min-w-0 flex-col gap-2">
 					<DmsEyebrowLabel :label="key('origin')" />
 					<div
-						class="divide-y-thin divide-default overflow-hidden rounded-lg border-thin border-default"
+						class="divide-y-thin border-thin divide-default overflow-hidden rounded-lg border-default"
 					>
 						<DmsListRow
 							:to="editorLink"
@@ -631,7 +634,7 @@ onMounted(() => {
 							:meta="[key('source')]"
 							data-send-source
 						>
-							<span class="min-w-0 font-label text-xs [overflow-wrap:anywhere]">
+							<span class="font-label min-w-0 text-xs [overflow-wrap:anywhere]">
 								{{ send.source }}
 							</span>
 						</DmsListRow>
@@ -651,7 +654,7 @@ onMounted(() => {
 					/>
 				</div>
 				<pre
-					class="max-h-72 overflow-auto rounded-lg border-thin border-default bg-elevated/50 p-3 font-mono text-xs leading-relaxed text-toned"
+					class="border-thin max-h-72 overflow-auto rounded-lg border-default bg-elevated/50 p-3 font-mono text-xs leading-relaxed text-toned"
 					>{{ payload || '{}' }}</pre>
 			</section>
 

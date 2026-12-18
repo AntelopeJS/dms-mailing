@@ -22,7 +22,7 @@ function trailOf(item: PathSuggestion): string {
 <template>
 	<div
 		role="listbox"
-		class="absolute inset-x-0 top-full z-30 mt-1 flex flex-col rounded-md border-thin border-default bg-default p-1 shadow-lg"
+		class="border-thin absolute inset-x-0 top-full z-30 mt-1 flex flex-col rounded-md border-default bg-default p-1 shadow-lg"
 	>
 		<UButton
 			v-for="(item, index) in items"

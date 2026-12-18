@@ -49,7 +49,7 @@ const hint = computed(() => {
 		<UButton
 			color="neutral"
 			variant="link"
-			class="flex items-center gap-1.5 rounded px-1.5 py-0 font-label text-xs font-normal text-muted"
+			class="font-label flex items-center gap-1.5 rounded px-1.5 py-0 text-xs font-normal text-muted"
 			:class="[
 				isFailed ? 'text-error hover:text-error' : 'hover:text-muted',
 				view === 'error' ? 'hover:underline' : 'cursor-default',
@@ -57,7 +57,7 @@ const hint = computed(() => {
 			:title="hint"
 			@click="view === 'error' && session.save()"
 		>
-			<span class="size-1.5 rounded-pill" :class="DOT_CLASSES[view]" />
+			<span class="rounded-pill size-1.5" :class="DOT_CLASSES[view]" />
 			{{ label }}
 		</UButton>
 		<UTooltip :text="t(`${KEY}.undo`)" :kbds="['meta', 'z']">

@@ -71,7 +71,7 @@ function updateOperator(value: string | number | undefined): void {
 			:items="pathItems"
 			create-item
 			icon="i-ph-brackets-curly"
-			class="w-full font-label"
+			class="font-label w-full"
 			size="sm"
 			:aria-label="t(`${KEY}.field`)"
 			@update:model-value="update({ path: String($event) })"
@@ -96,7 +96,7 @@ function updateOperator(value: string | number | undefined): void {
 		</div>
 		<p
 			v-if="evaluation"
-			class="text-2xs flex items-center gap-1.5 font-label text-muted"
+			class="text-2xs font-label flex items-center gap-1.5 text-muted"
 		>
 			<UIcon name="i-ph-database" class="size-3.5 shrink-0" />
 			{{ evaluation }}

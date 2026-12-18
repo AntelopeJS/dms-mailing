@@ -5,7 +5,7 @@ const { t } = useI18n()
 <template>
 	<div class="flex flex-1 items-start justify-center p-10" aria-busy="true">
 		<div
-			class="grid w-full max-w-md gap-3 rounded-lg border-thin border-default bg-default p-5"
+			class="border-thin grid w-full max-w-md gap-3 rounded-lg border-default bg-default p-5"
 		>
 			<div class="flex items-center gap-3">
 				<USkeleton class="size-8 rounded-lg" />

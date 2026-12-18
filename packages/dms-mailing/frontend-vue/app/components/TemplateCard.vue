@@ -183,7 +183,7 @@ function chipLabel(code: string, present: boolean): string {
 					decorative
 				/>
 			</div>
-			<span class="absolute top-2.5 left-2.5 z-10 rounded-pill bg-default">
+			<span class="rounded-pill absolute top-2.5 left-2.5 z-10 bg-default">
 				<DmsStatusPill
 					:tone="statusTone"
 					:label="statusLabel"
@@ -226,7 +226,7 @@ function chipLabel(code: string, present: boolean): string {
 		</div>
 
 		<div
-			class="flex flex-1 flex-col gap-1.5 border-t-thin border-default px-3.5 pt-3 pb-3"
+			class="border-t-thin flex flex-1 flex-col gap-1.5 border-default px-3.5 pt-3 pb-3"
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				<h3
@@ -263,7 +263,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-2">
-				<span class="truncate font-label text-xs text-dimmed">
+				<span class="font-label truncate text-xs text-dimmed">
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
@@ -286,7 +286,7 @@ function chipLabel(code: string, present: boolean): string {
 				</span>
 			</div>
 			<div
-				class="mt-1 flex items-center gap-3 border-t-thin border-default pt-2 font-label text-xs text-muted"
+				class="border-t-thin font-label mt-1 flex items-center gap-3 border-default pt-2 text-xs text-muted"
 			>
 				<template v-if="footer.kind === 'stats'">
 					<span class="shrink-0 whitespace-nowrap">

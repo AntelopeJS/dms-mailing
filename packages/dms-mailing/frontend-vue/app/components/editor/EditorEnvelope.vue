@@ -22,7 +22,7 @@ function openEnvelope(): void {
 
 <template>
 	<div
-		class="mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border-thin border-default bg-default text-sm shadow-xs"
+		class="border-thin mb-3.5 grid grid-cols-[max-content_minmax(0,1fr)] overflow-hidden rounded-md border-default bg-default text-sm shadow-xs"
 	>
 		<UButton
 			color="neutral"
@@ -42,7 +42,7 @@ function openEnvelope(): void {
 				/>
 				<span v-else class="text-dimmed">{{ t(`${KEY}.subject_empty`) }}</span>
 				<span
-					class="text-2xs ml-auto shrink-0 font-label"
+					class="text-2xs font-label ml-auto shrink-0"
 					:class="isTooLong ? 'text-warning' : 'text-dimmed'"
 					:title="
 						t(`${KEY}.subject_length`, { max: SUBJECT_RECOMMENDED_LENGTH })
@@ -55,7 +55,7 @@ function openEnvelope(): void {
 		<UButton
 			color="neutral"
 			variant="ghost"
-			class="col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-t-thin border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
+			class="border-t-thin col-span-2 grid min-h-9.5 w-full grid-cols-subgrid items-center gap-x-2.5 rounded-none border-default px-3 py-0 text-left text-sm font-normal hover:bg-elevated/50"
 			@click.stop="openEnvelope()"
 		>
 			<DmsEyebrowLabel
