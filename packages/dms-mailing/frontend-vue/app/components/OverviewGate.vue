@@ -174,7 +174,7 @@ function createTemplate(): void {
 							<template #leading>
 								<span
 									:class="STEP_MARKER_CLASSES[step.state]"
-									class="grid size-7 shrink-0 place-items-center rounded-pill font-label text-xs font-semibold ring"
+									class="rounded-pill font-label grid size-7 shrink-0 place-items-center text-xs font-semibold ring"
 								>
 									<UIcon
 										v-if="step.state === 'done'"

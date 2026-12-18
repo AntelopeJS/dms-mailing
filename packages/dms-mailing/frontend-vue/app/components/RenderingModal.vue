@@ -152,8 +152,10 @@ onMounted(load)
 				:title="key('approximate')"
 			/>
 
-			<div class="overflow-hidden rounded-lg border-thin border-default">
-				<div class="flex flex-col gap-0.5 border-b-thin border-default px-4 py-3">
+			<div class="border-thin overflow-hidden rounded-lg border-default">
+				<div
+					class="border-b-thin flex flex-col gap-0.5 border-default px-4 py-3"
+				>
 					<b class="text-sm text-highlighted">{{ rendering.subject }}</b>
 					<span class="truncate text-xs text-muted">
 						{{ from }}

@@ -69,7 +69,7 @@ const categoryLabel = computed(() => {
 					:label="statusLabel"
 				/>
 			</span>
-			<span class="text-2xs block truncate font-label text-muted">
+			<span class="text-2xs font-label block truncate text-muted">
 				{{ template.slug }}{{ SEPARATOR }}{{ categoryLabel }}
 			</span>
 		</UButton>

@@ -253,7 +253,7 @@ useEventListener(
 				>
 					<USkeleton class="h-43 w-full rounded-none" />
 					<div
-						class="flex flex-1 flex-col gap-1.5 border-t-thin border-default px-3.5 pt-3 pb-3"
+						class="border-t-thin flex flex-1 flex-col gap-1.5 border-default px-3.5 pt-3 pb-3"
 					>
 						<div class="flex h-6 items-center">
 							<USkeleton class="h-3.5 w-3/5" />
@@ -262,7 +262,7 @@ useEventListener(
 							<USkeleton class="h-2.5 w-2/5" />
 						</div>
 						<div
-							class="mt-1 flex items-center gap-3 border-t-thin border-default pt-2 font-label text-xs"
+							class="border-t-thin font-label mt-1 flex items-center gap-3 border-default pt-2 text-xs"
 						>
 							<USkeleton class="h-2.5 w-1/2" />
 							&#8203;

@@ -176,7 +176,7 @@ function patchChecked(
 						:aria-label="t(field.label)"
 						@update:model-value="patch(field.key, $event)"
 					/>
-					<span class="text-2xs w-12 text-right font-label text-dimmed">
+					<span class="text-2xs font-label w-12 text-right text-dimmed">
 						{{ logoWidth }} px
 					</span>
 				</div>
@@ -189,7 +189,7 @@ function patchChecked(
 					class="flex-1"
 					@update:model-value="patch(field.key, $event)"
 				/>
-				<span class="text-2xs w-10 text-right font-label text-dimmed">
+				<span class="text-2xs font-label w-10 text-right text-dimmed">
 					{{ size }} px
 				</span>
 			</div>
@@ -198,7 +198,7 @@ function patchChecked(
 				:model-value="text(field.key)"
 				:items="pathItems"
 				create-item
-				class="w-full font-label"
+				class="font-label w-full"
 				icon="i-ph-brackets-curly"
 				@update:model-value="patchChecked(field, $event)"
 				@create="patchChecked(field, $event)"

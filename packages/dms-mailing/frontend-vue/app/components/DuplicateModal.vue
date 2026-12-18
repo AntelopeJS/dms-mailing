@@ -184,7 +184,7 @@ async function submit(): Promise<void> {
 		</FormRows>
 
 		<div
-			class="flex items-center justify-end gap-2 border-t-thin border-default pt-4"
+			class="border-t-thin flex items-center justify-end gap-2 border-default pt-4"
 		>
 			<UButton
 				color="neutral"

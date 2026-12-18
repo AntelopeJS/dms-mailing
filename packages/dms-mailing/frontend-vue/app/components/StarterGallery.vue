@@ -115,7 +115,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 							/>
 						</div>
 						<div
-							class="flex flex-col gap-0.5 border-t-thin border-default px-3 py-2.5"
+							class="border-t-thin flex flex-col gap-0.5 border-default px-3 py-2.5"
 						>
 							<span
 								class="flex items-center gap-1.5 text-xs font-semibold text-highlighted"
@@ -127,7 +127,7 @@ async function createFrom(starter: StarterSummary): Promise<void> {
 									class="size-3.5 animate-spin"
 								/>
 							</span>
-							<span class="text-2xs truncate font-label text-dimmed">
+							<span class="text-2xs font-label truncate text-dimmed">
 								{{ starter.slug }}
 							</span>
 						</div>
