@@ -369,7 +369,7 @@ useEventListener(
 						v-if="index === groups.length - 1"
 						color="neutral"
 						variant="link"
-						class="text-md flex min-h-65 flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border-thin border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+						class="text-md flex min-h-65 flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border-(length:--dms-card-border-width) border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
 						<DmsIconWell icon="i-ph-plus" size="md" />
