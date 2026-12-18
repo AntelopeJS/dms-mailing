@@ -23,9 +23,9 @@ const props = defineProps<Props>()
 const KEY = 'dms_mailing.editor.notice'
 
 const TONE_CLASSES: Record<NoticeTone, string> = {
-	primary: 'border-primary/30 from-primary/15 via-primary/5',
-	warning: 'border-warning/40 from-warning/15 via-warning/5',
-	error: 'border-error/40 from-error/15 via-error/5',
+	primary: 'border-primary/30 bg-(image:--dms-notice-primary-image)',
+	warning: 'border-warning/40 bg-(image:--dms-notice-warning-image)',
+	error: 'border-error/40 bg-(image:--dms-notice-error-image)',
 }
 
 const TONE_ICONS: Record<NoticeTone, string> = {
@@ -100,7 +100,7 @@ const buttons = computed(() =>
 
 <template>
 	<div
-		class="flex h-9.5 shrink-0 items-center gap-2.5 border-b-thin bg-gradient-to-r to-transparent px-4 text-xs text-toned"
+		class="flex h-9.5 shrink-0 items-center gap-2.5 border-b-thin px-4 text-xs text-toned"
 		:class="TONE_CLASSES[notice.tone]"
 		:role="notice.tone === 'error' ? 'alert' : 'status'"
 	>

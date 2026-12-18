@@ -170,7 +170,7 @@ function chipLabel(code: string, present: boolean): string {
 		@keydown.t.exact.self="emit('test-send')"
 	>
 		<div
-			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
+			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-(image:--dms-dot-grid-image) bg-[length:14px_14px] pt-4"
 		>
 			<div class="pointer-events-none rounded-t-md shadow-sm">
 				<TemplatePreviewFrame
@@ -192,7 +192,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</span>
 			<div
-				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-(--ui-bg)/60 opacity-0 backdrop-blur-xs transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-(--ui-bg)/60 opacity-0 backdrop-blur-(--dms-blur-veil) transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
 			>
 				<UButton
 					icon="i-ph-flask"
