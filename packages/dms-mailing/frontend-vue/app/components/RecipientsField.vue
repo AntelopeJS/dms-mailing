@@ -29,7 +29,7 @@ const { t } = useI18n()
 			<span class="flex items-center justify-between gap-3">
 				<span>{{ hint }}</span>
 				<span
-					class="font-mono"
+					class="font-label"
 					:class="recipients.length >= MAX_RECIPIENTS ? 'text-warning' : ''"
 					aria-live="polite"
 				>

@@ -140,7 +140,7 @@ async function preview(version: TemplateVersionSummary): Promise<void> {
 		>
 			<template #leading>
 				<span
-					class="grid h-7 min-w-9 shrink-0 place-items-center rounded-md bg-elevated px-1.5 font-mono text-xs font-semibold text-toned"
+					class="grid h-7 min-w-9 shrink-0 place-items-center rounded-md bg-elevated px-1.5 font-label text-xs font-semibold text-toned"
 				>
 					v{{ row.version.version }}
 				</span>

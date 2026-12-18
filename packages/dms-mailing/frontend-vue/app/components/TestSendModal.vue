@@ -220,7 +220,7 @@ async function submit(): Promise<void> {
 	>
 		<p v-if="template" class="text-md text-muted">
 			{{ template.name }} ·
-			<span class="font-mono">{{ template.slug }}</span>
+			<span class="font-label">{{ template.slug }}</span>
 			· {{ draftLabel }}
 		</p>
 		<USkeleton v-else class="h-4 w-2/3" />
@@ -287,7 +287,7 @@ async function submit(): Promise<void> {
 			"
 		/>
 
-		<div class="flex items-center gap-2 border-t border-default pt-4">
+		<div class="flex items-center gap-2 border-t-thin border-default pt-4">
 			<span class="hidden items-center gap-1 text-xs text-dimmed sm:flex">
 				<UKbd value="meta" size="sm" />
 				<UKbd value="enter" size="sm" />

@@ -83,6 +83,6 @@ const rows = computed<PreviewRow[]>(() => {
 				<template v-else>{{ row.original.value }}</template>
 			</template>
 		</UTable>
-		<p class="text-3xs mt-1 font-mono text-toned">#each {{ block.source }}</p>
+		<p class="text-3xs mt-1 font-label text-toned">#each {{ block.source }}</p>
 	</div>
 </template>

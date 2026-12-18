@@ -45,7 +45,7 @@ const items = computed(() =>
 	>
 		<template #leading="{ item }">
 			<span
-				class="size-1.5 rounded-full"
+				class="size-1.5 rounded-pill"
 				:class="
 					missing.has(String(item.value))
 						? 'ring-1 ring-warning ring-inset'

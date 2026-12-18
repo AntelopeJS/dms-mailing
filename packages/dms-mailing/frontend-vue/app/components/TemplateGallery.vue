@@ -253,7 +253,7 @@ useEventListener(
 				>
 					<USkeleton class="h-43 w-full rounded-none" />
 					<div
-						class="flex flex-1 flex-col gap-1.5 border-t border-default px-3.5 pt-3 pb-3"
+						class="flex flex-1 flex-col gap-1.5 border-t-thin border-default px-3.5 pt-3 pb-3"
 					>
 						<div class="flex h-6 items-center">
 							<USkeleton class="h-3.5 w-3/5" />
@@ -262,7 +262,7 @@ useEventListener(
 							<USkeleton class="h-2.5 w-2/5" />
 						</div>
 						<div
-							class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-xs"
+							class="mt-1 flex items-center gap-3 border-t-thin border-default pt-2 font-label text-xs"
 						>
 							<USkeleton class="h-2.5 w-1/2" />
 							&#8203;
@@ -337,7 +337,7 @@ useEventListener(
 					<h2 class="text-md font-semibold text-highlighted">
 						{{ group.category.label }}
 					</h2>
-					<span class="font-mono text-xs text-dimmed">
+					<span class="font-label text-xs text-dimmed">
 						{{ group.items.length }}
 					</span>
 					<span class="ml-2 h-px flex-1 bg-(--ui-border)" />
@@ -369,7 +369,7 @@ useEventListener(
 						v-if="index === groups.length - 1"
 						color="neutral"
 						variant="link"
-						class="text-md flex min-h-65 flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+						class="text-md flex min-h-65 flex-col items-center justify-center gap-2 rounded-(--dms-radius-card) border-(length:--dms-card-border-width) border-dashed border-default font-medium text-muted transition-colors hover:border-primary/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
 						@click="openNewTemplate()"
 					>
 						<DmsIconWell icon="i-ph-plus" size="md" />

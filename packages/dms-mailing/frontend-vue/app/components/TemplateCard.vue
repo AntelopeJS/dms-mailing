@@ -170,7 +170,7 @@ function chipLabel(code: string, present: boolean): string {
 		@keydown.t.exact.self="emit('test-send')"
 	>
 		<div
-			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-[radial-gradient(var(--ui-border)_1px,transparent_1px)] bg-[length:14px_14px] pt-4"
+			class="relative flex h-43 justify-center overflow-hidden bg-elevated/40 bg-(image:--dms-dot-grid-image) bg-[length:14px_14px] pt-4"
 		>
 			<div class="pointer-events-none rounded-t-md shadow-sm">
 				<TemplatePreviewFrame
@@ -183,7 +183,7 @@ function chipLabel(code: string, present: boolean): string {
 					decorative
 				/>
 			</div>
-			<span class="absolute top-2.5 left-2.5 z-10 rounded-full bg-default">
+			<span class="absolute top-2.5 left-2.5 z-10 rounded-pill bg-default">
 				<DmsStatusPill
 					:tone="statusTone"
 					:label="statusLabel"
@@ -192,7 +192,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</span>
 			<div
-				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-(--ui-bg)/60 opacity-0 backdrop-blur-[2px] transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+				class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 bg-(--ui-bg)/60 opacity-0 backdrop-blur-(--dms-blur-veil) transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
 			>
 				<UButton
 					icon="i-ph-flask"
@@ -226,7 +226,7 @@ function chipLabel(code: string, present: boolean): string {
 		</div>
 
 		<div
-			class="flex flex-1 flex-col gap-1.5 border-t border-default px-3.5 pt-3 pb-3"
+			class="flex flex-1 flex-col gap-1.5 border-t-thin border-default px-3.5 pt-3 pb-3"
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				<h3
@@ -263,7 +263,7 @@ function chipLabel(code: string, present: boolean): string {
 				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-2">
-				<span class="truncate font-mono text-xs text-dimmed">
+				<span class="truncate font-label text-xs text-dimmed">
 					{{ template.slug }}
 				</span>
 				<span v-if="chips.length" class="ml-auto flex shrink-0 gap-1">
@@ -286,7 +286,7 @@ function chipLabel(code: string, present: boolean): string {
 				</span>
 			</div>
 			<div
-				class="mt-1 flex items-center gap-3 border-t border-default pt-2 font-mono text-xs text-muted"
+				class="mt-1 flex items-center gap-3 border-t-thin border-default pt-2 font-label text-xs text-muted"
 			>
 				<template v-if="footer.kind === 'stats'">
 					<span class="shrink-0 whitespace-nowrap">

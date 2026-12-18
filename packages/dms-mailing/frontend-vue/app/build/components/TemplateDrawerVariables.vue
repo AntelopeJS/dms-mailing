@@ -33,7 +33,7 @@ const { t } = useI18n()
 		<div
 			v-for="variable in variables"
 			:key="variable.path"
-			class="flex min-h-9 items-center gap-2 border-b border-default last:border-b-0"
+			class="flex min-h-9 items-center gap-2 border-b-thin border-default last:border-b-0"
 		>
 			<code
 				class="truncate font-mono text-xs"
@@ -73,7 +73,7 @@ const { t } = useI18n()
 			/>
 			<span
 				v-else-if="variable.usage !== 'detected'"
-				class="text-2xs ml-auto font-mono text-dimmed"
+				class="text-2xs ml-auto font-label text-dimmed"
 			>
 				{{ t(variableTypeLabelKey(variable.type)) }}
 			</span>

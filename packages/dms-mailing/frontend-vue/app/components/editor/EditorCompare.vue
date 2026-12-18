@@ -197,7 +197,7 @@ watch(locale, load, { immediate: true })
 						{{ side.fallbackNote }}
 					</span>
 				</div>
-				<div class="overflow-hidden rounded-md border border-default">
+				<div class="overflow-hidden rounded-md border-thin border-default">
 					<iframe
 						v-if="side.preview"
 						:srcdoc="side.preview.html"

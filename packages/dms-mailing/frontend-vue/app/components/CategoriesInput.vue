@@ -249,9 +249,9 @@ watch(
 <template>
 	<div
 		ref="root"
-		class="flex flex-col overflow-hidden rounded-lg border border-default"
+		class="flex flex-col overflow-hidden rounded-lg border-thin border-default"
 	>
-		<div ref="rowList" class="flex flex-col divide-y divide-default">
+		<div ref="rowList" class="flex flex-col divide-y-thin divide-default">
 			<template v-for="(element, index) in rows" :key="element.key">
 				<UFormField
 					:name="labelFieldName(index)"
@@ -319,7 +319,7 @@ watch(
 							@update:model-value="onEdit"
 						/>
 						<span
-							class="text-2xs w-24 shrink-0 text-right font-mono text-dimmed"
+							class="text-2xs w-24 shrink-0 text-right font-label text-dimmed"
 						>
 							{{ usageLabel(element) }}
 						</span>
@@ -352,7 +352,7 @@ watch(
 
 		<div
 			v-if="!disabled"
-			class="flex items-center gap-2 border-t border-default px-3 py-2"
+			class="flex items-center gap-2 border-t-thin border-default px-3 py-2"
 		>
 			<UButton
 				icon="i-ph-plus"

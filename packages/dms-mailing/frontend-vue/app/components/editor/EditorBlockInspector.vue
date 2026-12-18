@@ -49,7 +49,7 @@ const position = computed(() => {
 				<p class="text-sm font-semibold text-highlighted">
 					{{ t(blockLabelKey(block.type)) }}
 				</p>
-				<p class="text-2xs font-mono text-dimmed">{{ position }}</p>
+				<p class="text-2xs font-label text-dimmed">{{ position }}</p>
 			</div>
 		</div>
 

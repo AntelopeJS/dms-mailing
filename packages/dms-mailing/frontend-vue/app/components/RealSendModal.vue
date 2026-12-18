@@ -439,7 +439,7 @@ async function submit(): Promise<void> {
 			</template>
 		</DmsNoticeBanner>
 
-		<div class="rounded-lg border border-default px-3">
+		<div class="rounded-lg border-thin border-default px-3">
 			<DmsKeyValueList
 				dense
 				:items="[
@@ -458,7 +458,7 @@ async function submit(): Promise<void> {
 						v-if="item.id === 'version'"
 						class="flex flex-wrap items-center gap-1.5"
 					>
-						<span class="font-mono">v{{ detail?.version ?? 0 }}</span>
+						<span class="font-label">v{{ detail?.version ?? 0 }}</span>
 						<span v-if="publishedOn">
 							·
 							{{
@@ -491,7 +491,7 @@ async function submit(): Promise<void> {
 		/>
 
 		<div
-			class="flex items-center justify-end gap-2 border-t border-default pt-4"
+			class="flex items-center justify-end gap-2 border-t-thin border-default pt-4"
 		>
 			<UButton
 				color="neutral"
@@ -527,7 +527,7 @@ async function submit(): Promise<void> {
 		/>
 		<DmsCheckList :items="checks" />
 		<div
-			class="flex items-center justify-end gap-2 border-t border-default pt-4"
+			class="flex items-center justify-end gap-2 border-t-thin border-default pt-4"
 		>
 			<UButton
 				color="neutral"
