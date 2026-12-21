@@ -85,8 +85,13 @@ async function storeSuppressions({
   });
 }
 
-async function storeTemplate({ userId, email, tenantId }: UserDataSubject) {
-  const author = memberAuthor({ _id: userId, name: "Contract Member", email });
+async function storeTemplate({
+  userId,
+  name,
+  email,
+  tenantId,
+}: UserDataSubject) {
+  const author = memberAuthor({ _id: userId, name, email });
   const templates = GetModel(TemplateModel, tenantId);
   const [id] = await templates.insertFields({
     slug: `user-data-contract-template-${stamp}`,
