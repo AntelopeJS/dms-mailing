@@ -1,6 +1,35 @@
 # Changelog
 
 
+## v0.15.1
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.15.0...v0.15.1)
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#336](https://github.com/AntelopeJS/dms-mailing/pull/336))
+- **deps:** Update the AntelopeJS module locks ([#341](https://github.com/AntelopeJS/dms-mailing/pull/341))
+- **deps:** Update the AntelopeJS module locks ([#343](https://github.com/AntelopeJS/dms-mailing/pull/343))
+- **deps:** Update the AntelopeJS module locks ([#347](https://github.com/AntelopeJS/dms-mailing/pull/347))
+
+### 🏡 Chore
+
+- **frontend-vue:** Design systems that restyle shape, type, shell and… ([#340](https://github.com/AntelopeJS/dms-mailing/pull/340))
+- **deps:** Update antelopejs packages ([#337](https://github.com/AntelopeJS/dms-mailing/pull/337))
+- **deps:** Update antelopejs packages ([#342](https://github.com/AntelopeJS/dms-mailing/pull/342))
+- **deps:** Update non-major dependencies ([#345](https://github.com/AntelopeJS/dms-mailing/pull/345))
+- **deps:** Update dependency @types/node to ^24.19.5 ([#344](https://github.com/AntelopeJS/dms-mailing/pull/344))
+- **deps:** Update pnpm to v10.34.10 ([#346](https://github.com/AntelopeJS/dms-mailing/pull/346))
+- Pin released interface-dms 0.21.5 and dms 0.31.13 (Wfd02531b-15) ([#349](https://github.com/AntelopeJS/dms-mailing/pull/349))
+
+### ✅ Tests
+
+- Store the contract template under the subject's name (Wfd02531b-8) ([#348](https://github.com/AntelopeJS/dms-mailing/pull/348))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.15.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.14.0...v0.15.0)
