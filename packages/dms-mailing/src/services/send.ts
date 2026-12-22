@@ -12,6 +12,7 @@ import {
 } from "@antelopejs/interface-email";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { procedureOriginJson } from "../automation/automation-interface";
+import { mapInChunks } from "../chunks";
 import { MODULE_ID } from "../constants";
 import {
   type MailingTemplate,
@@ -145,6 +146,7 @@ const MISSING_BATCH_RESPONSE =
 export const UNRECORDED_SEND_ID = "";
 
 const SINGLE_MESSAGE = 1;
+const RECORDED_AT_ONCE = 50;
 
 const OUTCOME_SEVERITY: Record<SendStatus, number> = {
   clicked: 0,
@@ -466,10 +468,9 @@ async function record(
     clicks: 0,
     isTest: Boolean(params.isTest),
   });
-  await GetModel(SendEventModel, tenantId).insertForActiveSend({
+  await new SendEventModel(tenantId).insertForActiveSend({
     sendId,
     type: status,
-    at: new Date(),
     json_details: JSON.stringify(
       outcome.error ? { reason: outcome.error } : {},
     ),
@@ -508,17 +509,15 @@ async function recordOne(
   }
 }
 
-export async function recordAll(
+export function recordAll(
   prepared: PreparedSend,
   params: SendTemplateParams,
   delivered: DeliveredMessage[],
   save: SendRecorder = record,
 ): Promise<SendTemplateResult[]> {
-  const results: SendTemplateResult[] = [];
-  for (const message of delivered) {
-    results.push(await recordOne(prepared, params, message, save));
-  }
-  return results;
+  return mapInChunks(delivered, RECORDED_AT_ONCE, (message) =>
+    recordOne(prepared, params, message, save),
+  );
 }
 
 export function aggregateResults(

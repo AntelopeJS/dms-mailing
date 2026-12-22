@@ -1,0 +1,161 @@
+import { randomUUID } from "node:crypto";
+import { mock } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { expect } from "chai";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { ApplyEventRetention } from "@antelopejs/interface-event-store";
+import { clearErasedDetails } from "../../crons/retention";
+import { SendEventModel, SendModel } from "../../db";
+import { pseudonymOf } from "../../hooks/user-deletion";
+import { RANK, recordEmailEvent } from "../../services/events";
+import { getSettings, saveSettings } from "../../services/settings";
+import { checkedRow } from "../helpers/checked";
+import { sendRow } from "../helpers/rows";
+import { storedEvents } from "../helpers/send-events";
+
+const DAY_MS = 86_400_000;
+const LATER_MS = 20;
+
+interface Fixture {
+  tenantId: string;
+  sends: SendModel;
+  events: SendEventModel;
+}
+
+function fixture(): Fixture {
+  const tenantId = randomUUID();
+  return {
+    tenantId,
+    sends: GetModel(SendModel, tenantId),
+    events: new SendEventModel(tenantId),
+  };
+}
+
+async function seed({ sends }: Fixture): Promise<string> {
+  const [id] = await sends.insertSend(
+    sendRow({ providerMessageId: randomUUID() }),
+  );
+  return checkedRow(id);
+}
+
+describe("[integration] event retention of each workspace", () => {
+  async function seedAged(days: number): Promise<Fixture & { id: string }> {
+    const f = fixture();
+    const settings = await getSettings(f.tenantId);
+    await saveSettings(f.tenantId, { ...settings, logRetentionDays: days });
+    const id = await seed(f);
+    await f.events.stream.append(
+      [5, 20, 60].map((age) => ({
+        sendId: id,
+        type: "opened" as const,
+        at: new Date(Date.now() - age * DAY_MS),
+        json_details: JSON.stringify({ age }),
+      })),
+    );
+    return { ...f, id };
+  }
+
+  async function agesOf({ events, id }: Fixture & { id: string }) {
+    return (await events.getBySend(id)).map((event) => event.json_details);
+  }
+
+  it("keeps the events each workspace's own setting keeps, as it is set now", async () => {
+    const short = await seedAged(10);
+    const long = await seedAged(30);
+    const forever = await seedAged(0);
+
+    await ApplyEventRetention();
+
+    expect(await agesOf(short)).to.deep.equal(['{"age":5}']);
+    expect(await agesOf(long)).to.deep.equal(['{"age":20}', '{"age":5}']);
+    expect(await agesOf(forever)).to.have.length(3);
+
+    const settings = await getSettings(long.tenantId);
+    await saveSettings(long.tenantId, { ...settings, logRetentionDays: 10 });
+    await ApplyEventRetention();
+    expect(await agesOf(long)).to.deep.equal(['{"age":5}']);
+  });
+});
+
+describe("[integration] events of an erased recipient", () => {
+  it("stores no event for one, and blanks one written during the erasure", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const other = await seed(f);
+    const personal = JSON.stringify({ userAgent: "Mozilla/5.0" });
+    const event = { type: "opened" as const, json_details: personal };
+    const messageId = checkedRow((await f.sends.get(id))?.providerMessageId);
+    await f.sends.pseudonymise(id, pseudonymOf("member"));
+
+    expect(
+      await recordEmailEvent(f.tenantId, {
+        messageId,
+        provider: "fixture",
+        type: "opened",
+        details: { userAgent: "Mozilla/5.0" },
+      }),
+    ).to.equal(false);
+    expect(
+      await f.events.insertForActiveSend({ ...event, sendId: id }),
+    ).to.equal(false);
+    expect(await f.events.getBySend(id)).to.deep.equal([]);
+
+    const at = new Date();
+    await f.events.stream.append([
+      { ...event, at, sendId: id },
+      { ...event, at, sendId: other },
+    ]);
+    await clearErasedDetails(f.tenantId);
+
+    const detailsOf = async (sendId: string) =>
+      (await storedEvents(f.events, sendId, 1)).map((row) => row.json_details);
+    expect(await detailsOf(id)).to.deep.equal(["{}"]);
+    expect(await detailsOf(other)).to.deep.equal([personal]);
+  });
+});
+
+describe("[integration] a webhook delivered again", () => {
+  const AT = new Date("2020-01-02T03:04:05.678Z");
+  const DELIVERIES = {
+    "an id and a date": { at: AT, details: { eventId: "evt-1" } },
+    "an id alone": { details: { eventId: "evt-1" } },
+    "a date alone": { at: AT, details: { url: "https://example.test" } },
+  };
+
+  for (const [carried, delivery] of Object.entries(DELIVERIES)) {
+    it(`is stored once with ${carried}, before the store shows the first and at the same time`, async () => {
+      const f = fixture();
+      const deliver = async (id: string) =>
+        recordEmailEvent(f.tenantId, {
+          messageId: checkedRow((await f.sends.get(id))?.providerMessageId),
+          provider: "fixture",
+          type: "opened",
+          ...delivery,
+        });
+      const [inTurn, together] = [await seed(f), await seed(f)];
+      const unread = mock.method(
+        SendEventModel.prototype,
+        "getBySend",
+        async () => [],
+      );
+      await delay(LATER_MS);
+      try {
+        await deliver(inTurn);
+        await delay(LATER_MS);
+        await deliver(inTurn);
+        await Promise.all([deliver(together), deliver(together)]);
+      } finally {
+        unread.mock.restore();
+      }
+      for (const id of [inTurn, together]) {
+        const { createdAt } = checkedRow(await f.sends.get(id));
+        const sentAt = new Date(createdAt.getTime() + RANK.opened);
+        const stored = await storedEvents(f.events, id, 1);
+        expect(stored.map((event) => event.at)).to.deep.equal([
+          "at" in delivery ? delivery.at : sentAt,
+        ]);
+      }
+      expect(await deliver(inTurn)).to.equal(false);
+    });
+  }
+});

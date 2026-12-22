@@ -18,6 +18,7 @@ import {
 } from "../../validation/stored.schema";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
 import { literalPattern } from "./literal-pattern";
+import { isPseudonym, PSEUDONYM_DOMAIN } from "./pseudonym";
 import { normalizeAddress } from "./suppressions.model";
 
 const FIRST_ROW_OFFSET = 0;
@@ -197,6 +198,14 @@ function isInactive(send: MailingSend, limit: Date): boolean {
   );
 }
 
+/**
+ * Whether a send still takes events: not once the retention retires it, nor
+ * once the person it was sent to is erased.
+ */
+export function takesEvents(send: MailingSend): boolean {
+  return !send.isRetiring && !isPseudonym(send.recipientEmail);
+}
+
 function wasApplied(outcome: AtomicMutationOutcome): boolean {
   if (outcome === "unknown")
     throw new Error("Mailing mutation outcome is unknown; not retrying");
@@ -236,6 +245,23 @@ export class SendModel extends BasicDataModel(
   /** Reads the stored row, including the revision the mutation contract compares. */
   getSnapshot(sendId: string): Promise<MailingSend | undefined> {
     return this.table.get(sendId).run();
+  }
+
+  listByIds(sendIds: string[]): Promise<MailingSend[]> {
+    return this.table.getAll(sendIds).run();
+  }
+
+  /** The sends whose recipient was erased. */
+  async listErasedIds(): Promise<string[]> {
+    const sends = await this.table
+      .filter((row) =>
+        row
+          .key("recipientEmail")
+          .match(`@${literalPattern(PSEUDONYM_DOMAIN)}$`),
+      )
+      .pluck("_id")
+      .run();
+    return sends.map((send) => send._id);
   }
 
   async getByProviderMessageId(

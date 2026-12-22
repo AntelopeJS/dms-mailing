@@ -6,6 +6,7 @@ import {
   SendModel,
 } from "../db";
 import type { SuppressionSummary } from "../types";
+import { RANK } from "./events";
 import { findSuppression } from "./suppressions";
 
 /** One send of the log, its events oldest first, and its address's entry. */
@@ -16,6 +17,21 @@ export interface SendDetail {
   suppression: SuppressionSummary | null;
 }
 
+function importIndexOf({ _id, sendId }: MailingSendEvent): number {
+  const index = _id.startsWith(`${sendId}-`)
+    ? Number(_id.slice(sendId.length + 1))
+    : Number.NaN;
+  return Number.isNaN(index) ? Number.MAX_SAFE_INTEGER : index;
+}
+
+function byTime(left: MailingSendEvent, right: MailingSendEvent): number {
+  return (
+    left.at.getTime() - right.at.getTime() ||
+    importIndexOf(left) - importIndexOf(right) ||
+    RANK[left.type] - RANK[right.type]
+  );
+}
+
 /** A send of the tenant's log with its timeline; absent when there is none. */
 export async function sendDetail(
   tenantId: string,
@@ -24,9 +40,9 @@ export async function sendDetail(
   const send = await GetModel(SendModel, tenantId).get(sendId);
   if (!send) return undefined;
   const [events, suppression] = await Promise.all([
-    GetModel(SendEventModel, tenantId).getBySend(sendId),
+    new SendEventModel(tenantId).getBySend(sendId),
     findSuppression(tenantId, send.recipientEmail),
   ]);
-  events.sort((left, right) => left.at.getTime() - right.at.getTime());
+  events.sort(byTime);
   return { send, events, suppression };
 }

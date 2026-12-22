@@ -72,8 +72,8 @@ describe("[integration] template declarations tenant checks", () => {
       await import("../../db");
     const settings = GetModel(SettingsModel, DEFAULT_TENANT_ID);
     const before = JSON.stringify(await settings.get(DEFAULT_TENANT_ID));
-    const events = GetModel(SendEventModel, DEFAULT_TENANT_ID);
-    const eventCount = await events.table.count().run();
+    const events = new SendEventModel(DEFAULT_TENANT_ID);
+    const eventCount = await events.stream.count();
     const slug = `invalid-tenant-${stamp}`;
     const { tenantId: _tenantId, ...withoutTenant } = declaration(slug);
     const category = {
@@ -117,7 +117,7 @@ describe("[integration] template declarations tenant checks", () => {
         new Date(0),
       ),
     ).to.deep.equal([]);
-    expect(await events.table.count().run()).to.equal(eventCount);
+    expect(await events.stream.count()).to.equal(eventCount);
     expect(
       await DeclareTemplateCategory({
         ...category,
@@ -133,7 +133,7 @@ describe("[integration] template declarations tenant checks", () => {
       await GetModel(SendModel, DEFAULT_TENANT_ID).get(importedId),
     ).not.to.equal(undefined);
     expect(
-      (await GetModel(SendEventModel, DEFAULT_TENANT_ID).getBySend(importedId))
+      (await new SendEventModel(DEFAULT_TENANT_ID).getBySend(importedId))
         .length,
     ).to.equal(1);
   });
@@ -448,11 +448,11 @@ describe("[integration] template declarations tenant isolation", () => {
         undefined,
       );
       expect(
-        await GetModel(SendEventModel, tenantId).getBySend(otherSendId),
+        await new SendEventModel(tenantId).getBySend(otherSendId),
       ).to.deep.equal([]);
       expect(
         (
-          await GetModel(SendEventModel, tenantId).getBySend(
+          await new SendEventModel(tenantId).getBySend(
             checkedRow(sendIds[index]),
           )
         ).length,

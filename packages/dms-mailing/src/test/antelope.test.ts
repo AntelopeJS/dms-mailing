@@ -178,6 +178,9 @@ export default defineConfig({
     mongodb: {
       source: SHARED_MODULE_SOURCES.mongodb,
     },
+    "event-store-database": {
+      source: SHARED_MODULE_SOURCES["event-store-database"],
+    },
     "auth-jwt": {
       source: SHARED_MODULE_SOURCES["auth-jwt"],
       config: {

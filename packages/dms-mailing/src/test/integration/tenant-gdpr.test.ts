@@ -76,12 +76,14 @@ async function seedSend(
     isTest: false,
     ...changes,
   });
-  await GetModel(SendEventModel, tenantId).insert({
-    sendId: id,
-    type: "delivered",
-    at: new Date(),
-    json_details: PERSONAL_DETAILS,
-  });
+  await new SendEventModel(tenantId).stream.append([
+    {
+      sendId: id,
+      type: "delivered",
+      at: new Date(),
+      json_details: PERSONAL_DETAILS,
+    },
+  ]);
   return id;
 }
 
@@ -133,16 +135,14 @@ describe("[integration] mailing GDPR hooks", () => {
 
       const left = await Promise.all([
         GetModel(SendModel, deleted).table.count().run(),
-        GetModel(SendEventModel, deleted).table.count().run(),
+        new SendEventModel(deleted).stream.count(),
         GetModel(SuppressionModel, deleted).table.count().run(),
         GetModel(SettingsModel, deleted).table.count().run(),
         GetModel(TemplateModel, deleted).table.count().run(),
       ]);
       expect(left).to.deep.equal([0, 0, 0, 0, 0]);
       expect(await GetModel(SendModel, kept).table.count().run()).to.equal(1);
-      expect(await GetModel(SendEventModel, kept).table.count().run()).to.equal(
-        1,
-      );
+      expect(await new SendEventModel(kept).stream.count()).to.equal(1);
     });
   });
 
@@ -171,9 +171,7 @@ describe("[integration] mailing GDPR hooks", () => {
       expect(send.json_cc).to.equal("[]");
       expect(send.json_variables).to.equal(EMPTY_JSON_OBJECT);
       expect(send.status).to.equal("delivered");
-      const [event] = await GetModel(SendEventModel, tenantId).getBySend(
-        sendId,
-      );
+      const [event] = await new SendEventModel(tenantId).getBySend(sendId);
       expect(checkedRow(event).json_details).to.equal(EMPTY_JSON_OBJECT);
 
       const other = checkedRow(await sends.get(otherId));

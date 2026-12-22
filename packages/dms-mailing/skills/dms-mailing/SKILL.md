@@ -26,6 +26,7 @@ https://dms.antelopejs.com/docs/modules/mailing (sending from code and the webho
 - The DMS backend and renderer releases the module runs on are in the README compatibility block and in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`;
   0.4 is the DMS 0.8 line. Mailing 0.6 implements `@antelopejs/interface-dms-mailing` `>=0.8.0 <0.9.0`, adding declaration and import calls;
   interface 0.9 adds `DeclareSender`; `SendTemplate` / `RecordEmailEvent` callers do not change.
+- The project needs an `@antelopejs/interface-event-store` provider, or it does not start: `ajs project modules add @antelopejs/event-store-database`.
 - Module options: `useHtmlRender` (default `true`, DMS html-render chain; `false` = built-in standalone HTML);
   `locales` (default `[]`): the locales every declared template must carry.
 - Set the DMS `clientBaseUrl`: the webhook URL and the e-mail logo are built on it.

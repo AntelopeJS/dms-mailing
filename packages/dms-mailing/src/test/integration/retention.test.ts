@@ -3,6 +3,7 @@ import { mock } from "node:test";
 import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { AtomicMutationQuery } from "@antelopejs/interface-database/atomic";
+import { ApplyEventRetention } from "@antelopejs/interface-event-store";
 import { retentionPurgedTrigger } from "../../automation/retention-purged-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import {
@@ -22,6 +23,7 @@ import { getSettings, saveSettings } from "../../services/settings";
 import { capture } from "../helpers/automation";
 import { recordEmailEvent } from "../../services/events";
 import { checkedRow } from "../helpers/checked";
+import { allEvents } from "../helpers/send-events";
 
 const OLD = new Date("2020-01-01T00:00:00Z");
 const CUTOFF = new Date("2021-01-01T00:00:00Z");
@@ -39,7 +41,7 @@ function fixture(): Fixture {
   return {
     tenantId,
     sends: GetModel(SendModel, tenantId),
-    events: GetModel(SendEventModel, tenantId),
+    events: new SendEventModel(tenantId),
   };
 }
 
@@ -67,12 +69,9 @@ async function seed(
     .get(id)
     .update({ createdAt: OLD, ...changes })
     .run();
-  await f.events.insert({
-    sendId: id,
-    type: "delivered",
-    at: OLD,
-    json_details: "{}",
-  });
+  await f.events.stream.append([
+    { sendId: id, type: "delivered", at: OLD, json_details: "{}" },
+  ]);
   return id;
 }
 
@@ -159,7 +158,8 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
     const counts = await Promise.all([sweep(f), sweep(f)]);
     expect(counts[0] + counts[1]).to.equal(ids.length);
     expect(await f.sends.getAll()).to.deep.equal([]);
-    expect(await f.events.getAll()).to.deep.equal([]);
+    await ApplyEventRetention();
+    expect(await allEvents(f.events)).to.deep.equal([]);
     expect(await sweep(f)).to.equal(0);
   });
 
@@ -177,7 +177,7 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
     for (const id of ids)
       expect(await purgeSend(f.tenantId, id, CUTOFF)).to.equal(0);
     expect(await f.sends.getAll()).to.have.length(ids.length);
-    expect(await f.events.getAll()).to.have.length(ids.length);
+    expect(await allEvents(f.events)).to.have.length(ids.length);
   });
 });
 
@@ -272,6 +272,7 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
       }),
     ).to.equal(1);
     expect(await f.sends.get(id)).to.equal(undefined);
+    await ApplyEventRetention();
     expect(await f.events.getBySend(id)).to.deep.equal([]);
     expect(await sweep(f)).to.equal(0);
   });
@@ -306,39 +307,13 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
         json_details: "{}",
       }),
     ).to.equal(false);
+    await ApplyEventRetention();
     expect(await f.events.getBySend(id)).to.deep.equal([]);
   });
 });
 
 describe("[integration] replay-safe Mongo retention cleanup failures and orphans", () => {
-  it("retries event cleanup failures after marking", async () => {
-    const f = fixture();
-    const id = await seed(f);
-    const deletion = mock.method(
-      SendEventModel.prototype,
-      "deleteBySend",
-      async () => {
-        throw new Error("cleanup unavailable");
-      },
-    );
-    try {
-      await purgeSend(f.tenantId, id, CUTOFF).then(
-        () => {
-          throw new Error("expected cleanup failure");
-        },
-        (error: unknown) =>
-          expect(error).to.have.property("message", "cleanup unavailable"),
-      );
-    } finally {
-      deletion.mock.restore();
-    }
-    expect((await f.sends.get(id))?.isRetiring).to.equal(true);
-    expect(await f.events.getBySend(id)).to.have.length(1);
-    expect(await sweep(f)).to.equal(1);
-    expect(await sweep(f)).to.equal(0);
-  });
-
-  it("retries parent deletion failures after the events are gone", async () => {
+  it("retries parent deletion failures after marking", async () => {
     const f = fixture();
     const id = await seed(f);
     const deletion = mock.method(
@@ -360,7 +335,6 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
       deletion.mock.restore();
     }
     expect((await f.sends.get(id))?.isRetiring).to.equal(true);
-    expect(await f.events.getBySend(id)).to.deep.equal([]);
     expect(await sweep(f)).to.equal(1);
     expect(await sweep(f)).to.equal(0);
   });
@@ -370,7 +344,7 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
     const active = await seed(f, { createdAt: new Date() });
     const retired = await seed(f);
     expect(await purgeSend(f.tenantId, retired, CUTOFF)).to.equal(1);
-    await f.events.insert(
+    await f.events.stream.append(
       Array.from({ length: 5 }, (_value, index) => ({
         sendId: index === 0 ? retired : randomUUID(),
         type: "opened" as const,
@@ -383,18 +357,20 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
       purgeOrphanEvents(f.tenantId, PAGE_SIZE),
     ]);
     expect(await f.events.getBySend(active)).to.have.length(1);
-    expect(await f.events.getAll()).to.have.length(1);
+    expect(await allEvents(f.events)).to.have.length(1);
     expect(await f.events.getBySend(retired)).to.deep.equal([]);
-    await f.events.insert({
-      sendId: retired,
-      type: "clicked",
-      at: new Date(),
-      json_details: "{}",
-    });
+    await f.events.stream.append([
+      {
+        sendId: retired,
+        type: "clicked",
+        at: new Date(),
+        json_details: "{}",
+      },
+    ]);
     await purgeOrphanEvents(f.tenantId, PAGE_SIZE);
     await purgeOrphanEvents(f.tenantId, PAGE_SIZE);
     expect(await f.events.getBySend(active)).to.have.length(1);
-    expect(await f.events.getAll()).to.have.length(1);
+    expect(await allEvents(f.events)).to.have.length(1);
   });
 });
 
