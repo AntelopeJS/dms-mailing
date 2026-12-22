@@ -94,6 +94,13 @@ export class MailingSend extends Table {
   @Field("number")
   declare clicks: number;
 
+  /**
+   * JSON list of the `_id`s of the last events the send took, newest last;
+   * absent until it takes one that has an identity.
+   */
+  @Field("string")
+  declare json_recent_events?: string;
+
   @Field("date")
   declare lastEventAt?: Date;
 
