@@ -6,7 +6,7 @@ export interface WebhookReceipt {
 	at: string
 	provider: string
 	type: string
-	/** Recorded against a send; not when no send carries its message id. */
+	/** A send carries its message id, even when it added nothing (a repeat, say). */
 	isMatched: boolean
 	/** The settings' own test event. */
 	isTest: boolean

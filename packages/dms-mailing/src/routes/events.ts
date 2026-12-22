@@ -10,6 +10,7 @@ import { API_BASE_PATH, HTTP_BAD_REQUEST, HTTP_FORBIDDEN } from "../constants";
 import { recordEmailEvent } from "../services/events";
 import { findSettings } from "../services/settings";
 import {
+  hasSendForMessage,
   isWebhookTestEvent,
   noteWebhookReceived,
   noteWebhookRefused,
@@ -124,10 +125,13 @@ export class MailingEventsController extends Controller(
         at: event.at,
         details: event.details,
       }));
+    const isMatched =
+      recorded ||
+      (!isTest && (await hasSendForMessage(tenantId, event.messageId)));
     await noteWebhookReceived(tenantId, {
       provider,
       type: event.type,
-      isMatched: recorded,
+      isMatched,
       isTest,
     });
     return isTest ? { recorded, test: true } : { recorded };

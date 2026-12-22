@@ -1,6 +1,10 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { type MailingWebhookStatus, WebhookStatusModel } from "../db";
+import {
+  type MailingWebhookStatus,
+  SendModel,
+  WebhookStatusModel,
+} from "../db";
 import type {
   SendEventType,
   WebhookReceipt,
@@ -73,6 +77,16 @@ export function secretRefusal(
 
 export function isWebhookTestEvent(messageId: string): boolean {
   return messageId === WEBHOOK_TEST_MESSAGE_ID;
+}
+
+export async function hasSendForMessage(
+  tenantId: string,
+  messageId: string,
+): Promise<boolean> {
+  const send = await GetModel(SendModel, tenantId).getByProviderMessageId(
+    messageId,
+  );
+  return send !== undefined;
 }
 
 async function writeStatus(
