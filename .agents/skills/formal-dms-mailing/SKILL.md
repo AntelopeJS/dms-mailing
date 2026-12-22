@@ -12,7 +12,7 @@ description: "Model-check with TLA+ how dms-mailing folds provider webhook event
 `COVERS` in [`check.mjs`](check.mjs) lists the covered files. See what changed since the model last matched the code:
 
 ```bash
-git diff c4490615b10006fade96a64912128cc60ec58aed..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
+git diff 7d4411bb35ee115dfb111027017693c81a84f0b5..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
 ```
 
 Any change to a covered file breaks `ModelInSync`, which names the files. Read the change against the [coverage record](#coverage-record). A change to a function in it needs the model updated (see [Update the model](#update-the-model)) before the other rules mean anything. A change to the event types, `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS` or to the order of the `importOne` and `insertForActiveSends` calls of `importSends` needs no model edit, because `check.mjs` reads them on every run.
@@ -144,4 +144,4 @@ Left out:
 | `ImportReports` | `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the `importOne` and `insertForActiveSends` calls of `importSends`, read by `check.mjs` |
 
-Sync commit: `c4490615b10006fade96a64912128cc60ec58aed` (2026-12-22). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `7d4411bb35ee115dfb111027017693c81a84f0b5` (2026-12-22). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
