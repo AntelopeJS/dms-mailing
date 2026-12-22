@@ -21,7 +21,11 @@ import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
 import { isText } from "../validation/guards";
 import { isJsonObject } from "../validation/json";
-import { parseStored, storedOriginSchema } from "../validation/stored.schema";
+import {
+  parseStored,
+  storedEventIdsSchema,
+  storedOriginSchema,
+} from "../validation/stored.schema";
 import { nullProto } from "../types/null-proto";
 
 export interface SendCounters {
@@ -52,6 +56,8 @@ const COUNTERS: Partial<Record<SendEventType, CounterKey>> = nullProto({
 });
 
 const MAX_ACTIVITY_ATTEMPTS = 5;
+
+const RECENT_EVENTS_KEPT = 20;
 
 const PROBLEM_EVENTS = new Set<SendStatus>(["bounced", "failed", "spam"]);
 
@@ -238,7 +244,6 @@ function storedIdentityOf(
   return { _id: createHash("sha256").update(deliveryId).digest("hex"), at };
 }
 
-/** A provider retrying its webhook must not count the event twice. */
 async function isRepeatedEvent(
   tenantId: string,
   event: EmailEvent,
@@ -251,16 +256,39 @@ async function isRepeatedEvent(
   return stored.some((candidate) => isSameEvent(candidate, event));
 }
 
+function recentEventsOf(send: MailingSend): string[] {
+  if (!send.json_recent_events) return [];
+  return parseStored(
+    send.json_recent_events,
+    storedEventIdsSchema,
+    "a send's recent events",
+  );
+}
+
+interface AcceptedActivity {
+  send: MailingSend;
+  isAlreadyCounted: boolean;
+}
+
 async function acceptEmailActivity(
   tenantId: string,
   event: EmailEvent,
-): Promise<MailingSend | undefined> {
+): Promise<AcceptedActivity | undefined> {
   const sends = GetModel(SendModel, tenantId);
   for (let attempt = 0; attempt < MAX_ACTIVITY_ATTEMPTS; attempt++) {
     const send = await sends.getByProviderMessageId(event.messageId);
     if (!send || !takesEvents(send)) return undefined;
-    const accepted = await sends.recordActivity(send, activityOf(send, event));
-    if (accepted) return send;
+    const { _id: eventId } = storedIdentityOf(send, event);
+    const recent = recentEventsOf(send);
+    if (eventId && recent.includes(eventId))
+      return { send, isAlreadyCounted: true };
+    const accepted = await sends.recordActivity(send, {
+      ...activityOf(send, event),
+      json_recent_events:
+        eventId &&
+        JSON.stringify([...recent, eventId].slice(-RECENT_EVENTS_KEPT)),
+    });
+    if (accepted) return { send, isAlreadyCounted: false };
   }
   throw new Error("Mailing activity conflicted repeatedly; retry the webhook");
 }
@@ -297,37 +325,47 @@ async function suppressAfterEvent(
   }
 }
 
+/**
+ * Records a provider event against its send.
+ * @returns Whether this delivery is the one that counted and announced it
+ * @throws What the event store refused the event with, once it is announced
+ */
 export async function recordEmailEvent(
   tenantId: string,
   event: EmailEvent,
 ): Promise<boolean> {
   if (await isRepeatedEvent(tenantId, event)) return false;
-  const send = await acceptEmailActivity(tenantId, event);
-  if (!send) return false;
+  const activity = await acceptEmailActivity(tenantId, event);
+  if (!activity) return false;
+  const { send, isAlreadyCounted } = activity;
   const at = event.at ?? new Date();
-  const recorded = await new SendEventModel(tenantId).insertForActiveSend({
-    ...storedIdentityOf(send, event),
-    sendId: send._id,
-    type: event.type,
-    json_details: JSON.stringify(event.details ?? {}),
-  });
-  if (!recorded) return false;
-  await suppressAfterEvent(tenantId, send, event);
-  await publishEmailEvent(
-    {
-      tenantId,
+  const [stored] = await Promise.allSettled([
+    new SendEventModel(tenantId).insertForActiveSend({
+      ...storedIdentityOf(send, event),
       sendId: send._id,
-      templateSlug: send.templateSlug,
       type: event.type,
-      recipientEmail: send.recipientEmail,
-      isTest: send.isTest,
-      deliveryId: eventDeliveryId(send._id, event, at),
-      at: at.toISOString(),
-      source: send.source || undefined,
-    },
-    send,
-  );
-  return true;
+      json_details: JSON.stringify(event.details ?? {}),
+    }),
+  ]);
+  if (stored.status === "fulfilled" && !stored.value) return false;
+  await suppressAfterEvent(tenantId, send, event);
+  if (!isAlreadyCounted)
+    await publishEmailEvent(
+      {
+        tenantId,
+        sendId: send._id,
+        templateSlug: send.templateSlug,
+        type: event.type,
+        recipientEmail: send.recipientEmail,
+        isTest: send.isTest,
+        deliveryId: eventDeliveryId(send._id, event, at),
+        at: at.toISOString(),
+        source: send.source || undefined,
+      },
+      send,
+    );
+  if (stored.status === "rejected") throw stored.reason;
+  return !isAlreadyCounted;
 }
 
 /**

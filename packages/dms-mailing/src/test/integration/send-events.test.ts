@@ -4,11 +4,14 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { ApplyEventRetention } from "@antelopejs/interface-event-store";
+import { emailEventTrigger } from "../../automation/email-event-trigger";
+import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { clearErasedDetails } from "../../crons/retention";
 import { SendEventModel, SendModel } from "../../db";
 import { pseudonymOf } from "../../hooks/user-deletion";
 import { RANK, recordEmailEvent } from "../../services/events";
 import { getSettings, saveSettings } from "../../services/settings";
+import { findSuppression } from "../../services/suppressions";
 import { checkedRow } from "../helpers/checked";
 import { sendRow } from "../helpers/rows";
 import { storedEvents } from "../helpers/send-events";
@@ -123,7 +126,7 @@ describe("[integration] a webhook delivered again", () => {
   };
 
   for (const [carried, delivery] of Object.entries(DELIVERIES)) {
-    it(`is stored once with ${carried}, before the store shows the first and at the same time`, async () => {
+    it(`is stored, counted and announced once with ${carried}, before the store shows the first and at the same time`, async () => {
       const f = fixture();
       const deliver = async (id: string) =>
         recordEmailEvent(f.tenantId, {
@@ -133,6 +136,10 @@ describe("[integration] a webhook delivered again", () => {
           ...delivery,
         });
       const [inTurn, together] = [await seed(f), await seed(f)];
+      const announced: string[] = [];
+      await emailEventTrigger.activate({ tenantId: f.tenantId }, (payload) => {
+        announced.push(payload.sendId);
+      });
       const unread = mock.method(
         SendEventModel.prototype,
         "getBySend",
@@ -146,9 +153,12 @@ describe("[integration] a webhook delivered again", () => {
         await Promise.all([deliver(together), deliver(together)]);
       } finally {
         unread.mock.restore();
+        clearTriggerSubscriptions();
       }
+      expect(announced).to.have.members([inTurn, together]);
       for (const id of [inTurn, together]) {
-        const { createdAt } = checkedRow(await f.sends.get(id));
+        const { createdAt, opens } = checkedRow(await f.sends.get(id));
+        expect(opens).to.equal(1);
         const sentAt = new Date(createdAt.getTime() + RANK.opened);
         const stored = await storedEvents(f.events, id, 1);
         expect(stored.map((event) => event.at)).to.deep.equal([
@@ -158,4 +168,46 @@ describe("[integration] a webhook delivered again", () => {
       expect(await deliver(inTurn)).to.equal(false);
     });
   }
+
+  it("is counted and announced once, and stored by the retry, when the event store refused the first", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const { providerMessageId, recipientEmail } = checkedRow(
+      await f.sends.get(id),
+    );
+    const announced: string[] = [];
+    await emailEventTrigger.activate({ tenantId: f.tenantId }, (payload) => {
+      announced.push(payload.type);
+    });
+    for (const type of ["opened", "bounced"] as const) {
+      const deliver = () =>
+        recordEmailEvent(f.tenantId, {
+          messageId: checkedRow(providerMessageId),
+          provider: "fixture",
+          type,
+          at: AT,
+        });
+      const refused = mock.method(
+        SendEventModel.prototype,
+        "insertForActiveSend",
+        () => Promise.reject(new Error("event store down")),
+      );
+      const failure = await deliver().catch((error: unknown) => error);
+      refused.mock.restore();
+      expect(failure).to.have.property("message", "event store down");
+      await deliver();
+    }
+    clearTriggerSubscriptions();
+
+    expect(announced).to.deep.equal(["opened", "bounced"]);
+    expect((await f.sends.get(id))?.opens).to.equal(1);
+    const stored = await storedEvents(f.events, id, 2);
+    expect(stored.map((event) => event.type)).to.have.members([
+      "opened",
+      "bounced",
+    ]);
+    expect(await findSuppression(f.tenantId, recipientEmail)).to.include({
+      reason: "hard_bounce",
+    });
+  });
 });

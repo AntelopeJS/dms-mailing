@@ -163,6 +163,7 @@ type SendActivity = Pick<
   | "status"
   | "opens"
   | "clicks"
+  | "json_recent_events"
   | "lastEventAt"
   | "provider"
   | "error"

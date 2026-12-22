@@ -33,9 +33,9 @@ const COVERS = [
  */
 const FINDINGS = {
   fold: { StatusFollowsEventTime: 9 },
-  race: { CountedOnce: 9 },
+  race: {},
   import: { ImportedEventsAttached: 12, CountedOnce: 6 },
-  "import-retry": { ImportedTimelineComplete: 24 },
+  "import-retry": {},
 };
 
 /**
