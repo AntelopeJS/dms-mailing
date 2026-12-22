@@ -1,7 +1,8 @@
 import { expect } from "chai";
+import { z } from "zod";
 import { authorizedClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
-import { checkedText } from "../helpers/checked";
+import { checkedText, parsedBody } from "../helpers/checked";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -9,6 +10,11 @@ const HTTP_FORBIDDEN = 403;
 const SETTINGS = "/api/mailing/settings";
 const EVENTS = eventsPath("status-check");
 const SECRET_HEADER = "x-mailing-webhook-secret";
+
+const answerSchema = z.object({ recorded: z.boolean() });
+const statusBodySchema = z.object({
+  lastReceived: z.object({ type: z.string(), isMatched: z.boolean() }),
+});
 
 type Client = ReturnType<typeof authorizedClient>;
 
@@ -118,5 +124,47 @@ describe("[integration] webhook status", () => {
       isTest: true,
       isMatched: false,
     });
+  });
+});
+
+describe("[integration] webhook status of a repeated event", () => {
+  async function sentMessageId(api: Client): Promise<string> {
+    const created = await api.post("/api/mailing/tables/templates/new", {
+      slug: "repeated-webhook-status",
+      name: "Repeated webhook status",
+      category: "orders",
+    });
+    expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
+    const sent = await api.post(
+      `/api/mailing/templates/${created.data._id}/test-send`,
+      { to: ["repeated-status@example.test"], locale: "en", data: {} },
+    );
+    const sendId = checkedText.parse(sent.data.results[0].sendId);
+    const detail = await api.get(`/api/mailing/sends/${sendId}`);
+    return checkedText.parse(detail.data.send.providerMessageId);
+  }
+
+  it("shows the repeat as matched, and an unknown message as unmatched", async () => {
+    const api = await client();
+    const headers = { [SECRET_HEADER]: await secretOf(api) };
+    const known = {
+      messageId: await sentMessageId(api),
+      type: "opened",
+      details: { eventId: "evt-repeated-status-1" },
+    };
+    const unknown = { messageId: "no-such-message", type: "delivered" };
+    const seen = [];
+    for (const event of [known, unknown, known]) {
+      const answer = await api.post(EVENTS, event, { headers });
+      const status = await api.get(`${SETTINGS}/webhook-status`);
+      const { lastReceived } = parsedBody(status, statusBodySchema);
+      seen.push({ ...parsedBody(answer, answerSchema), ...lastReceived });
+    }
+
+    expect(seen).to.deep.equal([
+      { recorded: true, type: "opened", isMatched: true },
+      { recorded: false, type: "delivered", isMatched: false },
+      { recorded: false, type: "opened", isMatched: true },
+    ]);
   });
 });

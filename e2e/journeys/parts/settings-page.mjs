@@ -131,12 +131,19 @@ export const pageJourneys = [
         tab.shows(/Last event: opened, from postmark, matching no send/),
         tab.shows(/Last refused call, from postmark: wrong secret \(it changes when rotated\)/),
       ]);
-      await postEvent(ctx, "a matched event", { secret, provider: "postmark", body: { messageId: "pw-1", type: "delivered" } });
+      const delivered = { messageId: "pw-1", type: "delivered", details: { eventId: "pw-1-delivered" } };
+      await postEvent(ctx, "a matched event", { secret, provider: "postmark", body: delivered });
       await postEvent(ctx, "a call without the header", { provider: "brevo", body: { messageId: "pw-1", type: "delivered" } });
       await tab.reload();
       await ctx.verify("a matched event and a missing header read as such", [
         tab.shows(/Last event: delivered, from postmark(?!, matching)/),
         tab.shows(/Last refused call, from brevo: no x-mailing-webhook-secret header/),
+      ]);
+      const repeat = await postEvent(ctx, "the matched event again", { secret, provider: "postmark", body: delivered });
+      await tab.reload();
+      await ctx.verify("a repeated event is recorded once and still reads as matched", [
+        check("200 recorded false", repeat.status === 200 && pick(repeat.json, "recorded") === false, repeat.text),
+        tab.shows(/Last event: delivered, from postmark(?!, matching)/),
       ]);
       await postEvent(ctx, "a malformed event", { secret, provider: "mailgun", rawBody: "{}" });
       await tab.reload();
