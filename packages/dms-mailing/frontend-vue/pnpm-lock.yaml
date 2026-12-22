@@ -35,7 +35,7 @@ importers:
         version: 0.13.3(@antelopejs/core@1.26.1(mocha@12.0.3))
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
-        version: 0.11.12(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.48)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))
+        version: 0.11.13(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.48)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))
       '@nuxt/eslint-config':
         specifier: ^1.17.0
         version: 1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.48)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
@@ -108,8 +108,8 @@ packages:
   '@antelopejs/interface-core@0.5.5':
     resolution: {integrity: sha512-khzVzBLunqGrLZh9A76NEq5kkUKcCbdvvknd8n2aBuTCaoYOLmUCAOegEchUHom705Fpq+I77WAI6wuJLBbDFg==}
 
-  '@antelopejs/tooling-configs@0.11.12':
-    resolution: {integrity: sha512-sM6acz/+p8PiU6rUec5TNUre4qMNYv4z4WH/0/hV7DDLh6G4eVhaSWAP5RjIHYErfgpmocnjo13UjJjaB8BlZg==}
+  '@antelopejs/tooling-configs@0.11.13':
+    resolution: {integrity: sha512-K3cXPd2NyhfoLedID09LdS9OJ2OcmnuRrSY43M0hE9hZ6tEDKgl/lFcvBw3vTMVM94njK5Lgqa/vG4s2PW3qNQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -2950,10 +2950,6 @@ packages:
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
 
-  lru-cache@11.6.3:
-    resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
-    engines: {node: 20 || >=22}
-
   lru-cache@11.6.4:
     resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
     engines: {node: 20 || >=22}
@@ -4107,7 +4103,7 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  '@antelopejs/tooling-configs@0.11.12(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.48)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))':
+  '@antelopejs/tooling-configs@0.11.13(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vue/compiler-sfc@3.5.48)(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))':
     dependencies:
       '@oxlint/plugins': 1.98.0
       dts-bundle-generator: 9.5.1
@@ -6792,10 +6788,7 @@ snapshots:
 
   lru-cache@10.4.3: {}
 
-  lru-cache@11.6.3: {}
-
-  lru-cache@11.6.4:
-    optional: true
+  lru-cache@11.6.4: {}
 
   magic-regexp@0.11.2(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.63.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
@@ -7631,7 +7624,7 @@ snapshots:
       chokidar: 5.0.0
       destr: 2.0.5
       h3: 1.15.11
-      lru-cache: 11.6.3
+      lru-cache: 11.6.4
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
