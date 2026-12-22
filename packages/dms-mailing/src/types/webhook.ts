@@ -7,8 +7,8 @@ export interface WebhookReceipt {
   provider: string;
   type: string;
   /**
-   * Whether the event was recorded against a send: not when no send carries
-   * its message id, nor when the provider delivered it twice.
+   * Whether a send carries the event's message id, even when the event added
+   * nothing to it (a repeat, say). The test event matches none.
    */
   isMatched: boolean;
   /** Sent by the settings' "Send a test event" button. */
