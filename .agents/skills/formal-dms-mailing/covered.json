@@ -3,6 +3,7 @@
   "packages/dms-mailing/src/types/sends.ts": "8da5d9ce041c4cc4f8759f276b69cb4de44310e31bd4bb56d0ccb3e08ec54397",
   "packages/dms-mailing/src/db/models/sends.model.ts": "151c97bf94a02a21c635a6fa245bbe2d8324065493a1b2acf2e366e018cd389a",
   "packages/dms-mailing/src/db/models/send-events.model.ts": "7f13912a59d0f2e158a56f0f989bfba9cfcd699107289a97630257450ac719a2",
+  "packages/dms-mailing/src/db/streams/send-events.stream.ts": "6a39e399e64b3d39bac82d61a5ddf89574dd887c3dd4239467396e8fd15f3849",
   "packages/dms-mailing/src/crons/retention.ts": "b8c406c17dcfb8eca71e245753c0d86d17a6ae49daad2515d1157f8efdf69f7a",
   "packages/dms-mailing/src/services/send-import.ts": "19fecf0cc8034df14bc91b8d078c1864fdd3acc3a2aa0f3360e49884f2781747"
 }

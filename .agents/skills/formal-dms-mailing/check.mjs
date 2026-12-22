@@ -20,6 +20,7 @@ const COVERS = [
   TYPES_SOURCE,
   "packages/dms-mailing/src/db/models/sends.model.ts",
   "packages/dms-mailing/src/db/models/send-events.model.ts",
+  "packages/dms-mailing/src/db/streams/send-events.stream.ts",
   "packages/dms-mailing/src/crons/retention.ts",
   IMPORT_SOURCE,
 ];
