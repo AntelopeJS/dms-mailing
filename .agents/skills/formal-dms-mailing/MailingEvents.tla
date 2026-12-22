@@ -19,7 +19,7 @@ RetentionSteps == {"idle", "listOlderThan", "retireReads", "retireMutates", "ret
 CounterFields == {Counters[t] : t \in DOMAIN Counters}
 
 SendRecords == [exists : BOOLEAN, status : SendStatuses, opens : Nat, clicks : Nat,
-                revision : Nat, retiring : BOOLEAN, recent : BOOLEAN]
+                revision : Nat, retiring : BOOLEAN, recent : BOOLEAN, taken : SUBSET Events]
 
 VARIABLES eventType, initStatus,
           pc, snapshot, attempts,
@@ -52,13 +52,13 @@ ImportedSend ==
   [exists |-> TRUE, status |-> StatusAfter("queued", eventType[1]),
    opens |-> CountAfter([opens |-> 0, clicks |-> 0], eventType[1], "opens"),
    clicks |-> CountAfter([opens |-> 0, clicks |-> 0], eventType[1], "clicks"),
-   revision |-> nextRevision, retiring |-> FALSE, recent |-> FALSE]
+   revision |-> nextRevision, retiring |-> FALSE, recent |-> FALSE, taken |-> {}]
 
 Init ==
   /\ eventType \in [Events -> SendEventTypes]
   /\ initStatus \in InitialStatuses
   /\ send = [exists |-> Imports = 0, status |-> initStatus, opens |-> 0, clicks |-> 0,
-             revision |-> 0, retiring |-> FALSE, recent |-> FALSE]
+             revision |-> 0, retiring |-> FALSE, recent |-> FALSE, taken |-> {}]
   /\ rows = IF Imports = 0 THEN {SendTimeRow} ELSE {}
   /\ pc = [d \in Deliveries |-> "idle"]
   /\ snapshot = [d \in Deliveries |-> send]
@@ -98,10 +98,12 @@ AcceptEmailActivityReadsSend(d) ==
   /\ pc[d] = "readSend"
   /\ IF send.exists /\ ~send.retiring
      THEN /\ snapshot' = [snapshot EXCEPT ![d] = send]
-          /\ Go(d, "recordActivity")
+          /\ Go(d, IF EventOf(d) \in send.taken THEN "checkSend" ELSE "recordActivity")
      ELSE /\ UNCHANGED snapshot
           /\ Go(d, "answered")
   /\ UNCHANGED <<fixedVars, importVars, agingVars, attempts, storeVars, ghostVars, retentionVars>>
+
+IsRepeated(d) == EventOf(d) \in snapshot[d].taken
 
 RecordActivity(d) ==
   LET seen == snapshot[d]
@@ -113,7 +115,8 @@ RecordActivity(d) ==
                                   !.opens = CountAfter(seen, type, "opens"),
                                   !.clicks = CountAfter(seen, type, "clicks"),
                                   !.revision = nextRevision,
-                                  !.recent = TRUE]
+                                  !.recent = TRUE,
+                                  !.taken = seen.taken \cup {EventOf(d)}]
           /\ nextRevision' = nextRevision + 1
           /\ accepted' = accepted \cup {EventOf(d)}
           /\ activities' = activities + 1
@@ -136,9 +139,15 @@ InsertForActiveSendAppends(d) ==
   /\ Go(d, "publish")
   /\ UNCHANGED <<fixedVars, importVars, agingVars, snapshot, attempts, send, nextRevision, emitted, ghostVars, retentionVars>>
 
+InsertForActiveSendFails(d) ==
+  /\ Crashes
+  /\ pc[d] \in {"checkSend", "append"}
+  /\ Go(d, "publish")
+  /\ UNCHANGED <<fixedVars, importVars, agingVars, snapshot, attempts, storeVars, ghostVars, retentionVars>>
+
 PublishEmailEvent(d) ==
   /\ pc[d] = "publish"
-  /\ emitted' = [emitted EXCEPT ![EventOf(d)] = @ + 1]
+  /\ emitted' = IF IsRepeated(d) THEN emitted ELSE [emitted EXCEPT ![EventOf(d)] = @ + 1]
   /\ Go(d, "answered")
   /\ UNCHANGED <<fixedVars, importVars, agingVars, snapshot, attempts, send, rows, nextRevision, ghostVars, retentionVars>>
 
@@ -246,7 +255,7 @@ ActivityAges ==
   /\ send.exists
   /\ send.recent
   /\ send' = [send EXCEPT !.recent = FALSE]
-  /\ expired' = rows
+  /\ expired' = rows \cup {<<e, 1>> : e \in send.taken}
   /\ UNCHANGED <<fixedVars, importVars, dropped, deliveryVars, rows, nextRevision, emitted, ghostVars, retentionVars>>
 
 EventStoreAppliesRetention ==
@@ -316,6 +325,7 @@ Next ==
        \/ RecordActivity(d)
        \/ InsertForActiveSendChecksSend(d)
        \/ InsertForActiveSendAppends(d)
+       \/ InsertForActiveSendFails(d)
        \/ PublishEmailEvent(d)
        \/ WebhookRequestFails(d)
   \/ RetentionStarts
