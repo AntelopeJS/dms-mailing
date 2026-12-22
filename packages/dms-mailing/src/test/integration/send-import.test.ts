@@ -2,7 +2,8 @@ import { mock } from "node:test";
 import { expect } from "chai";
 import type { ImportedSend } from "@antelopejs/interface-dms-mailing";
 import { purgeOrphanEvents } from "../../crons/retention";
-import { SendEventModel, SendModel } from "../../db";
+import { type NewSendEvent, SendEventModel, SendModel } from "../../db";
+import { storedEvents } from "../helpers/send-events";
 
 const DAY_MS = 86_400_000;
 const SLUG = "imported-receipt";
@@ -21,7 +22,7 @@ async function models() {
   const { SendEventModel, SendModel } = await import("../../db");
   return {
     sends: GetModel(SendModel, tenantId),
-    events: GetModel(SendEventModel, tenantId),
+    events: new SendEventModel(tenantId),
   };
 }
 
@@ -125,7 +126,7 @@ describe("[integration] send import writes", () => {
     });
     expect(plain).to.include({ status: "sent", stage: "in_progress" });
 
-    const timeline = await events.getBySend(first.sendIds[0]);
+    const timeline = await storedEvents(events, first.sendIds[0], 3);
     expect(timeline.map((event) => event.type).sort()).to.deep.equal([
       "clicked",
       "delivered",
@@ -150,12 +151,13 @@ describe("[integration] send import writes", () => {
         return SendModel.prototype.insertImported.call(sends, row);
       },
     );
+    const insertEvents = events.insertForActiveSends.bind(events);
     const eventInsert = mock.method(
-      events,
-      "insertImported",
-      async (row: Parameters<SendEventModel["insertImported"]>[0]) => {
+      SendEventModel.prototype,
+      "insertForActiveSends",
+      async (rows: NewSendEvent[]) => {
         await sweep();
-        return SendEventModel.prototype.insertImported.call(events, row);
+        return insertEvents(rows);
       },
     );
     const result = await ImportSends({
@@ -181,7 +183,7 @@ describe("[integration] send import writes", () => {
     expect(eventInsert.mock.callCount()).to.be.at.least(1);
     const [id] = result.sendIds;
     expect(await sends.get(id)).to.include({ status: "opened" });
-    const timeline = await events.getBySend(id);
+    const timeline = await storedEvents(events, id, 2);
     expect(timeline.map((event) => event.type).sort()).to.deep.equal([
       "delivered",
       "opened",

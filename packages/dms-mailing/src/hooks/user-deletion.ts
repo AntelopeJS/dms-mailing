@@ -8,6 +8,7 @@ import {
 } from "@antelopejs/interface-dms/hooks";
 import { MODULE_ID } from "../constants";
 import {
+  PSEUDONYM_DOMAIN,
   SendEventModel,
   SendModel,
   SuppressionModel,
@@ -16,7 +17,6 @@ import {
 } from "../db";
 
 const PSEUDONYM_LENGTH = 16;
-const PSEUDONYM_DOMAIN = "pseudonymised.invalid";
 
 /** The address standing in for a deleted user: stable per user, never deliverable. */
 export function pseudonymOf(userId: string): string {
@@ -39,15 +39,18 @@ type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 /**
  * Sends keep their row for history: those addressed to the user lose what
  * identifies them and their events' details; those addressed to someone else
- * lose the user as a resolver and as a copied address.
+ * lose the user as a resolver and as a copied address. A pseudonymised send
+ * takes no more events, so the details are cleared after it, and found by the
+ * pseudonym when an interrupted erasure runs again.
  */
 const eraseFromSends: ErasureStep = async (tenantId, user) => {
   const sends = GetModel(SendModel, tenantId);
-  const events = GetModel(SendEventModel, tenantId);
-  for (const send of await sends.listToRecipient(user.email)) {
-    await events.clearDetailsBySend(send._id);
+  for (const send of await sends.listToRecipient(user.email))
     await sends.pseudonymise(send._id, user.replacement);
-  }
+  const erased = await sends.listToRecipient(user.replacement);
+  await new SendEventModel(tenantId).clearDetailsBySends(
+    erased.map((send) => send._id),
+  );
   for (const send of await sends.listCopyingOrResolvedBy(
     user.userId,
     user.email,

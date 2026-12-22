@@ -1,3 +1,4 @@
+import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import {
@@ -7,7 +8,6 @@ import {
 import {
   MailingRetentionRun,
   MailingSend,
-  MailingSendEvent,
   MailingSettings,
   MailingSuppression,
   MailingTemplate,
@@ -27,6 +27,7 @@ import {
   saveDraft,
 } from "../../services/templates";
 import { checkedRow } from "../helpers/checked";
+import { allEvents } from "../helpers/send-events";
 import { contentWith, declaration, mailing } from "../helpers/declarations";
 
 const stamp = Date.now();
@@ -57,12 +58,14 @@ async function storeSends({
   tenantId,
 }: UserDataSubject): Promise<void> {
   const own = await sendTo(email);
-  await GetModel(SendEventModel, tenantId).insert({
-    sendId: own.sendId,
-    type: "delivered",
-    at: new Date(),
-    json_details: JSON.stringify({ userAgent: "Mozilla/5.0" }),
-  });
+  await new SendEventModel(tenantId).stream.append([
+    {
+      sendId: own.sendId,
+      type: "delivered",
+      at: new Date(),
+      json_details: JSON.stringify({ recipient: email }),
+    },
+  ]);
   await sendTo(OTHER_ADDRESS, [email, COPIED_ADDRESS]);
   const resolved = await sendTo(OTHER_ADDRESS);
   const replay = await sendTo(OTHER_ADDRESS);
@@ -126,6 +129,12 @@ async function storeTemplate({
   );
 }
 
+/** The events, which the contract does not scan: it reads tables only. */
+async function eventsNaming(email: string) {
+  const events = await allEvents(new SendEventModel(DEFAULT_TENANT_ID));
+  return events.filter((event) => JSON.stringify(event).includes(email));
+}
+
 describe("[integration] user data contract", () => {
   before(async () => {
     const { DeclareTemplate } = await mailing();
@@ -133,11 +142,11 @@ describe("[integration] user data contract", () => {
   });
 
   it("erases every row naming a deleted user and exports every tenant row", async () => {
+    let email = "";
     await assertUserDataContract({
       userData: "erased",
       tables: [
         MailingSend,
-        MailingSendEvent,
         MailingSuppression,
         MailingTemplate,
         MailingTemplateVersion,
@@ -149,7 +158,10 @@ describe("[integration] user data contract", () => {
         await storeSends(subject);
         await storeSuppressions(subject);
         await storeTemplate(subject);
+        email = subject.email;
+        expect(await eventsNaming(email)).to.have.length(1);
       },
     });
+    expect(await eventsNaming(email)).to.deep.equal([]);
   });
 });

@@ -11,6 +11,7 @@ import {
   type MailingSendEvent,
   SendEventModel,
   SendModel,
+  takesEvents,
 } from "../db";
 import type { EmailEvent } from "@antelopejs/interface-dms-mailing";
 import { procedureOrigin } from "../automation/automation-interface";
@@ -31,7 +32,8 @@ export interface SendCounters {
 
 type CounterKey = keyof Pick<SendCounters, "opens" | "clicks">;
 
-const RANK: Record<SendStatus, number> = nullProto({
+/** How far along its way each status takes a send. */
+export const RANK: Record<SendStatus, number> = nullProto({
   queued: 0,
   sent: 1,
   delivered: 2,
@@ -226,7 +228,27 @@ export function eventDeliveryId(
   return `${sendId}:${createHash("sha256").update(identity).digest("hex")}`;
 }
 
-/** A provider retrying its webhook must not count the event twice. */
+/**
+ * The `_id` and date an event is stored under: the same each time the provider
+ * delivers it, so the event store keeps one. An event with an id but no time
+ * takes its send's date, plus its rank in milliseconds to keep such events in
+ * order. With neither, nothing tells a repeat from a new event, so each one is
+ * new and dated when it is received.
+ */
+function storedIdentityOf(
+  send: Pick<MailingSend, "_id" | "createdAt">,
+  event: IncomingEventIdentity,
+): Partial<Pick<MailingSendEvent, "_id">> & Pick<MailingSendEvent, "at"> {
+  if (!event.at && !eventIdOf(event.details)) return { at: new Date() };
+  const at = event.at ?? new Date(send.createdAt.getTime() + RANK[event.type]);
+  const deliveryId = eventDeliveryId(send._id, event, at);
+  return { _id: createHash("sha256").update(deliveryId).digest("hex"), at };
+}
+
+/**
+ * A provider retrying its webhook must not count the event twice. Two
+ * deliveries at the same time both pass, and are stored once.
+ */
 async function isRepeatedEvent(
   tenantId: string,
   event: EmailEvent,
@@ -235,7 +257,7 @@ async function isRepeatedEvent(
     event.messageId,
   );
   if (!send) return false;
-  const stored = await GetModel(SendEventModel, tenantId).getBySend(send._id);
+  const stored = await new SendEventModel(tenantId).getBySend(send._id);
   return stored.some((candidate) => isSameEvent(candidate, event));
 }
 
@@ -246,7 +268,7 @@ async function acceptEmailActivity(
   const sends = GetModel(SendModel, tenantId);
   for (let attempt = 0; attempt < MAX_ACTIVITY_ATTEMPTS; attempt++) {
     const send = await sends.getByProviderMessageId(event.messageId);
-    if (!send || send.isRetiring) return undefined;
+    if (!send || !takesEvents(send)) return undefined;
     const accepted = await sends.recordActivity(send, activityOf(send, event));
     if (accepted) return send;
   }
@@ -293,14 +315,12 @@ export async function recordEmailEvent(
   const send = await acceptEmailActivity(tenantId, event);
   if (!send) return false;
   const at = event.at ?? new Date();
-  const recorded = await GetModel(SendEventModel, tenantId).insertForActiveSend(
-    {
-      sendId: send._id,
-      type: event.type,
-      at,
-      json_details: JSON.stringify(event.details ?? {}),
-    },
-  );
+  const recorded = await new SendEventModel(tenantId).insertForActiveSend({
+    ...storedIdentityOf(send, event),
+    sendId: send._id,
+    type: event.type,
+    json_details: JSON.stringify(event.details ?? {}),
+  });
   if (!recorded) return false;
   await suppressAfterEvent(tenantId, send, event);
   await publishEmailEvent(

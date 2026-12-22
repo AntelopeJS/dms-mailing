@@ -76,6 +76,12 @@ export default defineConfig({
       importOverrides: [],
       disabledExports: [],
     },
+    "event-store-database": {
+      source: {
+        type: "local",
+        path: "../../packages/dms-mailing/node_modules/@antelopejs/event-store-database",
+      },
+    },
     "auth-jwt": {
       source: {
         type: "package",

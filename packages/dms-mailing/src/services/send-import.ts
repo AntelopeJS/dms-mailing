@@ -8,10 +8,12 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
   type ImportedSendRow,
   type MailingTemplate,
+  type NewSendEvent,
   SendEventModel,
   SendModel,
   TemplateModel,
 } from "../db";
+import { chunksOf } from "../chunks";
 import { type SendEventType, stageOf } from "../types";
 import {
   type ParsedImportedSend,
@@ -33,6 +35,8 @@ import { isText } from "../validation/guards";
 const IMPORT_SOURCE = "import";
 
 const ID_LENGTH = 32;
+/** How many sends are written before their events are. */
+const SENDS_PER_BATCH = 500;
 /** What an imported send without any event is taken to have reached. */
 const DEFAULT_EVENT: SendEventType = "sent";
 const START: SendCounters = { status: "queued", opens: 0, clicks: 0 };
@@ -165,20 +169,14 @@ async function templatesOf(
   return templates;
 }
 
-/** The id an entry got, and whether this run wrote it. */
+/** The id an entry got, whether this run wrote it, and the events it has. */
 interface EntryOutcome {
   id: string;
   isImported: boolean;
+  events: NewSendEvent[];
 }
 
-/**
- * Writes one send: the send itself first, then its events under ids derived
- * from the send's. An event is written only after its send, so the
- * retention's orphan-event pass never finds an import's events before their
- * send. A run stopped half-way leaves a send with part of its history, which
- * the next run completes: each write skips the row an earlier run wrote, and
- * the events are written whether or not the send was already there.
- */
+/** Writes one send, and answers its events under ids derived from the send's. */
 async function importOne(
   tenantId: string,
   send: ParsedImportedSend,
@@ -190,17 +188,14 @@ async function importOne(
   const locale = send.locale ?? fallbackLocale;
   const row = sendRow(id, send, template, locale, foldEvents(send, timeline));
   const isImported = await GetModel(SendModel, tenantId).insertImported(row);
-  const events = GetModel(SendEventModel, tenantId);
-  for (const [index, entry] of timeline.entries()) {
-    await events.insertImported({
-      _id: `${id}-${index}`,
-      sendId: id,
-      type: entry.type,
-      at: entry.at,
-      json_details: JSON.stringify(entry.details ?? {}),
-    });
-  }
-  return { id, isImported };
+  const events = timeline.map((entry, index) => ({
+    _id: `${id}-${index}`,
+    sendId: id,
+    type: entry.type,
+    at: entry.at,
+    json_details: JSON.stringify(entry.details ?? {}),
+  }));
+  return { id, isImported, events };
 }
 
 /**
@@ -211,6 +206,12 @@ async function importOne(
  * already imported is skipped untouched. The log retention applies to them
  * like to any send: one older than the workspace's retention goes at its next
  * nightly run.
+ *
+ * A batch of sends is written before the events it has, so the retention's
+ * pass over late events never finds an event before its send. A run stopped
+ * half-way leaves sends without their history, which the next run completes:
+ * each write skips what an earlier run wrote, and the events are written
+ * whether or not their send was already there.
  */
 export async function importSends(
   input: SendImport,
@@ -224,18 +225,18 @@ export async function importSends(
   const templates = await templatesOf(tenantId, sends);
   const { fallbackLocale } = await getSettings(tenantId);
   const result: ImportSendsResult = { imported: 0, skipped: 0, sendIds: [] };
-  for (const send of sends) {
-    const template = templates.get(send.templateSlug);
-    if (!template) throw missingTemplate(send.templateSlug);
-    const { id, isImported } = await importOne(
-      tenantId,
-      send,
-      template,
-      fallbackLocale,
-    );
-    result.sendIds.push(id);
-    if (isImported) result.imported += 1;
-    else result.skipped += 1;
+  for (const batch of chunksOf(sends, SENDS_PER_BATCH)) {
+    const events: NewSendEvent[] = [];
+    for (const send of batch) {
+      const template = templates.get(send.templateSlug);
+      if (!template) throw missingTemplate(send.templateSlug);
+      const entry = await importOne(tenantId, send, template, fallbackLocale);
+      result.sendIds.push(entry.id);
+      if (entry.isImported) result.imported += 1;
+      else result.skipped += 1;
+      events.push(...entry.events);
+    }
+    await new SendEventModel(tenantId).insertForActiveSends(events);
   }
   if (result.imported) await refreshTemplateAttention(tenantId);
   return result;

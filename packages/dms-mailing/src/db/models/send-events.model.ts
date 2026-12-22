@@ -1,68 +1,121 @@
-import { IsDuplicateKeyError } from "@antelopejs/interface-database";
-import { BasicDataModel } from "@antelopejs/interface-database-decorators";
-import { MAILING_SEND_EVENTS_TABLE_NAME, MailingSendEvent } from "../tables";
-import { SendModel } from "./sends.model";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import {
+  type EventStream,
+  GetEventStream,
+} from "@antelopejs/interface-event-store";
+import { chunksOf } from "../../chunks";
+import { MailingSendEvent } from "../streams/send-events.stream";
+import { SendModel, takesEvents } from "./sends.model";
 
-type NewSendEvent = Omit<MailingSendEvent, "_id">;
+/**
+ * An event to store. Without a date it takes its send's, and without an `_id`
+ * the event store gives it one.
+ */
+export type NewSendEvent = Omit<MailingSendEvent, "_id" | "at"> &
+  Partial<Pick<MailingSendEvent, "_id" | "at">>;
 
-const FIRST_ROW_OFFSET = 0;
-const EMPTY_JSON_OBJECT = "{}";
+/** The details of an event that says nothing, or whose recipient was erased. */
+const EMPTY_DETAILS = "{}";
+const MAX_SENDS_PER_CALL = 500;
 
-export class SendEventModel extends BasicDataModel(
-  MailingSendEvent,
-  MAILING_SEND_EVENTS_TABLE_NAME,
-) {
-  async getBySend(sendId: string): Promise<MailingSendEvent[]> {
-    return this.getBy("sendId", sendId);
+/**
+ * The events of a workspace's sends. The event store makes an event readable
+ * within a few seconds of its write, not at once.
+ */
+export class SendEventModel {
+  readonly stream: EventStream<MailingSendEvent>;
+
+  constructor(private readonly tenantId: string) {
+    this.stream = GetEventStream(MailingSendEvent, tenantId);
   }
 
-  /** Removes a late event if retention finished while its writer was paused. */
+  /** Every event of a send, oldest first. */
+  getBySend(sendId: string): Promise<MailingSendEvent[]> {
+    return this.listBySends([sendId]);
+  }
+
+  private async listBySends(sendIds: string[]): Promise<MailingSendEvent[]> {
+    const events: MailingSendEvent[] = [];
+    const pages = this.stream.export({
+      filter: [{ field: "sendId", op: "in", value: sendIds }],
+    });
+    for await (const page of pages) events.push(...page);
+    return events;
+  }
+
+  /** Which of the sends have an event that still says something. */
+  async listWithDetails(sendIds: string[]): Promise<string[]> {
+    const found = new Set<string>();
+    for (const ids of chunksOf(sendIds, MAX_SENDS_PER_CALL)) {
+      for (const event of await this.listBySends(ids))
+        if (event.json_details !== EMPTY_DETAILS) found.add(event.sendId);
+    }
+    return [...found];
+  }
+
+  /** Stores an event if its send still takes some, and says whether it did. */
   async insertForActiveSend(event: NewSendEvent): Promise<boolean> {
-    const [id] = await this.insert(event);
-    const send = await new SendModel(this.database).get(event.sendId);
-    if (send && !send.isRetiring) return true;
-    await this.delete(id);
-    return false;
+    return (await this.insertForActiveSends([event])) > 0;
   }
 
   /**
-   * Writes an imported event under its own id, unless an interrupted run of
-   * the same import already did.
+   * Stores the events whose send still takes some. One stored before under the
+   * same `_id` and date is kept as it is.
+   * @returns How many events had such a send
    */
-  async insertImported(event: MailingSendEvent): Promise<void> {
-    try {
-      await this.insert(event);
-    } catch (error) {
-      if (!IsDuplicateKeyError(error)) throw error;
+  async insertForActiveSends(events: NewSendEvent[]): Promise<number> {
+    const sends = await GetModel(SendModel, this.tenantId).listByIds([
+      ...new Set(events.map((event) => event.sendId)),
+    ]);
+    const dates = new Map(
+      sends.filter(takesEvents).map((send) => [send._id, send.createdAt]),
+    );
+    const accepted = events.flatMap((event) => {
+      const sentAt = dates.get(event.sendId);
+      return sentAt ? [{ ...event, at: event.at ?? sentAt }] : [];
+    });
+    await this.stream.append(accepted);
+    return accepted.length;
+  }
+
+  /** Blanks the provider details of the sends' events (user agents, urls), keeping the rows. */
+  async clearDetailsBySends(sendIds: string[]): Promise<void> {
+    for (const ids of chunksOf(sendIds, MAX_SENDS_PER_CALL)) {
+      await this.stream.rewrite({
+        filter: [{ field: "sendId", op: "in", value: ids }],
+        set: { json_details: EMPTY_DETAILS },
+      });
     }
   }
 
-  /** Blanks the provider details of a send's events (user agents, urls), keeping the rows. */
-  clearDetailsBySend(sendId: string): Promise<number> {
-    return this.table
-      .filter((row) => row.key("sendId").eq(sendId))
-      .update({ json_details: EMPTY_JSON_OBJECT })
-      .run();
+  /** Reads on by `_id` from `after`, only what is dated from `since` when it is given. */
+  async listAfter(
+    after: string,
+    size: number,
+    since?: Date,
+  ): Promise<MailingSendEvent[]> {
+    const { events } = await this.stream.read({
+      from: since,
+      filter: [{ field: "_id", op: "gt", value: after }],
+      sort: { field: "_id", direction: "asc" },
+      limit: size,
+    });
+    return events;
   }
 
-  /** Keyset pagination remains stable when overlapping sweeps delete earlier rows. */
-  listAfter(after: string, size: number): Promise<MailingSendEvent[]> {
-    return this.table
-      .filter((row) => row.key("_id").gt(after))
-      .orderBy("_id", "asc")
-      .slice(FIRST_ROW_OFFSET, size)
-      .run();
+  /** Drops the whole history of the sends. */
+  async deleteBySends(sendIds: string[]): Promise<void> {
+    for (const ids of chunksOf(sendIds, MAX_SENDS_PER_CALL)) {
+      await this.stream.purge({
+        filter: [{ field: "sendId", op: "in", value: ids }],
+      });
+    }
   }
 
-  /**
-   * Drops a send's whole history in one statement. Retention purges up to
-   * 20 000 sends a night; deleting their events one row at a time turned that
-   * into six figures of round-trips.
-   */
-  deleteBySend(sendId: string): Promise<number> {
-    return this.table
-      .filter((row) => row.key("sendId").eq(sendId))
-      .delete()
-      .run();
+  /** Drops every event of the workspace. */
+  async deleteAll(): Promise<void> {
+    await this.stream.purge({
+      filter: [{ field: "sendId", op: "ne", value: null }],
+    });
   }
 }

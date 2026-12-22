@@ -69,7 +69,10 @@ export async function purgeInPages(
   return { purged, capped: true };
 }
 
-/** Replays interrupted cleanup without touching a send that became active after discovery. */
+/**
+ * Replays interrupted cleanup without touching a send that became active after
+ * discovery. The event store drops the events: they are past the retention too.
+ */
 export async function purgeSend(
   tenantId: string,
   sendId: string,
@@ -77,7 +80,6 @@ export async function purgeSend(
 ): Promise<number> {
   const sends = GetModel(SendModel, tenantId);
   if (!(await sends.retire(sendId, limit))) return NO_ROWS;
-  await GetModel(SendEventModel, tenantId).deleteBySend(sendId);
   return sends.deleteRetired(sendId);
 }
 
@@ -92,22 +94,34 @@ function tenantPass(tenantId: string, limit: Date): RetentionPass {
   };
 }
 
-/** Reconciles late inserts whose writer crashed before checking the retired parent. */
+/**
+ * Drops the events written while their send was deleted. It reads those dated
+ * from `since` when it is given, as the event store drops the older ones.
+ */
 export async function purgeOrphanEvents(
   tenantId: string,
   pageSize = RETENTION_LIMITS.pageSize,
+  since?: Date,
 ): Promise<void> {
   const sends = GetModel(SendModel, tenantId);
-  const events = GetModel(SendEventModel, tenantId);
+  const events = new SendEventModel(tenantId);
   let after = "";
   for (;;) {
-    const page = await events.listAfter(after, pageSize);
-    for (const sendId of new Set(page.map((event) => event.sendId))) {
-      if (!(await sends.get(sendId))) await events.deleteBySend(sendId);
-    }
+    const page = await events.listAfter(after, pageSize, since);
+    const orphaned = new Set(page.map((event) => event.sendId));
+    for (const send of await sends.listByIds([...orphaned]))
+      orphaned.delete(send._id);
+    await events.deleteBySends([...orphaned]);
     if (page.length < pageSize) return;
     after = page[page.length - 1]._id;
   }
+}
+
+/** Blanks the details written while the person their send was to was erased. */
+export async function clearErasedDetails(tenantId: string): Promise<void> {
+  const erased = await GetModel(SendModel, tenantId).listErasedIds();
+  const events = new SendEventModel(tenantId);
+  await events.clearDetailsBySends(await events.listWithDetails(erased));
 }
 
 interface ClaimedRun {
@@ -156,7 +170,7 @@ export async function purgeTenant(
     limit: retentionLimit(settings.logRetentionDays, now),
   };
   const outcome = await purgeInPages(tenantPass(tenantId, run.limit));
-  await purgeOrphanEvents(tenantId);
+  await purgeOrphanEvents(tenantId, RETENTION_LIMITS.pageSize, run.limit);
   const finishedAt = new Date();
   await runs.finish(tenantId, day, { ...outcome, finishedAt });
   await runs.dropBefore(runDayOf(retentionLimit(CLAIM_KEPT_DAYS, now)));
@@ -167,7 +181,10 @@ export async function purgeTenant(
 async function runRetention(now: Date = new Date()): Promise<number> {
   const tenants = await GetModel(TenantModel).getAll();
   let purged = 0;
-  for (const tenant of tenants) purged += await purgeTenant(tenant._id, now);
+  for (const tenant of tenants) {
+    await clearErasedDetails(tenant._id);
+    purged += await purgeTenant(tenant._id, now);
+  }
   Logging.Info(`[dms-mailing] Retention purged ${purged} sends`);
   return purged;
 }

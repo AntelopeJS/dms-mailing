@@ -24,6 +24,10 @@ export const SHARED_MODULE_SOURCES = {
     version: "0.31.14",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
+  "event-store-database": {
+    type: "local",
+    path: "node_modules/@antelopejs/event-store-database",
+  },
   "auth-jwt": {
     type: "package",
     package: "@antelopejs/auth-jwt",
