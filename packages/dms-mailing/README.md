@@ -68,7 +68,7 @@ await SendTemplate("order-confirmed", {
 
 | Package                                     | Supported  | Tested with |
 | ------------------------------------------- | ---------- | ----------- |
-| `@antelopejs/dms-design`                    | `~0.0.1`   | `0.0.3`     |
+| `@antelopejs/dms-design`                    | `~0.0.1`   | `0.0.4`     |
 | `@antelopejs/interface-api`                 | `~0.4.0`   | `0.4.0`     |
 | `@antelopejs/interface-api-util`            | `~0.4.0`   | `0.4.0`     |
 | `@antelopejs/interface-core`                | `~0.5.2`   | `0.5.5`     |
@@ -78,7 +78,7 @@ await SendTemplate("order-confirmed", {
 | `@antelopejs/interface-dms`                 | `~0.21.5`  | `0.21.5`    |
 | `@antelopejs/interface-dms-automation`      | `~0.7.5`   | `0.7.5`     |
 | `@antelopejs/interface-dms-mailing`         | `~0.11.12` | `0.11.12`   |
-| `@antelopejs/interface-email`               | `~0.2.0`   | `0.2.2`     |
+| `@antelopejs/interface-email`               | `~0.2.0`   | `0.2.3`     |
 
 <!-- antelopejs-docs-compat:end -->
 
