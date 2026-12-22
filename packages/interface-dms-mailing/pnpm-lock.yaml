@@ -35,7 +35,7 @@ importers:
         version: 0.21.5(0dacb7af36cc5a36395d7b6cba26e8e6)
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
-        version: 0.11.12
+        version: 0.11.13
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
@@ -110,8 +110,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': '>=0.5.1 <0.6.0'
 
-  '@antelopejs/tooling-configs@0.11.12':
-    resolution: {integrity: sha512-sM6acz/+p8PiU6rUec5TNUre4qMNYv4z4WH/0/hV7DDLh6G4eVhaSWAP5RjIHYErfgpmocnjo13UjJjaB8BlZg==}
+  '@antelopejs/tooling-configs@0.11.13':
+    resolution: {integrity: sha512-K3cXPd2NyhfoLedID09LdS9OJ2OcmnuRrSY43M0hE9hZ6tEDKgl/lFcvBw3vTMVM94njK5Lgqa/vG4s2PW3qNQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -1388,7 +1388,7 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.5
 
-  '@antelopejs/tooling-configs@0.11.12':
+  '@antelopejs/tooling-configs@0.11.13':
     dependencies:
       '@oxlint/plugins': 1.98.0
       dts-bundle-generator: 9.5.1

@@ -40,7 +40,7 @@ importers:
         version: 1.9.1
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
-        version: 0.11.12(knip@6.56.2(@clack/prompts@1.9.0))(mongodb-memory-server@11.5.0(bare-buffer@3.7.4))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.1.2000))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.6)
+        version: 0.11.13(knip@6.56.2(@clack/prompts@1.9.0))(mongodb-memory-server@11.5.0(bare-buffer@3.7.4))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.1.2000))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.6)
       '@playwright/test':
         specifier: ~1.66.0
         version: 1.66.1
@@ -204,8 +204,8 @@ packages:
     resolution: {integrity: sha512-/ffvLjxPnV7XcLrAPRiXirlJN+eCxizqatBonSC1RNtV3Id+3LaMRy6WkyMJNlTdrF2u0xbHnMKwcXRyuAuEtg==}
     engines: {node: '>=20.19.0'}
 
-  '@antelopejs/tooling-configs@0.11.12':
-    resolution: {integrity: sha512-sM6acz/+p8PiU6rUec5TNUre4qMNYv4z4WH/0/hV7DDLh6G4eVhaSWAP5RjIHYErfgpmocnjo13UjJjaB8BlZg==}
+  '@antelopejs/tooling-configs@0.11.13':
+    resolution: {integrity: sha512-K3cXPd2NyhfoLedID09LdS9OJ2OcmnuRrSY43M0hE9hZ6tEDKgl/lFcvBw3vTMVM94njK5Lgqa/vG4s2PW3qNQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -2026,10 +2026,6 @@ packages:
   randombytes@2.1.0:
     resolution: {integrity: sha512-vYl3iOX+4CKUWuxGi9Ukhie6fsqXqS9FE2Zaic4tNFD2N2QQaXOMFbuKK4QmDHC0JO6B1Zp41J0LpT0oR68amQ==}
 
-  randomstring@1.3.4:
-    resolution: {integrity: sha512-VwHjdyx3kb8hfOX+opF8AHjiOOjCE5HHxchbnW4x3soNj+q4aQd01rw88b8B08euQp2Ksfi5ixC0Bgf7ZyWkFQ==}
-    hasBin: true
-
   randomstring@1.3.5:
     resolution: {integrity: sha512-KMZypxEWS5Oq/hCbhtU7YwGfMgvvFn0thRsIOhn424KHs4nq139pUONS1j08rAu/lfgIr/83tP2HWgqrlrlIDA==}
     hasBin: true
@@ -2169,8 +2165,8 @@ packages:
   tar-stream@3.3.0:
     resolution: {integrity: sha512-rQZZfW2Q4YDCFJyP8KFDG+gfMzcOHaMYq0gb9jzH2gsK0P5qXVpu+UoKE1qaZcs3/R6QVkJr2228nlZoM1V5PA==}
 
-  tar@8.1.10:
-    resolution: {integrity: sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==}
+  tar@8.1.12:
+    resolution: {integrity: sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -2346,7 +2342,7 @@ snapshots:
       proper-lockfile: 4.1.2
       reflect-metadata: 0.2.2
       semver: 7.8.6
-      tar: 8.1.10
+      tar: 8.1.12
       typescript: 5.9.3
       yaml: 2.9.1
 
@@ -2457,7 +2453,7 @@ snapshots:
       '@antelopejs/interface-api': 0.4.0(@antelopejs/interface-core@0.5.5)
       '@antelopejs/interface-core': 0.5.5
       '@antelopejs/interface-database': 0.4.6(@antelopejs/interface-core@0.5.5)
-      randomstring: 1.3.4
+      randomstring: 1.3.5
       reflect-metadata: 0.2.2
 
   '@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5)':
@@ -2482,7 +2478,7 @@ snapshots:
       '@antelopejs/interface-database': 0.4.6(@antelopejs/interface-core@0.5.5)
       '@antelopejs/interface-database-decorators': 0.6.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5))
       '@antelopejs/interface-file-storage': 0.1.11(@antelopejs/interface-core@0.5.5)
-      randomstring: 1.3.4
+      randomstring: 1.3.5
       zod: 4.6.7
 
   '@antelopejs/interface-email@0.2.3(@antelopejs/interface-core@0.5.5)':
@@ -2522,7 +2518,7 @@ snapshots:
       chai: 4.5.0
       mongodb: 7.10.0
       mongodb-connection-string-url: 7.0.3
-      randomstring: 1.3.4
+      randomstring: 1.3.5
       reflect-metadata: 0.2.2
       uuid: 11.1.1
     optionalDependencies:
@@ -2536,7 +2532,7 @@ snapshots:
       - snappy
       - socks
 
-  '@antelopejs/tooling-configs@0.11.12(knip@6.56.2(@clack/prompts@1.9.0))(mongodb-memory-server@11.5.0(bare-buffer@3.7.4))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.1.2000))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.6)':
+  '@antelopejs/tooling-configs@0.11.13(knip@6.56.2(@clack/prompts@1.9.0))(mongodb-memory-server@11.5.0(bare-buffer@3.7.4))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.1.2000))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.6)':
     dependencies:
       '@oxlint/plugins': 1.98.0
       dts-bundle-generator: 9.5.1
@@ -4012,10 +4008,6 @@ snapshots:
     dependencies:
       safe-buffer: 5.2.1
 
-  randomstring@1.3.4:
-    dependencies:
-      randombytes: 2.1.0
-
   randomstring@1.3.5:
     dependencies:
       randombytes: 2.1.0
@@ -4178,7 +4170,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@8.1.10: {}
+  tar@8.1.12: {}
 
   teex@1.0.1:
     dependencies:
