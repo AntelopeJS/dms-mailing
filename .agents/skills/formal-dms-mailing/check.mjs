@@ -34,7 +34,7 @@ const FINDINGS = {
   fold: { StatusFollowsEventTime: 9 },
   race: { CountedOnce: 9 },
   import: { ImportedEventsAttached: 12, CountedOnce: 6 },
-  "import-retry": { ImportedTimelineComplete: 19 },
+  "import-retry": { ImportedTimelineComplete: 24 },
 };
 
 /**
@@ -52,19 +52,19 @@ function initializer(file, name) {
 }
 
 /**
- * Whether `importOne` writes an imported send before its events, read from the order of its two `insertImported`
- * calls: the send's takes the row, an event's takes an object literal.
+ * Whether `importSends` writes an imported send before its events, read from the order of its calls to `importOne`,
+ * which writes the send, and to `insertForActiveSends`.
  *
  * @returns {boolean} `true` when the send is written first
  */
 function importWritesSendFirst() {
   const source = readFileSync(join(REPO, IMPORT_SOURCE), "utf8");
-  const start = source.indexOf("async function importOne(");
+  const start = source.indexOf("async function importSends(");
   const body = start < 0 ? "" : source.slice(start, source.indexOf("\n}\n", start));
-  const send = body.search(/insertImported\(\s*row\s*\)/);
-  const event = body.search(/insertImported\(\s*\{/);
+  const send = body.indexOf("importOne(");
+  const event = body.indexOf("insertForActiveSends(");
   if (send < 0 || event < 0) {
-    throw new Error(`cannot read the write order of importOne from ${IMPORT_SOURCE}; MailingTables.tla is built from it, update check.mjs`);
+    throw new Error(`cannot read the write order of importSends from ${IMPORT_SOURCE}; MailingTables.tla is built from it, update check.mjs`);
   }
   return send < event;
 }
