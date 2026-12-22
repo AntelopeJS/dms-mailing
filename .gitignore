@@ -385,3 +385,6 @@ e2e/test-results
 e2e/blob-report
 e2e/blob-reports
 e2e/playground/node_modules
+
+# The event store packages, until they are on npm
+!vendor/*.tgz
