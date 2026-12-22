@@ -17,7 +17,6 @@ export interface SendDetail {
   suppression: SuppressionSummary | null;
 }
 
-/** Where an imported event comes in its import, after them all for another one. */
 function importIndexOf({ _id, sendId }: MailingSendEvent): number {
   const index = _id.startsWith(`${sendId}-`)
     ? Number(_id.slice(sendId.length + 1))
@@ -25,10 +24,6 @@ function importIndexOf({ _id, sendId }: MailingSendEvent): number {
   return Number.isNaN(index) ? Number.MAX_SAFE_INTEGER : index;
 }
 
-/**
- * Oldest first. Events of one instant follow the order they were imported in,
- * then the one a send goes through.
- */
 function byTime(left: MailingSendEvent, right: MailingSendEvent): number {
   return (
     left.at.getTime() - right.at.getTime() ||

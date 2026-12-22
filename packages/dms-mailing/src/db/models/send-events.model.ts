@@ -14,7 +14,6 @@ import { SendModel, takesEvents } from "./sends.model";
 export type NewSendEvent = Omit<MailingSendEvent, "_id" | "at"> &
   Partial<Pick<MailingSendEvent, "_id" | "at">>;
 
-/** The details of an event that says nothing, or whose recipient was erased. */
 const EMPTY_DETAILS = "{}";
 const MAX_SENDS_PER_CALL = 500;
 

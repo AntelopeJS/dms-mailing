@@ -14,7 +14,6 @@ import { sendRow } from "../helpers/rows";
 import { storedEvents } from "../helpers/send-events";
 
 const DAY_MS = 86_400_000;
-/** Long enough to tell when a delivery is received from the send's date. */
 const LATER_MS = 20;
 
 interface Fixture {
@@ -32,7 +31,6 @@ function fixture(): Fixture {
   };
 }
 
-/** A send of today with no event yet. */
 async function seed({ sends }: Fixture): Promise<string> {
   const [id] = await sends.insertSend(
     sendRow({ providerMessageId: randomUUID() }),

@@ -11,11 +11,6 @@ import {
 import { MODULE_DEFAULT_SETTINGS, type SendStatus } from "../../types";
 import { SettingsModel } from "../models/settings.model";
 
-/**
- * How long a workspace keeps the events of its sends: its `logRetentionDays`,
- * read each time the event store applies it. A workspace without settings,
- * such as a deleted one, has the default.
- */
 async function sendEventRetention(tenantId: string): Promise<EventRetention> {
   const settings = await GetModel(SettingsModel, tenantId).get(tenantId);
   const days =
@@ -23,7 +18,6 @@ async function sendEventRetention(tenantId: string): Promise<EventRetention> {
   return days > 0 ? { days } : "forever";
 }
 
-/** What happened to a send, in the table the module had before the event store. */
 @RegisterEventStream("mailing_send_events", {
   retention: sendEventRetention,
   storedIn: { schema: TENANT_SCHEMA_NAME },

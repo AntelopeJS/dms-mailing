@@ -129,7 +129,6 @@ async function storeTemplate({
   );
 }
 
-/** The events, which the contract does not scan: it reads tables only. */
 async function eventsNaming(email: string) {
   const events = await allEvents(new SendEventModel(DEFAULT_TENANT_ID));
   return events.filter((event) => JSON.stringify(event).includes(email));

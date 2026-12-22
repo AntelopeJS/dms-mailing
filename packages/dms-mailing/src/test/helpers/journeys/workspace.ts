@@ -14,7 +14,7 @@ import {
   WebhookStatusModel,
 } from "../../../db";
 
-/** Every table the module's models own, in the default tenant. The events are in the event store. */
+/** Every table the module's models own, in the default tenant. */
 const TABLES = [
   () => GetModel(SendModel, DEFAULT_TENANT_ID).table,
   () => GetModel(SettingsModel, DEFAULT_TENANT_ID).table,

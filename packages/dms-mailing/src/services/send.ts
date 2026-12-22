@@ -146,7 +146,6 @@ const MISSING_BATCH_RESPONSE =
 export const UNRECORDED_SEND_ID = "";
 
 const SINGLE_MESSAGE = 1;
-/** An event store may take 200 ms to confirm one write: a long list cannot wait for each in turn. */
 const RECORDED_AT_ONCE = 50;
 
 const OUTCOME_SEVERITY: Record<SendStatus, number> = {

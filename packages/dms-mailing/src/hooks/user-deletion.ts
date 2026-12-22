@@ -39,9 +39,7 @@ type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 /**
  * Sends keep their row for history: those addressed to the user lose what
  * identifies them and their events' details; those addressed to someone else
- * lose the user as a resolver and as a copied address. A pseudonymised send
- * takes no more events, so the details are cleared after it, and found by the
- * pseudonym when an interrupted erasure runs again.
+ * lose the user as a resolver and as a copied address.
  */
 const eraseFromSends: ErasureStep = async (tenantId, user) => {
   const sends = GetModel(SendModel, tenantId);

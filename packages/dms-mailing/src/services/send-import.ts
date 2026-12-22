@@ -35,7 +35,6 @@ import { isText } from "../validation/guards";
 const IMPORT_SOURCE = "import";
 
 const ID_LENGTH = 32;
-/** How many sends are written before their events are. */
 const SENDS_PER_BATCH = 500;
 /** What an imported send without any event is taken to have reached. */
 const DEFAULT_EVENT: SendEventType = "sent";
@@ -169,14 +168,12 @@ async function templatesOf(
   return templates;
 }
 
-/** The id an entry got, whether this run wrote it, and the events it has. */
 interface EntryOutcome {
   id: string;
   isImported: boolean;
   events: NewSendEvent[];
 }
 
-/** Writes one send, and answers its events under ids derived from the send's. */
 async function importOne(
   tenantId: string,
   send: ParsedImportedSend,
@@ -207,11 +204,8 @@ async function importOne(
  * like to any send: one older than the workspace's retention goes at its next
  * nightly run.
  *
- * A batch of sends is written before the events it has, so the retention's
- * pass over late events never finds an event before its send. A run stopped
- * half-way leaves sends without their history, which the next run completes:
- * each write skips what an earlier run wrote, and the events are written
- * whether or not their send was already there.
+ * A run stopped half-way leaves sends without their history, which the next
+ * run completes.
  */
 export async function importSends(
   input: SendImport,

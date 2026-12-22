@@ -228,13 +228,6 @@ export function eventDeliveryId(
   return `${sendId}:${createHash("sha256").update(identity).digest("hex")}`;
 }
 
-/**
- * The `_id` and date an event is stored under: the same each time the provider
- * delivers it, so the event store keeps one. An event with an id but no time
- * takes its send's date, plus its rank in milliseconds to keep such events in
- * order. With neither, nothing tells a repeat from a new event, so each one is
- * new and dated when it is received.
- */
 function storedIdentityOf(
   send: Pick<MailingSend, "_id" | "createdAt">,
   event: IncomingEventIdentity,
@@ -245,10 +238,7 @@ function storedIdentityOf(
   return { _id: createHash("sha256").update(deliveryId).digest("hex"), at };
 }
 
-/**
- * A provider retrying its webhook must not count the event twice. Two
- * deliveries at the same time both pass, and are stored once.
- */
+/** A provider retrying its webhook must not count the event twice. */
 async function isRepeatedEvent(
   tenantId: string,
   event: EmailEvent,
