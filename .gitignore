@@ -386,5 +386,5 @@ e2e/blob-report
 e2e/blob-reports
 e2e/playground/node_modules
 
-# The event store packages, until they are on npm
+# The event store packages and the MongoDB module they need, until they are on npm
 !vendor/*.tgz
