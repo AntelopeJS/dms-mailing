@@ -1,11 +1,28 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import type { TemplateContentResponse } from '../types/mailing'
+import type { TemplateContent, TemplateContentResponse } from '../types/mailing'
 import { useTemplateContentRead } from '../composables/useMailingReads'
 import { useRecordLabel } from '../composables/useEditorContext'
 import { templateIdFrom } from '../utils/editor-route'
+import { BLOCK_COMPONENT_NAMES, flattenBlocks } from '../utils/blocks'
 import { TEMPLATES_PATH } from '../utils/pages'
 import type { EditorRouteParams } from '../utils/editor-route'
+
+/**
+ * What draws the paper and the bars above it, whatever the template holds.
+ * The editor opens once these and the renderers of its blocks are loaded, so
+ * nothing moves the paper as it arrives; the side panes fill their columns.
+ */
+const PAPER_COMPONENTS = [
+	'MailingEditorWorkspace',
+	'MailingEditorToolbar',
+	'MailingEditorNotice',
+	'MailingEditorCanvas',
+	'MailingEditorEnvelope',
+	'MailingEditorBlockList',
+	'MailingTokenText',
+	'DmsRowButton',
+]
 
 interface Props {
 	routeParams?: EditorRouteParams
@@ -28,10 +45,28 @@ const loading = ref(true)
 const failed = ref(false)
 const generation = ref(0)
 
+/** The registered names of the renderers `content` needs. */
+function renderersOf(content: TemplateContent): string[] {
+	const blocks = Object.values(content.locales).flatMap((locale) =>
+		flattenBlocks(locale.blocks),
+	)
+	return [...new Set(blocks.map((block) => BLOCK_COMPONENT_NAMES[block.type]))]
+}
+
+async function readWithRenderers(): Promise<TemplateContentResponse> {
+	const response = await readContent()
+	await preloadDmsComponents(renderersOf(response.content))
+	return response
+}
+
 async function load(): Promise<void> {
 	failed.value = false
 	try {
-		loaded.value = await readContent()
+		const [response] = await Promise.all([
+			readWithRenderers(),
+			preloadDmsComponents(PAPER_COMPONENTS),
+		])
+		loaded.value = response
 		setRecordLabel(loaded.value.template.name)
 		generation.value += 1
 	} catch {
