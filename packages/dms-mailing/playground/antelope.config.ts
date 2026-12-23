@@ -28,6 +28,10 @@ export default defineConfig({
         path: "..",
         watchDir: ["src"],
         installCommand: ["pnpm build"],
+        reloadCommand: [
+          "pnpm --dir ../interface-dms-mailing exec tsc",
+          "pnpm exec tsc",
+        ],
       },
       config: {},
     },
@@ -45,14 +49,20 @@ export default defineConfig({
       },
     },
     mongodb: {
-      source: SHARED_MODULE_SOURCES.mongodb,
+      source: {
+        ...SHARED_MODULE_SOURCES.mongodb,
+        path: `../${SHARED_MODULE_SOURCES.mongodb.path}`,
+      },
       config: {
         url: process.env.MONGO_URL ?? "mongodb://localhost:27017",
         database: "playground_dms_mailing",
       },
     },
     "event-store-database": {
-      source: SHARED_MODULE_SOURCES["event-store-database"],
+      source: {
+        ...SHARED_MODULE_SOURCES["event-store-database"],
+        path: `../${SHARED_MODULE_SOURCES["event-store-database"].path}`,
+      },
     },
     "auth-jwt": {
       source: SHARED_MODULE_SOURCES["auth-jwt"],
