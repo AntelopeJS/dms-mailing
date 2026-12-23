@@ -27,6 +27,12 @@
     "!dist/.tsbuildinfo",
     "!dist/test",
     "frontend-vue",
+    "!frontend-vue/tests",
+    "!frontend-vue/eslint.config.mjs",
+    "!frontend-vue/vitest.config.ts",
+    "!frontend-vue/tsconfig.typecheck.json",
+    "!frontend-vue/pnpm-lock.yaml",
+    "!frontend-vue/pnpm-workspace.yaml",
     "skills",
     "src",
     "!src/test"
