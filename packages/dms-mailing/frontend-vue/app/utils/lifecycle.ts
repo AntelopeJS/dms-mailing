@@ -169,7 +169,6 @@ export interface PublishedMoment {
 	time: string
 }
 
-/** Formats in the reader's language and zone: `useRegionalFormat`'s. */
 type DateFormatOf = (options: Intl.DateTimeFormatOptions) => Intl.DateTimeFormat
 
 export function publishedMoment(

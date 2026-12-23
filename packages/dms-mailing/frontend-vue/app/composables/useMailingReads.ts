@@ -156,7 +156,6 @@ export function useTemplateContentRead(
 /** The template's content, as the server render hands it to the editor. */
 export interface ServedContentRead {
 	read: ReadOnDemand<TemplateContentResponse>
-	/** What the server rendered, while the browser hydrates it; none after. */
 	served: () => TemplateContentResponse | null
 }
 

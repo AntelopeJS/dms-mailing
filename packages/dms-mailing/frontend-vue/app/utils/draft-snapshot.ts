@@ -140,10 +140,7 @@ function isDraftSnapshot(value: unknown): value is DraftSnapshot {
 	)
 }
 
-/**
- * The snapshot of a draft, as the history stores it. Read past Vue's proxies:
- * every keystroke takes one, and nothing renders from it.
- */
+/** The snapshot of a draft, as the history stores it. */
 export const snapshotOf = (draft: DraftSnapshot): string =>
 	JSON.stringify({
 		content: toRaw(draft.content),

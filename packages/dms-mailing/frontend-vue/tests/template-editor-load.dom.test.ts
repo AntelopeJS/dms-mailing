@@ -9,13 +9,11 @@ const answer = (revision: number) => ({
 	revision,
 })
 
-/** The workspace reduced to the draft revision it opens on. */
 const WorkspaceStub = defineComponent({
 	props: { loaded: { type: Object, required: true } },
 	setup: (props) => () => h('output', String(props.loaded.revision)),
 })
 
-/** A read that already holds revision 1, while the backend is at revision 2. */
 function stubHeldRead(isHydrating: boolean) {
 	const data = ref(answer(1))
 	const execute = vi.fn(async () => {

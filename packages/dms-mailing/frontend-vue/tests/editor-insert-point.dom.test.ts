@@ -38,7 +38,6 @@ const LOADED: TemplateContentResponse = {
 	sender: { name: '', email: '', replyTo: '' },
 }
 
-/** `DmsRowButton`: a native button, which hands its listeners the click event. */
 const ButtonStub = defineComponent({
 	setup:
 		(_, { slots }) =>
@@ -46,7 +45,6 @@ const ButtonStub = defineComponent({
 			h('button', slots.default?.()),
 })
 
-/** `UPopover`: its content only while `open`, as the real one renders it. */
 const PopoverStub = defineComponent({
 	props: { open: Boolean },
 	setup:
@@ -55,7 +53,6 @@ const PopoverStub = defineComponent({
 			h('div', [slots.default?.(), props.open ? slots.content?.() : null]),
 })
 
-/** The block picker reduced to one choice. */
 const PickerStub = defineComponent({
 	emits: ['pick'],
 	setup:

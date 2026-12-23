@@ -17,7 +17,6 @@ const { editor } = useEditorContext()
 const blockContext = useBlockContext()
 
 const isOpen = ref(false)
-/** Set by the first opening: until then the point is a button without a popover. */
 const hasPicker = ref(false)
 
 function openPicker(): void {

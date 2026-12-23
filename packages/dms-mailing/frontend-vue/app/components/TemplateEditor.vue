@@ -8,11 +8,6 @@ import { BLOCK_COMPONENT_NAMES, flattenBlocks } from '../utils/blocks'
 import { TEMPLATES_PATH } from '../utils/pages'
 import type { EditorRouteParams } from '../utils/editor-route'
 
-/**
- * What draws the paper and the bars above it, whatever the template holds.
- * The editor opens once these and the renderers of its blocks are loaded, so
- * nothing moves the paper as it arrives; the side panes fill their columns.
- */
 const PAPER_COMPONENTS = [
 	'MailingEditorWorkspace',
 	'MailingEditorToolbar',
@@ -45,7 +40,6 @@ const loading = ref(true)
 const failed = ref(false)
 const generation = ref(0)
 
-/** The registered names of the renderers `content` needs. */
 function renderersOf(content: TemplateContent): string[] {
 	const blocks = Object.values(content.locales).flatMap((locale) =>
 		flattenBlocks(locale.blocks),
