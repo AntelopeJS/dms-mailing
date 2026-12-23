@@ -9,6 +9,7 @@ import { z } from "zod";
 import {
   DataController,
   type DataControllerCallback,
+  DefaultRoutes,
   RegisterDataController,
 } from "@antelopejs/interface-data-api";
 import type {
@@ -383,8 +384,16 @@ const isFlagged: FilterFunction<TemplatesTableAPI, TemplatesTableAPI> = (
   proxy,
 ) => proxy.default(false).eq(true);
 
+/**
+ * The table's routes. `select` answers the template pickers, which send no
+ * sort and cut the list: the templates edited longest ago come first.
+ */
 const templateRoutes = {
   ...TableViewRoutes.All,
+  select: DefaultRoutes.WithOptions(TableViewRoutes.Select, {
+    sortKey: "updatedAt",
+    sortDirection: "asc",
+  }),
   new: withSeeding(TableViewRoutes.New),
 };
 
