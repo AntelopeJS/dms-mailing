@@ -75,6 +75,8 @@ export interface PreparedSend {
   category: string;
   /** Why the template needed a look when the send started. */
   attention: string;
+  /** The workspace's settings, as the checks read them. */
+  settings: MailingSettingsValues;
   /** The files every recipient gets; absent for most sends. */
   attachments?: BufferAttachment[];
   cc?: EmailAddress[];
@@ -120,7 +122,6 @@ export interface DeliveredMessage {
 
 export interface DeliveryInput {
   prepared: PreparedSend;
-  settings: MailingSettingsValues;
   subject: string;
   html: string;
   /** The plain-text alternative of `html`. */
@@ -225,7 +226,6 @@ export interface RenderedSend {
 export async function renderForSend(
   prepared: PreparedSend,
   params: ModuleSendParams,
-  isBlocking: boolean,
 ): Promise<RenderedSend> {
   const localeContent = localeContentOf(prepared.content, prepared.locale);
   if (!localeContent) {
@@ -238,7 +238,7 @@ export async function renderForSend(
   const email = resolveEmail(localeContent, variables, "send", prepared.format);
   const refused = refusedMissing(
     params,
-    isBlocking,
+    prepared.settings.blockOnMissingVariables,
     email.missing,
     missingSystemVariables(localeContent, prepared.category, variables),
   );
@@ -283,6 +283,7 @@ export async function prepare(
     tenantId,
     category: template.category ?? "",
     attention: template.attention,
+    settings,
     attachments,
     cc: params.cc?.length ? params.cc : undefined,
     replyTo: params.replyTo,
@@ -298,7 +299,8 @@ export function messageFor(
   input: DeliveryInput,
   to: EmailAddress,
 ): EmailParams {
-  const { prepared, settings, subject, html, text } = input;
+  const { prepared, subject, html, text } = input;
+  const { settings } = prepared;
   return {
     to,
     subject,
@@ -445,7 +447,8 @@ async function record(
   input: SendRecordInput,
 ): Promise<string> {
   const { prepared, to, params, status, outcome } = input;
-  const [sendId] = await GetModel(SendModel, tenantId).insertSend({
+  const at = new Date();
+  const row = {
     templateId: prepared.templateId,
     templateSlug: prepared.slug,
     locale: prepared.locale,
@@ -467,14 +470,17 @@ async function record(
     opens: 0,
     clicks: 0,
     isTest: Boolean(params.isTest),
-  });
-  await new SendEventModel(tenantId).insertForActiveSend({
-    sendId,
-    type: status,
-    json_details: JSON.stringify(
-      outcome.error ? { reason: outcome.error } : {},
-    ),
-  });
+  };
+  const [sendId] = await GetModel(SendModel, tenantId).insertSend(row, at);
+  const details = outcome.error ? { reason: outcome.error } : {};
+  await new SendEventModel(tenantId).stream.append([
+    {
+      sendId,
+      type: status,
+      at,
+      json_details: JSON.stringify(details),
+    },
+  ]);
   publishSendCreated(tenantId, sendId);
   return sendId;
 }
@@ -547,15 +553,9 @@ export async function sendTemplate(
     throw new SendError("no_recipient", `Template "${slug}" has no recipient`);
   }
   const prepared = await prepare(params.tenantId, slug, params);
-  const settings = await getSettings(params.tenantId);
-  const { email, html } = await renderForSend(
-    prepared,
-    params,
-    settings.blockOnMissingVariables,
-  );
+  const { email, html } = await renderForSend(prepared, params);
   const delivered = await deliver({
     prepared,
-    settings,
     subject: subjectFor(email.subject, Boolean(params.isTest)),
     html,
     text: renderPlainText(email, prepared.locale),

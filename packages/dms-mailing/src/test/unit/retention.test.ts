@@ -16,7 +16,7 @@ const EXTRA_ROW = 1;
 const SMALL_LIMITS: RetentionLimits = { pageSize: 2, maxRows: 5 };
 const BACKLOG = 100;
 
-interface FakePass extends RetentionPass {
+interface FakePass extends RetentionPass<string> {
   readonly pageSizes: number[];
   readonly purged: string[];
 }
@@ -34,10 +34,10 @@ function fakePass(rowCount: number): FakePass {
       pageSizes.push(size);
       return Promise.resolve(remaining.slice(0, size));
     },
-    purgeSend(sendId) {
-      purged.push(sendId);
-      remaining.splice(remaining.indexOf(sendId), 1);
-      return Promise.resolve(1);
+    purgePage(page) {
+      purged.push(...page);
+      remaining.splice(0, page.length);
+      return Promise.resolve(page.length);
     },
   };
 }
@@ -78,7 +78,7 @@ describe("[unit] crons/retention", () => {
 
   it("counts actual deletes and bounds work even when every candidate loses a race", async () => {
     const pass = fakePass(BACKLOG);
-    pass.purgeSend = () => Promise.resolve(0);
+    pass.purgePage = () => Promise.resolve(0);
 
     expect(await purgeInPages(pass, SMALL_LIMITS)).to.deep.equal({
       purged: 0,

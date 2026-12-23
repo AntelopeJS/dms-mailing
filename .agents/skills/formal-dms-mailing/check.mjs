@@ -32,9 +32,9 @@ const COVERS = [
  * @type {Record<string, Record<string, number>>}
  */
 const FINDINGS = {
-  fold: { StatusFollowsEventTime: 9 },
+  fold: { StatusFollowsEventTime: 7 },
   race: {},
-  import: { ImportedEventsAttached: 12, CountedOnce: 6 },
+  import: { ImportedEventsAttached: 11, CountedOnce: 7 },
   "import-retry": {},
 };
 

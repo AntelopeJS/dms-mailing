@@ -2,7 +2,9 @@ import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TenantModel } from "@antelopejs/interface-dms/db";
 import { retentionPurgedChannel } from "../automation/retention-purged-trigger";
+import { mapInChunks } from "../chunks";
 import {
+  type RetirableSend,
   RetentionRunModel,
   SendEventModel,
   SendModel,
@@ -22,9 +24,10 @@ export interface PurgeOutcome {
   capped: boolean;
 }
 
-export interface RetentionPass {
-  loadPage(size: number): Promise<string[]>;
-  purgeSend(sendId: string): Promise<number>;
+export interface RetentionPass<Row> {
+  loadPage(size: number): Promise<Row[]>;
+  /** Deletes what it may of a page, and says how many rows it deleted. */
+  purgePage(page: Row[]): Promise<number>;
 }
 
 /**
@@ -36,6 +39,8 @@ export const RETENTION_LIMITS: RetentionLimits = {
   maxRows: 20_000,
 };
 
+/** How many sends of a page are retired at the same time. */
+const RETIRED_AT_ONCE = 10;
 const DAY_MS = 86_400_000;
 const RETENTION_SCHEDULE = "15 3 * * *";
 const MIN_RETENTION_DAYS = 1;
@@ -53,8 +58,8 @@ export function runDayOf(date: Date): string {
   return date.toISOString().slice(0, DAY_KEY_LENGTH);
 }
 
-export async function purgeInPages(
-  pass: RetentionPass,
+export async function purgeInPages<Row>(
+  pass: RetentionPass<Row>,
   limits: RetentionLimits = RETENTION_LIMITS,
 ): Promise<PurgeOutcome> {
   let purged = NO_ROWS;
@@ -62,7 +67,7 @@ export async function purgeInPages(
   while (inspected < limits.maxRows) {
     const size = Math.min(limits.pageSize, limits.maxRows - inspected);
     const page = await pass.loadPage(size);
-    for (const sendId of page) purged += await pass.purgeSend(sendId);
+    purged += await pass.purgePage(page);
     inspected += page.length;
     if (page.length < size) return { purged, capped: false };
   }
@@ -73,24 +78,25 @@ export async function purgeInPages(
  * Replays interrupted cleanup without touching a send that became active after
  * discovery. The event store drops the events: they are past the retention too.
  */
-export async function purgeSend(
+export async function purgeSends(
   tenantId: string,
-  sendId: string,
-  limit: Date,
+  page: RetirableSend[],
 ): Promise<number> {
   const sends = GetModel(SendModel, tenantId);
-  if (!(await sends.retire(sendId, limit))) return NO_ROWS;
-  return sends.deleteRetired(sendId);
+  const retired = await mapInChunks(page, RETIRED_AT_ONCE, async (send) =>
+    (await sends.retire(send)) ? [send._id] : [],
+  );
+  return sends.deleteRetired(retired.flat());
 }
 
-function tenantPass(tenantId: string, limit: Date): RetentionPass {
-  const sends = GetModel(SendModel, tenantId);
+function tenantPass(
+  tenantId: string,
+  limit: Date,
+): RetentionPass<RetirableSend> {
   return {
-    async loadPage(size) {
-      const stale = await sends.listOlderThan(limit, size);
-      return stale.map((send) => send._id);
-    },
-    purgeSend: (sendId) => purgeSend(tenantId, sendId, limit),
+    loadPage: (size) =>
+      GetModel(SendModel, tenantId).listOlderThan(limit, size),
+    purgePage: (page) => purgeSends(tenantId, page),
   };
 }
 
@@ -109,8 +115,8 @@ export async function purgeOrphanEvents(
   for (;;) {
     const page = await events.listAfter(after, pageSize, since);
     const orphaned = new Set(page.map((event) => event.sendId));
-    for (const send of await sends.listByIds([...orphaned]))
-      orphaned.delete(send._id);
+    for (const sendId of await sends.listExistingIds([...orphaned]))
+      orphaned.delete(sendId);
     await events.deleteBySends([...orphaned]);
     if (page.length < pageSize) return;
     after = page[page.length - 1]._id;

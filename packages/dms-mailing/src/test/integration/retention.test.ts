@@ -9,11 +9,12 @@ import { clearTriggerSubscriptions } from "../../automation/emitter";
 import {
   purgeInPages,
   purgeOrphanEvents,
-  purgeSend,
+  purgeSends,
   purgeTenant,
 } from "../../crons/retention";
 import {
   type MailingSend,
+  type RetirableSend,
   RetentionRunModel,
   retentionRunIdOf,
   SendEventModel,
@@ -78,16 +79,18 @@ async function seed(
 async function sweep(f: Fixture): Promise<number> {
   const { purged } = await purgeInPages(
     {
-      async loadPage(size) {
-        return (await f.sends.listOlderThan(CUTOFF, size)).map(
-          (send) => send._id,
-        );
-      },
-      purgeSend: (id) => purgeSend(f.tenantId, id, CUTOFF),
+      loadPage: (size) => f.sends.listOlderThan(CUTOFF, size),
+      purgePage: (page) => purgeSends(f.tenantId, page),
     },
     { pageSize: PAGE_SIZE, maxRows: MAX_ROWS },
   );
   return purged;
+}
+
+/** The send as a sweep lists it, before anything else happens to it. */
+async function listed(f: Fixture, sendId: string): Promise<RetirableSend> {
+  const candidates = await f.sends.listOlderThan(CUTOFF, MAX_ROWS);
+  return checkedRow(candidates.find((send) => send._id === sendId));
 }
 
 /** Whether `value` is callable, as the `run` method read off the prototype is. */
@@ -144,7 +147,7 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
       .to.be.a("string")
       .and.not.equal(firstSend.revision);
     expect(firstSend.createdAt.getTime()).to.be.greaterThan(CUTOFF.getTime());
-    expect(await f.sends.retire(sourceId, CUTOFF)).to.equal(true);
+    expect(await f.sends.retire(source)).to.equal(true);
     expect((await f.sends.getSnapshot(sourceId))?.revision)
       .to.be.a("string")
       .and.not.equal(source.revision);
@@ -174,8 +177,7 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
     ];
     const ids = await Promise.all(changes.map((change) => seed(f, change)));
     expect(await f.sends.listOlderThan(CUTOFF, MAX_ROWS)).to.deep.equal([]);
-    for (const id of ids)
-      expect(await purgeSend(f.tenantId, id, CUTOFF)).to.equal(0);
+    expect(await sweep(f)).to.equal(0);
     expect(await f.sends.getAll()).to.have.length(ids.length);
     expect(await allEvents(f.events)).to.have.length(ids.length);
   });
@@ -185,17 +187,17 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
   it("rechecks stale candidates after a backdated webhook activates the send", async () => {
     const f = fixture();
     const id = await seed(f);
-    const [candidate] = await f.sends.listOlderThan(CUTOFF, PAGE_SIZE);
-    expect(candidate._id).to.equal(id);
+    const candidate = await listed(f, id);
+    const send = checkedRow(await f.sends.get(id));
     expect(
       await recordEmailEvent(f.tenantId, {
-        messageId: checkedRow(candidate.providerMessageId),
+        messageId: checkedRow(send.providerMessageId),
         provider: "fixture",
         type: "opened",
         at: OLD,
       }),
     ).to.equal(true);
-    expect(await purgeSend(f.tenantId, id, CUTOFF)).to.equal(0);
+    expect(await purgeSends(f.tenantId, [candidate])).to.equal(0);
     expect((await f.sends.get(id))?.opens).to.equal(1);
     expect(await f.events.getBySend(id)).to.have.length(2);
   });
@@ -205,7 +207,7 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
     const id = await seed(f);
     const candidate = checkedRow(await f.sends.get(id));
     const [retired, accepted] = await Promise.all([
-      f.sends.retire(id, CUTOFF),
+      f.sends.retire(candidate),
       f.sends.recordActivity(candidate, {
         status: "opened",
         opens: 1,
@@ -235,7 +237,7 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
     expect(accepted).to.deep.equal([true, true]);
     expect((await f.sends.get(id))?.opens).to.equal(2);
     expect(await f.events.getBySend(id)).to.have.length(3);
-    expect(await purgeSend(f.tenantId, id, CUTOFF)).to.equal(0);
+    expect(await sweep(f)).to.equal(0);
   });
 });
 
@@ -256,21 +258,17 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
     expect(await f.events.getBySend(id)).to.have.length(1);
   });
 
-  it("leaves uncertain retirement replayable and never counts an uncertain deletion", async () => {
+  it("does not delete on an uncertain retirement, and leaves it to the next sweep", async () => {
     const f = fixture();
     const id = await seed(f);
     expect(
       await loseAcknowledgement(async () => {
-        await purgeSend(f.tenantId, id, CUTOFF);
+        await sweep(f);
       }),
     ).to.equal(1);
     expect((await f.sends.get(id))?.isRetiring).to.equal(true);
     expect(await f.events.getBySend(id)).to.have.length(1);
-    expect(
-      await loseAcknowledgement(async () => {
-        await purgeSend(f.tenantId, id, CUTOFF);
-      }),
-    ).to.equal(1);
+    expect(await sweep(f)).to.equal(1);
     expect(await f.sends.get(id)).to.equal(undefined);
     await ApplyEventRetention();
     expect(await f.events.getBySend(id)).to.deep.equal([]);
@@ -281,7 +279,7 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
     const f = fixture();
     const id = await seed(f);
     const send = checkedRow(await f.sends.get(id));
-    expect(await f.sends.retire(id, CUTOFF)).to.equal(true);
+    expect(await f.sends.retire(send)).to.equal(true);
     expect(
       await recordEmailEvent(f.tenantId, {
         messageId: checkedRow(send.providerMessageId),
@@ -298,7 +296,7 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
       }),
     ).to.equal(false);
     expect(await f.events.getBySend(id)).to.have.length(1);
-    expect(await purgeSend(f.tenantId, id, CUTOFF)).to.equal(1);
+    expect(await sweep(f)).to.equal(1);
     expect(
       await f.events.insertForActiveSend({
         sendId: id,
@@ -324,7 +322,7 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
       },
     );
     try {
-      await purgeSend(f.tenantId, id, CUTOFF).then(
+      await sweep(f).then(
         () => {
           throw new Error("expected delete failure");
         },
@@ -343,7 +341,7 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
     const f = fixture();
     const active = await seed(f, { createdAt: new Date() });
     const retired = await seed(f);
-    expect(await purgeSend(f.tenantId, retired, CUTOFF)).to.equal(1);
+    expect(await sweep(f)).to.equal(1);
     await f.events.stream.append(
       Array.from({ length: 5 }, (_value, index) => ({
         sendId: index === 0 ? retired : randomUUID(),

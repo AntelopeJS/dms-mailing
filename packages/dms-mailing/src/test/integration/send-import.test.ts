@@ -132,11 +132,27 @@ describe("[integration] send import writes", () => {
       "delivered",
       "opened",
     ]);
-    const window = await sends.listBetween(
-      new Date(sentAt.getTime() - DAY_MS),
-      new Date(),
+    expect(await sends.getAll()).to.have.length(3);
+  });
+
+  it("writes the first of two entries that share an import id, and skips the second", async () => {
+    const { ImportSends } = await mailing();
+    const entry = (to: string) => ({
+      importId: "twice",
+      templateSlug: SLUG,
+      to,
+      sentAt,
+    });
+    const result = await ImportSends({
+      tenantId,
+      sends: [entry("first@example.test"), entry("second@example.test")],
+    });
+    expect(result).to.include({ imported: 1, skipped: 1 });
+    expect(result.sendIds[1]).to.equal(result.sendIds[0]);
+    const { sends } = await models();
+    expect((await sends.get(result.sendIds[0]))?.recipientEmail).to.equal(
+      "first@example.test",
     );
-    expect(window).to.have.length(3);
   });
 
   it("keeps an import's timeline when the orphan-event pass runs between its writes", async () => {

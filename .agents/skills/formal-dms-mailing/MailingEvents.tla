@@ -12,9 +12,8 @@ WebhookRow(d) == <<EventOf(d), 1>>
 
 Stopped == {"idle", "answered", "failed"}
 InFlight == {"readHistory", "readSend", "recordActivity", "checkSend", "append", "publish"}
-ImportSteps == {"idle", "writeSend", "checkSend", "writeEvents", "report"}
-RetentionSteps == {"idle", "listOlderThan", "retireReads", "retireMutates", "retireRereads",
-                   "deleteRetiredReads", "deleteRetiredMutates",
+ImportSteps == {"idle", "readStored", "writeSend", "checkSend", "writeEvents", "report"}
+RetentionSteps == {"idle", "listOlderThan", "retireMutates", "retireRereads", "deleteRetired",
                    "orphansList", "orphansReadSend", "orphansDelete"}
 CounterFields == {Counters[t] : t \in DOMAIN Counters}
 
@@ -84,21 +83,29 @@ Init ==
 
 Go(d, to) == pc' = [pc EXCEPT ![d] = to]
 
-IsRepeatedEventReadsSend(d) ==
+AcceptStep(d, seen) ==
+  IF seen.retiring THEN "answered"
+  ELSE IF EventOf(d) \in seen.taken THEN "checkSend" ELSE "recordActivity"
+
+RecordEmailEventReadsSend(d) ==
   /\ pc[d] = "idle"
-  /\ Go(d, IF send.exists THEN "readHistory" ELSE "readSend")
-  /\ UNCHANGED <<fixedVars, importVars, agingVars, snapshot, attempts, storeVars, ghostVars, retentionVars>>
+  /\ IF send.exists
+     THEN /\ snapshot' = [snapshot EXCEPT ![d] = send]
+          /\ Go(d, "readHistory")
+     ELSE /\ UNCHANGED snapshot
+          /\ Go(d, "answered")
+  /\ UNCHANGED <<fixedVars, importVars, agingVars, attempts, storeVars, ghostVars, retentionVars>>
 
 IsRepeatedEventReadsHistory(d) ==
   /\ pc[d] = "readHistory"
-  /\ Go(d, IF \E row \in rows : row[1] = EventOf(d) THEN "answered" ELSE "readSend")
+  /\ Go(d, IF \E row \in rows : row[1] = EventOf(d) THEN "answered" ELSE AcceptStep(d, snapshot[d]))
   /\ UNCHANGED <<fixedVars, importVars, agingVars, snapshot, attempts, storeVars, ghostVars, retentionVars>>
 
-AcceptEmailActivityReadsSend(d) ==
+AcceptEmailActivityRereadsSend(d) ==
   /\ pc[d] = "readSend"
-  /\ IF send.exists /\ ~send.retiring
+  /\ IF send.exists
      THEN /\ snapshot' = [snapshot EXCEPT ![d] = send]
-          /\ Go(d, IF EventOf(d) \in send.taken THEN "checkSend" ELSE "recordActivity")
+          /\ Go(d, AcceptStep(d, send))
      ELSE /\ UNCHANGED snapshot
           /\ Go(d, "answered")
   /\ UNCHANGED <<fixedVars, importVars, agingVars, attempts, storeVars, ghostVars, retentionVars>>
@@ -175,16 +182,11 @@ RetentionStarts ==
 
 ListOlderThan ==
   /\ rpc = "listOlderThan"
-  /\ rpc' = IF send.exists /\ (send.retiring \/ Retirable) THEN "retireReads" ELSE "orphansList"
-  /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, rRevision, rActivity, cleanStart, lastRunClean>>
-
-RetireReadsSnapshot ==
-  /\ rpc = "retireReads"
   /\ IF send.exists /\ ~send.retiring /\ Retirable
      THEN /\ rpc' = "retireMutates"
           /\ rRevision' = send.revision
           /\ rActivity' = activities
-     ELSE /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetiredReads" ELSE "orphansList"
+     ELSE /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetired" ELSE "orphansList"
           /\ UNCHANGED <<rRevision, rActivity>>
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, cleanStart, lastRunClean>>
 
@@ -194,7 +196,7 @@ RetireMutates ==
      THEN /\ send' = [send EXCEPT !.retiring = TRUE, !.revision = nextRevision]
           /\ nextRevision' = nextRevision + 1
           /\ retiredOverActivity' = (retiredOverActivity \/ activities # rActivity)
-          /\ rpc' = "deleteRetiredReads"
+          /\ rpc' = "deleteRetired"
      ELSE /\ rpc' = "retireRereads"
           /\ UNCHANGED <<send, nextRevision, retiredOverActivity>>
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, rows, emitted, accepted, activities, acceptedWhileRetiring,
@@ -202,21 +204,12 @@ RetireMutates ==
 
 RetireRereads ==
   /\ rpc = "retireRereads"
-  /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetiredReads" ELSE "orphansList"
+  /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetired" ELSE "orphansList"
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, rRevision, rActivity, cleanStart, lastRunClean>>
 
-DeleteRetiredReadsSnapshot ==
-  /\ rpc = "deleteRetiredReads"
-  /\ IF send.exists /\ send.retiring
-     THEN /\ rpc' = "deleteRetiredMutates"
-          /\ rRevision' = send.revision
-     ELSE /\ rpc' = "orphansList"
-          /\ UNCHANGED rRevision
-  /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, rActivity, cleanStart, lastRunClean>>
-
-DeleteRetiredMutates ==
-  /\ rpc = "deleteRetiredMutates"
-  /\ send' = IF send.exists /\ send.revision = rRevision THEN [send EXCEPT !.exists = FALSE] ELSE send
+DeleteRetired ==
+  /\ rpc = "deleteRetired"
+  /\ send' = IF send.exists /\ send.retiring THEN [send EXCEPT !.exists = FALSE] ELSE send
   /\ rpc' = "orphansList"
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, rows, nextRevision, emitted, ghostVars,
                  runs, rRevision, rActivity, cleanStart, lastRunClean>>
@@ -265,9 +258,10 @@ EventStoreAppliesRetention ==
   /\ dropped' = dropped \cup (rows \cap expired)
   /\ UNCHANGED <<fixedVars, importVars, expired, deliveryVars, send, nextRevision, emitted, ghostVars, retentionVars>>
 
-ImportFirst == IF ImportSendFirst THEN "writeSend" ELSE "checkSend"
+ImportFirst == IF ImportSendFirst THEN "readStored" ELSE "checkSend"
 ImportAfter(step) ==
-  IF step # ImportFirst THEN "report" ELSE IF step = "writeSend" THEN "checkSend" ELSE "writeSend"
+  IF (step = "writeSend") # ImportSendFirst THEN "report"
+  ELSE IF step = "writeSend" THEN "checkSend" ELSE "readStored"
 
 ImportStarts ==
   /\ ipc = "idle"
@@ -275,6 +269,11 @@ ImportStarts ==
   /\ ipc' = ImportFirst
   /\ imports' = imports + 1
   /\ UNCHANGED <<fixedVars, deliveryVars, storeVars, ghostVars, retentionVars, agingVars, timelineLost, eventsOrphaned>>
+
+ImportReadsStored ==
+  /\ ipc = "readStored"
+  /\ ipc' = IF send.exists THEN ImportAfter("writeSend") ELSE "writeSend"
+  /\ UNCHANGED <<fixedVars, deliveryVars, storeVars, ghostVars, retentionVars, agingVars, imports, timelineLost, eventsOrphaned>>
 
 ImportWritesSend ==
   /\ ipc = "writeSend"
@@ -307,7 +306,7 @@ ImportReports ==
 
 ImportFails ==
   /\ Crashes
-  /\ ipc \in {"writeSend", "checkSend", "writeEvents", "report"}
+  /\ ipc \in {"readStored", "writeSend", "checkSend", "writeEvents", "report"}
   /\ ipc' = "idle"
   /\ UNCHANGED <<fixedVars, deliveryVars, storeVars, ghostVars, retentionVars, agingVars, imports, timelineLost, eventsOrphaned>>
 
@@ -319,9 +318,9 @@ Done ==
 
 Next ==
   \/ \E d \in Deliveries :
-       \/ IsRepeatedEventReadsSend(d)
+       \/ RecordEmailEventReadsSend(d)
        \/ IsRepeatedEventReadsHistory(d)
-       \/ AcceptEmailActivityReadsSend(d)
+       \/ AcceptEmailActivityRereadsSend(d)
        \/ RecordActivity(d)
        \/ InsertForActiveSendChecksSend(d)
        \/ InsertForActiveSendAppends(d)
@@ -330,11 +329,9 @@ Next ==
        \/ WebhookRequestFails(d)
   \/ RetentionStarts
   \/ ListOlderThan
-  \/ RetireReadsSnapshot
   \/ RetireMutates
   \/ RetireRereads
-  \/ DeleteRetiredReadsSnapshot
-  \/ DeleteRetiredMutates
+  \/ DeleteRetired
   \/ PurgeOrphanEventsLists
   \/ PurgeOrphanEventsReadsSend
   \/ PurgeOrphanEventsDeletes
@@ -342,6 +339,7 @@ Next ==
   \/ ActivityAges
   \/ EventStoreAppliesRetention
   \/ ImportStarts
+  \/ ImportReadsStored
   \/ ImportWritesSend
   \/ ImportChecksSend
   \/ ImportWritesEvents

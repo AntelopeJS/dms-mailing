@@ -246,13 +246,10 @@ function storedIdentityOf(
 
 async function isRepeatedEvent(
   tenantId: string,
+  sendId: string,
   event: EmailEvent,
 ): Promise<boolean> {
-  const send = await GetModel(SendModel, tenantId).getByProviderMessageId(
-    event.messageId,
-  );
-  if (!send) return false;
-  const stored = await new SendEventModel(tenantId).getBySend(send._id);
+  const stored = await new SendEventModel(tenantId).getBySend(sendId);
   return stored.some((candidate) => isSameEvent(candidate, event));
 }
 
@@ -270,13 +267,14 @@ interface AcceptedActivity {
   isAlreadyCounted: boolean;
 }
 
+/** Counts the event on its send, read again when another write came first. */
 async function acceptEmailActivity(
-  tenantId: string,
+  sends: SendModel,
+  found: MailingSend,
   event: EmailEvent,
 ): Promise<AcceptedActivity | undefined> {
-  const sends = GetModel(SendModel, tenantId);
+  let send: MailingSend | undefined = found;
   for (let attempt = 0; attempt < MAX_ACTIVITY_ATTEMPTS; attempt++) {
-    const send = await sends.getByProviderMessageId(event.messageId);
     if (!send || !takesEvents(send)) return undefined;
     const { _id: eventId } = storedIdentityOf(send, event);
     const recent = recentEventsOf(send);
@@ -289,6 +287,7 @@ async function acceptEmailActivity(
         JSON.stringify([...recent, eventId].slice(-RECENT_EVENTS_KEPT)),
     });
     if (accepted) return { send, isAlreadyCounted: false };
+    send = await sends.getByProviderMessageId(event.messageId);
   }
   throw new Error("Mailing activity conflicted repeatedly; retry the webhook");
 }
@@ -334,8 +333,11 @@ export async function recordEmailEvent(
   tenantId: string,
   event: EmailEvent,
 ): Promise<boolean> {
-  if (await isRepeatedEvent(tenantId, event)) return false;
-  const activity = await acceptEmailActivity(tenantId, event);
+  const sends = GetModel(SendModel, tenantId);
+  const found = await sends.getByProviderMessageId(event.messageId);
+  if (!found || (await isRepeatedEvent(tenantId, found._id, event)))
+    return false;
+  const activity = await acceptEmailActivity(sends, found, event);
   if (!activity) return false;
   const { send, isAlreadyCounted } = activity;
   const at = event.at ?? new Date();

@@ -154,12 +154,7 @@ async function previewSend(
   params: ModuleSendParams,
 ): Promise<SendPreview> {
   const prepared = await prepare(params.tenantId, slug, params, readSettings);
-  const settings = await readSettings(params.tenantId);
-  const { email } = await renderForSend(
-    prepared,
-    params,
-    settings.blockOnMissingVariables,
-  );
+  const { email } = await renderForSend(prepared, params);
   return { prepared, email };
 }
 

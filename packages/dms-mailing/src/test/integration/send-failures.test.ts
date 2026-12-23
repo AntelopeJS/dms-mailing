@@ -60,7 +60,8 @@ describe("[integration] provider failures of a window", () => {
   });
 
   it("keeps the failures the in-memory filter kept, oldest first", async () => {
-    const before = (await sends.listBetween(from, to))
+    const before = (await sends.getAll())
+      .filter((send) => send.createdAt >= from && send.createdAt < to)
       .filter(isProviderFailure)
       .map((send) => send._id);
     const failures = await sends.listProviderFailures(from, to);

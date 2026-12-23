@@ -13,7 +13,7 @@ import {
   SendModel,
   TemplateModel,
 } from "../db";
-import { chunksOf } from "../chunks";
+import { chunksOf, mapInChunks } from "../chunks";
 import { type SendEventType, stageOf } from "../types";
 import {
   type ParsedImportedSend,
@@ -36,6 +36,8 @@ const IMPORT_SOURCE = "import";
 
 const ID_LENGTH = 32;
 const SENDS_PER_BATCH = 500;
+/** How many sends of a batch are written at the same time. */
+const WRITTEN_AT_ONCE = 10;
 /** What an imported send without any event is taken to have reached. */
 const DEFAULT_EVENT: SendEventType = "sent";
 const START: SendCounters = { status: "queued", opens: 0, clicks: 0 };
@@ -174,17 +176,25 @@ interface EntryOutcome {
   events: NewSendEvent[];
 }
 
+/**
+ * Writes a send unless its id is in `taken`, which it joins: of two entries
+ * with one `importId`, the first is written.
+ */
 async function importOne(
   tenantId: string,
   send: ParsedImportedSend,
   template: MailingTemplate,
   fallbackLocale: string,
+  taken: Set<string>,
 ): Promise<EntryOutcome> {
   const id = importedSendIdOf(tenantId, send.importId);
   const timeline = timelineOf(send);
   const locale = send.locale ?? fallbackLocale;
   const row = sendRow(id, send, template, locale, foldEvents(send, timeline));
-  const isImported = await GetModel(SendModel, tenantId).insertImported(row);
+  const isNew = !taken.has(id);
+  taken.add(id);
+  const isImported =
+    isNew && (await GetModel(SendModel, tenantId).insertImported(row));
   const events = timeline.map((entry, index) => ({
     _id: `${id}-${index}`,
     sendId: id,
@@ -220,11 +230,17 @@ export async function importSends(
   const { fallbackLocale } = await getSettings(tenantId);
   const result: ImportSendsResult = { imported: 0, skipped: 0, sendIds: [] };
   for (const batch of chunksOf(sends, SENDS_PER_BATCH)) {
-    const events: NewSendEvent[] = [];
-    for (const send of batch) {
+    const ids = batch.map((send) => importedSendIdOf(tenantId, send.importId));
+    const taken = new Set(
+      await GetModel(SendModel, tenantId).listExistingIds(ids),
+    );
+    const entries = await mapInChunks(batch, WRITTEN_AT_ONCE, async (send) => {
       const template = templates.get(send.templateSlug);
       if (!template) throw missingTemplate(send.templateSlug);
-      const entry = await importOne(tenantId, send, template, fallbackLocale);
+      return importOne(tenantId, send, template, fallbackLocale, taken);
+    });
+    const events: NewSendEvent[] = [];
+    for (const entry of entries) {
       result.sendIds.push(entry.id);
       if (entry.isImported) result.imported += 1;
       else result.skipped += 1;

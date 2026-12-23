@@ -39,27 +39,23 @@ const MAX_MUTATION_ATTEMPTS = 5;
 const EMPTY_JSON_OBJECT = "{}";
 const EMPTY_JSON_LIST = "[]";
 
-const SEND_SUMMARY_FIELDS = [
-  "_id",
-  "createdAt",
-  "templateSlug",
-  "recipientEmail",
-  "status",
-  "stage",
-  "latencyMs",
-  "opens",
-  "clicks",
-  "isTest",
-  "error",
-  "source",
-  "locale",
-  "requestedLocale",
-] as const;
-
 /** A send as the figures read it: only the fields they count. */
 export type SendSummary = Pick<
   MailingSend,
-  (typeof SEND_SUMMARY_FIELDS)[number]
+  | "_id"
+  | "createdAt"
+  | "templateSlug"
+  | "recipientEmail"
+  | "status"
+  | "stage"
+  | "latencyMs"
+  | "opens"
+  | "clicks"
+  | "isTest"
+  | "error"
+  | "source"
+  | "locale"
+  | "requestedLocale"
 >;
 
 const SEND_FAILURE_FIELDS = ["_id", "recipientEmail", "error"] as const;
@@ -68,6 +64,14 @@ const SEND_FAILURE_FIELDS = ["_id", "recipientEmail", "error"] as const;
 export type SendFailure = Pick<
   MailingSend,
   (typeof SEND_FAILURE_FIELDS)[number]
+>;
+
+const RETIRABLE_SEND_FIELDS = ["_id", "revision", "isRetiring"] as const;
+
+/** A send the retention may retire, as it was when it was read as inactive. */
+export type RetirableSend = Pick<
+  MailingSend,
+  (typeof RETIRABLE_SEND_FIELDS)[number]
 >;
 
 /** Which sends a tally counts: made from `from` until `to`, when it is set. */
@@ -124,8 +128,13 @@ export interface SendTally extends SendTraits {
   lastAtMs: number;
 }
 
-/** A send's latency and when it was made, what the latency median reads. */
+/** A send's latency and when it was made, what the latency trend reads. */
 export type LatencySample = Pick<MailingSend, "createdAt" | "latencyMs">;
+
+/** The sends with one latency, counted together. */
+export interface LatencyTally extends Pick<MailingSend, "latencyMs"> {
+  count: number;
+}
 
 /** Recipients who asked for a locale the template did not carry. */
 export interface FallbackTally {
@@ -190,15 +199,6 @@ function canRetire(row: ValueProxy<MailingSend>, limit: Date) {
     .and(row.key("lastActivityAt").default(row.key("createdAt")).lt(limit));
 }
 
-function isInactive(send: MailingSend, limit: Date): boolean {
-  return (
-    send.status !== "queued" &&
-    send.createdAt < limit &&
-    (send.lastEventAt ?? send.createdAt) < limit &&
-    (send.lastActivityAt ?? send.createdAt) < limit
-  );
-}
-
 /**
  * Whether a send still takes events: not once the retention retires it, nor
  * once the person it was sent to is erased.
@@ -218,12 +218,12 @@ export class SendModel extends BasicDataModel(
   MAILING_SENDS_TABLE_NAME,
 ) {
   /** Creates a new immutable send identity and initializes its revision. */
-  insertSend(send: NewSend): Promise<string[]> {
+  insertSend(send: NewSend, createdAt = new Date()): Promise<string[]> {
     return this.table
       .insert({
         ...send,
         _id: randomUUID(),
-        createdAt: new Date(),
+        createdAt,
         revision: randomUUID(),
       })
       .run();
@@ -252,6 +252,12 @@ export class SendModel extends BasicDataModel(
     return this.table.getAll(sendIds).run();
   }
 
+  /** Which of the ids still name a send. */
+  async listExistingIds(sendIds: string[]): Promise<string[]> {
+    const sends = await this.table.getAll(sendIds).pluck("_id").run();
+    return sends.map((send) => send._id);
+  }
+
   /** The sends whose recipient was erased. */
   async listErasedIds(): Promise<string[]> {
     const sends = await this.table
@@ -273,14 +279,6 @@ export class SendModel extends BasicDataModel(
       .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
       .run();
     return rows[0];
-  }
-
-  listBetween(from: Date, to: Date): Promise<SendSummary[]> {
-    return this.table
-      .filter((row) => row.key("createdAt").ge(from))
-      .filter((row) => row.key("createdAt").lt(to))
-      .pluck(...SEND_SUMMARY_FIELDS)
-      .run();
   }
 
   /**
@@ -343,11 +341,24 @@ export class SendModel extends BasicDataModel(
     }));
   }
 
+  private leftForProvider(scope: SendScope): Stream<MailingSend> {
+    return this.inScope(scope).filter((row) =>
+      row.key("status").ne("suppressed"),
+    );
+  }
+
   /** The latency of each send of `scope` that left for the provider. */
   listLatencies(scope: SendScope): Promise<LatencySample[]> {
-    return this.inScope(scope)
-      .filter((row) => row.key("status").ne("suppressed"))
-      .pluck("createdAt", "latencyMs")
+    return this.leftForProvider(scope).pluck("createdAt", "latencyMs").run();
+  }
+
+  /** The sends of `scope` that left for the provider, counted per latency. */
+  tallyLatencies(scope: SendScope): Promise<LatencyTally[]> {
+    return this.leftForProvider(scope)
+      .group("latencyMs", (sends, latencyMs) => ({
+        latencyMs,
+        count: sends.count(),
+      }))
       .run();
   }
 
@@ -379,21 +390,31 @@ export class SendModel extends BasicDataModel(
       .run();
   }
 
-  listOlderThan(limit: Date, pageSize: number): Promise<MailingSend[]> {
-    return this.table
-      .filter((row) => row.key("isRetiring").eq(true).or(canRetire(row, limit)))
-      .slice(FIRST_ROW_OFFSET, pageSize)
+  /** How many real sends made since `since` are problems nobody dealt with. */
+  countProblems(since: Date): Promise<number> {
+    return this.inScope({ from: since, to: new Date(), isTestLeftOut: true })
+      .filter((row) => row.key("stage").eq("problem"))
+      .count()
       .run();
   }
 
-  /** Atomically closes an inactive send to new events; retirement is irreversible. */
-  async retire(sendId: string, limit: Date): Promise<boolean> {
-    const send = await this.getSnapshot(sendId);
-    if (!send) return false;
+  /** The inactive sends to retire, and the retired ones a stopped run left. */
+  listOlderThan(limit: Date, pageSize: number): Promise<RetirableSend[]> {
+    return this.table
+      .filter((row) => row.key("isRetiring").eq(true).or(canRetire(row, limit)))
+      .slice(FIRST_ROW_OFFSET, pageSize)
+      .pluck(...RETIRABLE_SEND_FIELDS)
+      .run();
+  }
+
+  /**
+   * Atomically closes a send to new events, unless it changed since it was
+   * listed as inactive; retirement is irreversible.
+   */
+  async retire(send: RetirableSend): Promise<boolean> {
     if (send.isRetiring) return true;
-    if (!isInactive(send, limit)) return false;
     const outcome = await this.table
-      .atomicMutation(sendId, {
+      .atomicMutation(send._id, {
         type: "update",
         revisionField: "revision",
         expectedRevision: send.revision,
@@ -402,21 +423,16 @@ export class SendModel extends BasicDataModel(
       })
       .run();
     if (wasApplied(outcome)) return true;
-    return (await this.get(sendId))?.isRetiring === true;
+    return (await this.get(send._id))?.isRetiring === true;
   }
 
   /** Returns the number of retired sends actually deleted, including overlapping sweeps. */
-  async deleteRetired(sendId: string): Promise<number> {
-    const send = await this.getSnapshot(sendId);
-    if (!send?.isRetiring) return 0;
-    const outcome = await this.table
-      .atomicMutation(sendId, {
-        type: "delete",
-        revisionField: "revision",
-        expectedRevision: send.revision,
-      })
+  deleteRetired(sendIds: string[]): Promise<number> {
+    return this.table
+      .getAll(sendIds)
+      .filter((row) => row.key("isRetiring").eq(true))
+      .delete()
       .run();
-    return Number(wasApplied(outcome));
   }
 
   /** Accepts activity only before retirement, using ingestion time rather than provider time. */
@@ -594,15 +610,6 @@ export class SendModel extends BasicDataModel(
       if (wasApplied(outcome)) return true;
     }
     return false;
-  }
-
-  /** Sends of a template since `from`, without the rendered variables. */
-  listForTemplate(templateSlug: string, from: Date): Promise<SendSummary[]> {
-    return this.table
-      .getAll(templateSlug, "templateSlug")
-      .filter((row) => row.key("createdAt").ge(from))
-      .pluck(...SEND_SUMMARY_FIELDS)
-      .run();
   }
 
   /** How many sends the retention would delete with this cutoff. */
