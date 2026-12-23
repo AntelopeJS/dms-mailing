@@ -70,6 +70,14 @@ export type SendFailure = Pick<
   (typeof SEND_FAILURE_FIELDS)[number]
 >;
 
+const RETIRABLE_SEND_FIELDS = ["_id", "revision", "isRetiring"] as const;
+
+/** A send the retention may retire, as it was when it was read as inactive. */
+export type RetirableSend = Pick<
+  MailingSend,
+  (typeof RETIRABLE_SEND_FIELDS)[number]
+>;
+
 /** Which sends a tally counts: made from `from` until `to`, when it is set. */
 export interface SendScope {
   from: Date;
@@ -190,15 +198,6 @@ function canRetire(row: ValueProxy<MailingSend>, limit: Date) {
     .and(row.key("lastActivityAt").default(row.key("createdAt")).lt(limit));
 }
 
-function isInactive(send: MailingSend, limit: Date): boolean {
-  return (
-    send.status !== "queued" &&
-    send.createdAt < limit &&
-    (send.lastEventAt ?? send.createdAt) < limit &&
-    (send.lastActivityAt ?? send.createdAt) < limit
-  );
-}
-
 /**
  * Whether a send still takes events: not once the retention retires it, nor
  * once the person it was sent to is erased.
@@ -250,6 +249,12 @@ export class SendModel extends BasicDataModel(
 
   listByIds(sendIds: string[]): Promise<MailingSend[]> {
     return this.table.getAll(sendIds).run();
+  }
+
+  /** Which of the ids still name a send. */
+  async listExistingIds(sendIds: string[]): Promise<string[]> {
+    const sends = await this.table.getAll(sendIds).pluck("_id").run();
+    return sends.map((send) => send._id);
   }
 
   /** The sends whose recipient was erased. */
@@ -387,21 +392,23 @@ export class SendModel extends BasicDataModel(
       .run();
   }
 
-  listOlderThan(limit: Date, pageSize: number): Promise<MailingSend[]> {
+  /** The inactive sends to retire, and the retired ones a stopped run left. */
+  listOlderThan(limit: Date, pageSize: number): Promise<RetirableSend[]> {
     return this.table
       .filter((row) => row.key("isRetiring").eq(true).or(canRetire(row, limit)))
       .slice(FIRST_ROW_OFFSET, pageSize)
+      .pluck(...RETIRABLE_SEND_FIELDS)
       .run();
   }
 
-  /** Atomically closes an inactive send to new events; retirement is irreversible. */
-  async retire(sendId: string, limit: Date): Promise<boolean> {
-    const send = await this.getSnapshot(sendId);
-    if (!send) return false;
+  /**
+   * Atomically closes a send to new events, unless it changed since it was
+   * listed as inactive; retirement is irreversible.
+   */
+  async retire(send: RetirableSend): Promise<boolean> {
     if (send.isRetiring) return true;
-    if (!isInactive(send, limit)) return false;
     const outcome = await this.table
-      .atomicMutation(sendId, {
+      .atomicMutation(send._id, {
         type: "update",
         revisionField: "revision",
         expectedRevision: send.revision,
@@ -410,21 +417,16 @@ export class SendModel extends BasicDataModel(
       })
       .run();
     if (wasApplied(outcome)) return true;
-    return (await this.get(sendId))?.isRetiring === true;
+    return (await this.get(send._id))?.isRetiring === true;
   }
 
   /** Returns the number of retired sends actually deleted, including overlapping sweeps. */
-  async deleteRetired(sendId: string): Promise<number> {
-    const send = await this.getSnapshot(sendId);
-    if (!send?.isRetiring) return 0;
-    const outcome = await this.table
-      .atomicMutation(sendId, {
-        type: "delete",
-        revisionField: "revision",
-        expectedRevision: send.revision,
-      })
+  deleteRetired(sendIds: string[]): Promise<number> {
+    return this.table
+      .getAll(sendIds)
+      .filter((row) => row.key("isRetiring").eq(true))
+      .delete()
       .run();
-    return Number(wasApplied(outcome));
   }
 
   /** Accepts activity only before retirement, using ingestion time rather than provider time. */
