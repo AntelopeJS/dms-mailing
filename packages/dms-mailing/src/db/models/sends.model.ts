@@ -217,12 +217,12 @@ export class SendModel extends BasicDataModel(
   MAILING_SENDS_TABLE_NAME,
 ) {
   /** Creates a new immutable send identity and initializes its revision. */
-  insertSend(send: NewSend): Promise<string[]> {
+  insertSend(send: NewSend, createdAt = new Date()): Promise<string[]> {
     return this.table
       .insert({
         ...send,
         _id: randomUUID(),
-        createdAt: new Date(),
+        createdAt,
         revision: randomUUID(),
       })
       .run();
