@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { BLOCK_TYPES, VARIABLE_TYPES } from '../types/mailing'
 import type {
 	Block,
@@ -139,9 +140,15 @@ function isDraftSnapshot(value: unknown): value is DraftSnapshot {
 	)
 }
 
-/** The snapshot of a draft, as the history stores it. */
+/**
+ * The snapshot of a draft, as the history stores it. Read past Vue's proxies:
+ * every keystroke takes one, and nothing renders from it.
+ */
 export const snapshotOf = (draft: DraftSnapshot): string =>
-	JSON.stringify({ content: draft.content, variables: draft.variables })
+	JSON.stringify({
+		content: toRaw(draft.content),
+		variables: toRaw(draft.variables),
+	})
 
 /** The draft a stored snapshot holds; `null` for one that is not a draft. */
 export function parseSnapshot(snapshot: string): DraftSnapshot | null {
