@@ -28,6 +28,10 @@ export default defineConfig({
         path: "..",
         watchDir: ["src"],
         installCommand: ["pnpm build"],
+        reloadCommand: [
+          "pnpm --dir ../interface-dms-mailing exec tsc",
+          "pnpm exec tsc",
+        ],
       },
       config: {},
     },
