@@ -29,10 +29,10 @@ export function statsWindowStart(now: number = Date.now()): Date {
 }
 
 /** The sends `audience` describes, out of a window read whole. */
-export function forAudience(
-  sends: SendSummary[],
+export function forAudience<Send extends Pick<SendTraits, "isTest">>(
+  sends: Send[],
   audience: SendAudience,
-): SendSummary[] {
+): Send[] {
   return leavesOutTests(audience)
     ? sends.filter((send) => !send.isTest)
     : sends;

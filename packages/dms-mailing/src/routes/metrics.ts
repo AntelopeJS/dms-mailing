@@ -326,7 +326,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
     const range = currentRange(this.ctx);
     const [templates, rows, tracking, settings] = await Promise.all([
       this.namedTemplates(),
-      this.sends.listBetween(range.from, range.to),
+      this.sends.tally({ ...range, isTestLeftOut: false }, BY_TEMPLATE),
       readTracking(),
       findSettings(this.tenantId),
     ]);
@@ -334,7 +334,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
     const items = buildAttentionItems({
       templates,
       sends,
-      excludedCount: rows.length - sends.length,
+      excludedCount: countOf(rows) - countOf(sends),
       windowEnd: range.to,
       tracking,
       isSenderSet: Boolean(settings?.senderEmail),
