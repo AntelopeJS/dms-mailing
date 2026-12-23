@@ -22,11 +22,9 @@ const { t } = useI18n()
 	>
 		+ {{ t(`${KEY}.add_here`) }}
 	</UButton>
-	<UButton
+	<DmsRowButton
 		v-else
-		color="neutral"
-		variant="link"
-		class="group relative -mx-2 block h-2.5 w-[calc(100%+1rem)] cursor-pointer rounded-none p-0 outline-none"
+		class="group relative -mx-2 block h-2.5 w-[calc(100%+1rem)] outline-none hover:bg-transparent"
 		:aria-label="t(`${KEY}.insert`)"
 		@click.stop
 	>
@@ -40,5 +38,5 @@ const { t } = useI18n()
 		>
 			<UIcon name="i-ph-plus" class="size-3.5" />
 		</span>
-	</UButton>
+	</DmsRowButton>
 </template>

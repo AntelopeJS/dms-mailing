@@ -38,7 +38,7 @@ const LOADED: TemplateContentResponse = {
 	sender: { name: '', email: '', replyTo: '' },
 }
 
-/** `UButton`: a native button, which hands its listeners the click event. */
+/** `DmsRowButton`: a native button, which hands its listeners the click event. */
 const ButtonStub = defineComponent({
 	setup:
 		(_, { slots }) =>
@@ -85,7 +85,7 @@ function mountPoint(list: Block[], index: number) {
 		point,
 		{},
 		{
-			UButton: ButtonStub,
+			DmsRowButton: ButtonStub,
 			UPopover: PopoverStub,
 			MailingEditorBlockPicker: PickerStub,
 		},
