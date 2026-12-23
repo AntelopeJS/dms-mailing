@@ -54,8 +54,8 @@
   "scripts": {
     "build": "pnpm --dir ../interface-dms-mailing build && rimraf dist && tsc",
     "dev": "ajs project dev -w -p playground",
-    "dev:frontend": "cd playground && pnpm frontend:dev",
-    "frontend:dev": "cd playground && pnpm frontend:dev",
+    "dev:frontend": "cd playground && ajs dms dev",
+    "frontend:dev": "cd playground && ajs dms dev",
     "typecheck": "tsc --noEmit",
     "knip": "knip",
     "prepack": "pnpm run build",
