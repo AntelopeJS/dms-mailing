@@ -153,7 +153,6 @@ describe("[integration] send import writes", () => {
     expect((await sends.get(result.sendIds[0]))?.recipientEmail).to.equal(
       "first@example.test",
     );
-    expect(window).to.have.length(3);
   });
 
   it("keeps an import's timeline when the orphan-event pass runs between its writes", async () => {

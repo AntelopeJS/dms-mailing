@@ -112,10 +112,7 @@ describe("[integration] template declarations tenant checks", () => {
       before,
     );
     expect(
-      await GetModel(SendModel, DEFAULT_TENANT_ID).listForTemplate(
-        slug,
-        new Date(0),
-      ),
+      await GetModel(SendModel, DEFAULT_TENANT_ID).getBy("templateSlug", slug),
     ).to.deep.equal([]);
     expect(await events.stream.count()).to.equal(eventCount);
     expect(

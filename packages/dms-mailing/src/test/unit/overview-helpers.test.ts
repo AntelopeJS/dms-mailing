@@ -21,8 +21,13 @@ import {
   funnelSteps,
   readFunnelKind,
 } from "../../services/funnel";
-import { tallySends, type Totals } from "../../services/metrics";
-import { tallyByDay, tallyByTemplate, totalsOf } from "../helpers/tallies";
+import type { Totals } from "../../services/metrics";
+import {
+  tallyByDay,
+  tallyByTemplate,
+  tallySends,
+  totalsOf,
+} from "../helpers/tallies";
 
 const template = (
   slug: string,

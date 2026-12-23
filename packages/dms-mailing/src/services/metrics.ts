@@ -2,7 +2,6 @@ import type { SendSummary, SendTally, SendTraits, TallyKey } from "../db";
 import { nullProto } from "../types/null-proto";
 import {
   BUSINESS_AUDIENCE,
-  isResolvedStage,
   OPERATIONAL_AUDIENCE,
   type SendAudience,
   type SendStatus,
@@ -299,34 +298,6 @@ export function alignSeries(
     x: axis[index].x,
     y: point.y,
   }));
-}
-
-/** The tallies of sends read in memory, the way the database counts them. */
-export function tallySends(
-  sends: SendSummary[],
-  keyOf: (send: SendSummary) => TallyKey = () => "",
-): SendTally[] {
-  const tallies = new Map<string, SendTally>();
-  for (const send of sends) {
-    const at = new Date(send.createdAt).getTime();
-    const traits: SendTraits = {
-      key: keyOf(send),
-      status: send.status,
-      hasOpens: send.opens > 0 || send.clicks > 0,
-      hasClicks: send.clicks > 0,
-      isTest: send.isTest === true,
-      isResolved: isResolvedStage(send.stage),
-    };
-    const id = JSON.stringify(traits);
-    const tally = tallies.get(id);
-    if (tally) {
-      tally.count += 1;
-      tally.firstAtMs = Math.min(tally.firstAtMs, at);
-      tally.lastAtMs = Math.max(tally.lastAtMs, at);
-    } else
-      tallies.set(id, { ...traits, count: 1, firstAtMs: at, lastAtMs: at });
-  }
-  return [...tallies.values()];
 }
 
 /** Orders by `atMs`, then by `key` where two share a millisecond. */

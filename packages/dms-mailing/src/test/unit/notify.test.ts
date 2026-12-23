@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import type { SendSummary } from "../../db";
 import { summaryRow } from "../helpers/rows";
+import { tallySends } from "../helpers/tallies";
 import {
   crossesThreshold,
   type ProblemNotificationInput,
@@ -33,12 +34,14 @@ describe("[unit] services/notify", () => {
   });
 
   it("counts a template's hour without its tests", () => {
-    const window = problemWindowOf([
-      summary("bounced"),
-      summary("failed"),
-      summary("delivered"),
-      summary("bounced", true),
-    ]);
+    const window = problemWindowOf(
+      tallySends([
+        summary("bounced"),
+        summary("failed"),
+        summary("delivered"),
+        summary("bounced", true),
+      ]),
+    );
     expect(window).to.deep.equal({ sends: 3, problems: 2 });
     expect(problemRate(window)).to.equal(67);
   });

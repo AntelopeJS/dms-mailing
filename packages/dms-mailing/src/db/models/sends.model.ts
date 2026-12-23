@@ -39,27 +39,23 @@ const MAX_MUTATION_ATTEMPTS = 5;
 const EMPTY_JSON_OBJECT = "{}";
 const EMPTY_JSON_LIST = "[]";
 
-const SEND_SUMMARY_FIELDS = [
-  "_id",
-  "createdAt",
-  "templateSlug",
-  "recipientEmail",
-  "status",
-  "stage",
-  "latencyMs",
-  "opens",
-  "clicks",
-  "isTest",
-  "error",
-  "source",
-  "locale",
-  "requestedLocale",
-] as const;
-
 /** A send as the figures read it: only the fields they count. */
 export type SendSummary = Pick<
   MailingSend,
-  (typeof SEND_SUMMARY_FIELDS)[number]
+  | "_id"
+  | "createdAt"
+  | "templateSlug"
+  | "recipientEmail"
+  | "status"
+  | "stage"
+  | "latencyMs"
+  | "opens"
+  | "clicks"
+  | "isTest"
+  | "error"
+  | "source"
+  | "locale"
+  | "requestedLocale"
 >;
 
 const SEND_FAILURE_FIELDS = ["_id", "recipientEmail", "error"] as const;
@@ -278,14 +274,6 @@ export class SendModel extends BasicDataModel(
       .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
       .run();
     return rows[0];
-  }
-
-  listBetween(from: Date, to: Date): Promise<SendSummary[]> {
-    return this.table
-      .filter((row) => row.key("createdAt").ge(from))
-      .filter((row) => row.key("createdAt").lt(to))
-      .pluck(...SEND_SUMMARY_FIELDS)
-      .run();
   }
 
   /**
@@ -604,15 +592,6 @@ export class SendModel extends BasicDataModel(
       if (wasApplied(outcome)) return true;
     }
     return false;
-  }
-
-  /** Sends of a template since `from`, without the rendered variables. */
-  listForTemplate(templateSlug: string, from: Date): Promise<SendSummary[]> {
-    return this.table
-      .getAll(templateSlug, "templateSlug")
-      .filter((row) => row.key("createdAt").ge(from))
-      .pluck(...SEND_SUMMARY_FIELDS)
-      .run();
   }
 
   /** How many sends the retention would delete with this cutoff. */

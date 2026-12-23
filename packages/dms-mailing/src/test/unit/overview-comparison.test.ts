@@ -9,8 +9,8 @@ import {
   totalsBy,
 } from "../../routes/metrics";
 import { comparedSteps, funnelSteps } from "../../services/funnel";
-import { tallySends, type Totals } from "../../services/metrics";
-import { totalsOf } from "../helpers/tallies";
+import type { Totals } from "../../services/metrics";
+import { tallySends, totalsOf } from "../helpers/tallies";
 
 const send = (
   status: SendSummary["status"],
