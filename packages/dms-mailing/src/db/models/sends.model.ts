@@ -379,6 +379,14 @@ export class SendModel extends BasicDataModel(
       .run();
   }
 
+  /** How many real sends made since `since` are problems nobody dealt with. */
+  countProblems(since: Date): Promise<number> {
+    return this.inScope({ from: since, to: new Date(), isTestLeftOut: true })
+      .filter((row) => row.key("stage").eq("problem"))
+      .count()
+      .run();
+  }
+
   listOlderThan(limit: Date, pageSize: number): Promise<MailingSend[]> {
     return this.table
       .filter((row) => row.key("isRetiring").eq(true).or(canRetire(row, limit)))
