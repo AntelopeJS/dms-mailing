@@ -1,11 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import type { TemplateContentResponse } from '../types/mailing'
-import { useTemplateContentRead } from '../composables/useMailingReads'
+import { computed, onBeforeMount, onMounted, onServerPrefetch, ref } from 'vue'
+import type { TemplateContent, TemplateContentResponse } from '../types/mailing'
+import { useServedContentRead } from '../composables/useMailingReads'
 import { useRecordLabel } from '../composables/useEditorContext'
 import { templateIdFrom } from '../utils/editor-route'
+import { BLOCK_COMPONENT_NAMES, flattenBlocks } from '../utils/blocks'
 import { TEMPLATES_PATH } from '../utils/pages'
 import type { EditorRouteParams } from '../utils/editor-route'
+
+const PAPER_COMPONENTS = [
+	'MailingEditorWorkspace',
+	'MailingEditorToolbar',
+	'MailingEditorNotice',
+	'MailingEditorCanvas',
+	'MailingEditorEnvelope',
+	'MailingEditorBlockList',
+	'MailingTokenText',
+	'DmsRowButton',
+]
 
 interface Props {
 	routeParams?: EditorRouteParams
@@ -18,7 +30,7 @@ const route = useDmsRoute()
 const setRecordLabel = useRecordLabel()
 
 const templateId = computed(() => templateIdFrom(props.routeParams, route.path))
-const readContent = useTemplateContentRead(templateId)
+const contentRead = useServedContentRead(templateId)
 const locale = ref<string | null>(
 	route.query.locale ? String(route.query.locale) : null,
 )
@@ -28,15 +40,36 @@ const loading = ref(true)
 const failed = ref(false)
 const generation = ref(0)
 
+function renderersOf(content: TemplateContent): string[] {
+	const blocks = Object.values(content.locales).flatMap((locale) =>
+		flattenBlocks(locale.blocks),
+	)
+	return [...new Set(blocks.map((block) => BLOCK_COMPONENT_NAMES[block.type]))]
+}
+
+async function readWithRenderers(): Promise<TemplateContentResponse> {
+	const response = await contentRead.read()
+	await preloadDmsComponents(renderersOf(response.content))
+	return response
+}
+
+function show(response: TemplateContentResponse): void {
+	loaded.value = response
+	loading.value = false
+	generation.value += 1
+}
+
 async function load(): Promise<void> {
 	failed.value = false
 	try {
-		loaded.value = await readContent()
-		setRecordLabel(loaded.value.template.name)
-		generation.value += 1
+		const [response] = await Promise.all([
+			readWithRenderers(),
+			preloadDmsComponents(PAPER_COMPONENTS),
+		])
+		show(response)
+		setRecordLabel(response.template.name)
 	} catch {
 		failed.value = true
-	} finally {
 		loading.value = false
 	}
 }
@@ -61,7 +94,18 @@ const errorActions = computed(() => [
 	},
 ])
 
-onMounted(load)
+onServerPrefetch(async () => {
+	const response = await contentRead.read().catch(() => null)
+	if (response) show(response)
+})
+onBeforeMount(() => {
+	const response = contentRead.served()
+	if (response) show(response)
+})
+onMounted(() => {
+	if (loaded.value) setRecordLabel(loaded.value.template.name)
+	else void load()
+})
 </script>
 
 <template>

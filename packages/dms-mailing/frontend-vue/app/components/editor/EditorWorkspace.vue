@@ -95,9 +95,9 @@ onMounted(() => void session.loadPerformance())
 		<MailingEditorToolbar />
 		<MailingEditorNotice v-if="session.notice" :notice="session.notice" />
 		<div class="grid min-h-0 flex-1 grid-cols-[250px_minmax(0,1fr)_310px]">
-			<MailingEditorLeftPane />
-			<MailingEditorCanvas />
-			<MailingEditorInspector />
+			<MailingEditorLeftPane class="col-start-1" />
+			<MailingEditorCanvas class="col-start-2" />
+			<MailingEditorInspector class="col-start-3" />
 		</div>
 	</div>
 </template>
