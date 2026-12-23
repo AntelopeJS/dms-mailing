@@ -157,11 +157,17 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
     return getRequestTenantId(this.ctx);
   }
 
-  /** The tenant's templates, their names in the reader's language. */
+  /**
+   * The tenant's templates, their names in the reader's language, the one
+   * edited longest ago first: the order the attention items name them in.
+   */
   private async namedTemplates(): Promise<MailingTemplate[]> {
     const locale = localeOfRequest(this.ctx);
-    const templates = await this.templates.getAll();
-    return templates.map((template) => template.localize(locale, ["name"]));
+    const rows = await this.templates.table.orderBy("updatedAt", "asc").run();
+    return rows.flatMap(
+      (row) =>
+        TemplateModel.fromDatabase(row)?.localize(locale, ["name"]) ?? [],
+    );
   }
 
   /**
