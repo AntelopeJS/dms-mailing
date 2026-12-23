@@ -1,4 +1,10 @@
-import type { SendSummary, SendTally, SendTraits, TallyKey } from "../db";
+import type {
+  LatencyTally,
+  SendSummary,
+  SendTally,
+  SendTraits,
+  TallyKey,
+} from "../db";
 import { nullProto } from "../types/null-proto";
 import {
   BUSINESS_AUDIENCE,
@@ -142,6 +148,20 @@ export const leftForProvider = (send: Pick<SendTraits, "status">): boolean =>
 /** The latency median of the sends that left for the provider. */
 export const latencyMedian = (sends: Array<Pick<SendSummary, "latencyMs">>) =>
   median(sends.flatMap((send) => send.latencyMs ?? []));
+
+/** The same median from the sends counted per latency. */
+export function talliedLatencyMedian(tallies: LatencyTally[]): number {
+  const timed = tallies.flatMap(({ latencyMs, count }) =>
+    latencyMs === null ? [] : [{ latencyMs, count }],
+  );
+  timed.sort((left, right) => left.latencyMs - right.latencyMs);
+  let above = Math.floor(timed.reduce((sum, { count }) => sum + count, 0) / 2);
+  for (const { latencyMs, count } of timed) {
+    if (above < count) return latencyMs;
+    above -= count;
+  }
+  return 0;
+}
 
 export function aggregate(logged: SendTally[]): Totals {
   const sends = logged.filter(leftForProvider);

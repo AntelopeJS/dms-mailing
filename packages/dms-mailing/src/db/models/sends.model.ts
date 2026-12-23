@@ -128,8 +128,13 @@ export interface SendTally extends SendTraits {
   lastAtMs: number;
 }
 
-/** A send's latency and when it was made, what the latency median reads. */
+/** A send's latency and when it was made, what the latency trend reads. */
 export type LatencySample = Pick<MailingSend, "createdAt" | "latencyMs">;
+
+/** The sends with one latency, counted together. */
+export interface LatencyTally extends Pick<MailingSend, "latencyMs"> {
+  count: number;
+}
 
 /** Recipients who asked for a locale the template did not carry. */
 export interface FallbackTally {
@@ -336,11 +341,24 @@ export class SendModel extends BasicDataModel(
     }));
   }
 
+  private leftForProvider(scope: SendScope): Stream<MailingSend> {
+    return this.inScope(scope).filter((row) =>
+      row.key("status").ne("suppressed"),
+    );
+  }
+
   /** The latency of each send of `scope` that left for the provider. */
   listLatencies(scope: SendScope): Promise<LatencySample[]> {
-    return this.inScope(scope)
-      .filter((row) => row.key("status").ne("suppressed"))
-      .pluck("createdAt", "latencyMs")
+    return this.leftForProvider(scope).pluck("createdAt", "latencyMs").run();
+  }
+
+  /** The sends of `scope` that left for the provider, counted per latency. */
+  tallyLatencies(scope: SendScope): Promise<LatencyTally[]> {
+    return this.leftForProvider(scope)
+      .group("latencyMs", (sends, latencyMs) => ({
+        latencyMs,
+        count: sends.count(),
+      }))
       .run();
   }
 

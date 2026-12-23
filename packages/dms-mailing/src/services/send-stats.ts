@@ -1,7 +1,7 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ProviderCapabilities } from "@antelopejs/interface-email";
 import {
-  type LatencySample,
+  type LatencyTally,
   SendModel,
   type SendSummary,
   type SendTally,
@@ -13,18 +13,18 @@ import {
   type DateRange,
   deltaPercent,
   isDeliveryUntracked,
-  latencyMedian,
   type ProviderTracking,
+  talliedLatencyMedian,
 } from "./metrics";
 import { readCapabilities } from "./provider";
 
 /**
- * A period's sends as the strip reads them: every send tallied, and the
- * latency of each real send, which a median needs one by one.
+ * A period's sends as the strip reads them: every send tallied, and the real
+ * ones counted per latency, for the median.
  */
 export interface SendWindow {
   tallies: SendTally[];
-  latencies: LatencySample[];
+  latencies: LatencyTally[];
 }
 
 /** The figures of the send log's stat strip, for one period. */
@@ -120,7 +120,9 @@ function comparedStats(
       ? null
       : totals.deliverability,
     problems: problemBreakdown(real).problems,
-    latencyMedian: totals.sends ? latencyMedian(previous.latencies) : null,
+    latencyMedian: totals.sends
+      ? talliedLatencyMedian(previous.latencies)
+      : null,
   };
 }
 
@@ -143,7 +145,7 @@ export function buildSendStats(
     ...problemBreakdown(real),
     queued: totals.queued,
     oldestQueuedAt: oldestQueuedAt(real),
-    latencyMedian: latencyMedian(current.latencies),
+    latencyMedian: talliedLatencyMedian(current.latencies),
     compared,
   };
 }
@@ -184,7 +186,7 @@ async function sendWindowOf(
   const scope = { from: range.from, to: range.to };
   const [tallies, latencies] = await Promise.all([
     sends.tally({ ...scope, isTestLeftOut: false }, { by: "none" }),
-    sends.listLatencies({ ...scope, isTestLeftOut: true }),
+    sends.tallyLatencies({ ...scope, isTestLeftOut: true }),
   ]);
   return { tallies, latencies };
 }

@@ -60,7 +60,9 @@ export const tallyBySource = (sends: SendSummary[]): SendTally[] =>
 /** A period as the send log's strip reads it from the database. */
 export const windowOf = (sends: SendSummary[]): SendWindow => ({
   tallies: tallySends(sends),
-  latencies: sends.filter((send) => !send.isTest && leftForProvider(send)),
+  latencies: sends
+    .filter((send) => !send.isTest && leftForProvider(send))
+    .map(({ latencyMs }) => ({ latencyMs, count: 1 })),
 });
 
 export const totalsOf = (sends: SendSummary[]): Totals =>
