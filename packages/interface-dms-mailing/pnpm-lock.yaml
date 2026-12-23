@@ -32,7 +32,7 @@ importers:
         version: 0.6.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5))
       '@antelopejs/interface-dms':
         specifier: ~0.21.5
-        version: 0.21.5(0dacb7af36cc5a36395d7b6cba26e8e6)
+        version: 0.21.7(0dacb7af36cc5a36395d7b6cba26e8e6)
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
         version: 0.11.13
@@ -89,8 +89,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
-  '@antelopejs/interface-dms@0.21.5':
-    resolution: {integrity: sha512-tw3LeI2I6r1bb2VR/Yb9+0jlOBaURCr6brimLxhUXhfUy5REAN0NxQERtPq8gcxTthQSudJUpw61nV2ghJyMYA==}
+  '@antelopejs/interface-dms@0.21.7':
+    resolution: {integrity: sha512-3/f/Gb4dsRtTa1HDVSYe7REgwb4dkGh9A0kVbquhnNYLyYv9D1lP0/8jXiF5VAYO3lFpbjsAv9dNpWikDzYhxw==}
     peerDependencies:
       '@antelopejs/interface-api': ~0.4.0
       '@antelopejs/interface-api-util': ~0.4.0
@@ -1368,7 +1368,7 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.5
 
-  '@antelopejs/interface-dms@0.21.5(0dacb7af36cc5a36395d7b6cba26e8e6)':
+  '@antelopejs/interface-dms@0.21.7(0dacb7af36cc5a36395d7b6cba26e8e6)':
     dependencies:
       '@antelopejs/interface-api': 0.4.0(@antelopejs/interface-core@0.5.5)
       '@antelopejs/interface-api-util': 0.4.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)
