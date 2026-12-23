@@ -169,16 +169,19 @@ export interface PublishedMoment {
 	time: string
 }
 
+/** Formats in the reader's language and zone: `useRegionalFormat`'s. */
+type DateFormatOf = (options: Intl.DateTimeFormatOptions) => Intl.DateTimeFormat
+
 export function publishedMoment(
 	iso: string | null | undefined,
-	locale: string,
+	dateFormatOf: DateFormatOf,
 ): PublishedMoment | null {
 	if (!iso) return null
 	const date = new Date(iso)
 	if (Number.isNaN(date.getTime())) return null
 	return {
-		date: date.toLocaleDateString(locale, DATE_FORMAT),
-		time: date.toLocaleTimeString(locale, TIME_FORMAT),
+		date: dateFormatOf(DATE_FORMAT).format(date),
+		time: dateFormatOf(TIME_FORMAT).format(date),
 	}
 }
 

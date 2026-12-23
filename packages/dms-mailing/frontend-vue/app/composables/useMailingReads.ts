@@ -112,23 +112,33 @@ type ReadQuery = MaybeRefOrGetter<Record<string, string> | undefined>
  */
 export type ReadOnDemand<T> = () => Promise<T>
 
-function useReadOnDemand<T>(
+const apiDataOnDemand = <T>(
 	url: MaybeRefOrGetter<string | null>,
 	query?: ReadQuery,
-): ReadOnDemand<T> {
-	const read = useApiData<T>(url, {
+) =>
+	useApiData<T>(url, {
 		query,
 		immediate: false,
 		refreshOnPageRefresh: false,
 	})
-	return async () => {
-		await read.execute({ dedupe: 'defer' })
-		if (read.error.value) throw read.error.value
-		const answer = read.data.value
-		if (answer === null || answer === undefined)
-			throw new Error('The read answered nothing')
-		return answer
-	}
+
+async function answerOf<T>(
+	read: ReturnType<typeof apiDataOnDemand<T>>,
+): Promise<T> {
+	await read.execute({ dedupe: 'defer' })
+	if (read.error.value) throw read.error.value
+	const answer = read.data.value
+	if (answer === null || answer === undefined)
+		throw new Error('The read answered nothing')
+	return answer
+}
+
+function useReadOnDemand<T>(
+	url: MaybeRefOrGetter<string | null>,
+	query?: ReadQuery,
+): ReadOnDemand<T> {
+	const read = apiDataOnDemand<T>(url, query)
+	return () => answerOf(read)
 }
 
 /** A template's path below `/templates/<id>`; none without an id. */
@@ -141,6 +151,26 @@ export function useTemplateContentRead(
 	id: MaybeRefOrGetter<string>,
 ): ReadOnDemand<TemplateContentResponse> {
 	return useReadOnDemand(templatePath(id, 'content'))
+}
+
+/** The template's content, as the server render hands it to the editor. */
+export interface ServedContentRead {
+	read: ReadOnDemand<TemplateContentResponse>
+	/** What the server rendered, while the browser hydrates it; none after. */
+	served: () => TemplateContentResponse | null
+}
+
+export function useServedContentRead(
+	id: MaybeRefOrGetter<string>,
+): ServedContentRead {
+	const source = apiDataOnDemand<TemplateContentResponse>(
+		templatePath(id, 'content'),
+	)
+	const isHydrating = isDmsHydrating()
+	return {
+		read: () => answerOf(source),
+		served: () => (isHydrating ? source.data.value : null),
+	}
 }
 
 /** The template's sends and rates. */

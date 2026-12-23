@@ -140,10 +140,11 @@ describe('lifecycle notices', () => {
 		).toBe(false)
 	})
 	it('splits a publication date for the notice', () => {
-		const moment = publishedMoment('2026-09-29T09:14:00', 'en-GB')
-		expect(moment?.time).toBe('09:14')
-		expect(moment?.date).toContain('29')
-		expect(publishedMoment(null, 'en-GB')).toBeNull()
-		expect(publishedMoment('nope', 'en-GB')).toBeNull()
+		const formatOf = (options: Intl.DateTimeFormatOptions) =>
+			new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'Asia/Tokyo' })
+		const moment = publishedMoment('2026-09-28T17:14:00Z', formatOf)
+		expect(moment).toEqual({ date: '29 Sept', time: '02:14' })
+		expect(publishedMoment(null, formatOf)).toBeNull()
+		expect(publishedMoment('nope', formatOf)).toBeNull()
 	})
 })

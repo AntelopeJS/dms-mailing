@@ -40,7 +40,8 @@ const TONE_ICON_CLASSES: Record<NoticeTone, string> = {
 	error: 'text-error',
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTimeFormat } = useRegionalFormat()
 const { session, actions } = useEditorContext()
 
 const BUTTONS: Record<NoticeAction, NoticeButton> = {
@@ -80,7 +81,7 @@ const text = computed(() => {
 	const { state } = session
 	const moment = publishedMoment(
 		noticeMomentOf(props.notice.kind, state.template),
-		String(locale.value),
+		dateTimeFormat,
 	)
 	const count = state.changes.length
 	const params = {
