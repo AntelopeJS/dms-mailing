@@ -3,7 +3,6 @@ import { createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@antelopejs/interface-core/config";
-import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { SHARED_MODULE_SOURCES } from "./antelope-modules";
 import { isText } from "../validation/guards";
 import {
@@ -13,11 +12,11 @@ import {
   SMTP_DOWN_VARIABLE,
 } from "./helpers/mail-store";
 import { SETUP_TOKEN } from "./helpers/setup-token";
+import { type StartedDatabase, testDatabase } from "./helpers/test-database";
 
 const API_PORT = 5019;
 const JWT_SECRET = "test-jwt-secret-of-at-least-32-bytes";
 const HTML_RENDER_SECRET = "test-html-render-secret";
-const MONGO_BINARY_VERSION = "8.0.8";
 const SMTP_HOST = "127.0.0.1";
 const EPHEMERAL_PORT = 0;
 const TEST_SENDER = "verify@dms-mailing.local";
@@ -41,7 +40,7 @@ interface SmtpConnectionState {
   data: string[];
 }
 
-let mongod: MongoMemoryReplSet;
+let database: StartedDatabase | undefined;
 let storageDir: string;
 let mailDir: string;
 let smtpServer: Server;
@@ -175,8 +174,8 @@ export default defineConfig({
         },
       },
     },
-    mongodb: {
-      source: SHARED_MODULE_SOURCES.mongodb,
+    database: {
+      source: testDatabase.source,
     },
     "event-store-database": {
       source: SHARED_MODULE_SOURCES["event-store-database"],
@@ -217,23 +216,16 @@ export default defineConfig({
       mailDir = await mkdtemp(join(tmpdir(), "dms-mailing-test-mail-"));
       process.env[MAIL_FOLDER_VARIABLE] = mailDir;
       const smtpPort = await startSmtpFixture();
-      mongod = await MongoMemoryReplSet.create({
-        replSet: { count: 1 },
-        binary: { version: MONGO_BINARY_VERSION },
-      });
+      database = await testDatabase.start();
       storageDir = await mkdtemp(join(tmpdir(), "dms-mailing-test-storage-"));
 
-      const mongoUrl = mongod.getUri();
-      process.env.TEST_MONGO_URL = mongoUrl;
       process.env.TEST_API_BASE_URL = `http://127.0.0.1:${API_PORT}`;
       process.env.TEST_JWT_SECRET = JWT_SECRET;
       process.env.DMS_SETUP_TOKEN = SETUP_TOKEN;
 
       return {
         modules: {
-          mongodb: {
-            config: { url: mongoUrl, database: "dms-mailing-test" },
-          },
+          database: { config: database.config },
           "file-storage-local": {
             config: {
               storagePath: storageDir,
@@ -249,10 +241,7 @@ export default defineConfig({
     },
     async cleanup() {
       try {
-        await Promise.all([
-          mongod ? mongod.stop() : Promise.resolve(),
-          stopSmtpFixture(),
-        ]);
+        await Promise.all([database?.stop(), stopSmtpFixture()]);
       } finally {
         await Promise.all(
           [storageDir, mailDir]
