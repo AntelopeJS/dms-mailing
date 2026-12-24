@@ -239,12 +239,6 @@ function withSeeding(base: DataControllerCallback): DataControllerCallback {
   };
 }
 
-/** Whether a template was ever sent, a test included. */
-async function wasSent(sends: SendModel, slug: string): Promise<boolean> {
-  const count = await sends.table.getAll(slug, "templateSlug").count().run();
-  return count > 0;
-}
-
 /**
  * Why a template cannot go for good, `null` when it can: archived first
  * (archiving explains what stops working), and never sent, since the send log
@@ -255,7 +249,7 @@ async function deleteRefusal(
   template: MailingTemplate,
 ): Promise<string | null> {
   if (template.status !== ARCHIVED_STATUS) return TEMPLATE_IN_USE;
-  const isSent = await wasSent(GetModel(SendModel, tenantId), template.slug);
+  const isSent = await GetModel(SendModel, tenantId).wasSent(template.slug);
   return isSent ? TEMPLATE_WAS_SENT : null;
 }
 
@@ -566,6 +560,6 @@ export class TemplatesTableAPI extends DataController(
   @Access(AccessMode.ReadOnly)
   get hasSends(): Promise<boolean> | boolean {
     if (this.status !== ARCHIVED_STATUS || !this.sends) return false;
-    return wasSent(this.sends, this.slug);
+    return this.sends.wasSent(this.slug);
   }
 }

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { BasicDataModel } from "@antelopejs/interface-database-decorators";
+import { batchedRead } from "../../batched-read";
 import { MAILING_SUPPRESSIONS_TABLE_NAME, MailingSuppression } from "../tables";
 
 type NewSuppression = Omit<MailingSuppression, "_id" | "createdAt">;
@@ -23,6 +24,17 @@ export class SuppressionModel extends BasicDataModel(
   MailingSuppression,
   MAILING_SUPPRESSIONS_TABLE_NAME,
 ) {
+  private readonly readListed = batchedRead(async (ids) => {
+    const rows = await this.table.getAll(ids).pluck("_id").run();
+    return new Set(rows.map((row) => row._id));
+  });
+
+  /** Whether an address is on the list; the rows of a page share one read. */
+  async isListed(email: string): Promise<boolean> {
+    const id = suppressionIdOf(email);
+    return (await this.readListed(id)).has(id);
+  }
+
   async findByEmail(email: string): Promise<MailingSuppression | undefined> {
     return this.get(suppressionIdOf(email));
   }
