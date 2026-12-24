@@ -40,37 +40,6 @@ describe("[integration] sends test e-mails", () => {
     expect(detail.data.send.templateSlug).to.equal("test-send");
     expect(detail.data.events[0].type).to.equal(detail.data.send.status);
   });
-
-  it("reads a metrics window without the rendered variables", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "metrics-window",
-      name: "Metrics window",
-      category: "orders",
-    });
-    const sent = await client.post(
-      `/api/mailing/templates/${created.data._id}/test-send`,
-      { to: ["metrics@example.test"], locale: "en", data: { any: "value" } },
-    );
-    expect(sent.status, JSON.stringify(sent.data)).to.equal(HTTP_OK);
-    const sendId = checkedText.parse(sent.data.results[0].sendId);
-
-    const { GetModel } =
-      await import("@antelopejs/interface-database-decorators");
-    const { DEFAULT_TENANT_ID } =
-      await import("@antelopejs/interface-dms/constants");
-    const { SendModel } = await import("../../db");
-    const now = Date.now();
-    const rows = await GetModel(SendModel, DEFAULT_TENANT_ID).listBetween(
-      new Date(now - DAY_MS),
-      new Date(now + DAY_MS),
-    );
-
-    const row = rows.find((candidate) => candidate._id === sendId);
-    expect(row?.templateSlug).to.equal("metrics-window");
-    expect(row).to.not.have.property("json_variables");
-  });
 });
 
 describe("[integration] sends real e-mails and recipients", () => {

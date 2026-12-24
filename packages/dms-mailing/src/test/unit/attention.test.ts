@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import type { MailingSend, MailingTemplate } from "../../db";
 import { sendRow, templateRow } from "../helpers/rows";
+import { tallyByTemplate } from "../helpers/tallies";
 import {
   type AttentionItem,
   type AttentionWindow,
@@ -21,9 +22,14 @@ const send = (isTest: boolean): MailingSend => sendWith("sent", isTest);
 const NO_TEMPLATES: MailingTemplate[] = [];
 const WINDOW_END = new Date("2026-09-30T00:00:00.000Z");
 
-const windowWith = (overrides: Partial<AttentionWindow>): AttentionWindow => ({
+const windowWith = ({
+  sends = [],
+  ...overrides
+}: Partial<Omit<AttentionWindow, "sends">> & {
+  sends?: MailingSend[];
+}): AttentionWindow => ({
   templates: NO_TEMPLATES,
-  sends: [],
+  sends: tallyByTemplate(sends),
   excludedCount: 0,
   windowEnd: WINDOW_END,
   tracking: null,

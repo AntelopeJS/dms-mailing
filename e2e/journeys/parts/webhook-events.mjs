@@ -115,12 +115,12 @@ export const eventJourneys = [
       const noTime2 = await postEvent(ctx, "opened without a time again", { secret, body: { messageId: "by-time", type: "opened" } });
       await ctx.verify("without a time and an id, each event is new", [check("both recorded", pick(noTime1.json, "recorded") === true && pick(noTime2.json, "recorded") === true, [noTime1.text, noTime2.text]), check("five opens", (await standing(ctx, byTime)).opens === 5, "opens")]);
       const events = (await sendDetail(ctx, byTime)).events;
-      const stored = events.find((event) => text(event, "at") === at);
+      const stored = events.filter((event) => text(event, "at") === at);
       const defaulted = events.at(-1);
       await ctx.verify("the time given is kept and the default is now", [
-        check("the given time is stored", stored !== undefined, events.map((event) => event.at)),
+        check("the given time is stored on both of its events", stored.length === 2, events.map((event) => event.at)),
         check("the defaulted time is within a minute of now", defaulted !== undefined && Math.abs(Date.now() - Date.parse(text(defaulted, "at"))) < 60_000, defaulted?.at),
-        check("the details are kept as JSON", text(stored, "json_details") === JSON.stringify({ reason: "x" }), stored?.json_details),
+        check("the details are kept as JSON", ["x", "y"].every((reason) => stored.some((event) => text(event, "json_details") === JSON.stringify({ reason }))), stored.map((event) => event.json_details)),
       ]);
     },
   },

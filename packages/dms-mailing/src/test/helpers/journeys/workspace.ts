@@ -16,7 +16,6 @@ import {
 
 /** Every table the module's models own, in the default tenant. */
 const TABLES = [
-  () => GetModel(SendEventModel, DEFAULT_TENANT_ID).table,
   () => GetModel(SendModel, DEFAULT_TENANT_ID).table,
   () => GetModel(SettingsModel, DEFAULT_TENANT_ID).table,
   () => GetModel(SuppressionModel, DEFAULT_TENANT_ID).table,
@@ -34,7 +33,10 @@ const NOTIFICATIONS_TABLE = "user_notifications";
  * and an empty bell, as a new database has. DMS users, roles and sessions stay.
  */
 export async function resetWorkspace(): Promise<void> {
-  await Promise.all(TABLES.map((table) => table().delete().run()));
+  await Promise.all([
+    ...TABLES.map((table) => table().delete().run()),
+    new SendEventModel(DEFAULT_TENANT_ID).deleteAll(),
+  ]);
   const core = Schema.list().get(CORE_SCHEMA_NAME);
   if (core === undefined) throw new Error(`no ${CORE_SCHEMA_NAME} schema`);
   await core.instance().table(NOTIFICATIONS_TABLE).delete().run();

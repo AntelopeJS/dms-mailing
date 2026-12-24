@@ -23,6 +23,7 @@ import {
 import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
+import { storedEvents } from "../helpers/send-events";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
@@ -451,31 +452,26 @@ describe("[integration] webhook for a tenant without settings", () => {
 
 describe("[integration] send event purge", () => {
   it("deletes only the events of the send it targets", async () => {
-    const { GetModel } =
-      await import("@antelopejs/interface-database-decorators");
     const { DEFAULT_TENANT_ID } =
       await import("@antelopejs/interface-dms/constants");
     const { SendEventModel } = await import("../../db");
-    const events = GetModel(SendEventModel, DEFAULT_TENANT_ID);
+    const events = new SendEventModel(DEFAULT_TENANT_ID);
 
     const kept = `keep-${Date.now()}`;
     const purged = `purge-${Date.now()}`;
-    await events.insert({
-      sendId: purged,
-      type: "delivered",
-      at: new Date(),
-      json_details: "{}",
-    });
-    await events.insert({
-      sendId: kept,
-      type: "opened",
-      at: new Date(),
-      json_details: "{}",
-    });
+    await events.stream.append([
+      {
+        sendId: purged,
+        type: "delivered",
+        at: new Date(),
+        json_details: "{}",
+      },
+      { sendId: kept, type: "opened", at: new Date(), json_details: "{}" },
+    ]);
+    expect(await storedEvents(events, purged, 1)).to.have.lengthOf(1);
 
-    const removed = await events.deleteBySend(purged);
+    await events.deleteBySends([purged]);
 
-    expect(removed).to.equal(1);
     expect(await events.getBySend(purged)).to.have.lengthOf(0);
     expect(await events.getBySend(kept)).to.have.lengthOf(1);
   });

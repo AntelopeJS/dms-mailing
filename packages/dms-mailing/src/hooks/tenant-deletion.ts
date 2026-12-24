@@ -18,9 +18,9 @@ import {
 } from "../db";
 
 /** One deletion per model holding a workspace's mailing data. */
-const PURGES: ReadonlyArray<(tenantId: string) => Promise<number>> = [
+const PURGES: ReadonlyArray<(tenantId: string) => Promise<number | void>> = [
   (tenantId) => GetModel(SendModel, tenantId).table.delete().run(),
-  (tenantId) => GetModel(SendEventModel, tenantId).table.delete().run(),
+  (tenantId) => new SendEventModel(tenantId).deleteAll(),
   (tenantId) => GetModel(SuppressionModel, tenantId).table.delete().run(),
   (tenantId) => GetModel(TemplateVersionModel, tenantId).table.delete().run(),
   (tenantId) => GetModel(TemplateModel, tenantId).table.delete().run(),

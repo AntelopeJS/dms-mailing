@@ -23,10 +23,11 @@ E-mail templates, sends and delivery metrics for the AntelopeJS DMS.
 
 ## Install
 
-Run the AntelopeJS CLI from the root of a project that already loads `@antelopejs/dms`. Add an e-mail provider if the project has none:
+Run the AntelopeJS CLI from the root of a project that already loads `@antelopejs/dms`. Add an event store and an e-mail provider if the project has none:
 
 ```bash
 ajs project modules add @antelopejs/dms-mailing
+ajs project modules add @antelopejs/event-store-database
 ajs project modules add @antelopejs/nodemailer
 ```
 
@@ -68,17 +69,18 @@ await SendTemplate("order-confirmed", {
 
 | Package                                     | Supported  | Tested with |
 | ------------------------------------------- | ---------- | ----------- |
-| `@antelopejs/dms-design`                    | `~0.0.1`   | `0.0.5`     |
+| `@antelopejs/dms-design`                    | `~0.1.0`   | `0.1.0`     |
 | `@antelopejs/interface-api`                 | `~0.4.0`   | `0.4.0`     |
 | `@antelopejs/interface-api-util`            | `~0.4.0`   | `0.4.0`     |
 | `@antelopejs/interface-core`                | `~0.5.2`   | `0.5.5`     |
 | `@antelopejs/interface-data-api`            | `~0.9.2`   | `0.9.2`     |
 | `@antelopejs/interface-database`            | `~0.4.6`   | `0.4.6`     |
 | `@antelopejs/interface-database-decorators` | `~0.6.0`   | `0.6.0`     |
-| `@antelopejs/interface-dms`                 | `~0.21.5`  | `0.21.7`    |
+| `@antelopejs/interface-dms`                 | `~0.22.0`  | `0.22.0`    |
 | `@antelopejs/interface-dms-automation`      | `~0.7.5`   | `0.7.5`     |
 | `@antelopejs/interface-dms-mailing`         | `~0.11.12` | `0.11.12`   |
 | `@antelopejs/interface-email`               | `~0.2.0`   | `0.2.3`     |
+| `@antelopejs/interface-event-store`         | `~0.1.0`   | `0.1.0`     |
 
 <!-- antelopejs-docs-compat:end -->
 
@@ -87,6 +89,7 @@ The module also needs:
 - A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.25.0 or later.
 - The `@antelopejs/dms-frontend` renderer 0.11.19 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
+- An event store, which is an `@antelopejs/interface-event-store` implementation such as `@antelopejs/event-store-database`. The project does not start without one. Upgrading from 0.15? See [what changed](https://dms.antelopejs.com/docs/modules/mailing/faq#i-upgraded-to-016-what-changed).
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.
 
 ## Slugs
@@ -113,3 +116,10 @@ This package lives in the [`AntelopeJS/dms-mailing`](https://github.com/Antelope
 ## License
 
 [Apache-2.0](./LICENSE)
+
+## Requirements
+
+<!-- antelopejs-docs-node:start -->
+
+This package requires Node.js `>=24`.
+<!-- antelopejs-docs-node:end -->

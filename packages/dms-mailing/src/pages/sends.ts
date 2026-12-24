@@ -161,14 +161,8 @@ const suppressedAddressAction: SendRowAction = {
 async function recentProblems(
   ctx: Parameters<typeof getRequestTenantId>[0],
 ): Promise<NavBadgeCount> {
-  const since = new Date(Date.now() - DAY_MS);
-  const sends = await GetModel(SendModel, getRequestTenantId(ctx)).listBetween(
-    since,
-    new Date(),
-  );
-  const count = sends.filter(
-    (send) => send.stage === "problem" && !send.isTest,
-  ).length;
+  const sends = GetModel(SendModel, getRequestTenantId(ctx));
+  const count = await sends.countProblems(new Date(Date.now() - DAY_MS));
   return { count, tone: "error" };
 }
 

@@ -6,8 +6,9 @@ import {
   Notification,
 } from "@antelopejs/interface-dms/notifications";
 import type { NotificationData } from "@antelopejs/interface-dms/notifications/types";
-import { type SendSummary, SendModel } from "../db";
+import { SendModel, type SendTally } from "../db";
 import { PROBLEM_STATUSES, type SendEventType } from "../types";
+import { countOf } from "./metrics";
 
 /** The problem event that may tip a template over the alert threshold. */
 export interface ProblemNotificationInput {
@@ -62,12 +63,11 @@ export function crossesThreshold(window: ProblemWindow): boolean {
   );
 }
 
-export function problemWindowOf(sends: SendSummary[]): ProblemWindow {
+export function problemWindowOf(sends: SendTally[]): ProblemWindow {
   const real = sends.filter((send) => !send.isTest);
   return {
-    sends: real.length,
-    problems: real.filter((send) => PROBLEM_STATUSES.includes(send.status))
-      .length,
+    sends: countOf(real),
+    problems: countOf(real, (send) => PROBLEM_STATUSES.includes(send.status)),
   };
 }
 
@@ -137,10 +137,10 @@ async function lastHourOf(
   templateSlug: string,
   now: Date,
 ): Promise<ProblemWindow> {
-  const since = new Date(now.getTime() - ALERT_WINDOW_MS);
-  const sends = await GetModel(SendModel, tenantId).listForTemplate(
-    templateSlug,
-    since,
+  const from = new Date(now.getTime() - ALERT_WINDOW_MS);
+  const sends = await GetModel(SendModel, tenantId).tally(
+    { from, templateSlug, isTestLeftOut: false },
+    { by: "none" },
   );
   return problemWindowOf(sends);
 }

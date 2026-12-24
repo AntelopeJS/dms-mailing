@@ -3,18 +3,10 @@ import type {
   ComposedText,
   ComposedTextParam,
 } from "@antelopejs/interface-dms/base/types";
-import type { SendSummary, MailingTemplate } from "../db";
+import type { MailingTemplate, SendTally } from "../db";
 import { LOCALE_LIST_SEPARATOR } from "../constants";
-import {
-  isResolvedStage,
-  PROBLEM_STATUSES,
-  type TemplateAttentionReason,
-} from "../types";
-import {
-  isDeliveryUntracked,
-  type ProviderTracking,
-  tallySends,
-} from "./metrics";
+import { PROBLEM_STATUSES, type TemplateAttentionReason } from "../types";
+import { countOf, isDeliveryUntracked, type ProviderTracking } from "./metrics";
 import { isNumber } from "../validation/guards";
 
 type AttentionTone = "error" | "warning" | "neutral";
@@ -51,10 +43,9 @@ const isStaleDraft = (template: MailingTemplate, now: number): boolean =>
   !template.publishedAt &&
   now - new Date(template.updatedAt).getTime() > STALE_DRAFT_DAYS * DAY_MS;
 
-function problemsItem(sends: SendSummary[]): AttentionItem[] {
+function problemsItem(sends: SendTally[]): AttentionItem[] {
   const problems = sends.filter(
-    (send) =>
-      PROBLEM_STATUSES.includes(send.status) && !isResolvedStage(send.stage),
+    (send) => PROBLEM_STATUSES.includes(send.status) && !send.isResolved,
   );
   if (!problems.length) return [];
   return [
@@ -66,7 +57,7 @@ function problemsItem(sends: SendSummary[]): AttentionItem[] {
       description: "$dms_mailing.attention.problem_sends.description",
       action: "$dms_mailing.attention.problem_sends.action",
       to: SENDS_PROBLEMS_PAGE,
-      count: problems.length,
+      count: countOf(problems),
       params: problemBreakdown(problems),
       details: problemDetails(problems),
     },
@@ -103,7 +94,7 @@ const publishedBy = (template: MailingTemplate, end: Date): boolean =>
  * out a template published after the window closed.
  */
 function unusedLiveItem(window: AttentionWindow): AttentionItem[] {
-  const used = new Set(window.sends.map((send) => send.templateSlug));
+  const used = new Set(window.sends.map((send) => send.key));
   const unused = window.templates.filter(
     (template) =>
       template.status === "live" &&
@@ -128,12 +119,12 @@ function unusedLiveItem(window: AttentionWindow): AttentionItem[] {
 
 /**
  * Every send the Overview window holds, split the way the business view counts
- * them: `sends` are the ones behind the figures, `excludedCount` the test sends
- * the business audience drops.
+ * them: `sends` are the ones behind the figures, tallied per template,
+ * `excludedCount` the test sends the business audience drops.
  */
 export interface AttentionWindow {
   templates: MailingTemplate[];
-  sends: SendSummary[];
+  sends: SendTally[];
   excludedCount: number;
   /** When the window closes. */
   windowEnd: Date;
@@ -181,8 +172,7 @@ function senderMissingItem(window: AttentionWindow): AttentionItem[] {
  * them is set.
  */
 function untrackedDeliveryItem(window: AttentionWindow): AttentionItem[] {
-  if (!isDeliveryUntracked(tallySends(window.sends), window.tracking))
-    return [];
+  if (!isDeliveryUntracked(window.sends, window.tracking)) return [];
   return [
     {
       id: "untracked-delivery",
@@ -197,9 +187,6 @@ function untrackedDeliveryItem(window: AttentionWindow): AttentionItem[] {
   ];
 }
 
-const showsEngagement = (send: SendSummary): boolean =>
-  send.opens > 0 || send.clicks > 0;
-
 /**
  * Open and click rates can only move if something reports those events: the
  * provider itself, or its webhook. Said only while the window shows none at
@@ -210,8 +197,8 @@ function untrackedRatesItem(window: AttentionWindow): AttentionItem[] {
   const { tracking } = window;
   if (!tracking || !window.sends.length) return [];
   if (tracking.openTracking && tracking.clickTracking) return [];
-  if (isDeliveryUntracked(tallySends(window.sends), tracking)) return [];
-  if (window.sends.some(showsEngagement)) return [];
+  if (isDeliveryUntracked(window.sends, tracking)) return [];
+  if (window.sends.some((send) => send.hasOpens)) return [];
   return [
     {
       id: "untracked-rates",
@@ -244,25 +231,28 @@ function namesOf(templates: MailingTemplate[]): ComposedTextParam {
   };
 }
 
-function problemBreakdown(problems: SendSummary[]) {
-  const countOf = (status: string) =>
-    problems.filter((send) => send.status === status).length;
-  return {
-    count: problems.length,
-    bounced: countOf("bounced"),
-    failed: countOf("failed"),
-    spam: countOf("spam"),
-  };
-}
-
 const PROBLEM_PARTS = ["bounced", "failed", "spam"] as const;
 const PROBLEM_PART_KEY = "$dms_mailing.attention.problem_sends.parts.";
 
+const countWith = (
+  problems: SendTally[],
+  status: (typeof PROBLEM_PARTS)[number],
+): number => countOf(problems, (send) => send.status === status);
+
+function problemBreakdown(problems: SendTally[]) {
+  return {
+    count: countOf(problems),
+    bounced: countWith(problems, "bounced"),
+    failed: countWith(problems, "failed"),
+    spam: countWith(problems, "spam"),
+  };
+}
+
 /** One counted detail per problem kind present ("2 provider failures"). */
-function problemDetails(problems: SendSummary[]): ComposedText[] {
+function problemDetails(problems: SendTally[]): ComposedText[] {
   return PROBLEM_PARTS.map((status) => ({
     status,
-    count: problems.filter((send) => send.status === status).length,
+    count: countWith(problems, status),
   }))
     .filter((part) => part.count > 0)
     .map((part) => ({

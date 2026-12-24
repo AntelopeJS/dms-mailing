@@ -123,7 +123,7 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
   const versions = GetModel(TemplateVersionModel, tenantId);
   const suppressions = GetModel(SuppressionModel, tenantId);
   const sends = GetModel(SendModel, tenantId);
-  const events = GetModel(SendEventModel, tenantId);
+  const events = new SendEventModel(tenantId);
   const retentionRuns = GetModel(RetentionRunModel, tenantId);
   const webhookStatus = GetModel(WebhookStatusModel, tenantId);
   return [
@@ -148,8 +148,14 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
     },
     {
       entry: SEND_EVENTS_ENTRY,
-      load: (offset, size) =>
-        loadPage(events.table, SendEventModel, offset, size),
+      load: async (offset, limit) =>
+        (
+          await events.stream.read({
+            sort: { direction: "asc" },
+            offset,
+            limit,
+          })
+        ).events,
     },
     {
       entry: RETENTION_RUNS_ENTRY,

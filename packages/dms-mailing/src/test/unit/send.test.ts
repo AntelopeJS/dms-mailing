@@ -23,19 +23,6 @@ const TRANSPORT_FAILURE = "socket hang up";
 const INSERT_FAILURE = "insert rejected";
 const RECIPIENTS = ["first@test.local", "second@test.local"];
 
-const PREPARED: PreparedSend = {
-  content: { locales: {} },
-  locale: "en",
-  requestedLocale: "en",
-  version: 1,
-  format: { locale: "en", datePaths: new Set() },
-  templateId: "template-1",
-  slug: "welcome",
-  tenantId: "tenant-1",
-  category: "",
-  attention: "",
-};
-
 const SETTINGS: MailingSettingsValues = {
   fallbackLocale: "en",
   logRetentionDays: 90,
@@ -48,6 +35,20 @@ const SETTINGS: MailingSettingsValues = {
   categories: DEFAULT_CATEGORIES,
 };
 
+const PREPARED: PreparedSend = {
+  content: { locales: {} },
+  locale: "en",
+  requestedLocale: "en",
+  version: 1,
+  format: { locale: "en", datePaths: new Set() },
+  templateId: "template-1",
+  slug: "welcome",
+  tenantId: "tenant-1",
+  category: "",
+  attention: "",
+  settings: SETTINGS,
+};
+
 const PARAMS: SendTemplateParams = {
   tenantId: PREPARED.tenantId,
   to: RECIPIENTS,
@@ -55,7 +56,6 @@ const PARAMS: SendTemplateParams = {
 
 const input = (recipients: string[]): DeliveryInput => ({
   prepared: PREPARED,
-  settings: SETTINGS,
   subject: "Hello",
   html: "<p>Hello</p>",
   recipients,
@@ -242,8 +242,11 @@ describe("[unit] services/send copies and reply-to", () => {
     messageFor(
       {
         ...input(RECIPIENTS),
-        prepared: { ...PREPARED, ...prepared },
-        settings: { ...SETTINGS, replyTo },
+        prepared: {
+          ...PREPARED,
+          ...prepared,
+          settings: { ...SETTINGS, replyTo },
+        },
       },
       RECIPIENTS[0],
     );

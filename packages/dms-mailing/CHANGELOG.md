@@ -1,5 +1,16 @@
 # Changelog
 
+### Upgrade notes
+
+- **Breaking: the project needs an event store, or it does not start.** Mailing keeps the events of its sends through `@antelopejs/interface-event-store`. Add its default provider to the `modules` of `antelope.config.ts`:
+
+  ```typescript
+  "event-store-database": {
+    source: { type: "package", package: "@antelopejs/event-store-database", version: "~0.1.0" },
+  },
+  ```
+
+  No migration runs: the events stay in the `mailing_send_events` table of the main database, with the same rows. The [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq) lists what else changes.
 
 ## v0.15.1
 

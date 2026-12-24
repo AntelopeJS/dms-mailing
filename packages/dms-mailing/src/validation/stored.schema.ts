@@ -90,6 +90,9 @@ export const storedAddressesSchema: StoredSchema<string[]> = z.array(
   z.string(),
 );
 
+/** A send's `json_recent_events`: the ids of the last events it took. */
+export const storedEventIdsSchema: StoredSchema<string[]> = z.array(z.string());
+
 /** A version's `json_changes`, as {@link TemplateChange} lists them. */
 export const storedChangesSchema: StoredSchema<TemplateChange[]> = z.array(
   z

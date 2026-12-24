@@ -58,6 +58,12 @@ export default defineConfig({
         database: "playground_dms_mailing",
       },
     },
+    "event-store-database": {
+      source: {
+        ...SHARED_MODULE_SOURCES["event-store-database"],
+        path: `../${SHARED_MODULE_SOURCES["event-store-database"].path}`,
+      },
+    },
     "auth-jwt": {
       source: SHARED_MODULE_SOURCES["auth-jwt"],
       config: {

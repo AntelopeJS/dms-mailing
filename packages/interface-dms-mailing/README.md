@@ -87,3 +87,10 @@ This package lives in the [`AntelopeJS/dms-mailing`](https://github.com/Antelope
 ## License
 
 [Apache-2.0](./LICENSE)
+
+## Requirements
+
+<!-- antelopejs-docs-node:start -->
+
+This package requires Node.js `>=24`.
+<!-- antelopejs-docs-node:end -->
