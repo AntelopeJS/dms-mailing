@@ -12,7 +12,7 @@ description: "Model-check with TLA+ how dms-mailing folds provider webhook event
 `COVERS` in [`check.mjs`](check.mjs) lists the covered files. See what changed since the model last matched the code:
 
 ```bash
-git diff c6685eb16de3b4212ed9314e4817f427375fb9f4..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
+git diff 8264dcd259c8ba1d268b448b7fff99450cb3711f..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
 ```
 
 Any change to a covered file breaks `ModelInSync`, which names the files. Read the change against the [coverage record](#coverage-record). A change to a function in it needs the model updated (see [Update the model](#update-the-model)) before the other rules mean anything. A change to the event types, `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS` or to the order of the `importOne` and `insertForActiveSends` calls of `importSends` needs no model edit, because `check.mjs` reads them on every run.
@@ -105,7 +105,7 @@ Left out:
 - The route (`routes/events.ts`), with its secret, its parsing and the settings' test event.
 - The erased recipients: `takesEvents` refusing their sends, and `clearErasedDetails`.
 - The send's `error`, `stage`, `lastEventAt`, `isSoftBounce` and `provider` fields.
-- `send.ts` (`record`, `aggregateResults` and `OUTCOME_SEVERITY`) and replays (`claimResolution`, `markReplayed`).
+- `send-record.ts`, `send.ts` (`aggregateResults` and `OUTCOME_SEVERITY`) and replays (`claimResolution`, `markReplayed`).
 - The suppression list's contents, and several sends or tenants.
 - An import of more than one event, and several sends in one call. The model has one imported event, which is the webhook's event 1, with the folded status and counter it gives, and one send.
 - `templatesOf`, `getSettings` and `refreshTemplateAttention` of `importSends`.
@@ -143,4 +143,4 @@ Left out:
 | `ImportReports` | `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the `importOne` and `insertForActiveSends` calls of `importSends`, read by `check.mjs` |
 
-Sync commit: `c6685eb16de3b4212ed9314e4817f427375fb9f4` (2026-12-23). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `8264dcd259c8ba1d268b448b7fff99450cb3711f` (2026-12-24). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
