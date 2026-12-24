@@ -33,6 +33,13 @@ export type TemplateFields = Omit<Partial<MailingTemplate>, "name"> & {
   name?: LocalizedText;
 };
 
+/** A template a conditional write can compare: its revision is stored. */
+export type RevisedTemplate = MailingTemplate & { revision: string };
+
+const isRevised = (
+  template: MailingTemplate | undefined,
+): template is RevisedTemplate => Boolean(template?.revision);
+
 export class TemplateModel extends BasicDataModel(
   MailingTemplate,
   MAILING_TEMPLATES_TABLE_NAME,
@@ -90,12 +97,25 @@ export class TemplateModel extends BasicDataModel(
   }
 
   /**
+   * Reads a template for a conditional write to inspect. A template no edit
+   * touched has no revision, which PostgreSQL cannot compare: it gets one,
+   * then is read again so that an edit made in between is inspected too.
+   */
+  async getRevised(id: string): Promise<RevisedTemplate | undefined> {
+    const template = await this.get(id);
+    if (!template || isRevised(template)) return template;
+    await this.table.get(id).update({ revision: randomUUID() }).run();
+    const revised = await this.get(id);
+    return isRevised(revised) ? revised : undefined;
+  }
+
+  /**
    * Writes a patch only over the exact semantic revision that was inspected,
    * storing `nextRevision` as the new one.
    * @returns Whether the write applied: false when another write came first
    */
   async updateIfCurrent(
-    template: MailingTemplate,
+    template: RevisedTemplate,
     patch: TemplateFields,
     nextRevision: string = randomUUID(),
   ): Promise<boolean> {
@@ -107,7 +127,7 @@ export class TemplateModel extends BasicDataModel(
       .atomicMutation(template._id, {
         type: "update",
         revisionField: "revision",
-        expectedRevision: template.revision ?? { kind: "missing" },
+        expectedRevision: template.revision,
         nextRevision,
         patch: { ...stored, updatedAt: new Date() },
       })
@@ -121,7 +141,7 @@ export class TemplateModel extends BasicDataModel(
 
   /** Publishes only over the exact semantic revision that was inspected. */
   publishIfCurrent(
-    template: MailingTemplate,
+    template: RevisedTemplate,
     patch: TemplateFields,
     nextRevision: string = randomUUID(),
   ): Promise<boolean> {

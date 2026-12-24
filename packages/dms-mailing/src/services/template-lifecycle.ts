@@ -10,6 +10,7 @@ import {
 import { HTTP_CONFLICT } from "../constants";
 import {
   type MailingTemplate,
+  type RevisedTemplate,
   type TemplateFields,
   TemplateModel,
 } from "../db";
@@ -25,7 +26,7 @@ import {
   type PublishOutcome,
   publishedVersionOf,
   publishSnapshot,
-  requireTemplate,
+  requireRevisedTemplate,
   workingSnapshot,
 } from "./templates";
 
@@ -129,7 +130,7 @@ function emitEditorPublish(
  */
 export async function publishTemplate(
   tenantId: string,
-  template: MailingTemplate,
+  template: RevisedTemplate,
   author: Author,
 ): Promise<PublishOutcome> {
   const draft = workingSnapshot(template);
@@ -181,7 +182,7 @@ export function emitDeclaredPublish(
 
 async function applyTransition(
   tenantId: string,
-  template: MailingTemplate,
+  template: RevisedTemplate,
   action: StatusAction,
   author: Author,
 ): Promise<boolean> {
@@ -218,7 +219,7 @@ export async function transitionTemplate(
 ): Promise<TemplateStatus> {
   const model = GetModel(TemplateModel, tenantId);
   for (let attempt = 0; attempt < TRANSITION_ATTEMPTS; attempt++) {
-    const template = await requireTemplate(model, templateId);
+    const template = await requireRevisedTemplate(model, templateId);
     if (!canTransition(template, action))
       throw new HTTPResult(HTTP_CONFLICT, INVALID_TRANSITION);
     if (await applyTransition(tenantId, template, action, author))

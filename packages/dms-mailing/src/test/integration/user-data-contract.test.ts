@@ -117,7 +117,7 @@ async function storeTemplate({
     );
     await publishTemplate(
       tenantId,
-      checkedRow(await templates.get(id)),
+      checkedRow(await templates.getRevised(id)),
       author,
     );
   }
