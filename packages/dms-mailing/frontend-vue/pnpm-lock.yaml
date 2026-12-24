@@ -4,11 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@antelopejs/interface-event-store': file:../../vendor/antelopejs-interface-event-store-0.1.0.tgz
-  '@antelopejs/event-store-database': file:../../vendor/antelopejs-event-store-database-0.1.0.tgz
-  '@antelopejs/dms-mailing>@antelopejs/mongodb': file:../../vendor/antelopejs-mongodb-1.9.3.tgz
-
 importers:
 
   .:
@@ -30,8 +25,8 @@ importers:
         specifier: ~1.26.0
         version: 1.26.2(mocha@12.0.3)
       '@antelopejs/dms-design':
-        specifier: ~0.0.1
-        version: 0.0.5
+        specifier: ~0.1.0
+        version: 0.1.0
       '@antelopejs/dms-eslint-plugin':
         specifier: ~0.0.4
         version: 0.0.6(eslint@9.39.5(jiti@2.7.0))
@@ -91,8 +86,9 @@ packages:
       mocha:
         optional: true
 
-  '@antelopejs/dms-design@0.0.5':
-    resolution: {integrity: sha512-aFg5PYIhQnCQo4Gj9Su1xfcVrImuOidRwWN3YPQWsCEtihEdHpwOWG6vqr0D+DLJT782FQL1k8XZdcDGR3HiYg==}
+  '@antelopejs/dms-design@0.1.0':
+    resolution: {integrity: sha512-TRNbVt1n0+N+IC+2suECApiyJl/LwBnev6TAnueEEoVcAUzC0mzO6SWguHIah1rgVMFGDWRcwcghiaQZUnMGTw==}
+    engines: {node: '>=24'}
 
   '@antelopejs/dms-eslint-plugin@0.0.6':
     resolution: {integrity: sha512-HYeSv/1+4vid7p9Y/3rHOj66YjHEf0GHZMF1c7xnhQqaPwEH3dF2CmCWGpuUUj/UBuobsGAntUlx31KKy1hX9g==}
@@ -4079,7 +4075,7 @@ snapshots:
     optionalDependencies:
       mocha: 12.0.3
 
-  '@antelopejs/dms-design@0.0.5':
+  '@antelopejs/dms-design@0.1.0':
     dependencies:
       postcss: 8.5.35
       zod: 4.6.7

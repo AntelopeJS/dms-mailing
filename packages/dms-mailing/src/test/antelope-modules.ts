@@ -21,7 +21,7 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.31.14",
+    version: "0.32.0",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "event-store-database": {
@@ -36,7 +36,7 @@ export const SHARED_MODULE_SOURCES = {
   api: {
     type: "package",
     package: "@antelopejs/api",
-    version: "1.8.1",
+    version: "1.9.0",
   },
   "file-storage-local": {
     type: "package",
@@ -51,6 +51,6 @@ export const SHARED_MODULE_SOURCES = {
   "dms-automation": {
     type: "package",
     package: "@antelopejs/dms-automation",
-    version: "0.17.2",
+    version: "0.18.0",
   },
 } as const;

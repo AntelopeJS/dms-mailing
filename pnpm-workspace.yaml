@@ -12,7 +12,3 @@ allowBuilds:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@antelopejs/*"
-overrides:
-  "@antelopejs/interface-event-store": file:../../vendor/antelopejs-interface-event-store-0.1.0.tgz
-  "@antelopejs/event-store-database": file:../../vendor/antelopejs-event-store-database-0.1.0.tgz
-  "@antelopejs/dms-mailing>@antelopejs/mongodb": file:../../vendor/antelopejs-mongodb-1.9.3.tgz
