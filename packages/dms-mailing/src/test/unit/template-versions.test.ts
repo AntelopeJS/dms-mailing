@@ -1,3 +1,4 @@
+import type { TemplateContent } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { MailingTemplate } from "../../db";
 import { templateRow } from "../helpers/rows";
@@ -11,7 +12,6 @@ import {
   workingContent,
   workingVariables,
 } from "../../services/templates";
-import type { TemplateContent } from "../../types";
 import { serializeContent } from "../../validation/stored.schema";
 
 const PUBLISHED = serializeContent({

@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import type {
   DatedLatencyTally,
   LatencyTally,
@@ -10,7 +11,6 @@ import {
   BUSINESS_AUDIENCE,
   OPERATIONAL_AUDIENCE,
   type SendAudience,
-  type SendStatus,
 } from "../types";
 
 const LEAVES_OUT_TESTS: Record<SendAudience, boolean> = nullProto({

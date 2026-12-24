@@ -1,3 +1,4 @@
+import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
@@ -5,12 +6,7 @@ import {
   SendModel,
   WebhookStatusModel,
 } from "../db";
-import type {
-  SendEventType,
-  WebhookReceipt,
-  WebhookRefusal,
-  WebhookStatus,
-} from "../types";
+import type { WebhookReceipt, WebhookRefusal, WebhookStatus } from "../types";
 import { isObject, isText } from "../validation/guards";
 import { webhookSecretMatches } from "./events";
 import { WEBHOOK_SECRET_HEADER } from "../constants";

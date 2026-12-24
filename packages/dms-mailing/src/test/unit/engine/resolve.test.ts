@@ -1,6 +1,9 @@
+import type {
+  LocaleContent,
+  LogoBlock,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { resolveEmail } from "../../../engine";
-import type { LocaleContent, LogoBlock } from "../../../types";
 import { checkedRow } from "../../helpers/checked";
 
 const CONTENT: LocaleContent = {

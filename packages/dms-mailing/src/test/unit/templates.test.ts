@@ -1,6 +1,9 @@
+import type {
+  LocaleContent,
+  TemplateContent,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { blankContent, localesOf } from "../../services/templates";
-import type { LocaleContent, TemplateContent } from "../../types";
 
 const emptyLocale = (): LocaleContent => ({
   subject: "",

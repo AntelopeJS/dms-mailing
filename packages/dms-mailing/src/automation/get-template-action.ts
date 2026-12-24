@@ -1,3 +1,4 @@
+import type { VariableDefinition } from "@antelopejs/interface-dms-mailing";
 import type {
   ActionType,
   JsonSchema,
@@ -5,7 +6,7 @@ import type {
 import { z } from "zod";
 import { MAX_SLUG_LENGTH } from "../constants";
 import { templateSummaryOf } from "../services/template-summary";
-import type { TemplateAttentionReason, VariableDefinition } from "../types";
+import type { TemplateAttentionReason } from "../types";
 import { isoOrAbsent, parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";

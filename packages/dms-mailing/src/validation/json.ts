@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "../types/json";
+import type { JsonObject, JsonValue } from "@antelopejs/interface-dms-mailing";
 import { isNumber, isObject, isText } from "./guards";
 
 /** A step of the walk in {@link isJsonValue}: visit a node, or leave one. */

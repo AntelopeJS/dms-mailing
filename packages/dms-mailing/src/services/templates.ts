@@ -21,15 +21,15 @@ import {
   refreshAttentionIfFlagged,
   refreshTemplateAttention,
 } from "./template-attention";
+import type { TemplateAttentionReason } from "../types";
+import { DEFAULT_FALLBACK_LOCALE } from "../types";
 import type {
+  JsonObject,
   Block,
   LocaleContent,
-  TemplateAttentionReason,
   TemplateContent,
   VariableDefinition,
-} from "../types";
-import { DEFAULT_FALLBACK_LOCALE } from "../types";
-import type { JsonObject } from "../types/json";
+} from "@antelopejs/interface-dms-mailing";
 import { parseJsonObject } from "../validation/json";
 import {
   parseStored,

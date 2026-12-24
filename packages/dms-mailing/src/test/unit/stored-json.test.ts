@@ -1,3 +1,7 @@
+import type {
+  TemplateContent,
+  VariableDefinition,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { MailingTemplateVersion } from "../../db";
 import { committedVersionOf } from "../../db/models/template-versions.model";
@@ -12,7 +16,6 @@ import {
   workingContent,
   workingVariables,
 } from "../../services/templates";
-import type { TemplateContent, VariableDefinition } from "../../types";
 import {
   parseStored,
   serializeContent,

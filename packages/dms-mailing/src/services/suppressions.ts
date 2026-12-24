@@ -1,3 +1,4 @@
+import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
@@ -15,11 +16,7 @@ import {
   type SendSummary,
   SuppressionModel,
 } from "../db";
-import type {
-  SendEventType,
-  SuppressionReason,
-  SuppressionSummary,
-} from "../types";
+import type { SuppressionReason, SuppressionSummary } from "../types";
 
 /** What the event of a send says about its address. */
 export interface SuppressingEvent {

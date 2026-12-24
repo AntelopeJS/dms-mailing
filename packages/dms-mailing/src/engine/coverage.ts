@@ -1,11 +1,11 @@
-import type { TemplateVariables } from "@antelopejs/interface-dms-mailing";
-import { SYSTEM_VARIABLE_PATHS } from "../constants";
 import type {
+  TemplateVariables,
   Block,
   LocaleContent,
   TemplateContent,
   VariableDefinition,
-} from "../types";
+} from "@antelopejs/interface-dms-mailing";
+import { SYSTEM_VARIABLE_PATHS } from "../constants";
 import { getPath, isPresent, normalizePath } from "./paths";
 import { extractTokens } from "./tokens";
 import { walkBlocks } from "./walk";

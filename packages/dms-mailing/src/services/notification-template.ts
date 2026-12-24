@@ -1,5 +1,8 @@
+import type {
+  LocaleContent,
+  TemplateContent,
+} from "@antelopejs/interface-dms-mailing";
 import { getConfig } from "../config";
-import type { LocaleContent, TemplateContent } from "../types";
 import { declareTemplate } from "./declarations";
 import { getSettings } from "./settings";
 

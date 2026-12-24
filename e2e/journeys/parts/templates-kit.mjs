@@ -1,4 +1,4 @@
-import { check, calling, list, mailing, pick, text } from "../../mailing.mjs";
+import { check, mailing, text } from "../../mailing.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Answer} Answer */
@@ -78,5 +78,3 @@ export function refused(answer, status, key) {
   const body = JSON.stringify(answer.body) ?? "";
   return check(`${status} ${key}`, answer.status === status && body.includes(key), `${answer.status} ${body.slice(0, 200)}`);
 }
-
-export { calling, list, mailing, pick, text };

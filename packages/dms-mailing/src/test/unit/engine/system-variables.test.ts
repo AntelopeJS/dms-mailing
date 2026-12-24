@@ -1,3 +1,7 @@
+import type {
+  FooterBlock,
+  LocaleContent,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import {
   contentSystemPaths,
@@ -8,7 +12,6 @@ import {
   resolveEmail,
   systemVariables,
 } from "../../../engine";
-import type { FooterBlock, LocaleContent } from "../../../types";
 
 const footer = (overrides: Partial<FooterBlock> = {}): FooterBlock => ({
   id: "f",

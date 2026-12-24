@@ -1,5 +1,8 @@
 import { expect } from "chai";
-import type { JsonObject } from "../../types/json";
+import type {
+  JsonObject,
+  SendEventType,
+} from "@antelopejs/interface-dms-mailing";
 import type { MailingSendEvent } from "../../db";
 import {
   applyEvent,
@@ -8,7 +11,6 @@ import {
   isSoftBounce,
   problemReason,
 } from "../../services/events";
-import type { SendEventType } from "../../types";
 
 describe("[unit] services/events", () => {
   it("promotes the status forward only and counts opens/clicks", () => {

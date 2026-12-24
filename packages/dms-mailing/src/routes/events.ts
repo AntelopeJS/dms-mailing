@@ -19,7 +19,7 @@ import {
   WEBHOOK_SECRET_HEADER,
 } from "../services/webhook-status";
 import type { WebhookRefusal } from "../types";
-import type { JsonValue } from "../types/json";
+import type { JsonValue } from "@antelopejs/interface-dms-mailing";
 import { parseJson } from "../validation/json";
 import { jsonObjectSchema } from "../validation/json.schema";
 import { sendEventTypeSchema } from "../validation/send-event-type.schema";

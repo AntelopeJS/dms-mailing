@@ -1,6 +1,6 @@
+import type { Block } from "@antelopejs/interface-dms-mailing";
 import { z } from "zod";
 import { MAX_NAME_LENGTH, MAX_SLUG_LENGTH, SLUG_PATTERN } from "../constants";
-import type { Block } from "../types";
 import { jsonObjectSchema } from "./json.schema";
 
 const MIN_HEADING_SIZE = 12;

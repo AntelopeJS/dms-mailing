@@ -3,7 +3,7 @@ import { z } from "zod";
 import { authorizedClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedRow, checkedText, parsedBody } from "../helpers/checked";
-import type { JsonObject } from "../../types/json";
+import type { JsonObject } from "@antelopejs/interface-dms-mailing";
 
 const sendListSchema = z.object({
   results: z.array(

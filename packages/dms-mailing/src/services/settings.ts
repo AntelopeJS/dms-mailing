@@ -8,7 +8,7 @@ import {
   WEBHOOK_SECRET_SOURCES,
   type WebhookSecretSource,
 } from "../types";
-import type { JsonObject } from "../types/json";
+import type { JsonObject } from "@antelopejs/interface-dms-mailing";
 import type { SettingsPatch } from "../validation/settings.schema";
 import {
   parseStored,

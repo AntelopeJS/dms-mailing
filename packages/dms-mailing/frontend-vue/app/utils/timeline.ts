@@ -81,8 +81,6 @@ const TITLE_KEY_PREFIX = 'dms_mailing.sends.timeline.'
 const DETAIL_KEYS = ['reason', 'smtp', 'code', 'url', 'userAgent', 'client']
 const MONO_DETAIL_KEYS = new Set(['reason', 'smtp', 'code', 'url'])
 
-type EventDetails = JsonObject
-
 interface Detail {
 	text: string
 	isMono: boolean
@@ -93,7 +91,7 @@ const NO_DETAIL: Detail = { text: '', isMono: false }
 /** Steps whose reason the drawer tells in a banner, not as a raw detail. */
 const WORDED_ELSEWHERE = new Set<SendStatus>([SUPPRESSED_STATUS])
 
-function parseDetails(raw: string): EventDetails {
+function parseDetails(raw: string): JsonObject {
 	try {
 		const parsed: unknown = raw ? JSON.parse(raw) : {}
 		return isJsonObjectValue(parsed) ? parsed : {}
@@ -102,7 +100,7 @@ function parseDetails(raw: string): EventDetails {
 	}
 }
 
-function eventDetail(details: EventDetails): Detail {
+function eventDetail(details: JsonObject): Detail {
 	const key = DETAIL_KEYS.find((candidate) => ownValue(details, candidate))
 	if (!key) return NO_DETAIL
 	return {
@@ -137,7 +135,7 @@ const textOf = (value: JsonValue | undefined): string =>
  * Whether a bounce event was temporary: the provider's `bounceType` when it
  * gives one, else the SMTP answer's class, else what the send recorded.
  */
-function isSoftBounceEvent(details: EventDetails, send: TimelineSend): boolean {
+function isSoftBounceEvent(details: JsonObject, send: TimelineSend): boolean {
 	const bounceType = textOf(details.bounceType)
 	if (SOFT_BOUNCE_TYPE.test(bounceType)) return true
 	if (HARD_BOUNCE_TYPE.test(bounceType)) return false
@@ -147,7 +145,7 @@ function isSoftBounceEvent(details: EventDetails, send: TimelineSend): boolean {
 
 /** Event titles that depend on what the event says. */
 const EVENT_TITLE_KEYS: Partial<
-	Record<SendStatus, (details: EventDetails, send: TimelineSend) => string>
+	Record<SendStatus, (details: JsonObject, send: TimelineSend) => string>
 > = nullProto({
 	bounced: (details, send) =>
 		`${TITLE_KEY_PREFIX}${isSoftBounceEvent(details, send) ? 'soft_bounce' : 'bounced'}`,
@@ -156,7 +154,7 @@ const EVENT_TITLE_KEYS: Partial<
 function titleOf(
 	type: SendStatus,
 	send: TimelineSend,
-	details: EventDetails = {},
+	details: JsonObject = {},
 ): StepTitle {
 	const providerKey = PROVIDER_TITLE_KEYS[type]
 	if (providerKey && send.provider)
@@ -170,7 +168,7 @@ interface StepInput {
 	type: SendStatus
 	at: string | null
 	detail: Detail
-	details?: EventDetails
+	details?: JsonObject
 }
 
 function stepOf(input: StepInput, send: TimelineSend): TimelineItem {

@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { parseBody } from "../../data/body";
-import type { JsonValue } from "../../types/json";
+import type { JsonValue } from "@antelopejs/interface-dms-mailing";
 import { testDataSchema } from "../../validation/templates.schema";
 import { isHttpResult } from "../helpers/http-result";
 

@@ -1,3 +1,8 @@
+import type {
+  Block,
+  LogoBlock,
+  TemplateContent,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { MailingTemplateVersion } from "../../db";
 import { committedVersionOf } from "../../db/models/template-versions.model";
@@ -8,7 +13,6 @@ import {
   pendingChanges,
   workingContent,
 } from "../../services/templates";
-import type { Block, LogoBlock, TemplateContent } from "../../types";
 import {
   CONTENT_FORMAT_VERSION,
   LEGACY_LOGO_BLOCK_ID,

@@ -1,3 +1,4 @@
+import type { VariableDefinition } from "@antelopejs/interface-dms-mailing";
 import {
   Context,
   Controller,
@@ -23,7 +24,6 @@ import {
   restoreVersionAsDraft,
   requireTemplate,
 } from "../services/templates";
-import type { VariableDefinition } from "../types";
 import {
   revisionBodySchema,
   versionNumberSchema,

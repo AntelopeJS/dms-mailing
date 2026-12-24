@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TENANT_SCHEMA_NAME } from "@antelopejs/interface-dms/constants";
 import {
@@ -8,7 +9,7 @@ import {
   TimeField,
   WorkspaceEvent,
 } from "@antelopejs/interface-event-store";
-import { MODULE_DEFAULT_SETTINGS, type SendStatus } from "../../types";
+import { MODULE_DEFAULT_SETTINGS } from "../../types";
 import { SettingsModel } from "../models/settings.model";
 
 async function sendEventRetention(tenantId: string): Promise<EventRetention> {

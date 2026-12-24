@@ -1,8 +1,9 @@
 import type {
   TemplateVariables,
   TemplateVariableValue,
+  Condition,
+  ConditionOperator,
 } from "@antelopejs/interface-dms-mailing";
-import type { Condition, ConditionOperator } from "../types";
 import { plainText } from "./formats";
 import { getPath } from "./paths";
 

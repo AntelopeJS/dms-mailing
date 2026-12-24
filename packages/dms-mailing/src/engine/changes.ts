@@ -1,11 +1,11 @@
-import { isDeepStrictEqual } from "node:util";
 import type {
   Block,
   BlockType,
   LocaleContent,
   TemplateContent,
   VariableDefinition,
-} from "../types";
+} from "@antelopejs/interface-dms-mailing";
+import { isDeepStrictEqual } from "node:util";
 import { walkBlocks } from "./walk";
 
 export type TemplateChangeKind =

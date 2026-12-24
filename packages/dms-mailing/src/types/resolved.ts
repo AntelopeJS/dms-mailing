@@ -1,4 +1,9 @@
-import type { LogoFormat, LogoVariant, LogoWidth, TextAlign } from "./blocks";
+import type {
+  LogoFormat,
+  LogoVariant,
+  LogoWidth,
+  TextAlign,
+} from "@antelopejs/interface-dms-mailing";
 
 export interface ResolvedListRow {
   label: string;

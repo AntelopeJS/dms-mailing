@@ -1,13 +1,13 @@
+import type {
+  BlockType,
+  VariableDefinition,
+  VariableType,
+} from "@antelopejs/interface-dms-mailing";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import type { MailingTemplateVersion } from "../db/tables";
 import type { TemplateChange, TemplateChangeKind } from "../engine/changes";
-import type {
-  BlockType,
-  TemplateCategory,
-  VariableDefinition,
-  VariableType,
-} from "../types";
+import type { TemplateCategory } from "../types";
 import { oneOf, type StoredSchema } from "./stored-content.schema";
 
 export {

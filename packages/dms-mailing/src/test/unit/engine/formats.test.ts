@@ -1,3 +1,4 @@
+import type { LocaleContent } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import {
   formatValue,
@@ -5,7 +6,6 @@ import {
   resolveEmail,
   valueFormatOf,
 } from "../../../engine";
-import type { LocaleContent } from "../../../types";
 
 /** Intl separates with no-break spaces: compare with plain ones. */
 const plain = (text: string): string => text.replace(/\s/g, " ");

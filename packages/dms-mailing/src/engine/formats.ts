@@ -1,8 +1,8 @@
 import type {
   MoneyValue,
   TemplateVariableValue,
+  VariableDefinition,
 } from "@antelopejs/interface-dms-mailing";
-import type { VariableDefinition } from "../types";
 import { isText } from "../validation/guards";
 import { isPresent, isRecord } from "./paths";
 

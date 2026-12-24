@@ -1,6 +1,6 @@
+import type { LocaleContent } from "@antelopejs/interface-dms-mailing";
 import { collectContentVariablePaths } from "../engine/coverage";
 import { normalizePath } from "../engine/paths";
-import type { LocaleContent } from "../types";
 import type { ParsedTemplateDeclaration } from "../validation/declarations.schema";
 import { DeclarationError } from "./declaration-error";
 import { localesWithoutSubject } from "./templates";

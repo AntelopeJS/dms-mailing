@@ -1,3 +1,4 @@
+import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TenantMemberModel } from "@antelopejs/interface-dms/db";
@@ -7,7 +8,7 @@ import {
 } from "@antelopejs/interface-dms/notifications";
 import type { NotificationData } from "@antelopejs/interface-dms/notifications/types";
 import { SendModel, type SendTally } from "../db";
-import { PROBLEM_STATUSES, type SendEventType } from "../types";
+import { PROBLEM_STATUSES } from "../types";
 import { countOf } from "./metrics";
 
 /** The problem event that may tip a template over the alert threshold. */
