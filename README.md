@@ -81,14 +81,14 @@ The [module README compatibility block](packages/dms-mailing/README.md#compatibi
 
 ## Documentation
 
-- [Consumer reference](./packages/interface-dms-mailing/docs/1.index.md)
-- [Introduction](https://dms.antelopejs.com/docs/modules/mailing/introduction)
-- [Installation](https://dms.antelopejs.com/docs/modules/mailing/installation)
-- [Configuration](https://dms.antelopejs.com/docs/modules/mailing/configuration)
-- [Usage](https://dms.antelopejs.com/docs/modules/mailing/usage/overview)
-- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends, provider events and webhooks
+- [Introduction and install](https://dms.antelopejs.com/docs/modules/mailing/introduction)
+- [Configuration and settings](https://dms.antelopejs.com/docs/modules/mailing/configuration)
+- [Templates and editor](https://dms.antelopejs.com/docs/modules/mailing/templates)
+- [Sends and suppression list](https://dms.antelopejs.com/docs/modules/mailing/sends)
+- [Send from code](https://dms.antelopejs.com/docs/modules/mailing/extending): sending a template, templates as code, importing past sends and DMS notifications
+- [Webhooks](https://dms.antelopejs.com/docs/modules/mailing/webhooks): the generic provider event format and how to relay a provider
 - [Automation nodes](https://dms.antelopejs.com/docs/modules/mailing/automation): the triggers, actions and data node for procedures
-- [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq)
+- [Troubleshooting](https://dms.antelopejs.com/docs/modules/mailing/faq)
 
 The guide's sources live in [`packages/dms-mailing/docs`](./packages/dms-mailing/docs). The module ships the `dms-mailing` Claude Code skill in [`packages/dms-mailing/skills`](./packages/dms-mailing/skills), declared under `antelopeJs.skills`.
 

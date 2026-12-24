@@ -76,9 +76,11 @@ A `@antelopejs/dms-mailing` release implements one minor line of this interface.
 
 ## Documentation
 
-- [Consumer reference](./docs/1.index.md): signatures, results, failures, tenant boundaries and template types
-- [Extending the mailing module](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, what a recipient receives, provider webhooks, automations
+- [Send from code](https://dms.antelopejs.com/docs/modules/mailing/extending): sending a template, results and errors, templates as code, past sends, what a recipient receives
+- [Webhooks](https://dms.antelopejs.com/docs/modules/mailing/webhooks): the provider event format, whose fields `RecordEmailEvent` shares
 - [Mailing module guide](https://dms.antelopejs.com/docs/modules/mailing)
+
+The TSDoc of the package describes every exported function and type.
 
 ## Contributing
 

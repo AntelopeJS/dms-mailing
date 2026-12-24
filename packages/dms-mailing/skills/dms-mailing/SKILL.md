@@ -11,7 +11,7 @@ tags: [email, templates, transactional, webhook, dms-module]
 Templates edited in the dashboard, sent by slug from code, logged with provider events.
 Pages under `/modules/mailing` (owner-only): Overview, Templates, editor (`templates/:id`), Sends,
 Settings, Suppression list. User docs: `docs/` of this package, published at
-https://dms.antelopejs.com/docs/modules/mailing (sending from code and the webhook format: `extending`).
+https://dms.antelopejs.com/docs/modules/mailing (sending from code: `extending`; the webhook format: `webhooks`).
 
 ## When to reach for it
 
