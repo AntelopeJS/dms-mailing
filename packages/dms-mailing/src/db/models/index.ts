@@ -1,6 +1,7 @@
 export * from "./pseudonym";
 export * from "./retention-runs.model";
 export * from "./send-events.model";
+export * from "./send-tallies";
 export * from "./sends.model";
 export * from "./settings.model";
 export * from "./suppressions.model";
