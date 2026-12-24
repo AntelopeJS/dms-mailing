@@ -85,6 +85,11 @@ describe("[integration] template content and status", () => {
       "Welcome {{customer.firstName}}",
     );
     expect(copy.data.variables).to.have.length(1);
+    const archived = await client.post(
+      `/api/mailing/templates/${duplicate.data.id}/archive`,
+      {},
+    );
+    expect(archived.status, JSON.stringify(archived.data)).to.equal(HTTP_OK);
   });
 
   it("previews the current content with test data and reports missing variables", async () => {
