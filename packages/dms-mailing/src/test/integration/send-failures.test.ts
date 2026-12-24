@@ -56,7 +56,7 @@ describe("[integration] provider failures of a window", () => {
   const to = new Date(stamp + HOUR_MS);
 
   before(async () => {
-    for (const fixture of FIXTURE) await sends.insertImported(rowOf(fixture));
+    await sends.insertSends(FIXTURE.map(rowOf));
   });
 
   it("keeps the failures the in-memory filter kept, oldest first", async () => {

@@ -213,30 +213,31 @@ export class SendModel extends BasicDataModel(
   MAILING_SENDS_TABLE_NAME,
 ) {
   /**
-   * Writes sends in one call and initializes their revisions. A call that
-   * fails may have stored some of them, so write each again on its own: one
-   * that is stored already is then kept as it is.
+   * Writes sends in one call and initializes their revisions. One stored
+   * already under its id is kept as it is. A call that fails may have stored
+   * some of them.
+   * @returns The ids of the sends this call wrote
    */
-  async insertSends(sends: NewSend[]): Promise<void> {
+  async insertSends(sends: NewSend[]): Promise<string[]> {
+    if (!sends.length) return [];
     const rows = sends.map((send) => ({ ...send, revision: randomUUID() }));
+    const ids = rows.map((row) => row._id);
     try {
       await this.table.insert(rows).run();
+      return ids;
     } catch (error) {
-      if (rows.length > 1 || !IsDuplicateKeyError(error)) throw error;
-    }
-  }
-
-  /**
-   * Writes an imported send under its own id; false when an earlier run of
-   * the same import already wrote it (its id is derived from the import's).
-   */
-  async insertImported(send: NewSend): Promise<boolean> {
-    try {
-      await this.table.insert({ ...send, revision: randomUUID() }).run();
-      return true;
-    } catch (error) {
-      if (IsDuplicateKeyError(error)) return false;
-      throw error;
+      if (!IsDuplicateKeyError(error)) throw error;
+      const stored = await this.listByIds(ids);
+      if (!stored.length) throw error;
+      const revisions = new Map(stored.map((row) => [row._id, row.revision]));
+      const written = rows.filter(
+        (row) => revisions.get(row._id) === row.revision,
+      );
+      const missing = sends.filter((send) => !revisions.has(send._id));
+      return [
+        ...written.map((row) => row._id),
+        ...(await this.insertSends(missing)),
+      ];
     }
   }
 
