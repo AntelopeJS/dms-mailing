@@ -24,6 +24,7 @@ import { getSettings, saveSettings } from "../../services/settings";
 import { capture } from "../helpers/automation";
 import { recordEmailEvent } from "../../services/events";
 import { checkedRow } from "../helpers/checked";
+import { insertSend } from "../helpers/rows";
 import { allEvents } from "../helpers/send-events";
 
 const OLD = new Date("2020-01-01T00:00:00Z");
@@ -50,7 +51,7 @@ async function seed(
   f: Fixture,
   changes: Partial<MailingSend> = {},
 ): Promise<string> {
-  const [id] = await f.sends.insertSend({
+  const id = await insertSend(f.sends, {
     templateId: "template",
     templateSlug: "retention",
     locale: "en",
@@ -132,13 +133,13 @@ async function loseAcknowledgement(
 }
 
 describe("[integration] replay-safe Mongo retention sweeps", () => {
-  it("initializes a fresh identity and revision on every send", async () => {
+  it("initializes a fresh revision on every send", async () => {
     const f = fixture();
     const sourceId = await seed(f);
     const source = checkedRow(await f.sends.getSnapshot(sourceId));
     expect(source.revision).to.be.a("string");
-    const [first] = await f.sends.insertSend(source);
-    const [second] = await f.sends.insertSend(source);
+    const first = await insertSend(f.sends, source);
+    const second = await insertSend(f.sends, source);
     const firstSend = checkedRow(await f.sends.getSnapshot(first));
     const secondSend = await f.sends.getSnapshot(second);
     expect(new Set([sourceId, first, second]).size).to.equal(3);

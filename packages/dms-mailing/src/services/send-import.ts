@@ -6,8 +6,8 @@ import type {
 } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
-  type ImportedSendRow,
   type MailingTemplate,
+  type NewSend,
   type NewSendEvent,
   SendEventModel,
   SendModel,
@@ -119,7 +119,7 @@ function sendRow(
   template: MailingTemplate,
   locale: string,
   activity: FoldedActivity,
-): ImportedSendRow {
+): NewSend {
   const recipient = addressOf(send.to);
   return {
     _id: id,

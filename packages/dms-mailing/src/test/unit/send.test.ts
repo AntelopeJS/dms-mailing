@@ -11,10 +11,9 @@ import {
   messageFor,
   missingManualVariables,
   type PreparedSend,
-  recordAll,
   refusedMissing,
-  type SendRecordInput,
 } from "../../services/send";
+import { recordAll, type SendRecordInput } from "../../services/send-record";
 import { DEFAULT_CATEGORIES, type MailingSettingsValues } from "../../types";
 import { checkedText } from "../helpers/checked";
 import { templateRow } from "../helpers/rows";
@@ -100,12 +99,14 @@ describe("[unit] services/send delivery", () => {
   });
 
   it("keeps the sends it could record when a later insert throws", async () => {
+    const saved: string[] = [];
     const save = async (
       _tenantId: string,
-      record: SendRecordInput,
-    ): Promise<string> => {
-      if (record.to === RECIPIENTS[1]) throw new Error(INSERT_FAILURE);
-      return "send-1";
+      records: SendRecordInput[],
+    ): Promise<void> => {
+      if (records.some((record) => record.to === RECIPIENTS[1]))
+        throw new Error(INSERT_FAILURE);
+      saved.push(...records.map((record) => record.sendId));
     };
 
     const results = await recordAll(
@@ -116,7 +117,9 @@ describe("[unit] services/send delivery", () => {
     );
 
     expect(results).to.have.length(2);
-    expect(results[0]?.sendId).to.equal("send-1");
+    expect(saved).to.have.length(1);
+    expect(results[0]).to.include({ sendId: saved[0], status: "sent" });
+    expect(results[1]?.sendId).to.equal("");
     expect(results[1]?.status).to.equal("failed");
     expect(results[1]?.error).to.contain(INSERT_FAILURE);
   });

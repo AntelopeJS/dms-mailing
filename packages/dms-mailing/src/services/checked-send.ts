@@ -8,11 +8,10 @@ import {
   type ModuleSendParams,
   type PreparedSend,
   prepare,
-  recordAll,
   renderForSend,
   sendTemplate,
-  UNRECORDED_SEND_ID,
 } from "./send";
+import { recordAll, UNRECORDED_SEND_ID } from "./send-record";
 import { SendError } from "./send-error";
 import { readSettings } from "./settings";
 import { suppressionsOf } from "./suppressions";

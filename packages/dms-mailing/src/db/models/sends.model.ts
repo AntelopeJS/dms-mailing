@@ -24,13 +24,8 @@ import { normalizeAddress } from "./suppressions.model";
 const FIRST_ROW_OFFSET = 0;
 const SINGLE_ROW = 1;
 
-type NewSend = Omit<
-  MailingSend,
-  "_id" | "createdAt" | "revision" | "isRetiring" | "lastActivityAt"
->;
-
-/** A send written by an import: its own id and date, as it happened. */
-export type ImportedSendRow = Omit<
+/** A send to write, under the id and the date its writer gives it. */
+export type NewSend = Omit<
   MailingSend,
   "revision" | "isRetiring" | "lastActivityAt"
 >;
@@ -217,23 +212,25 @@ export class SendModel extends BasicDataModel(
   MailingSend,
   MAILING_SENDS_TABLE_NAME,
 ) {
-  /** Creates a new immutable send identity and initializes its revision. */
-  insertSend(send: NewSend, createdAt = new Date()): Promise<string[]> {
-    return this.table
-      .insert({
-        ...send,
-        _id: randomUUID(),
-        createdAt,
-        revision: randomUUID(),
-      })
-      .run();
+  /**
+   * Writes sends in one call and initializes their revisions. A call that
+   * fails may have stored some of them, so write each again on its own: one
+   * that is stored already is then kept as it is.
+   */
+  async insertSends(sends: NewSend[]): Promise<void> {
+    const rows = sends.map((send) => ({ ...send, revision: randomUUID() }));
+    try {
+      await this.table.insert(rows).run();
+    } catch (error) {
+      if (rows.length > 1 || !IsDuplicateKeyError(error)) throw error;
+    }
   }
 
   /**
    * Writes an imported send under its own id; false when an earlier run of
    * the same import already wrote it (its id is derived from the import's).
    */
-  async insertImported(send: ImportedSendRow): Promise<boolean> {
+  async insertImported(send: NewSend): Promise<boolean> {
     try {
       await this.table.insert({ ...send, revision: randomUUID() }).run();
       return true;
