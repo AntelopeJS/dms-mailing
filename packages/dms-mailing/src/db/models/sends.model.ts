@@ -16,10 +16,11 @@ import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
 import { literalPattern } from "./literal-pattern";
 import { isPseudonym, PSEUDONYM_DOMAIN } from "./pseudonym";
 import {
+  type DatedLatencyTally,
+  dayOf,
   epochMs,
   type FallbackTally,
   groupKey,
-  type LatencySample,
   type LatencyTally,
   type SendTally,
   type TallyGroup,
@@ -267,17 +268,27 @@ export class SendModel extends BasicDataModel(
     );
   }
 
-  /** The latency of each send of `scope` that left for the provider. */
-  listLatencies(scope: SendScope): Promise<LatencySample[]> {
-    return this.leftForProvider(scope).pluck("createdAt", "latencyMs").run();
-  }
-
   /** The sends of `scope` that left for the provider, counted per latency. */
   tallyLatencies(scope: SendScope): Promise<LatencyTally[]> {
     return this.leftForProvider(scope)
       .group("latencyMs", (sends, latencyMs) => ({
         latencyMs,
         count: sends.count(),
+      }))
+      .run();
+  }
+
+  /**
+   * The same counts, with the days of `scope` the sends were made on. Leaves
+   * out the sends without a latency, which would all share one list of days.
+   */
+  tallyDatedLatencies(scope: SendScope): Promise<DatedLatencyTally[]> {
+    return this.leftForProvider(scope)
+      .filter((row) => row.key("latencyMs").ne(null))
+      .group("latencyMs", (sends, latencyMs) => ({
+        latencyMs,
+        count: sends.count(),
+        days: sends.map((send) => dayOf(send, scope.from)),
       }))
       .run();
   }

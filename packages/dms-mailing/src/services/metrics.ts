@@ -1,6 +1,6 @@
 import type {
+  DatedLatencyTally,
   LatencyTally,
-  SendSummary,
   SendTally,
   SendTraits,
   TallyKey,
@@ -135,21 +135,11 @@ const wasClicked = (send: SendTraits): boolean =>
 const wasOpened = (send: SendTraits): boolean =>
   isDelivered(send) && (OPENED_LIKE.includes(send.status) || send.hasOpens);
 
-function median(values: number[]): number {
-  if (!values.length) return 0;
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[Math.floor(sorted.length / 2)];
-}
-
 /** A send to a suppressed address never left: no figure counts it. */
 export const leftForProvider = (send: Pick<SendTraits, "status">): boolean =>
   send.status !== "suppressed";
 
-/** The latency median of the sends that left for the provider. */
-export const latencyMedian = (sends: Array<Pick<SendSummary, "latencyMs">>) =>
-  median(sends.flatMap((send) => send.latencyMs ?? []));
-
-/** The same median from the sends counted per latency. */
+/** The latency median of the sends counted per latency; 0 without any. */
 export function talliedLatencyMedian(tallies: LatencyTally[]): number {
   const timed = tallies.flatMap(({ latencyMs, count }) =>
     latencyMs === null ? [] : [{ latencyMs, count }],
@@ -264,10 +254,6 @@ function dailyBuckets<Item>(
   return buckets;
 }
 
-/** The day of the window a send was made on, counted from its start. */
-export const dayIndex = (at: Date, range: DateRange): number =>
-  Math.floor((new Date(at).getTime() - range.from.getTime()) / DAY_MS);
-
 /** The number of sends of each day of the window, from tallies per day. */
 export function dailySeries(
   sends: SendTally[],
@@ -296,14 +282,15 @@ export function dailyValues(
 
 /** The latency median of each day of the window, the latency sparkline. */
 export function dailyLatencies(
-  sends: Array<Pick<SendSummary, "createdAt" | "latencyMs">>,
+  tallies: DatedLatencyTally[],
   range: DateRange,
 ): number[] {
-  return dailyBuckets(
-    sends,
-    (send) => dayIndex(send.createdAt, range),
-    range,
-  ).map((bucket) => latencyMedian(bucket.items));
+  const sends = tallies.flatMap(({ latencyMs, days }) =>
+    days.map((day) => ({ day, latencyMs, count: 1 })),
+  );
+  return dailyBuckets(sends, (send) => send.day, range).map((bucket) =>
+    talliedLatencyMedian(bucket.items),
+  );
 }
 
 /**

@@ -46,12 +46,15 @@ export interface SendTally extends SendTraits {
   lastAtMs: number;
 }
 
-/** A send's latency and when it was made, what the latency trend reads. */
-export type LatencySample = Pick<MailingSend, "createdAt" | "latencyMs">;
-
 /** The sends with one latency, counted together. */
 export interface LatencyTally extends Pick<MailingSend, "latencyMs"> {
   count: number;
+}
+
+/** The same, with the day of the window each of the sends was made on. */
+export interface DatedLatencyTally extends LatencyTally {
+  /** One per send, counted from the window's start in whole days. */
+  days: number[];
 }
 
 /** Recipients who asked for a locale the template did not carry. */
@@ -70,6 +73,10 @@ const LAST_ELEMENT = -1;
 export const epochMs = (row: ValueProxy<MailingSend>) =>
   row.key("createdAt").epoch().mul(MS_PER_SECOND).round();
 
+/** The day a send was made on, counted from `from` in whole days. */
+export const dayOf = (row: ValueProxy<MailingSend>, from: Date) =>
+  epochMs(row).sub(from.getTime()).div(MS_PER_DAY).floor();
+
 export function groupKey(row: ValueProxy<MailingSend>, group: TallyGroup) {
   switch (group.by) {
     case "none":
@@ -81,6 +88,6 @@ export function groupKey(row: ValueProxy<MailingSend>, group: TallyGroup) {
     case "source":
       return row.key("source").default("");
     case "day":
-      return epochMs(row).sub(group.from.getTime()).div(MS_PER_DAY).floor();
+      return dayOf(row, group.from);
   }
 }

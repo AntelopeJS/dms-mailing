@@ -4,7 +4,6 @@ import {
   aggregate,
   dailySeries,
   dailyValues,
-  dayIndex,
   type DateRange,
   isDeliveryUntracked,
   leftForProvider,
@@ -14,6 +13,7 @@ import {
   type TotalsExtractor,
 } from "../../services/metrics";
 import type { SendWindow } from "../../services/send-stats";
+import { DAY_MS } from "../../services/window";
 
 /** The tallies of sends read in memory, the way the database counts them. */
 export function tallySends(
@@ -47,7 +47,10 @@ export function tallySends(
 export const tallyByDay = (
   sends: SendSummary[],
   range: DateRange,
-): SendTally[] => tallySends(sends, (send) => dayIndex(send.createdAt, range));
+): SendTally[] =>
+  tallySends(sends, (send) =>
+    Math.floor((send.createdAt.getTime() - range.from.getTime()) / DAY_MS),
+  );
 
 /** Sends tallied per template, as the database tallies them. */
 export const tallyByTemplate = (sends: SendSummary[]): SendTally[] =>
