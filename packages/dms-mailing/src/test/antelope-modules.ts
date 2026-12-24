@@ -21,7 +21,7 @@ export const SHARED_MODULE_SOURCES = {
   dms: {
     type: "package",
     package: "@antelopejs/dms",
-    version: "0.32.0",
+    version: "0.32.1",
   },
   mongodb: { type: "local", path: "node_modules/@antelopejs/mongodb" },
   "event-store-database": {
@@ -41,7 +41,7 @@ export const SHARED_MODULE_SOURCES = {
   "file-storage-local": {
     type: "package",
     package: "@antelopejs/file-storage-local",
-    version: "0.3.0",
+    version: "0.3.1",
   },
   nodemailer: {
     type: "package",
