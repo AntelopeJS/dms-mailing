@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.16.0
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.15.1...v0.16.0)
+
+### 🚀 Enhancements
+
+- Event store: logs and events in an opt-in database ([#360](https://github.com/AntelopeJS/dms-mailing/pull/360))
+
+### 🔥 Performance
+
+- Draw the template editor on the server and rebuild less in development ([#357](https://github.com/AntelopeJS/dms-mailing/pull/357))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#352](https://github.com/AntelopeJS/dms-mailing/pull/352))
+- **deps:** Update the AntelopeJS module locks ([#356](https://github.com/AntelopeJS/dms-mailing/pull/356))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#350](https://github.com/AntelopeJS/dms-mailing/pull/350))
+
+#### ⚠️ Breaking Changes
+
+- Event store: logs and events in an opt-in database ([#360](https://github.com/AntelopeJS/dms-mailing/pull/360))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ### Upgrade notes
 
 - **Breaking: the project needs an event store, or it does not start.** Mailing keeps the events of its sends through `@antelopejs/interface-event-store`. Add its default provider to the `modules` of `antelope.config.ts`:
