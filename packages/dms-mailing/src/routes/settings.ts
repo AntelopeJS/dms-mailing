@@ -321,7 +321,9 @@ export class MailingSettingsController extends Controller(
    */
   @Get("/category-usage")
   async categoryUsage(): Promise<{ counts: Record<string, number> }> {
-    const templates = await this.templates.getAll();
+    const templates = await this.templates.table
+      .pluck("category", "status")
+      .run();
     const counts = new Map<string, number>();
     for (const template of templates) {
       if (!template.category || template.status === ARCHIVED_STATUS) continue;

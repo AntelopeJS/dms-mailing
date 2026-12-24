@@ -214,7 +214,7 @@ export class TemplatesController extends Controller(
   @Get("/overview")
   async overview(): Promise<{ items: TemplateStats[] }> {
     const [templates, tallies] = await Promise.all([
-      this.templates.getAll(),
+      this.templates.table.pluck("_id", "slug").run(),
       this.sends.tally(
         { from: statsWindowStart(), to: new Date(), isTestLeftOut: true },
         { by: "template" },
