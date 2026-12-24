@@ -1,3 +1,4 @@
+import { AutomationRegistrationLifecycle } from "@antelopejs/interface-dms/utils/registration-lifecycle";
 import type {
   ActionType,
   DataNodeType,
@@ -17,7 +18,6 @@ import { getSendAction } from "./get-send-action";
 import { getTemplateAction } from "./get-template-action";
 import { listAttentionAction } from "./list-attention-action";
 import { providerHealthAction } from "./provider-health-action";
-import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
 import { renderTemplateAction } from "./render-template-action";
 import { retentionPurgedTrigger } from "./retention-purged-trigger";
 import { sendLogLinkData } from "./send-log-link-data";
