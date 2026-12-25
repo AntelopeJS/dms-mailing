@@ -16,7 +16,12 @@ import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import type { User } from "@antelopejs/interface-dms/auth/db";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import { z } from "zod";
-import { API_BASE_PATH, ARCHIVED_STATUS, HTTP_BAD_REQUEST } from "../constants";
+import {
+  API_BASE_PATH,
+  ARCHIVED_STATUS,
+  HTTP_BAD_REQUEST,
+  HTTP_CONFLICT,
+} from "../constants";
 import { parseBody } from "../data/body";
 import { SendModel, TemplateModel } from "../db";
 import { MailingSettingsPage } from "../pages/settings/page";
@@ -53,6 +58,7 @@ import { isJsonObject } from "../validation/json";
 import { zodIssuesJson } from "./zod-json";
 
 const INVALID_SETTINGS = "$dms_mailing.errors.invalid_settings";
+const NO_PUBLIC_ORIGIN = "$dms_mailing.errors.no_public_origin";
 const CATEGORIES_REASSIGNED = "$dms_mailing.settings.categories.reassigned";
 const SENDER_NAME_IGNORED = "$dms_mailing.settings.sender_name_ignored";
 const WARNING_COLOR = "warning";
@@ -87,7 +93,10 @@ function formSettings(values: MailingSettingsValues): FormSettings {
 }
 
 export interface MailingSettingsResponse extends FormSettings {
-  /** Where the provider posts its events; read-only. */
+  /**
+   * Where the provider posts its events; read-only, blank when the DMS is
+   * configured with no public origin.
+   */
   webhookUrl: string;
   /** The configured provider, as the read-only provider row shows it. */
   provider: string;
@@ -195,21 +204,20 @@ export class MailingSettingsController extends Controller(
   /**
    * The origin a provider reaches the event route on: the dashboard's public
    * URL (`clientBaseUrl`), whose proxy serves the route to anonymous callers
-   * as a declared public endpoint; else the API origin (`apiBaseUrl`), else
-   * this server's own. Always from the DMS configuration, never from
-   * forwarding headers: the webhook test posts to it from the server.
+   * as a declared public endpoint; else the API origin (`apiBaseUrl`). Always
+   * from the DMS configuration, never from the request: the webhook test
+   * posts to it from the server.
    */
-  private async publicOrigin(): Promise<string> {
-    return (
-      (await GetClientBaseUrl()) ??
-      (await GetApiBaseUrl()) ??
-      this.ctx.url.origin
-    );
+  private async publicOrigin(): Promise<string | undefined> {
+    return (await GetClientBaseUrl()) || (await GetApiBaseUrl());
   }
 
-  /** The address the provider posts to, as the form shows it. */
-  private async providerWebhookUrl(provider?: string): Promise<string> {
-    return webhookUrl(await this.publicOrigin(), provider, this.tenantId);
+  /** The address the provider posts to; absent without a public origin. */
+  private async providerWebhookUrl(
+    provider?: string,
+  ): Promise<string | undefined> {
+    const origin = await this.publicOrigin();
+    return origin && webhookUrl(origin, provider, this.tenantId);
   }
 
   @Get("")
@@ -220,7 +228,7 @@ export class MailingSettingsController extends Controller(
     ]);
     return {
       ...formSettings(values),
-      webhookUrl: await this.providerWebhookUrl(capabilities?.name),
+      webhookUrl: (await this.providerWebhookUrl(capabilities?.name)) ?? "",
       provider: capabilities?.name ?? "",
       missingVariables: missingVariablesPolicy(values),
     };
@@ -277,7 +285,8 @@ export class MailingSettingsController extends Controller(
 
   /**
    * Posts a test event to the webhook URL the form shows, with the stored
-   * secret, as a provider would. It reaches no send.
+   * secret, as a provider would. It reaches no send. Answers 409 when there is
+   * no URL to post to.
    */
   @Post("/webhook-test")
   async webhookTest(): Promise<WebhookTestResponse> {
@@ -286,6 +295,7 @@ export class MailingSettingsController extends Controller(
       readCapabilities(),
     ]);
     const url = await this.providerWebhookUrl(capabilities?.name);
+    assert(url, HTTP_CONFLICT, NO_PUBLIC_ORIGIN);
     const outcome = await sendWebhookTest(url, values.webhookSecret);
     return { ...outcome, status: await readWebhookStatus(this.tenantId) };
   }

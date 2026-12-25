@@ -175,7 +175,8 @@ async function refusalOf(
 
 /**
  * Posts a test event to the webhook URL the settings show, the way a
- * provider would: the URL, the secret and the event format are all tried.
+ * provider would: the URL, the secret and the event format are all tried. A
+ * redirect is an answer, not an address to follow.
  */
 export async function sendWebhookTest(
   url: string,
@@ -187,6 +188,7 @@ export async function sendWebhookTest(
   try {
     const response = await fetcher(url, {
       method: "POST",
+      redirect: "manual",
       headers: {
         "content-type": JSON_CONTENT_TYPE,
         [WEBHOOK_SECRET_HEADER]: secret,

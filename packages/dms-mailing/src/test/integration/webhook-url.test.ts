@@ -1,12 +1,20 @@
+import { createServer, request } from "node:http";
 import { expect } from "chai";
 import { z } from "zod";
-import { authorizedClient, createClient, getBaseUrl } from "../helpers/http";
+import {
+  authorizedClient,
+  createClient,
+  getBaseUrl,
+  listening,
+} from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { parsedBody } from "../helpers/checked";
+import { applyJourneyEnvironment } from "../helpers/journeys/switches";
 
 const HTTP_OK = 200;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
+const HTTP_CONFLICT = 409;
 const SETTINGS = "/api/mailing/settings";
 const EVENTS_PATH = "/api/mailing/events/";
 const SECRET_HEADER = "x-mailing-webhook-secret";
@@ -77,5 +85,74 @@ describe("[integration] webhook URL", () => {
       headers,
     });
     expect(posted.status).to.equal(HTTP_NOT_FOUND);
+  });
+});
+
+interface Answer {
+  status: number | undefined;
+  text: string;
+}
+
+/** A call whose `Host` header names `host`, which axios cannot set. */
+async function callAs(
+  host: string,
+  method: string,
+  path: string,
+): Promise<Answer> {
+  const { accessToken } = await ensureOwnerSession();
+  const { hostname, port } = new URL(getBaseUrl());
+  const headers = {
+    host,
+    authorization: `Bearer ${accessToken}`,
+    "content-type": "application/json",
+    "x-antelopejs-namespace": "default",
+    "x-content-language": "en",
+  };
+  return new Promise((resolve, reject) => {
+    const call = request(
+      { hostname, port, path, method, headers },
+      (response) => {
+        let text = "";
+        response.on("data", (chunk: Buffer) => (text += chunk.toString()));
+        response.on("end", () =>
+          resolve({ status: response.statusCode, text }),
+        );
+      },
+    );
+    call.on("error", reject);
+    call.end(method === "POST" ? "{}" : undefined);
+  });
+}
+
+describe("[integration] webhook URL without a configured origin", () => {
+  let hits = 0;
+  const other = createServer((_request, response) => {
+    hits += 1;
+    response.writeHead(HTTP_OK).end("{}");
+  });
+  let otherHost = "";
+
+  before(async () => {
+    otherHost = `127.0.0.1:${await listening(other)}`;
+    await applyJourneyEnvironment({
+      VERIFY_MAILING_CLIENT_BASE_URL: "unset",
+      VERIFY_MAILING_API_BASE_URL: "unset",
+    });
+  });
+
+  after(async () => {
+    await applyJourneyEnvironment({});
+    other.close();
+  });
+
+  it("shows no URL and refuses the test event", async () => {
+    const settings = await callAs(otherHost, "GET", SETTINGS);
+    expect(settings.status).to.equal(HTTP_OK);
+    expect(JSON.parse(settings.text)).to.have.property("webhookUrl", "");
+
+    const tested = await callAs(otherHost, "POST", `${SETTINGS}/webhook-test`);
+    expect(tested.status, tested.text).to.equal(HTTP_CONFLICT);
+    expect(tested.text).to.contain("no_public_origin");
+    expect(hits).to.equal(0);
   });
 });

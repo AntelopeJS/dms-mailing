@@ -434,6 +434,7 @@
 			"nothing_to_discard": "Rien à abandonner : ce modèle n’a jamais été publié.",
 			"empty_subject": "Une langue n’a pas d’objet.",
 			"invalid_recipient": "Une des adresses est invalide.",
+			"no_public_origin": "Le DMS n’a pas encore d’adresse publique, il n’y a donc pas d’URL de webhook. Renseignez clientBaseUrl dans la configuration du DMS.",
 			"suppressed": {
 				"hard_bounce": "Non envoyé : cette adresse a rebondi définitivement et figure dans la liste d’exclusion.",
 				"complaint": "Non envoyé : ce destinataire a signalé un e-mail précédent comme spam.",

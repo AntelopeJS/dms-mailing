@@ -12,8 +12,8 @@ function originOf(name: string): string | undefined {
  * Replaces the DMS answers for the dashboard and API origins when
  * `VERIFY_MAILING_CLIENT_BASE_URL` or `VERIFY_MAILING_API_BASE_URL` is set. The
  * installed DMS always has a `clientBaseUrl` (its development default, else the
- * startup refuses), so the fallbacks to `apiBaseUrl` and to the server's own
- * origin cannot be reached through the `dms` configuration. A variable set to
+ * startup refuses), so the fallback to `apiBaseUrl` and the missing URL cannot
+ * be reached through the `dms` configuration. A variable set to
  * `unset`, or left unset next to the other, makes that answer `undefined`.
  */
 export async function implementOrigins(): Promise<void> {
