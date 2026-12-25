@@ -20,12 +20,15 @@ const escapeLines = (value: string): string =>
 
 const SAFE_SCHEMES = ["http:", "https:", "mailto:"];
 const BLOCKED_HREF = "#";
-const SCHEME_PATTERN = /^\s*[a-z][a-z0-9+.-]*:/i;
+/** What a URL parser drops wherever it stands in a link. */
+const IGNORED_IN_URL = /[\t\n\r]/g;
+/** A scheme, after the spaces and control characters a URL parser skips. */
+const SCHEME_PATTERN = /^[\s\p{Cc}]*([a-z][a-z0-9+.-]*:)/iu;
 
 /**
  * A link target can be an interpolated variable, so it is data the sender does
  * not control. Escaping the entities keeps it inside the attribute; this keeps
- * the scheme to one a mail client may follow. A target with no scheme is
+ * the scheme, read as a URL parser does, to one a mail client may follow. A target with no scheme is
  * relative (or still an unresolved token) and passes through; a blocked one
  * becomes `blocked`.
  */
@@ -33,11 +36,9 @@ export const safeUrl = (
   value: string,
   blocked: string = BLOCKED_HREF,
 ): string => {
-  const scheme = SCHEME_PATTERN.exec(value);
+  const scheme = SCHEME_PATTERN.exec(value.replace(IGNORED_IN_URL, ""))?.[1];
   if (!scheme) return value;
-  return SAFE_SCHEMES.includes(scheme[0].trim().toLowerCase())
-    ? value
-    : blocked;
+  return SAFE_SCHEMES.includes(scheme.toLowerCase()) ? value : blocked;
 };
 
 const FONT =
