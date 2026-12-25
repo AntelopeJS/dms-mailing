@@ -42,6 +42,7 @@ import {
   WEBHOOK_SECRET_BYTES,
 } from "../services/settings";
 import {
+  providerSlug,
   readWebhookStatus,
   sendWebhookTest,
   type WebhookTestOutcome,
@@ -63,7 +64,6 @@ const CATEGORIES_REASSIGNED = "$dms_mailing.settings.categories.reassigned";
 const SENDER_NAME_IGNORED = "$dms_mailing.settings.sender_name_ignored";
 const WARNING_COLOR = "warning";
 const EVENTS_PATH = `${API_BASE_PATH}/events`;
-const DEFAULT_PROVIDER_SLUG = "provider";
 const TRAILING_SLASHES = /\/+$/;
 const NEXT_RUN_HOUR = 3;
 const NEXT_RUN_MINUTE = 15;
@@ -125,11 +125,6 @@ export interface RetentionPreview {
   /** Sends the next nightly run would delete with this retention. */
   count: number;
   nextRunAt: string;
-}
-
-function providerSlug(name: string | undefined): string {
-  const slug = (name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return slug || DEFAULT_PROVIDER_SLUG;
 }
 
 /** The next 03:15 the retention cron fires at, server time. */
