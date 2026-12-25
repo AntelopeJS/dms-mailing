@@ -134,7 +134,7 @@ describe("[integration] a bounce handled while its recipient is erased", () => {
     const add = mock.method(
       SuppressionModel.prototype,
       "add",
-      async (entry: Parameters<SuppressionModel["add"]>[0]) => {
+      async (...args: Parameters<SuppressionModel["add"]>) => {
         add.mock.restore();
         await pseudonymiseDeletedUser({
           userId: "raced",
@@ -142,7 +142,7 @@ describe("[integration] a bounce handled while its recipient is erased", () => {
           tenantIds: [f.tenantId],
           reason: "self",
         });
-        return suppressions.add(entry);
+        return suppressions.add(...args);
       },
     );
     try {

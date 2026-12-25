@@ -76,7 +76,10 @@ async function markEvent(client: Client, sendId: string, type: string) {
 }
 
 const entryOf = (email: string) =>
-  GetModel(SuppressionModel, DEFAULT_TENANT_ID).findByEmail(email);
+  GetModel(SuppressionModel, DEFAULT_TENANT_ID).findByEmail(
+    DEFAULT_TENANT_ID,
+    email,
+  );
 
 describe("[integration] address-suppressed trigger", () => {
   afterEach(() => {
@@ -100,7 +103,10 @@ describe("[integration] address-suppressed trigger", () => {
     expect(spam).to.deep.include({
       email: "trigger-spam@example.test",
       tenantId: DEFAULT_TENANT_ID,
-      suppressionId: suppressionIdOf("trigger-spam@example.test"),
+      suppressionId: suppressionIdOf(
+        DEFAULT_TENANT_ID,
+        "trigger-spam@example.test",
+      ),
       reason: "complaint",
       sendId: first,
       detail: "Reported as spam",
@@ -191,7 +197,7 @@ describe("[integration] address-unsuppressed trigger", () => {
     });
 
     await client.delete(
-      `${SUPPRESSIONS}/${suppressionIdOf("lift-spam@example.test")}`,
+      `${SUPPRESSIONS}/${suppressionIdOf(DEFAULT_TENANT_ID, "lift-spam@example.test")}`,
     );
 
     expect(received).to.have.length(1);

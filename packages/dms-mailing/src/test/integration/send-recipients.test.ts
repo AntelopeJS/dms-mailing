@@ -116,7 +116,7 @@ describe("[integration] send recipients", () => {
 
   it("honours an entry that holds the whole text a send was made with", async () => {
     const text = `Marie <${address("legacy")}>`;
-    await GetModel(SuppressionModel, tenantId).add({
+    await GetModel(SuppressionModel, tenantId).add(tenantId, {
       email: text,
       reason: "hard_bounce",
     });

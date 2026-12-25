@@ -1,5 +1,9 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
-import { Controller } from "@antelopejs/interface-api";
+import {
+  Context,
+  Controller,
+  type RequestContext,
+} from "@antelopejs/interface-api";
 import {
   DataController,
   RegisterDataController,
@@ -11,6 +15,7 @@ import {
   ModelReference,
   Sortable,
 } from "@antelopejs/interface-data-api/metadata";
+import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import {
   Column,
@@ -101,6 +106,9 @@ export class SendsTableAPI extends DataController(
   @ModelReference()
   @TenantScopedModel(SendModel)
   declare model: SendModel;
+
+  @Context()
+  declare ctx: RequestContext;
 
   @TenantScopedModel(SuppressionModel)
   declare suppressions: SuppressionModel;
@@ -325,7 +333,10 @@ export class SendsTableAPI extends DataController(
   @Access(AccessMode.ReadOnly)
   get isRecipientSuppressed(): Promise<boolean> | boolean {
     if (this.stage !== PROBLEM_STAGE || !this.suppressions) return false;
-    return this.suppressions.isListed(this.recipientEmail);
+    return this.suppressions.isListed(
+      getRequestTenantId(this.ctx),
+      this.recipientEmail,
+    );
   }
 
   /** The address as the suppression list filters on it. */

@@ -122,8 +122,8 @@ export async function suppressAddressAndRead(
   cause?: SuppressionCause,
 ): Promise<SuppressOutcome> {
   const model = GetModel(SuppressionModel, tenantId);
-  const added = await model.add(entry);
-  const row = await model.findByEmail(entry.email);
+  const added = await model.add(tenantId, entry);
+  const row = await model.findByEmail(tenantId, entry.email);
   if (added && row)
     announce(addressSuppressedChannel.id, () => {
       const payload = suppressedPayload(tenantId, row);
@@ -151,7 +151,7 @@ export function suppressionEntryOf(
   tenantId: string,
   email: string,
 ): Promise<MailingSuppression | undefined> {
-  return GetModel(SuppressionModel, tenantId).findByEmail(email);
+  return GetModel(SuppressionModel, tenantId).findByEmail(tenantId, email);
 }
 
 /** Which entry to lift: by its id (the dashboard) or by its address. */
@@ -187,11 +187,12 @@ function unsuppressedPayload(
 
 function readTarget(
   model: SuppressionModel,
+  tenantId: string,
   target: LiftTarget,
 ): Promise<MailingSuppression | undefined> {
   return "id" in target
     ? model.get(target.id)
-    : model.findByEmail(target.email);
+    : model.findByEmail(tenantId, target.email);
 }
 
 /**
@@ -207,10 +208,10 @@ export async function liftSuppression(
   mayLift: (row: MailingSuppression) => boolean = () => true,
 ): Promise<LiftOutcome> {
   const model = GetModel(SuppressionModel, tenantId);
-  const row = await readTarget(model, target);
+  const row = await readTarget(model, tenantId, target);
   if (!row) return { row, removed: false, refused: false };
   if (!mayLift(row)) return { row, removed: false, refused: true };
-  const removed = (await model.delete(row._id)) > 0;
+  const removed = (await model.remove(tenantId, row)) > 0;
   if (removed)
     announce(addressUnsuppressedChannel.id, () => {
       addressUnsuppressedChannel.emitOriginated(
@@ -220,12 +221,16 @@ export async function liftSuppression(
   return { row, removed, refused: false };
 }
 
+/** Leaves one entry to each address an older release listed a second time. */
+export const mergeSuppressionTwins = (tenantId: string): Promise<void> =>
+  GetModel(SuppressionModel, tenantId).mergeTwins(tenantId);
+
 /** The suppression entries of the addresses given, by normalized address. */
 export function suppressionsOf(
   tenantId: string,
   emails: string[],
 ): Promise<Map<string, MailingSuppression>> {
-  return GetModel(SuppressionModel, tenantId).mapByEmails(emails);
+  return GetModel(SuppressionModel, tenantId).mapByEmails(tenantId, emails);
 }
 
 /**
@@ -252,6 +257,6 @@ export async function findSuppression(
   tenantId: string,
   email: string,
 ): Promise<SuppressionSummary | null> {
-  const row = await GetModel(SuppressionModel, tenantId).findByEmail(email);
+  const row = await suppressionEntryOf(tenantId, email);
   return row ? summarizeSuppression(row) : null;
 }

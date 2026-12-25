@@ -1,7 +1,6 @@
-import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { type User, UserModel } from "@antelopejs/interface-dms/auth/db";
-import { TenantMemberModel, TenantModel } from "@antelopejs/interface-dms/db";
+import { TenantMemberModel } from "@antelopejs/interface-dms/db";
 import {
   type MailingTemplate,
   type MailingTemplateVersion,
@@ -93,19 +92,4 @@ export async function adoptMemberAuthors(tenantId: string): Promise<void> {
   if (stored?.areAuthorsAdopted) return;
   await rewriteAuthors(tenantId);
   if (stored) await settings.update(tenantId, { areAuthorsAdopted: true });
-}
-
-/** Adopts the authors of every workspace; one workspace failing never stops the others. */
-export async function adoptAllMemberAuthors(): Promise<void> {
-  const tenants = await GetModel(TenantModel).getAll();
-  for (const tenant of tenants) {
-    try {
-      await adoptMemberAuthors(tenant._id);
-    } catch (error) {
-      Logging.Error(
-        `Adopting the template authors of workspace ${tenant._id} failed:`,
-        error,
-      );
-    }
-  }
 }

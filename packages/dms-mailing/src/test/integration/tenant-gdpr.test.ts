@@ -123,7 +123,7 @@ describe("[integration] mailing GDPR hooks", () => {
       const kept = randomUUID();
       await seedSend(deleted, OTHER_EMAIL);
       await seedSend(kept, OTHER_EMAIL);
-      await GetModel(SuppressionModel, deleted).add({
+      await GetModel(SuppressionModel, deleted).add(deleted, {
         email: OTHER_EMAIL,
         reason: "manual",
       });
@@ -193,12 +193,12 @@ describe("[integration] mailing user erasure", () => {
       json_cc: JSON.stringify([MEMBER_EMAIL, colleague]),
     });
     const suppressions = GetModel(SuppressionModel, tenantId);
-    await suppressions.add({
+    await suppressions.add(tenantId, {
       email: MEMBER_EMAIL,
       reason: "hard_bounce",
       detail: `550 <${MEMBER_EMAIL}> unknown`,
     });
-    await suppressions.add({
+    await suppressions.add(tenantId, {
       email: OTHER_EMAIL,
       reason: "manual",
       createdBy: MEMBER_ID,
@@ -242,14 +242,16 @@ describe("[integration] mailing user erasure", () => {
     expect(send.recipientEmail).to.equal(OTHER_EMAIL);
     expect(send.json_cc).to.equal(JSON.stringify([colleague]));
     expect(
-      checkedRow(await suppressions.get(suppressionIdOf(MEMBER_EMAIL))),
+      checkedRow(
+        await suppressions.get(suppressionIdOf(tenantId, MEMBER_EMAIL)),
+      ),
     ).to.deep.include({
       email: pseudonymOf(MEMBER_ID),
       reason: "hard_bounce",
       detail: "",
     });
     const manual = checkedRow(
-      await suppressions.get(suppressionIdOf(OTHER_EMAIL)),
+      await suppressions.get(suppressionIdOf(tenantId, OTHER_EMAIL)),
     );
     expect(manual.createdBy).to.equal(pseudonymOf(MEMBER_ID));
     const template = checkedRow(
@@ -439,11 +441,11 @@ describe("[integration] the suppression list after an account deletion", () => {
     const tenantId = randomUUID();
     const suppressions = GetModel(SuppressionModel, tenantId);
     for (const reason of reasons)
-      await suppressions.add({
+      await suppressions.add(tenantId, {
         email: `${reason}-${stamp}@example.test`,
         reason,
       });
-    await suppressions.add({
+    await suppressions.add(tenantId, {
       email: listed,
       reason: "manual",
       detail: `asked by complaint-${stamp}@example.test`,
@@ -475,7 +477,7 @@ describe("[integration] the suppression list after an account deletion", () => {
       expect(stored).to.not.contain(`${reason}-${stamp}@example.test`);
     expect(stored).to.contain(listed);
     expect(
-      await suppressions.add({
+      await suppressions.add(tenantId, {
         email: `manual-${stamp}@example.test`,
         reason: "manual",
       }),

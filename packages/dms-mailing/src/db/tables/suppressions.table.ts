@@ -11,8 +11,9 @@ import type { SuppressionReason } from "../../types";
 export const MAILING_SUPPRESSIONS_TABLE_NAME = "mailing_suppressions";
 
 /**
- * An address nothing is sent to any more. Its id derives from the address, so
- * an address is on the list once whoever adds it first.
+ * An address nothing is sent to any more. Its id derives from the workspace
+ * and the address, so an address is on a workspace's list once, whoever adds
+ * it first.
  */
 @RegisterTable(MAILING_SUPPRESSIONS_TABLE_NAME, TENANT_SCHEMA_NAME)
 export class MailingSuppression extends Table {
@@ -21,7 +22,7 @@ export class MailingSuppression extends Table {
 
   /**
    * Trimmed and lower-cased; a pseudonym once the account of that address is
-   * deleted. Look an address up by `_id`.
+   * deleted. Look an address up with `SuppressionModel.findByEmail`.
    */
   @Index()
   @Field("string")
