@@ -58,16 +58,14 @@ const eraseFromSends: ErasureStep = async (tenantId, user) => {
 };
 
 /**
- * The entry of the user's own address goes: erasure wins over the list. The
- * entries they added by hand for other addresses stay, under the pseudonym.
+ * The list forgets the user's address and goes on stopping sends to it, until
+ * someone lifts the entry. The entries they added by hand for other addresses
+ * stay, under the pseudonym.
  */
-const eraseFromSuppressions: ErasureStep = async (
-  tenantId,
-  { userId, email, replacement },
-) => {
+const eraseFromSuppressions: ErasureStep = async (tenantId, user) => {
   const suppressions = GetModel(SuppressionModel, tenantId);
-  await suppressions.removeByEmail(email);
-  await suppressions.replaceCreator(userId, replacement);
+  await suppressions.forgetAddress(user);
+  await suppressions.replaceCreator(user.userId, user.replacement);
 };
 
 /**

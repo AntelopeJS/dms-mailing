@@ -23,6 +23,7 @@ import {
   pseudonymiseDeletedUser,
   pseudonymOf,
 } from "../../hooks/user-deletion";
+import { suppressionsOf } from "../../services/suppressions";
 import { checkedRow, checkedText } from "../helpers/checked";
 import { insertSend } from "../helpers/rows";
 
@@ -192,7 +193,11 @@ describe("[integration] mailing user erasure", () => {
       json_cc: JSON.stringify([MEMBER_EMAIL, colleague]),
     });
     const suppressions = GetModel(SuppressionModel, tenantId);
-    await suppressions.add({ email: MEMBER_EMAIL, reason: "hard_bounce" });
+    await suppressions.add({
+      email: MEMBER_EMAIL,
+      reason: "hard_bounce",
+      detail: `550 <${MEMBER_EMAIL}> unknown`,
+    });
     await suppressions.add({
       email: OTHER_EMAIL,
       reason: "manual",
@@ -236,9 +241,13 @@ describe("[integration] mailing user erasure", () => {
     expect(send.resolvedBy).to.equal(pseudonymOf(MEMBER_ID));
     expect(send.recipientEmail).to.equal(OTHER_EMAIL);
     expect(send.json_cc).to.equal(JSON.stringify([colleague]));
-    expect(await suppressions.get(suppressionIdOf(MEMBER_EMAIL))).to.equal(
-      undefined,
-    );
+    expect(
+      checkedRow(await suppressions.get(suppressionIdOf(MEMBER_EMAIL))),
+    ).to.deep.include({
+      email: pseudonymOf(MEMBER_ID),
+      reason: "hard_bounce",
+      detail: "",
+    });
     const manual = checkedRow(
       await suppressions.get(suppressionIdOf(OTHER_EMAIL)),
     );
@@ -418,5 +427,58 @@ describe("[integration] an erased template author", () => {
     expect(await authorOf(other)).to.equal(LOOKALIKE);
     const row = checkedRow(await versions.get(checkedText.parse(version)));
     expect(row.publishedBy).to.equal(pseudonymOf(MEMBER_ID));
+  });
+});
+
+describe("[integration] the suppression list after an account deletion", () => {
+  const stamp = Date.now();
+  const listed = `listed-${stamp}@example.test`;
+  const reasons = ["complaint", "unsubscribe", "manual"] as const;
+
+  it("still stops every send to the address, whoever the account belonged to, and names it nowhere", async () => {
+    const tenantId = randomUUID();
+    const suppressions = GetModel(SuppressionModel, tenantId);
+    for (const reason of reasons)
+      await suppressions.add({
+        email: `${reason}-${stamp}@example.test`,
+        reason,
+      });
+    await suppressions.add({
+      email: listed,
+      reason: "manual",
+      detail: `asked by complaint-${stamp}@example.test`,
+    });
+
+    for (const reason of reasons)
+      await pseudonymiseDeletedUser({
+        userId: `account-${reason}`,
+        email: `${reason}-${stamp}@example.test`,
+        tenantIds: [tenantId],
+        reason: "self",
+      });
+
+    const found = await suppressionsOf(tenantId, [
+      `Complaint-${stamp}@example.test`,
+      `unsubscribe-${stamp}@example.test`,
+      `manual-${stamp}@example.test`,
+      `nobody-${stamp}@example.test`,
+    ]);
+    expect(
+      [...found].map(([email, row]) => [email, row.reason]),
+    ).to.have.deep.members([
+      [`complaint-${stamp}@example.test`, "complaint"],
+      [`unsubscribe-${stamp}@example.test`, "unsubscribe"],
+      [`manual-${stamp}@example.test`, "manual"],
+    ]);
+    const stored = JSON.stringify(await suppressions.table.run());
+    for (const reason of reasons)
+      expect(stored).to.not.contain(`${reason}-${stamp}@example.test`);
+    expect(stored).to.contain(listed);
+    expect(
+      await suppressions.add({
+        email: `manual-${stamp}@example.test`,
+        reason: "manual",
+      }),
+    ).to.equal(false);
   });
 });

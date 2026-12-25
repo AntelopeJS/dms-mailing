@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 import { BasicDataModel } from "@antelopejs/interface-database-decorators";
 import { batchedRead } from "../../batched-read";
 import { MAILING_SUPPRESSIONS_TABLE_NAME, MailingSuppression } from "../tables";
-import { normalizeAddress } from "./address-text";
+import {
+  type ErasedAddress,
+  namesAddress,
+  normalizeAddress,
+  otherAddresses,
+  quotesAddress,
+} from "./address-text";
+import { literalPattern } from "./literal-pattern";
 
 type NewSuppression = Omit<MailingSuppression, "_id" | "createdAt">;
 
@@ -35,16 +42,46 @@ export class SuppressionModel extends BasicDataModel(
     return this.get(suppressionIdOf(email));
   }
 
-  /** The entries of the addresses given, whatever their case. */
-  async listByEmails(emails: string[]): Promise<MailingSuppression[]> {
-    const unique = [...new Set(emails.map(normalizeAddress))];
-    if (!unique.length) return [];
-    return this.getBy("email", ...unique);
+  /** The entries of the addresses given, by normalized address. */
+  async mapByEmails(
+    emails: string[],
+  ): Promise<Map<string, MailingSuppression>> {
+    const ids = new Map(
+      emails.map((email) => [suppressionIdOf(email), normalizeAddress(email)]),
+    );
+    if (!ids.size) return new Map();
+    const rows = await this.table.getAll([...ids.keys()]).run();
+    return new Map(rows.map((row) => [ids.get(row._id) ?? row.email, row]));
   }
 
-  /** Takes an address off the list, its entry with it. */
-  removeByEmail(email: string): Promise<number> {
-    return this.delete(suppressionIdOf(email));
+  /**
+   * Takes a person's address out of the list's text: `replacement` stands for
+   * it, and a detail that quotes it goes. Their entry still stops every send
+   * to the address, which only its id, a digest, tells.
+   */
+  async forgetAddress({ email, replacement }: ErasedAddress): Promise<void> {
+    const pattern = literalPattern(email);
+    const candidates = await this.table
+      .filter((row) =>
+        row
+          .key("email")
+          .downcase()
+          .match(pattern)
+          .or(row.key("detail").default("").downcase().match(pattern)),
+      )
+      .run();
+    for (const row of candidates) {
+      const isTheirs = namesAddress(row.email, email);
+      if (!isTheirs && !quotesAddress(row.detail ?? "", email)) continue;
+      const others = otherAddresses(row.email, email).join(", ");
+      await this.table
+        .get(row._id)
+        .update({
+          email: isTheirs ? others || replacement : row.email,
+          detail: "",
+        })
+        .run();
+    }
   }
 
   /** Hands the entries `userId` added by hand to `replacement`. */

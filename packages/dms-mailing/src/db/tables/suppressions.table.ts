@@ -19,7 +19,10 @@ export class MailingSuppression extends Table {
   @Field("string")
   declare _id: string;
 
-  /** Trimmed and lower-cased. */
+  /**
+   * Trimmed and lower-cased; a pseudonym once the account of that address is
+   * deleted. Look an address up by `_id`.
+   */
   @Index()
   @Field("string")
   declare email: string;

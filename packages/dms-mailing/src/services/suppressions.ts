@@ -221,12 +221,11 @@ export async function liftSuppression(
 }
 
 /** The suppression entries of the addresses given, by normalized address. */
-export async function suppressionsOf(
+export function suppressionsOf(
   tenantId: string,
   emails: string[],
 ): Promise<Map<string, MailingSuppression>> {
-  const rows = await GetModel(SuppressionModel, tenantId).listByEmails(emails);
-  return new Map(rows.map((row) => [normalizeAddress(row.email), row]));
+  return GetModel(SuppressionModel, tenantId).mapByEmails(emails);
 }
 
 /**
