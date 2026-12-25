@@ -11,8 +11,8 @@ import { adoptAllMemberAuthors } from "../services/author-adoption";
 /**
  * Once the DMS database is ready, starts converting the authors stored as
  * names into user ids, in the background: the DMS awaits this hook before it
- * serves. A failure is logged; the hook fires on every start, and each run
- * finds nothing left to change.
+ * serves. A failure is logged; the hook fires on every start, and each
+ * workspace is converted once.
  */
 const adoptAuthorsOnDatabaseReady: HookHandler<
   Hook.DATABASE_INITIALIZED

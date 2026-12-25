@@ -3,9 +3,10 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
 import { TenantMemberModel } from "@antelopejs/interface-dms/db";
 import { expect } from "chai";
-import { TemplateModel, TemplateVersionModel } from "../../db";
+import { SettingsModel, TemplateModel, TemplateVersionModel } from "../../db";
 import { pseudonymOf } from "../../hooks/user-deletion";
 import { adoptMemberAuthors } from "../../services/author-adoption";
+import { getSettings } from "../../services/settings";
 import { checkedRow } from "../helpers/checked";
 
 const SYSTEM = "system";
@@ -124,5 +125,50 @@ describe("[integration] template author adoption", () => {
 
     await adoptMemberAuthors(tenantId);
     expect(await snapshot()).to.deep.equal(adopted);
+  });
+});
+
+describe("[integration] template author adoption and chosen names", () => {
+  const LABEL = "Acme team";
+
+  async function tenantWithLabels() {
+    const tenantId = randomUUID();
+    const templates = GetModel(TemplateModel, tenantId);
+    const [id] = await templates.insertFields({
+      slug: "declared",
+      updatedBy: SYSTEM,
+      publishedBy: LABEL,
+    });
+    const authors = async () => {
+      const row = checkedRow(await templates.get(checkedRow(id)));
+      return [row.updatedBy, row.publishedBy];
+    };
+    return { tenantId, authors };
+  }
+
+  const nameTwoMembers = async (tenantId: string) => {
+    for (const name of [SYSTEM, LABEL])
+      await addMember(tenantId, name, `${randomUUID()}@example.test`);
+  };
+
+  it("leaves a new workspace's declared templates under their label", async () => {
+    const { tenantId, authors } = await tenantWithLabels();
+    await getSettings(tenantId);
+    await nameTwoMembers(tenantId);
+    await adoptMemberAuthors(tenantId);
+    expect(await authors()).to.deep.equal([SYSTEM, LABEL]);
+  });
+
+  it("converts an older workspace once, and never the default label", async () => {
+    const { tenantId, authors } = await tenantWithLabels();
+    await getSettings(tenantId);
+    await GetModel(SettingsModel, tenantId).update(tenantId, {
+      areAuthorsAdopted: false,
+    });
+    await addMember(tenantId, SYSTEM, `${randomUUID()}@example.test`);
+    await adoptMemberAuthors(tenantId);
+    await addMember(tenantId, LABEL, `${randomUUID()}@example.test`);
+    await adoptMemberAuthors(tenantId);
+    expect(await authors()).to.deep.equal([SYSTEM, LABEL]);
   });
 });

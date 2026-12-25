@@ -86,6 +86,7 @@ export async function readSettings(
 /**
  * Creates the tenant's row under its tenant id, so two concurrent first
  * readers cannot both insert one: the loser's insert is refused on the key.
+ * A new workspace stores its authors by id: none is left to adopt.
  * Resolves false when another writer created the row first.
  */
 async function insertKeyedSettings(
@@ -94,7 +95,11 @@ async function insertKeyedSettings(
 ): Promise<boolean> {
   const model = GetModel(SettingsModel, tenantId);
   try {
-    await model.insert({ ...toRow(values), _id: tenantId });
+    await model.insert({
+      ...toRow(values),
+      _id: tenantId,
+      areAuthorsAdopted: true,
+    });
     return true;
   } catch (error) {
     if (await model.get(tenantId)) return false;
