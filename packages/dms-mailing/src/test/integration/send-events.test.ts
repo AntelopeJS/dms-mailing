@@ -166,6 +166,54 @@ describe("[integration] a bounce handled while its recipient is erased", () => {
   });
 });
 
+describe("[integration] a repeat among a send's events", () => {
+  const at = new Date("2020-01-02T03:04:05.678Z");
+  const opened = (eventId: string, date?: Date) => ({
+    provider: "fixture",
+    type: "opened" as const,
+    at: date,
+    details: { eventId },
+  });
+
+  it("recognises an event stored under another id, with a date or without", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const { providerMessageId } = checkedRow(await f.sends.get(id));
+    const messageId = checkedRow(providerMessageId);
+    await f.events.stream.append(
+      ["old", "older"].map((eventId) => ({
+        sendId: id,
+        type: "opened" as const,
+        at,
+        json_details: JSON.stringify({ eventId }),
+      })),
+    );
+    const deliver = (event: ReturnType<typeof opened>) =>
+      recordEmailEvent(f.tenantId, { messageId, ...event });
+    expect(await deliver(opened("old", at))).to.equal(false);
+    expect(await deliver(opened("older"))).to.equal(false);
+    expect(await deliver(opened("new", at))).to.equal(true);
+    expect(checkedRow(await f.sends.get(id)).opens).to.equal(1);
+  });
+
+  it("does not read the whole history for a dated one", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const { providerMessageId } = checkedRow(await f.sends.get(id));
+    const history = mock.method(SendEventModel.prototype, "getBySend");
+    try {
+      const isCounted = await recordEmailEvent(f.tenantId, {
+        messageId: checkedRow(providerMessageId),
+        ...opened("fresh", at),
+      });
+      expect(isCounted).to.equal(true);
+      expect(history.mock.callCount()).to.equal(0);
+    } finally {
+      history.mock.restore();
+    }
+  });
+});
+
 describe("[integration] a webhook delivered again", () => {
   const AT = new Date("2020-01-02T03:04:05.678Z");
   const DELIVERIES = {
@@ -189,10 +237,8 @@ describe("[integration] a webhook delivered again", () => {
       await emailEventTrigger.activate({ tenantId: f.tenantId }, (payload) => {
         announced.push(payload.sendId);
       });
-      const unread = mock.method(
-        SendEventModel.prototype,
-        "getBySend",
-        async () => [],
+      const unread = (["getBySend", "listStoredAs"] as const).map((read) =>
+        mock.method(SendEventModel.prototype, read, async () => []),
       );
       await delay(LATER_MS);
       try {
@@ -201,7 +247,7 @@ describe("[integration] a webhook delivered again", () => {
         await deliver(inTurn);
         await Promise.all([deliver(together), deliver(together)]);
       } finally {
-        unread.mock.restore();
+        for (const read of unread) read.mock.restore();
         clearTriggerSubscriptions();
       }
       expect(announced).to.have.members([inTurn, together]);

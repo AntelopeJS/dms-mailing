@@ -1,5 +1,6 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
+  type EventMatch,
   type EventStream,
   GetEventStream,
 } from "@antelopejs/interface-event-store";
@@ -34,12 +35,33 @@ export class SendEventModel {
     return this.listBySends([sendId]);
   }
 
-  private async listBySends(sendIds: string[]): Promise<MailingSendEvent[]> {
+  /** The events of a send stored under `id`, or dated `at`. */
+  listStoredAs(
+    sendId: string,
+    id: string,
+    at: Date,
+  ): Promise<MailingSendEvent[]> {
+    return this.listMatching([
+      { field: "sendId", op: "eq", value: sendId },
+      {
+        any: [
+          { field: "_id", op: "eq", value: id },
+          { field: "at", op: "eq", value: at },
+        ],
+      },
+    ]);
+  }
+
+  private listBySends(sendIds: string[]): Promise<MailingSendEvent[]> {
+    return this.listMatching([{ field: "sendId", op: "in", value: sendIds }]);
+  }
+
+  private async listMatching(
+    filter: EventMatch<MailingSendEvent>["filter"],
+  ): Promise<MailingSendEvent[]> {
     const events: MailingSendEvent[] = [];
-    const pages = this.stream.export({
-      filter: [{ field: "sendId", op: "in", value: sendIds }],
-    });
-    for await (const page of pages) events.push(...page);
+    for await (const page of this.stream.export({ filter }))
+      events.push(...page);
     return events;
   }
 

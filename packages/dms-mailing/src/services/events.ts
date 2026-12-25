@@ -250,13 +250,25 @@ function storedIdentityOf(
   return { _id: createHash("sha256").update(deliveryId).digest("hex"), at };
 }
 
+/**
+ * Whether the send's history holds the event already. A dated event is looked
+ * up under its own id and date, so the cost of an open does not grow with the
+ * opens before it; an id without a date can name a row stored under any.
+ */
 async function isRepeatedEvent(
   tenantId: string,
-  sendId: string,
+  send: MailingSend,
   event: EmailEvent,
 ): Promise<boolean> {
-  const stored = await new SendEventModel(tenantId).getBySend(sendId);
-  return stored.some((candidate) => isSameEvent(candidate, event));
+  const { _id } = storedIdentityOf(send, event);
+  if (!_id) return false;
+  const events = new SendEventModel(tenantId);
+  const stored = event.at
+    ? await events.listStoredAs(send._id, _id, event.at)
+    : await events.getBySend(send._id);
+  return stored.some(
+    (candidate) => candidate._id === _id || isSameEvent(candidate, event),
+  );
 }
 
 function recentEventsOf(send: MailingSend): string[] {
@@ -370,8 +382,7 @@ export async function recordEmailEvent(
 ): Promise<boolean> {
   const sends = GetModel(SendModel, tenantId);
   const found = await sends.getByProviderMessageId(event.messageId);
-  if (!found || (await isRepeatedEvent(tenantId, found._id, event)))
-    return false;
+  if (!found || (await isRepeatedEvent(tenantId, found, event))) return false;
   const activity = await acceptEmailActivity(sends, found, event);
   if (!activity) return false;
   const { send, isAlreadyCounted } = activity;
