@@ -266,3 +266,157 @@ describe("[integration] mailing user erasure", () => {
     });
   });
 });
+
+const ERASED_EMAIL = "ünal@example.test";
+const TYPED = [
+  "Ünal@Example.test",
+  " ünal@example.test ",
+  "Ünal Şen <ÜNAL@example.test>",
+  "<ünal@example.test>\r\nBcc: x@example.test",
+];
+const NEIGHBOUR = "bünal@example.test";
+const LOOKALIKE = "önal@example.test";
+
+async function erase(tenantId: string): Promise<void> {
+  const payload: UserDeletedHookPayload = {
+    userId: MEMBER_ID,
+    email: ERASED_EMAIL,
+    tenantIds: [tenantId],
+    reason: "self",
+  };
+  await pseudonymiseDeletedUser(payload);
+  await pseudonymiseDeletedUser(payload);
+}
+
+describe("[integration] every copy of an erased address", () => {
+  const rowOf = async (tenantId: string, id: string) =>
+    checkedRow(await GetModel(SendModel, tenantId).get(id));
+
+  it("finds the user however a send wrote them, and no one whose address looks alike", async () => {
+    const tenantId = randomUUID();
+    const own = [];
+    for (const typed of TYPED) own.push(await seedSend(tenantId, typed));
+    const others = [];
+    for (const email of [NEIGHBOUR, LOOKALIKE])
+      others.push(await seedSend(tenantId, email));
+
+    await erase(tenantId);
+
+    for (const [index, id] of own.entries()) {
+      const { recipientEmail } = await rowOf(tenantId, id);
+      expect(recipientEmail, TYPED[index]).to.equal(pseudonymOf(MEMBER_ID));
+    }
+    for (const [index, id] of others.entries()) {
+      const row = await rowOf(tenantId, id);
+      expect(row.recipientEmail).to.equal([NEIGHBOUR, LOOKALIKE][index]);
+      expect(row.json_variables).to.equal(PERSONAL_VARIABLES);
+    }
+  });
+
+  it("drops the provider's words and the file names of the user's sends, and keeps the module's own error", async () => {
+    const tenantId = randomUUID();
+    const bounced = await seedSend(tenantId, ERASED_EMAIL, {
+      status: "bounced",
+      error: `550 5.1.1 <${ERASED_EMAIL}>: user unknown`,
+      json_attachments: '[{"filename":"contract-unal.pdf","size":1}]',
+    });
+    const suppressed = await seedSend(tenantId, ERASED_EMAIL, {
+      status: "suppressed",
+      error: "$dms_mailing.errors.suppressed.manual",
+    });
+
+    await erase(tenantId);
+
+    const row = await rowOf(tenantId, bounced);
+    expect(row.error).to.equal("");
+    expect(row.json_attachments).to.equal("[]");
+    expect((await rowOf(tenantId, suppressed)).error).to.equal(
+      "$dms_mailing.errors.suppressed.manual",
+    );
+  });
+
+  it("takes the user alone out of a message sent to several people", async () => {
+    const tenantId = randomUUID();
+    const id = await seedSend(
+      tenantId,
+      `${OTHER_EMAIL}, Ünal <${ERASED_EMAIL}>`,
+    );
+
+    await erase(tenantId);
+
+    const row = await rowOf(tenantId, id);
+    expect(row.recipientEmail).to.equal(OTHER_EMAIL);
+    expect(row.json_variables).to.equal(EMPTY_JSON_OBJECT);
+    expect(row.json_cc).to.equal(JSON.stringify(["cc@example.test"]));
+  });
+
+  it("takes the user out of the copies, errors and events of other people's sends, and leaves the rest", async () => {
+    const tenantId = randomUUID();
+    const quoting = `550 <${ERASED_EMAIL}> rejected`;
+    const id = await seedSend(tenantId, OTHER_EMAIL, {
+      error: quoting,
+      json_cc: JSON.stringify([`Ünal <ÜNAL@example.test>`, NEIGHBOUR]),
+      json_attachments: '[{"filename":"report.pdf","size":1}]',
+    });
+    const events = new SendEventModel(tenantId);
+    await events.stream.append([
+      {
+        sendId: id,
+        type: "bounced",
+        at: new Date(),
+        json_details: JSON.stringify({ reason: quoting }),
+      },
+    ]);
+
+    await erase(tenantId);
+
+    const row = await rowOf(tenantId, id);
+    expect(row).to.deep.include({
+      recipientEmail: OTHER_EMAIL,
+      recipientName: "Marie Curie",
+      json_variables: PERSONAL_VARIABLES,
+      json_cc: JSON.stringify([NEIGHBOUR]),
+      json_attachments: '[{"filename":"report.pdf","size":1}]',
+      error: "",
+    });
+    const details = (await events.getBySend(id)).map(
+      (event) => event.json_details,
+    );
+    expect(details).to.have.members([PERSONAL_DETAILS, EMPTY_JSON_OBJECT]);
+  });
+});
+
+describe("[integration] an erased template author", () => {
+  it("replaces the user as a template author, whatever the case", async () => {
+    const tenantId = randomUUID();
+    const templates = GetModel(TemplateModel, tenantId);
+    const [mine] = await templates.insertFields({
+      slug: "by-user",
+      updatedBy: "ÜNAL@example.test",
+    });
+    const [other] = await templates.insertFields({
+      slug: "by-other",
+      updatedBy: LOOKALIKE,
+    });
+    const versions = GetModel(TemplateVersionModel, tenantId);
+    const [version] = await versions.insert({
+      templateId: "by-user",
+      version: 1,
+      json_content: "{}",
+      json_variables: "[]",
+      locales: "en",
+      publishedAt: new Date(),
+      publishedBy: "ÜNAL@example.test",
+      json_changes: "[]",
+    });
+
+    await erase(tenantId);
+
+    const authorOf = async (id: string) =>
+      checkedRow(await templates.get(id)).updatedBy;
+    expect(await authorOf(mine)).to.equal(pseudonymOf(MEMBER_ID));
+    expect(await authorOf(other)).to.equal(LOOKALIKE);
+    const row = checkedRow(await versions.get(checkedText.parse(version)));
+    expect(row.publishedBy).to.equal(pseudonymOf(MEMBER_ID));
+  });
+});

@@ -2,15 +2,11 @@ import { createHash } from "node:crypto";
 import { BasicDataModel } from "@antelopejs/interface-database-decorators";
 import { batchedRead } from "../../batched-read";
 import { MAILING_SUPPRESSIONS_TABLE_NAME, MailingSuppression } from "../tables";
+import { normalizeAddress } from "./address-text";
 
 type NewSuppression = Omit<MailingSuppression, "_id" | "createdAt">;
 
 const ID_LENGTH = 32;
-
-/** The address as the list keeps it: trimmed and lower-cased. */
-export function normalizeAddress(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 /** The id of an address's entry: the same whoever adds it. */
 export function suppressionIdOf(email: string): string {

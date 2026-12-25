@@ -5,6 +5,7 @@ import {
 } from "@antelopejs/interface-event-store";
 import { chunksOf } from "../../chunks";
 import { MailingSendEvent } from "../streams/send-events.stream";
+import { quotesAddress } from "./address-text";
 import { SendModel, takesEvents } from "./sends.model";
 
 /**
@@ -84,6 +85,22 @@ export class SendEventModel {
         filter: [{ field: "sendId", op: "in", value: ids }],
         set: { json_details: EMPTY_DETAILS },
       });
+    }
+  }
+
+  /** Blanks the details of the sends' events that quote `address`, the others left as they are. */
+  async clearDetailsQuoting(sendIds: string[], address: string): Promise<void> {
+    for (const ids of chunksOf(sendIds, MAX_SENDS_PER_CALL)) {
+      const quoting = (await this.listBySends(ids)).filter((event) =>
+        quotesAddress(event.json_details, address),
+      );
+      for (const events of chunksOf(quoting, MAX_SENDS_PER_CALL))
+        await this.stream.rewrite({
+          filter: [
+            { field: "_id", op: "in", value: events.map((event) => event._id) },
+          ],
+          set: { json_details: EMPTY_DETAILS },
+        });
     }
   }
 

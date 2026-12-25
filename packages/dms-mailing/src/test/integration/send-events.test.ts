@@ -85,7 +85,11 @@ describe("[integration] events of an erased recipient", () => {
     const personal = JSON.stringify({ userAgent: "Mozilla/5.0" });
     const event = { type: "opened" as const, json_details: personal };
     const messageId = checkedRow((await f.sends.get(id))?.providerMessageId);
-    await f.sends.pseudonymise(id, pseudonymOf("member"));
+    const { recipientEmail } = checkedRow(await f.sends.get(id));
+    await f.sends.pseudonymise(id, {
+      email: recipientEmail,
+      replacement: pseudonymOf("member"),
+    });
 
     expect(
       await recordEmailEvent(f.tenantId, {

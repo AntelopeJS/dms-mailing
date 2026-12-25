@@ -1,3 +1,4 @@
+export * from "./address-text";
 export * from "./pseudonym";
 export * from "./retention-runs.model";
 export * from "./send-events.model";
