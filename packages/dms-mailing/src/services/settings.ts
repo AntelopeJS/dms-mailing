@@ -120,15 +120,27 @@ export async function getSettings(
 /** Reads a tenant's settings: {@link getSettings}, or a read that stores nothing. */
 export type SettingsReader = typeof getSettings;
 
+/**
+ * Writes the settings but the webhook secret of a stored row: `values` was
+ * read before, and the secret may have been rotated since. Use
+ * {@link saveWebhookSecret} to change it.
+ * @returns The settings as stored
+ */
 export async function saveSettings(
   tenantId: string,
   values: MailingSettingsValues,
 ): Promise<MailingSettingsValues> {
   const model = GetModel(SettingsModel, tenantId);
   const isStored = Boolean(await model.get(tenantId));
-  if (isStored || !(await insertKeyedSettings(tenantId, values)))
-    await model.update(tenantId, toRow(values));
-  return values;
+  if (isStored || !(await insertKeyedSettings(tenantId, values))) {
+    const {
+      webhookSecret: _secret,
+      webhookSecretSource: _source,
+      ...others
+    } = toRow(values);
+    await model.update(tenantId, others);
+  }
+  return getSettings(tenantId);
 }
 
 /**

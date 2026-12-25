@@ -3,13 +3,16 @@ import type {
   WebhookSecretDeclaration,
   WebhookSecretOutcome,
 } from "@antelopejs/interface-dms-mailing";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { SettingsModel } from "../db";
 import type { MailingSettingsValues } from "../types";
 import { webhookSecretDeclarationSchema } from "../validation/declarations.schema";
 import { parseDeclared } from "./declaration-error";
 import { webhookSecretMatches } from "./events";
-import { getSettings, saveWebhookSecret } from "./settings";
+import { getSettings } from "./settings";
 
 const SET: WebhookSecretOutcome = "set";
+const MAX_ATTEMPTS = 5;
 
 /**
  * What declaring `secret` does to the stored one: nothing when it is already
@@ -29,7 +32,8 @@ export function webhookSecretOutcome(
 
 /**
  * Sets the workspace's webhook secret a project ships as code. The secret is
- * never returned, and a refusal names the rule it broke, never the value.
+ * never returned, and a refusal names the rule it broke, never the value. A
+ * secret rotated meanwhile is read again, and kept as the owner's.
  */
 export async function declareWebhookSecret(
   input: WebhookSecretDeclaration,
@@ -40,8 +44,17 @@ export async function declareWebhookSecret(
     "invalid_webhook_secret",
     "webhook secret declaration",
   );
-  const stored = await getSettings(tenantId);
-  const outcome = webhookSecretOutcome(stored, secret, replaceRotated);
-  if (outcome === SET) await saveWebhookSecret(tenantId, secret, "declared");
-  return { outcome };
+  const model = GetModel(SettingsModel, tenantId);
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const stored = await getSettings(tenantId);
+    const outcome = webhookSecretOutcome(stored, secret, replaceRotated);
+    if (outcome !== SET) return { outcome };
+    const isWritten = await model.updateIfSecret(
+      tenantId,
+      stored.webhookSecret || "",
+      { webhookSecret: secret, webhookSecretSource: "declared" },
+    );
+    if (isWritten) return { outcome };
+  }
+  throw new Error("The webhook secret changed repeatedly; declare it again");
 }

@@ -240,6 +240,12 @@ export class MailingSettingsController extends Controller(
     const current = await getSettings(this.tenantId);
     const merged = mergeSettingsPatch(current, patch);
     const categories = entries ? keptCategories(entries) : current.categories;
+    if (merged.webhookSecret !== current.webhookSecret)
+      await saveWebhookSecret(
+        this.tenantId,
+        merged.webhookSecret,
+        merged.webhookSecretSource,
+      );
     const saved = await saveSettings(this.tenantId, { ...merged, categories });
     const reassigned = entries
       ? await this.reassignCategories(categories, categoryMoves(entries))
