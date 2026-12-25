@@ -12,7 +12,7 @@ description: "Model-check with TLA+ how dms-mailing folds provider webhook event
 `COVERS` in [`check.mjs`](check.mjs) lists the covered files. See what changed since the model last matched the code:
 
 ```bash
-git diff 0919d536ce30eb8b37050b89b9279bab19c86929..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
+git diff 9f60c8aba2632e598c6390b25aba8b2a6f15ef1c..HEAD -- packages/dms-mailing/src/services/events.ts packages/dms-mailing/src/types/sends.ts packages/dms-mailing/src/db/models/sends.model.ts packages/dms-mailing/src/db/models/send-events.model.ts packages/dms-mailing/src/db/streams/send-events.stream.ts packages/dms-mailing/src/crons/retention.ts packages/dms-mailing/src/services/send-import.ts
 ```
 
 Any change to a covered file breaks `ModelInSync`, which names the files. Read the change against the [coverage record](#coverage-record). A change to a function in it needs the model updated (see [Update the model](#update-the-model)) before the other rules mean anything. A change to the event types, `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS` or to the order of the `insertSends` and `insertForActiveSends` calls of `importSends` needs no model edit, because `check.mjs` reads them on every run.
@@ -93,17 +93,17 @@ Assumptions, each a fact of the code at the sync commit:
 - `append` keeps one row for an `_id` and a date. `storedIdentityOf` gives an event the same ones on each delivery, so a webhook event has one row whatever the number of requests. An event with neither an id nor a date is outside the model.
 - `expired` holds the rows dated before the retention limit. An imported event is expired when it is written, because the import is old, and every row of a send is once its activity has aged. So is the row a request still in flight writes after that for an event the send counted, because an event is dated no later than the activity that counted it. The event store may drop them at any moment.
 - Every write to a send goes through `atomicMutation` and sets a new `revision` (`data/sends-table.ts` is read-only), so an equal `revision` means an unchanged row.
-- A provider's retry carries the same identity (`eventId`, or the same type, `at` and details), so `isSameEvent` matches its stored row. The model compares events by identity, not by fields.
+- A provider's retry carries the same identity (`eventId`, or the same type, `at` and details), so `isRepeatedEvent` finds its stored row: a dated event under its `storedIdentityOf` id or its date, an undated one anywhere in the history. The model compares events by identity, not by fields.
 - Events carry distinct provider times. Without `at`, the arrival time is the event's time, so the two orders cannot differ.
 - One tenant and one send, so retention's page loops read one page.
 - `recent` stands for `lastActivityAt` being after the run's limit. It ages only between runs, because a run fixes its limit when it starts and lasts far less than `logRetentionDays`.
-- `suppressAfterEvent` and `publishEmailEvent` are one step that counts the trigger.
+- `suppressAfterEvent`, its `forgetIfErased` read included, and `publishEmailEvent` are one step that counts the trigger.
 - Up to two retention runs overlap. The claim of `purgeTenant` lets one run a night per tenant start, so two overlapping runs over-approximate the code: a rule that holds with them holds with the claim. The claim's insert, `finish` and `dropBefore` touch only `mailing_retention_runs`, which no rule reads.
 
 Left out:
 
 - The route (`routes/events.ts`), with its secret, its parsing and the settings' test event.
-- The erased recipients: `takesEvents` refusing their sends, and `clearErasedDetails`.
+- The erased recipients: `takesEvents` refusing their sends, `clearErasedDetails`, and `forgetIfErased` taking their address out of a suppression entry.
 - The send's `error`, `stage`, `lastEventAt`, `isSoftBounce` and `provider` fields.
 - `send-record.ts`, `send.ts` (`aggregateResults` and `OUTCOME_SEVERITY`) and replays (`claimResolution`, `markReplayed`).
 - The suppression list's contents, and several sends or tenants.
@@ -116,7 +116,7 @@ Left out:
 | Action in `MailingEvents.tla` | Code |
 | --- | --- |
 | `RecordEmailEventReadsSend` | `services/events.ts` `recordEmailEvent`: `getByProviderMessageId`; an event without a send stops here |
-| `IsRepeatedEventReadsHistory` | `isRepeatedEvent`: `SendEventModel.getBySend`, then `isSameEvent`; `AcceptStep` is the first round of `acceptEmailActivity` on the send read before it |
+| `IsRepeatedEventReadsHistory` | `isRepeatedEvent`: `SendEventModel.listStoredAs` for a dated event, `getBySend` for an undated one, then the row's id or `isSameEvent`; `AcceptStep` is the first round of `acceptEmailActivity` on the send read before it |
 | `AcceptStep` | `acceptEmailActivity`: `takesEvents` (its `isRetiring` half), `recentEventsOf`; an event the send already counted skips `recordActivity` |
 | `AcceptEmailActivityRereadsSend` | `acceptEmailActivity`: `getByProviderMessageId` after a lost mutation, then `AcceptStep` |
 | `RecordActivity` | `acceptEmailActivity` attempt loop, `activityOf`, `applyEvent`, `overridesStatus`; `db/models/sends.model.ts` `recordActivity`: `atomicMutation` on `revision`, which also writes `json_recent_events` |
@@ -143,4 +143,4 @@ Left out:
 | `ImportReports` | `importSends` counting `imported` or `skipped`; the rules are read here |
 | `MailingTables.tla` | `services/events.ts` `RANK`, `DEFERRABLE_STATUSES`, `COUNTERS`, `MAX_ACTIVITY_ATTEMPTS`; `types/sends.ts` `SEND_EVENT_TYPES`; `services/send-import.ts` the order of the `insertSends` and `insertForActiveSends` calls of `importSends`, read by `check.mjs` |
 
-Sync commit: `0919d536ce30eb8b37050b89b9279bab19c86929` (2026-12-24). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
+Sync commit: `9f60c8aba2632e598c6390b25aba8b2a6f15ef1c` (2026-12-25). At that commit, every function above was read against its action, and `covered.json` holds the digests of the covered files as they are there.
