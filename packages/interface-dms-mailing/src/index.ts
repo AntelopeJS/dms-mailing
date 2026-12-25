@@ -29,7 +29,11 @@ export interface SendAttachment {
 export interface SendTemplateParams {
   /** The workspace whose template is sent. The caller authorizes it. */
   tenantId: string;
-  /** One recipient or several; each gets a message of its own. */
+  /**
+   * One recipient or several; each gets a message of its own. A text such as
+   * `Marie Curie <marie@example.com>, paul@example.com` counts as the two
+   * recipients it names.
+   */
   to: EmailAddress | EmailAddress[];
   /**
    * The locale to send, in any letter case. A template without it sends its
@@ -58,10 +62,13 @@ export interface SendTemplateParams {
   /**
    * Copied on every message of the send. An address on the tenant's
    * suppression list is left out, and the send log keeps those that were
-   * copied. There is no `bcc`.
+   * copied. One that is no e-mail address fails the send. There is no `bcc`.
    */
   cc?: EmailAddress[];
-  /** Where replies go, instead of the workspace's reply-to address. */
+  /**
+   * Where replies go, instead of the workspace's reply-to address. One that is
+   * no e-mail address fails the send.
+   */
   replyTo?: EmailAddress;
 }
 
@@ -145,11 +152,13 @@ export type SendStatus = SendEventType | "suppressed";
  * also takes a template that is not live. A recipient on the suppression list
  * gets no e-mail: its entry in `results` says `suppressed`.
  *
- * A provider's refusal is a `failed` result. A call that sends nothing rejects
- * with a `code`: `no_recipient`, `template_not_found`, `template_not_live`,
- * `invalid_content`, `missing_variables` or `attachments_too_large`. The call
- * is neither transactional nor idempotent: a `failed` result with a `messageId`
- * may have left, and a second call sends again.
+ * A provider's refusal is a `failed` result. So is a recipient that is no
+ * single e-mail address, which the provider never sees. A call that sends
+ * nothing rejects with a `code`: `no_recipient`, `template_not_found`,
+ * `template_not_live`, `invalid_content`, `missing_variables` or
+ * `attachments_too_large`. The call is neither transactional nor idempotent: a
+ * `failed` result with a `messageId` may have left, and a second call sends
+ * again.
  */
 export const SendTemplate =
   InterfaceFunction<
