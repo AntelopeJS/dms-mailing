@@ -11,6 +11,7 @@ import {
 	groupByCategory,
 	isAttentionView,
 	isNarrowed,
+	orderTiedRows,
 	searchTermOf,
 	sortKeyOf,
 	userFilterKeys,
@@ -108,7 +109,7 @@ const isGrouped = computed(
 const groups = computed<CategoryGroup<TemplateRow>[]>(() =>
 	isGrouped.value
 		? groupByCategory(
-				props.context.items,
+				orderTiedRows(props.context.items),
 				categories.value,
 				t('dms_mailing.templates.uncategorised'),
 			)
