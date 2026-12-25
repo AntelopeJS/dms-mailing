@@ -7,8 +7,11 @@ import { ApplyEventRetention } from "@antelopejs/interface-event-store";
 import { emailEventTrigger } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { clearErasedDetails } from "../../crons/retention";
-import { SendEventModel, SendModel } from "../../db";
-import { pseudonymOf } from "../../hooks/user-deletion";
+import { SendEventModel, SendModel, SuppressionModel } from "../../db";
+import {
+  pseudonymiseDeletedUser,
+  pseudonymOf,
+} from "../../hooks/user-deletion";
 import { RANK, recordEmailEvent } from "../../services/events";
 import { getSettings, saveSettings } from "../../services/settings";
 import { findSuppression } from "../../services/suppressions";
@@ -115,6 +118,51 @@ describe("[integration] events of an erased recipient", () => {
       (await storedEvents(f.events, sendId, 1)).map((row) => row.json_details);
     expect(await detailsOf(id)).to.deep.equal(["{}"]);
     expect(await detailsOf(other)).to.deep.equal([personal]);
+  });
+});
+
+describe("[integration] a bounce handled while its recipient is erased", () => {
+  it("leaves the address stopped and named nowhere, whichever writes last", async () => {
+    const f = fixture();
+    const email = `raced-${randomUUID()}@example.test`;
+    const messageId = randomUUID();
+    await insertSend(
+      f.sends,
+      sendRow({ recipientEmail: email, providerMessageId: messageId }),
+    );
+    const suppressions = GetModel(SuppressionModel, f.tenantId);
+    const add = mock.method(
+      SuppressionModel.prototype,
+      "add",
+      async (entry: Parameters<SuppressionModel["add"]>[0]) => {
+        add.mock.restore();
+        await pseudonymiseDeletedUser({
+          userId: "raced",
+          email,
+          tenantIds: [f.tenantId],
+          reason: "self",
+        });
+        return suppressions.add(entry);
+      },
+    );
+    try {
+      await recordEmailEvent(f.tenantId, {
+        messageId,
+        provider: "fixture",
+        type: "bounced",
+        details: { bounceType: "hard", reason: `550 <${email}> unknown` },
+      });
+    } finally {
+      add.mock.restore();
+    }
+    const [entry, ...others] = await suppressions.table.run();
+    expect(others).to.deep.equal([]);
+    expect(entry).to.deep.include({
+      email: pseudonymOf("raced"),
+      reason: "hard_bounce",
+      detail: "",
+    });
+    expect(await findSuppression(f.tenantId, email)).to.not.equal(null);
   });
 });
 

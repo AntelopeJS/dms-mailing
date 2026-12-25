@@ -7,10 +7,12 @@ import {
   type EmailEventPayload,
 } from "../automation/email-event-trigger";
 import {
+  isPseudonym,
   type MailingSend,
   type MailingSendEvent,
   SendEventModel,
   SendModel,
+  SuppressionModel,
   takesEvents,
 } from "../db";
 import type {
@@ -306,6 +308,24 @@ function reportedAddress(send: MailingSend): string {
 }
 
 /**
+ * Takes `email` out of the entry an event just wrote when the send's
+ * recipient was erased since the event read it. An erasure that comes later
+ * finds the entry itself: it reads the list after the sends.
+ */
+async function forgetIfErased(
+  tenantId: string,
+  sendId: string,
+  email: string,
+): Promise<void> {
+  const send = await GetModel(SendModel, tenantId).get(sendId);
+  if (!send || !isPseudonym(send.recipientEmail)) return;
+  await GetModel(SuppressionModel, tenantId).forgetAddress({
+    email,
+    replacement: send.recipientEmail,
+  });
+}
+
+/**
  * Puts the send's address on the suppression list when the event says
  * nothing more must reach it. The event is recorded whatever happens here.
  */
@@ -321,17 +341,19 @@ async function suppressAfterEvent(
   });
   if (!reason) return;
   const origin = causeOf(send);
+  const email = reportedAddress(send);
   try {
     await suppressAddress(
       tenantId,
       {
-        email: reportedAddress(send),
+        email,
         reason,
         sendId: send._id,
         detail: textOf(event.details, "reason") || undefined,
       },
       origin ? { origin } : undefined,
     );
+    await forgetIfErased(tenantId, send._id, email);
   } catch (error) {
     Logging.Error("[dms-mailing] Could not suppress an address:", error);
   }
