@@ -42,6 +42,23 @@ export function groupByCategory<T extends CategorizedRow>(
 	return [...known, uncategorised].filter((group) => group.items.length > 0)
 }
 
+export interface DatedRow {
+	slug: string
+	updatedAt: string
+}
+
+/**
+ * The rows in the table's order, those edited at the same instant by slug: the
+ * database gives them no order of their own.
+ */
+export function orderTiedRows<T extends DatedRow>(rows: T[]): T[] {
+	const rankOf = (row: T) =>
+		rows.findIndex((other) => other.updatedAt === row.updatedAt)
+	return [...rows].sort(
+		(a, b) => rankOf(a) - rankOf(b) || a.slug.localeCompare(b.slug),
+	)
+}
+
 /** The slice of the DMS `TableViewDisplayPagination` the gallery reads. */
 interface GalleryPagination {
 	pageIndex: number

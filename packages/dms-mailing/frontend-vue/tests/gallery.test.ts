@@ -6,6 +6,7 @@ import {
 	formatCardDate,
 	formatCardSince,
 	groupByCategory,
+	orderTiedRows,
 	isAttentionView,
 	isNarrowed,
 	matchesSearch,
@@ -24,6 +25,24 @@ const rows = [
 	{ _id: '4' },
 	{ _id: '5', category: null },
 ]
+
+describe('orderTiedRows', () => {
+	it('orders only the rows edited at the same instant, by slug', () => {
+		const rows = [
+			{ slug: 'newest', updatedAt: '2026-06-15T09:00:00Z' },
+			{ slug: 'reminder', updatedAt: '2026-06-14T09:00:00Z' },
+			{ slug: 'issued', updatedAt: '2026-06-14T09:00:00Z' },
+			{ slug: 'archived', updatedAt: '2026-06-13T09:00:00Z' },
+		]
+
+		expect(orderTiedRows(rows).map((row) => row.slug)).toEqual([
+			'newest',
+			'issued',
+			'reminder',
+			'archived',
+		])
+	})
+})
 
 describe('groupByCategory', () => {
 	it('keeps the settings order and collects the uncategorised last', () => {
