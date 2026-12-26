@@ -35,8 +35,7 @@ jobs:
         packages/dms-mailing/README.md
         packages/dms-mailing/docs
         packages/interface-dms-mailing/README.md
-        packages/interface-dms-mailing/docs
-      docs-typescript-project: packages/interface-dms-mailing/docs/tsconfig.json
+      docs-typescript-project: packages/dms-mailing/docs/tsconfig.json
       renovate-sync: false
       test-job: true
       module-locks: true

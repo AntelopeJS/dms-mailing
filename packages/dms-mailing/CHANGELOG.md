@@ -39,7 +39,11 @@
   },
   ```
 
-  No migration runs: the events stay in the `mailing_send_events` table of the main database, with the same rows. The [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq) lists what else changes.
+  No migration runs: the events stay in the `mailing_send_events` table of the main database, with the same rows. On `@antelopejs/postgres`, indexes on `at`, on `at` and the event's ID, and on `sendId` and `at` replace the `sendId` index. `@antelopejs/mongodb` adds the same indexes and keeps the old one.
+
+- **Retention.** The event store deletes each event once the event itself is older than **Keep sends for**. A send that is still active can lose its oldest events before the send goes.
+- **Webhooks.** An event that carries `details.eventId` and no `at` takes the date of its send, no longer the time it was received. Send `at` to show when it happened. An event delivered twice at the same moment counts once when it carries a `details.eventId` or an `at`. For that, each send keeps the IDs of its last 20 events in a new `json_recent_events` column, which an existing send fills from its next event on.
+- **Deleted accounts.** A send whose recipient deleted their account takes no more events.
 
 ## v0.15.1
 

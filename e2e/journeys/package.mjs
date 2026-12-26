@@ -75,15 +75,17 @@ export const apiJourneys = [
   },
   {
     id: "the-interface-tarball-exports-the-contract",
-    title: "the interface's tarball holds its build and its consumer reference, and its root export carries every function, constant and type its README lists",
+    title: "the interface's tarball holds its build, and its root export carries every function, constant and type of the contract",
     entryPoint: "npm pack of packages/interface-dms-mailing",
     async run(/** @type {Ctx} */ ctx) {
       const { files, manifest } = packed(ctx, "packages/interface-dms-mailing");
-      const declarations = readFileSync(join(ctx.state.repo ?? ".", "packages/interface-dms-mailing/dist/index.d.ts"), "utf8");
+      const dist = join(ctx.state.repo ?? ".", "packages/interface-dms-mailing/dist");
+      const root = readFileSync(join(dist, "index.d.ts"), "utf8");
+      const reexported = [...root.matchAll(/^export type \* from "\.\/([\w-]+)";$/gm)].map(([, name]) => `${name}.d.ts`);
+      const declarations = [root, ...reexported.map((file) => readFileSync(join(dist, file), "utf8"))].join("\n");
       await ctx.verify("the packed interface", [
         check("name", pick(manifest, "name") === "@antelopejs/interface-dms-mailing", pick(manifest, "name")),
-        check("main and types are packed", files.includes("dist/index.js") && files.includes("dist/index.d.ts"), files.slice(0, 10)),
-        check("the consumer reference ships", files.includes("docs/1.index.md"), files.filter((file) => file.startsWith("docs/"))),
+        check("main, types and the types the root re-exports are packed", ["index.js", "index.d.ts", ...reexported].every((file) => files.includes(`dist/${file}`)), files.slice(0, 10)),
          ...["SendTemplate", "RecordEmailEvent", "DeclareTemplate", "DeclareTemplateCategory", "DeclareSender", "ImportSends", "LOCALIZED_TEXT_FALLBACK_LOCALE", "TemplateVariables", "MoneyValue", "SendTemplateParams", "SendTemplateResult", "EmailEvent", "SendEventType", "SendStatus", "TemplateDeclaration", "DeclareTemplateResult", "TemplateCategoryDeclaration", "DeclareTemplateCategoryResult", "SenderDeclaration", "ImportedSend", "SendImport", "ImportSendsResult", "Block", "TemplateContent", "VariableDefinition", "LocalizedText"].map((name) => check(`exports ${name}`, new RegExp(`export (declare )?(function|class|const|interface|type) ${name}\\b`).test(declarations), name)),
       ]);
     },

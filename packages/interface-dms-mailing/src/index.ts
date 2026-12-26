@@ -1,203 +1,13 @@
 import { InterfaceFunction } from "@antelopejs/interface-core";
 import type { EmailAddress } from "@antelopejs/interface-email";
+import type {
+  JsonObject,
+  TemplateContent,
+  TemplateVariables,
+  VariableDefinition,
+} from "./template-content";
 
-/** A value as JSON carries it. */
-export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | JsonObject;
-
-/** A JSON object: string keys, JSON values. */
-export type JsonObject = { [key: string]: JsonValue };
-
-/**
- * An amount in the minor unit of its currency (cents for `EUR`), like the
- * DMS's composed-text `money` parameter: `{ value: 987420, currency: "EUR" }`
- * reads "€9,874.20" in English, "9 874,20 €" in French.
- */
-export type MoneyValue = {
-  value: number;
-  /** ISO 4217 code. An unknown code writes the amount as a plain number. */
-  currency: string;
-};
-
-/**
- * One value a template reads: a string, a number, a boolean, `null`, a `Date`
- * or a {@link MoneyValue} (both written in the send's locale), and lists and
- * records of the same. Anything else, a class instance or a function among
- * them, is not a template variable.
- */
-export type TemplateVariableValue =
-  | string
-  | number
-  | boolean
-  | null
-  | Date
-  | MoneyValue
-  | TemplateVariableValue[]
-  | TemplateVariables;
-
-/** The variables of a send, by name; a template reads them by path. */
-export type TemplateVariables = { [name: string]: TemplateVariableValue };
-
-export type ConditionOperator = "truthy" | "falsy" | "eq" | "ne" | "gt" | "lt";
-
-export interface Condition {
-  path: string;
-  operator: ConditionOperator;
-  value: string;
-}
-
-export type TextAlign = "left" | "center" | "right";
-
-export type BlockType =
-  | "logo"
-  | "hero"
-  | "heading"
-  | "paragraph"
-  | "code"
-  | "list"
-  | "total"
-  | "button"
-  | "if"
-  | "divider"
-  | "footer";
-
-export interface BlockBase {
-  id: string;
-  type: BlockType;
-  visibleIf: Condition | null;
-}
-
-/** Which logo of the design system: the full one or the icon-only one. */
-export type LogoFormat = "full" | "collapsed";
-
-/** `auto` draws `light` and swaps to `dark` in mail clients in dark mode. */
-export type LogoVariant = "light" | "dark" | "auto";
-
-/**
- * Pixels (an integer from 40 to 520, the card's content width), or `auto`: 60
- * px tall at the image's own ratio, as the DMS e-mails draw their logo.
- */
-export type LogoWidth = number | "auto";
-
-/**
- * The design system's logo, drawn where the block sits. The block stores no
- * image address: the logo is read from the design system when the e-mail is
- * drawn, and nothing is drawn when the design system has no logo a mail client
- * can load.
- */
-export interface LogoBlock extends BlockBase {
-  type: "logo";
-  format: LogoFormat;
-  variant: LogoVariant;
-  align: TextAlign;
-  width: LogoWidth;
-}
-
-export interface HeroBlock extends BlockBase {
-  type: "hero";
-  imageUrl: string;
-  alt: string;
-}
-
-export interface HeadingBlock extends BlockBase {
-  type: "heading";
-  text: string;
-  align: TextAlign;
-  size: number;
-}
-
-export interface ParagraphBlock extends BlockBase {
-  type: "paragraph";
-  text: string;
-  align: TextAlign;
-}
-
-export interface CodeBlock extends BlockBase {
-  type: "code";
-  text: string;
-}
-
-export interface ListBlock extends BlockBase {
-  type: "list";
-  source: string;
-  labelPath: string;
-  valuePath: string;
-}
-
-export interface TotalBlock extends BlockBase {
-  type: "total";
-  label: string;
-  value: string;
-}
-
-export interface ButtonBlock extends BlockBase {
-  type: "button";
-  text: string;
-  href: string;
-  align: TextAlign;
-}
-
-export interface IfBlock extends BlockBase {
-  type: "if";
-  condition: Condition;
-  children: Block[];
-  elseChildren: Block[] | null;
-}
-
-export interface DividerBlock extends BlockBase {
-  type: "divider";
-}
-
-export interface FooterBlock extends BlockBase {
-  type: "footer";
-  text: string;
-  unsubscribeLabel: string;
-  preferencesLabel: string;
-}
-
-export type Block =
-  | LogoBlock
-  | HeroBlock
-  | HeadingBlock
-  | ParagraphBlock
-  | CodeBlock
-  | ListBlock
-  | TotalBlock
-  | ButtonBlock
-  | IfBlock
-  | DividerBlock
-  | FooterBlock;
-
-export interface LocaleContent {
-  subject: string;
-  preheader: string;
-  blocks: Block[];
-}
-
-export interface TemplateContent {
-  locales: Record<string, LocaleContent>;
-}
-
-export type VariableType =
-  | "string"
-  | "text"
-  | "number"
-  | "money"
-  | "date"
-  | "url"
-  | "boolean"
-  | "array";
-
-export interface VariableDefinition {
-  path: string;
-  type: VariableType;
-  required: boolean;
-}
+export type * from "./template-content";
 
 /**
  * A file a send carries, as bytes the caller already holds. Every recipient of
@@ -217,12 +27,26 @@ export interface SendAttachment {
 
 /** Parameters of a template send triggered from application code. */
 export interface SendTemplateParams {
+  /** The workspace whose template is sent. The caller authorizes it. */
   tenantId: string;
+  /** One recipient or several; each gets a message of its own. */
   to: EmailAddress | EmailAddress[];
+  /**
+   * The locale to send, in any letter case. A template without it sends its
+   * base language, else the workspace's fallback locale, else `en`, else the
+   * first locale it has.
+   */
   locale?: string;
   variables?: TemplateVariables;
+  /** Sent instead of the template's own content, neither saved nor published. */
   content?: TemplateContent;
+  /** Labels the send log and the template's **Called from** figures. */
   source?: string;
+  /**
+   * Marks a test send: its subject starts with `[TEST] `, it uses the draft
+   * when there is one, a template that is not live is accepted, and the figures
+   * leave it out. The suppression list still applies.
+   */
   isTest?: boolean;
   /**
    * Files the e-mail carries: at most 10, adding up to at most 10 MiB, or the
@@ -247,12 +71,23 @@ export interface SendTemplateParams {
  * For a single recipient the fields describe that one message. For several
  * recipients they describe the call as a whole: `sendId` and `messageId` stay
  * those of the first recipient, `status` degrades to the worst outcome and
- * `error` carries the first failure.
+ * `error` carries the first error.
  */
 export interface SendTemplateResult {
+  /** The id of the send in the log; empty when the log could not be written. */
   sendId: string;
+  /**
+   * Where the send stands. For several recipients, the worst one, from best to
+   * worst: `clicked`, `opened`, `delivered`, `sent`, `queued`, `unsubscribed`,
+   * `suppressed`, `spam`, `bounced`, `failed`.
+   */
   status: SendStatus;
+  /** The provider's id of the message, which its events carry. */
   messageId?: string;
+  /**
+   * The provider's error, or `$dms_mailing.errors.suppressed.` followed by
+   * `hard_bounce`, `complaint`, `unsubscribe` or `manual`.
+   */
   error?: string;
   /**
    * One entry per recipient, in the order they were given. Absent on the
@@ -264,16 +99,29 @@ export interface SendTemplateResult {
 /**
  * Delivery event reported by an e-mail provider webhook. A hard `bounced`, a
  * `spam` complaint or an `unsubscribed` event puts the address on the
- * tenant's suppression list.
+ * tenant's suppression list; on a test send, only the hard `bounced` does.
  */
 export interface EmailEvent {
+  /** A free label recorded with the event; it matches nothing. */
   provider: string;
+  /** The provider's id of the message, not the `sendId` of the log. */
   messageId: string;
   type: SendEventType;
+  /**
+   * When it happened. Without it, an event with a `details.eventId` takes the
+   * date of its send, and one without either takes the time it is received.
+   */
   at?: Date;
+  /**
+   * What the provider says about it. The module reads `eventId` (a repeated one
+   * is recorded once), `reason` (the provider's words), `bounceType` (`soft`,
+   * `transient` or `temporary`, else `hard` or `permanent`; without it the SMTP
+   * class of `reason` decides), `url` and `userAgent`.
+   */
   details?: JsonObject;
 }
 
+/** What a provider can report about a send. */
 export type SendEventType =
   | "queued"
   | "sent"
@@ -293,16 +141,31 @@ export type SendEventType =
 export type SendStatus = SendEventType | "suppressed";
 
 /**
- * Renders a live template and sends it to the given recipients. A recipient
- * on the suppression list gets no e-mail: its entry in `results` says
- * `suppressed`.
+ * Renders a live template and sends it to the given recipients. A test send
+ * also takes a template that is not live. A recipient on the suppression list
+ * gets no e-mail: its entry in `results` says `suppressed`.
+ *
+ * A provider's refusal is a `failed` result. A call that sends nothing rejects
+ * with a `code`: `no_recipient`, `template_not_found`, `template_not_live`,
+ * `invalid_content`, `missing_variables` or `attachments_too_large`. The call
+ * is neither transactional nor idempotent: a `failed` result with a `messageId`
+ * may have left, and a second call sends again.
  */
 export const SendTemplate =
   InterfaceFunction<
     (slug: string, params: SendTemplateParams) => Promise<SendTemplateResult>
   >();
 
-/** Records a provider event against the send it belongs to. */
+/**
+ * Records a provider event against the send it belongs to, found by tenant and
+ * `messageId`. The caller authenticates the event first.
+ *
+ * Resolves `true` when it records the event, and `false` for a message no send
+ * carries, a repeated event, a send that retention is deleting or one whose
+ * recipient deleted their account. A repeated event is one with a known
+ * `details.eventId` or, without an id, one of equal `type`, `at` and `details`.
+ * A storage failure rejects, and part of the event may be stored.
+ */
 export const RecordEmailEvent =
   InterfaceFunction<
     (tenantId: string, event: EmailEvent) => Promise<boolean>
@@ -312,7 +175,7 @@ export const RecordEmailEvent =
 export const LOCALIZED_TEXT_FALLBACK_LOCALE = "en";
 
 /**
- * A text written once per language, keyed by language code:
+ * A text of 1 to 120 characters per language, keyed by language code:
  * `{ en: "Welcome", fr: "Bienvenue" }`. Each user reads the text of their
  * language, else the `en` one ({@link LOCALIZED_TEXT_FALLBACK_LOCALE}), which
  * a declaration must therefore hold.
@@ -326,6 +189,7 @@ export type LocalizedText = Record<string, string>;
 export interface TemplateDeclaration {
   /** Explicit, non-blank workspace id. The caller authorizes and provisions it. */
   tenantId: string;
+  /** Lowercase letters, digits and dashes, starting with a letter or a digit; at most 64 characters. */
   slug: string;
   /** The name the dashboard shows, per language; an `en` text is required. */
   name: LocalizedText;
@@ -337,7 +201,10 @@ export interface TemplateDeclaration {
   variables?: VariableDefinition[];
   /** The data set the editor's preview and test send use. */
   testData?: JsonObject;
-  /** Shown as the author of what the declaration writes; `system` when absent. */
+  /**
+   * Shown as the author of what the declaration writes, at most 120 characters;
+   * `system` when absent.
+   */
   author?: string;
 }
 
@@ -363,8 +230,15 @@ export interface DeclareTemplateResult {
 export interface TemplateCategoryDeclaration {
   /** Explicit, non-blank workspace id. The caller authorizes and provisions it. */
   tenantId: string;
+  /**
+   * Lowercase letters, digits and dashes, starting with a letter or a digit; at
+   * most 120 characters.
+   */
   id: string;
-  /** The label the dashboard shows, per language; an `en` text is required. */
+  /**
+   * The label the dashboard shows, per language; an `en` text is required, and
+   * no other category has the same label in a language.
+   */
   label: LocalizedText;
   /** A Phosphor icon name, such as `i-ph-tag`. */
   icon: string;
@@ -435,6 +309,7 @@ export interface ImportedSendEvent {
  * also removes this deduplication record. Keep retry payloads immutable.
  */
 export interface ImportedSend {
+  /** At most 200 characters. Prefix it by provider when you import from several. */
   importId: string;
   /** A template of the workspace; its published version is recorded. */
   templateSlug: string;
@@ -445,6 +320,7 @@ export interface ImportedSend {
   locale?: string;
   variables?: JsonObject;
   provider?: string;
+  /** The provider's id of the message: its later events find the send by it. */
   providerMessageId?: string;
   /** Labels the send log; `import` when absent. */
   source?: string;
@@ -477,6 +353,13 @@ export interface ImportSendsResult {
  * `Hook.TENANT_BEING_PROVISIONED`. A slug the tenant does not have yet is
  * created and published; a slug it has is left as it is, since the template
  * belongs to the tenant from its creation on: see {@link DeclarationOutcome}.
+ *
+ * A refused declaration writes nothing and rejects with a `code`:
+ * `invalid_template`, `unknown_category`, `nothing_to_publish`,
+ * `empty_subject`, `missing_locale`, `emoji` or `undeclared_variable`. The
+ * content rules run on a `kept` slug too. Of two concurrent calls with a new
+ * slug, one gets `kept`. A storage failure can reject after the template is
+ * published.
  */
 export const DeclareTemplate =
   InterfaceFunction<
@@ -487,7 +370,7 @@ export const DeclareTemplate =
  * Adds a template category to the workspace settings from code, once: call it
  * from `Hook.TENANT_BEING_PROVISIONED`. An id the settings already hold is
  * left as it is. Serialization is process-local; coordinate concurrent
- * settings writers.
+ * settings writers. A refused declaration rejects with `invalid_category`.
  */
 export const DeclareTemplateCategory =
   InterfaceFunction<
@@ -503,7 +386,7 @@ export const DeclareTemplateCategory =
  * are the user's.
  * Do not run it concurrently with another settings writer of the same
  * workspace, such as `DeclareTemplateCategory`: each rewrites the whole
- * settings row.
+ * settings row. A missing or invalid address rejects with `invalid_sender`.
  */
 export const DeclareSender =
   InterfaceFunction<(declaration: SenderDeclaration) => Promise<void>>();
@@ -530,6 +413,9 @@ export const DeclareWebhookSecret =
  * automation or notification follows. Idempotent on each `importId`.
  * Deduplicates events like the webhook. Batches are not transactional; retry
  * a partial failure with the same immutable payload and authorized tenantId.
+ *
+ * An invalid entry rejects the call with `invalid_import` and names the field,
+ * and an unknown template with `template_not_found`, both before any write.
  */
 export const ImportSends =
   InterfaceFunction<(params: SendImport) => Promise<ImportSendsResult>>();

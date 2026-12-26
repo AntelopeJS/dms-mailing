@@ -89,7 +89,7 @@ The module also needs:
 - A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.25.0 or later.
 - The `@antelopejs/dms-frontend` renderer 0.11.19 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
-- An event store, which is an `@antelopejs/interface-event-store` implementation such as `@antelopejs/event-store-database`. The project does not start without one. Upgrading from 0.15? See [what changed](https://dms.antelopejs.com/docs/modules/mailing/faq#i-upgraded-to-016-what-changed).
+- An event store, which is an `@antelopejs/interface-event-store` implementation such as `@antelopejs/event-store-database`. The project does not start without one. Upgrading from 0.15? See the [upgrade notes](https://github.com/AntelopeJS/dms-mailing/blob/main/packages/dms-mailing/CHANGELOG.md#v0160).
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.
 
 ## Slugs
@@ -98,14 +98,14 @@ Sends find a template by its slug, so a slug belongs to one template per workspa
 
 ## Documentation
 
-- [Introduction](https://dms.antelopejs.com/docs/modules/mailing/introduction)
-- [Installation](https://dms.antelopejs.com/docs/modules/mailing/installation)
-- [Configuration](https://dms.antelopejs.com/docs/modules/mailing/configuration)
-- [Usage](https://dms.antelopejs.com/docs/modules/mailing/usage/overview)
-- [Extending](https://dms.antelopejs.com/docs/modules/mailing/extending): sending from code, templates as code, importing past sends and DMS notifications
+- [Introduction and install](https://dms.antelopejs.com/docs/modules/mailing/introduction)
+- [Configuration and settings](https://dms.antelopejs.com/docs/modules/mailing/configuration)
+- [Templates and editor](https://dms.antelopejs.com/docs/modules/mailing/templates)
+- [Sends and suppression list](https://dms.antelopejs.com/docs/modules/mailing/sends)
+- [Send from code](https://dms.antelopejs.com/docs/modules/mailing/extending): sending a template, templates as code, importing past sends and DMS notifications
 - [Webhooks](https://dms.antelopejs.com/docs/modules/mailing/webhooks): the generic provider event format and how to relay a provider
 - [Automation nodes](https://dms.antelopejs.com/docs/modules/mailing/automation): the triggers, actions and data node for procedures
-- [FAQ](https://dms.antelopejs.com/docs/modules/mailing/faq)
+- [Troubleshooting](https://dms.antelopejs.com/docs/modules/mailing/faq)
 
 The guide's sources live in [`packages/dms-mailing/docs`](https://github.com/AntelopeJS/dms-mailing/tree/main/packages/dms-mailing/docs). The module ships the `dms-mailing` Claude Code skill in [`packages/dms-mailing/skills`](https://github.com/AntelopeJS/dms-mailing/tree/main/packages/dms-mailing/skills), declared under `antelopeJs.skills`.
 
