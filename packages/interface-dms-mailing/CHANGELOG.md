@@ -1,6 +1,52 @@
 # Changelog
 
 
+## v0.12.0
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.12...interface-v0.12.0)
+
+### 🚀 Enhancements
+
+- Event store: logs and events in an opt-in database ([#360](https://github.com/AntelopeJS/dms-mailing/pull/360))
+
+### 🩹 Fixes
+
+- Settle the webhook URL, recipients, account deletion, suppression entries and stored authors ([#378](https://github.com/AntelopeJS/dms-mailing/pull/378))
+- **deps:** Move to DMS 0.33, core 1.27 and dms-frontend 0.15 ([#380](https://github.com/AntelopeJS/dms-mailing/pull/380))
+
+### 📖 Documentation
+
+- Rewrite the mailing guide as 8 pages ([#369](https://github.com/AntelopeJS/dms-mailing/pull/369))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#341](https://github.com/AntelopeJS/dms-mailing/pull/341))
+- **deps:** Update the AntelopeJS module locks ([#352](https://github.com/AntelopeJS/dms-mailing/pull/352))
+- **deps:** Update the AntelopeJS module locks ([#356](https://github.com/AntelopeJS/dms-mailing/pull/356))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#337](https://github.com/AntelopeJS/dms-mailing/pull/337))
+- **deps:** Update antelopejs packages ([#342](https://github.com/AntelopeJS/dms-mailing/pull/342))
+- **deps:** Update non-major dependencies ([#345](https://github.com/AntelopeJS/dms-mailing/pull/345))
+- **deps:** Update dependency @types/node to ^24.19.5 ([#344](https://github.com/AntelopeJS/dms-mailing/pull/344))
+- Pin released interface-dms 0.21.5 and dms 0.31.13 (Wfd02531b-15) ([#349](https://github.com/AntelopeJS/dms-mailing/pull/349))
+- **deps:** Update antelopejs packages ([#350](https://github.com/AntelopeJS/dms-mailing/pull/350))
+- **deps:** Update antelopejs packages ([#362](https://github.com/AntelopeJS/dms-mailing/pull/362))
+- Check locales and docs versions with the shared commands ([#373](https://github.com/AntelopeJS/dms-mailing/pull/373))
+
+### ✅ Tests
+
+- Store the contract template under the subject's name (Wfd02531b-8) ([#348](https://github.com/AntelopeJS/dms-mailing/pull/348))
+
+#### ⚠️ Breaking Changes
+
+- Event store: logs and events in an opt-in database ([#360](https://github.com/AntelopeJS/dms-mailing/pull/360))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.12
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.11...interface-v0.11.12)

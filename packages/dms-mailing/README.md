@@ -67,20 +67,20 @@ await SendTemplate("order-confirmed", {
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                                     | Supported  | Tested with |
-| ------------------------------------------- | ---------- | ----------- |
-| `@antelopejs/dms-design`                    | `~0.1.1`   | `0.1.1`     |
-| `@antelopejs/interface-api`                 | `~0.4.0`   | `0.4.1`     |
-| `@antelopejs/interface-api-util`            | `~0.4.0`   | `0.4.1`     |
-| `@antelopejs/interface-core`                | `~0.5.2`   | `0.5.6`     |
-| `@antelopejs/interface-data-api`            | `~0.9.2`   | `0.9.3`     |
-| `@antelopejs/interface-database`            | `~0.4.6`   | `0.4.8`     |
-| `@antelopejs/interface-database-decorators` | `~0.6.0`   | `0.6.1`     |
-| `@antelopejs/interface-dms`                 | `~0.23.0`  | `0.23.0`    |
-| `@antelopejs/interface-dms-automation`      | `~0.7.5`   | `0.7.5`     |
-| `@antelopejs/interface-dms-mailing`         | `~0.11.12` | `0.11.12`   |
-| `@antelopejs/interface-email`               | `~0.2.0`   | `0.2.4`     |
-| `@antelopejs/interface-event-store`         | `~0.1.0`   | `0.1.1`     |
+| Package                                     | Supported | Tested with |
+| ------------------------------------------- | --------- | ----------- |
+| `@antelopejs/dms-design`                    | `~0.1.1`  | `0.1.1`     |
+| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.1`     |
+| `@antelopejs/interface-api-util`            | `~0.4.0`  | `0.4.1`     |
+| `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.6`     |
+| `@antelopejs/interface-data-api`            | `~0.9.2`  | `0.9.3`     |
+| `@antelopejs/interface-database`            | `~0.4.6`  | `0.4.8`     |
+| `@antelopejs/interface-database-decorators` | `~0.6.0`  | `0.6.1`     |
+| `@antelopejs/interface-dms`                 | `~0.23.0` | `0.23.0`    |
+| `@antelopejs/interface-dms-automation`      | `~0.7.5`  | `0.7.5`     |
+| `@antelopejs/interface-dms-mailing`         | `~0.12.0` | `0.12.0`    |
+| `@antelopejs/interface-email`               | `~0.2.0`  | `0.2.4`     |
+| `@antelopejs/interface-event-store`         | `~0.1.0`  | `0.1.1`     |
 
 <!-- antelopejs-docs-compat:end -->
 
