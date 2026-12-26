@@ -168,7 +168,7 @@ describe("[integration] send figures", function () {
         }),
       );
     const rows = fixture(now);
-    for (const row of rows) await sends.insertImported(row);
+    await sends.insertSends(rows);
 
     const answers: GoldenAnswers = new Map();
     for (const route of ROUTES) {

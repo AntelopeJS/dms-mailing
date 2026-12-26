@@ -24,13 +24,8 @@ import { normalizeAddress } from "./suppressions.model";
 const FIRST_ROW_OFFSET = 0;
 const SINGLE_ROW = 1;
 
-type NewSend = Omit<
-  MailingSend,
-  "_id" | "createdAt" | "revision" | "isRetiring" | "lastActivityAt"
->;
-
-/** A send written by an import: its own id and date, as it happened. */
-export type ImportedSendRow = Omit<
+/** A send to write, under the id and the date its writer gives it. */
+export type NewSend = Omit<
   MailingSend,
   "revision" | "isRetiring" | "lastActivityAt"
 >;
@@ -217,29 +212,32 @@ export class SendModel extends BasicDataModel(
   MailingSend,
   MAILING_SENDS_TABLE_NAME,
 ) {
-  /** Creates a new immutable send identity and initializes its revision. */
-  insertSend(send: NewSend, createdAt = new Date()): Promise<string[]> {
-    return this.table
-      .insert({
-        ...send,
-        _id: randomUUID(),
-        createdAt,
-        revision: randomUUID(),
-      })
-      .run();
-  }
-
   /**
-   * Writes an imported send under its own id; false when an earlier run of
-   * the same import already wrote it (its id is derived from the import's).
+   * Writes sends in one call and initializes their revisions. One stored
+   * already under its id is kept as it is. A call that fails may have stored
+   * some of them.
+   * @returns The ids of the sends this call wrote
    */
-  async insertImported(send: ImportedSendRow): Promise<boolean> {
+  async insertSends(sends: NewSend[]): Promise<string[]> {
+    if (!sends.length) return [];
+    const rows = sends.map((send) => ({ ...send, revision: randomUUID() }));
+    const ids = rows.map((row) => row._id);
     try {
-      await this.table.insert({ ...send, revision: randomUUID() }).run();
-      return true;
+      await this.table.insert(rows).run();
+      return ids;
     } catch (error) {
-      if (IsDuplicateKeyError(error)) return false;
-      throw error;
+      if (!IsDuplicateKeyError(error)) throw error;
+      const stored = await this.listByIds(ids);
+      if (!stored.length) throw error;
+      const revisions = new Map(stored.map((row) => [row._id, row.revision]));
+      const written = rows.filter(
+        (row) => revisions.get(row._id) === row.revision,
+      );
+      const missing = sends.filter((send) => !revisions.has(send._id));
+      return [
+        ...written.map((row) => row._id),
+        ...(await this.insertSends(missing)),
+      ];
     }
   }
 

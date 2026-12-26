@@ -15,10 +15,11 @@ describe("[integration] send tallies", () => {
   it("merges a domain written with non-ASCII capitals with its lower case", async () => {
     const sends = await sendModel();
     const recipients = ["a@MÜNCHEN.DE", "b@münchen.de", "c@Example.TEST"];
-    for (const [index, recipientEmail] of recipients.entries())
-      await sends.insertImported(
+    await sends.insertSends(
+      recipients.map((recipientEmail, index) =>
         sendRow({ _id: `tally-${index}`, createdAt: AT, recipientEmail }),
-      );
+      ),
+    );
 
     const tallies = await sends.tally(
       { from: AT, to: new Date(AT.getTime() + 1), isTestLeftOut: true },

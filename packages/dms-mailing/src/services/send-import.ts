@@ -6,14 +6,14 @@ import type {
 } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
-  type ImportedSendRow,
   type MailingTemplate,
+  type NewSend,
   type NewSendEvent,
   SendEventModel,
   SendModel,
   TemplateModel,
 } from "../db";
-import { chunksOf, mapInChunks } from "../chunks";
+import { chunksOf } from "../chunks";
 import { type SendEventType, stageOf } from "../types";
 import {
   type ParsedImportedSend,
@@ -36,8 +36,6 @@ const IMPORT_SOURCE = "import";
 
 const ID_LENGTH = 32;
 const SENDS_PER_BATCH = 500;
-/** How many sends of a batch are written at the same time. */
-const WRITTEN_AT_ONCE = 10;
 /** What an imported send without any event is taken to have reached. */
 const DEFAULT_EVENT: SendEventType = "sent";
 const START: SendCounters = { status: "queued", opens: 0, clicks: 0 };
@@ -119,7 +117,7 @@ function sendRow(
   template: MailingTemplate,
   locale: string,
   activity: FoldedActivity,
-): ImportedSendRow {
+): NewSend {
   const recipient = addressOf(send.to);
   return {
     _id: id,
@@ -170,31 +168,21 @@ async function templatesOf(
   return templates;
 }
 
-interface EntryOutcome {
-  id: string;
-  isImported: boolean;
+interface ImportEntry {
+  row: NewSend;
   events: NewSendEvent[];
 }
 
-/**
- * Writes a send unless its id is in `taken`, which it joins: of two entries
- * with one `importId`, the first is written.
- */
-async function importOne(
+function importEntry(
   tenantId: string,
   send: ParsedImportedSend,
   template: MailingTemplate,
   fallbackLocale: string,
-  taken: Set<string>,
-): Promise<EntryOutcome> {
+): ImportEntry {
   const id = importedSendIdOf(tenantId, send.importId);
   const timeline = timelineOf(send);
   const locale = send.locale ?? fallbackLocale;
   const row = sendRow(id, send, template, locale, foldEvents(send, timeline));
-  const isNew = !taken.has(id);
-  taken.add(id);
-  const isImported =
-    isNew && (await GetModel(SendModel, tenantId).insertImported(row));
   const events = timeline.map((entry, index) => ({
     _id: `${id}-${index}`,
     sendId: id,
@@ -202,7 +190,7 @@ async function importOne(
     at: entry.at,
     json_details: JSON.stringify(entry.details ?? {}),
   }));
-  return { id, isImported, events };
+  return { row, events };
 }
 
 /**
@@ -228,25 +216,28 @@ export async function importSends(
   );
   const templates = await templatesOf(tenantId, sends);
   const { fallbackLocale } = await getSettings(tenantId);
+  const model = GetModel(SendModel, tenantId);
   const result: ImportSendsResult = { imported: 0, skipped: 0, sendIds: [] };
   for (const batch of chunksOf(sends, SENDS_PER_BATCH)) {
-    const ids = batch.map((send) => importedSendIdOf(tenantId, send.importId));
-    const taken = new Set(
-      await GetModel(SendModel, tenantId).listExistingIds(ids),
-    );
-    const entries = await mapInChunks(batch, WRITTEN_AT_ONCE, async (send) => {
+    const entries = batch.map((send) => {
       const template = templates.get(send.templateSlug);
       if (!template) throw missingTemplate(send.templateSlug);
-      return importOne(tenantId, send, template, fallbackLocale, taken);
+      return importEntry(tenantId, send, template, fallbackLocale);
     });
-    const events: NewSendEvent[] = [];
-    for (const entry of entries) {
-      result.sendIds.push(entry.id);
-      if (entry.isImported) result.imported += 1;
-      else result.skipped += 1;
-      events.push(...entry.events);
-    }
-    await new SendEventModel(tenantId).insertForActiveSends(events);
+    const ids = entries.map(({ row }) => row._id);
+    const taken = new Set(await model.listExistingIds(ids));
+    const fresh = entries.flatMap(({ row }) => {
+      if (taken.has(row._id)) return [];
+      taken.add(row._id);
+      return [row];
+    });
+    const { length: imported } = await model.insertSends(fresh);
+    result.sendIds.push(...ids);
+    result.imported += imported;
+    result.skipped += batch.length - imported;
+    await new SendEventModel(tenantId).insertForActiveSends(
+      entries.flatMap(({ events }) => events),
+    );
   }
   if (result.imported) await refreshTemplateAttention(tenantId);
   return result;

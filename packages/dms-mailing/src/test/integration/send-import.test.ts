@@ -1,5 +1,9 @@
 import { mock } from "node:test";
 import { expect } from "chai";
+import {
+  type WriteEvent,
+  WriteObservers,
+} from "@antelopejs/interface-database";
 import type { ImportedSend } from "@antelopejs/interface-dms-mailing";
 import { purgeOrphanEvents } from "../../crons/retention";
 import { type NewSendEvent, SendEventModel, SendModel } from "../../db";
@@ -161,10 +165,10 @@ describe("[integration] send import writes", () => {
     const sweep = () => purgeOrphanEvents(tenantId);
     const sendInsert = mock.method(
       sends,
-      "insertImported",
-      async (row: Parameters<SendModel["insertImported"]>[0]) => {
+      "insertSends",
+      async (rows: Parameters<SendModel["insertSends"]>[0]) => {
         await sweep();
-        return SendModel.prototype.insertImported.call(sends, row);
+        return SendModel.prototype.insertSends.call(sends, rows);
       },
     );
     const insertEvents = events.insertForActiveSends.bind(events);
@@ -210,6 +214,42 @@ describe("[integration] send import writes", () => {
     const { suppressionsOf } = await import("../../services/suppressions");
     const suppressed = await suppressionsOf(tenantId, ["bounce@example.test"]);
     expect(suppressed.size).to.equal(0);
+  });
+});
+
+describe("[integration] send import batches", () => {
+  before(declareTemplate);
+
+  it("writes 500 sends in one write, and skips one another run stores meanwhile", async () => {
+    const { ImportSends } = await mailing();
+    const { sends } = await models();
+    const batch = Array.from({ length: 500 }, (_entry, index) => ({
+      importId: `bulk-${index}`,
+      templateSlug: SLUG,
+      to: `bulk-${index}@example.test`,
+      sentAt,
+    }));
+    await ImportSends({ tenantId, sends: [{ ...batch[1], source: "other" }] });
+    const unseen = mock.method(sends, "listExistingIds", async () => []);
+    const raced = await ImportSends({
+      tenantId,
+      sends: batch.slice(0, 3),
+    }).finally(() => unseen.mock.restore());
+    expect(raced).to.include({ imported: 2, skipped: 1 });
+
+    let writes = 0;
+    const observe = ({ table }: WriteEvent) => {
+      if (table === "mailing_sends") writes += 1;
+    };
+    WriteObservers.register(observe);
+    const result = await ImportSends({ tenantId, sends: batch }).finally(() =>
+      WriteObservers.unregister(observe),
+    );
+    expect(result).to.include({ imported: 497, skipped: 3 });
+    expect(writes).to.equal(1);
+    const rows = await sends.listByIds(result.sendIds);
+    expect(rows).to.have.length(500);
+    expect(rows.filter(({ source }) => source === "other")).to.have.length(1);
   });
 });
 

@@ -14,6 +14,7 @@ import {
 } from "@antelopejs/interface-dms-automation";
 import { type MailingSend, SendModel } from "../../db";
 import { declaration, mailing } from "./declarations";
+import { insertSend } from "./rows";
 
 export interface LoggedEntry {
   level: LogLevel;
@@ -155,7 +156,7 @@ export async function seedSend(
 ): Promise<string> {
   const { createdAt, ...rest } = fields;
   const sends = GetModel(SendModel, tenantId);
-  const [id] = await sends.insertSend({
+  const id = await insertSend(sends, {
     templateId: "template",
     templateSlug: "seeded",
     locale: "en",

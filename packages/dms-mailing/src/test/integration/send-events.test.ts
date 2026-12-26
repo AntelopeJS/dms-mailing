@@ -13,7 +13,7 @@ import { RANK, recordEmailEvent } from "../../services/events";
 import { getSettings, saveSettings } from "../../services/settings";
 import { findSuppression } from "../../services/suppressions";
 import { checkedRow } from "../helpers/checked";
-import { sendRow } from "../helpers/rows";
+import { insertSend, sendRow } from "../helpers/rows";
 import { storedEvents } from "../helpers/send-events";
 
 const DAY_MS = 86_400_000;
@@ -34,11 +34,8 @@ function fixture(): Fixture {
   };
 }
 
-async function seed({ sends }: Fixture): Promise<string> {
-  const [id] = await sends.insertSend(
-    sendRow({ providerMessageId: randomUUID() }),
-  );
-  return checkedRow(id);
+function seed({ sends }: Fixture): Promise<string> {
+  return insertSend(sends, sendRow({ providerMessageId: randomUUID() }));
 }
 
 describe("[integration] event retention of each workspace", () => {

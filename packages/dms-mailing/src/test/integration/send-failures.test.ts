@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { SendModel } from "../../db";
-import type { ImportedSendRow } from "../../db/models/sends.model";
+import type { NewSend } from "../../db/models/sends.model";
 import { isProviderFailure } from "../../services/send-stats";
 import { stageOf, type SendStatus } from "../../types";
 
@@ -30,7 +30,7 @@ const FIXTURE: Fixture[] = [
   { id: "before-window", hoursAgo: 20, status: "failed" },
 ];
 
-function rowOf(fixture: Fixture): ImportedSendRow {
+function rowOf(fixture: Fixture): NewSend {
   return {
     _id: fixture.id,
     createdAt: new Date(stamp - fixture.hoursAgo * HOUR_MS),
@@ -56,7 +56,7 @@ describe("[integration] provider failures of a window", () => {
   const to = new Date(stamp + HOUR_MS);
 
   before(async () => {
-    for (const fixture of FIXTURE) await sends.insertImported(rowOf(fixture));
+    await sends.insertSends(FIXTURE.map(rowOf));
   });
 
   it("keeps the failures the in-memory filter kept, oldest first", async () => {

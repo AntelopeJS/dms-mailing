@@ -11,15 +11,8 @@ import {
   SendBatch,
 } from "@antelopejs/interface-email";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { procedureOriginJson } from "../automation/automation-interface";
-import { mapInChunks } from "../chunks";
 import { MODULE_ID } from "../constants";
-import {
-  type MailingTemplate,
-  SendEventModel,
-  SendModel,
-  TemplateModel,
-} from "../db";
+import { type MailingTemplate, TemplateModel } from "../db";
 import {
   missingRequiredVariables,
   missingSystemVariables,
@@ -36,12 +29,10 @@ import {
   type MailingSettingsValues,
   type ResolvedEmail,
   type SendStatus,
-  stageOf,
   type TemplateAttentionReason,
   type TemplateContent,
 } from "../types";
-import { publishSendCreated } from "../realtime";
-import { attachmentsLog, checkAttachments } from "./attachments";
+import { checkAttachments } from "./attachments";
 import { renderEmailHtml } from "./render";
 import { SendError } from "./send-error";
 import { getSettings, type SettingsReader } from "./settings";
@@ -57,7 +48,8 @@ import {
   type VersionedSnapshot,
   workingSnapshot,
 } from "./templates";
-import { addressOf, nameOf, toRecipients } from "./addresses";
+import { recordAll } from "./send-record";
+import { toRecipients } from "./addresses";
 
 export interface PreparedSend {
   content: TemplateContent;
@@ -106,14 +98,6 @@ interface SendOutcome {
   error?: string;
 }
 
-export interface SendRecordInput {
-  prepared: PreparedSend;
-  to: EmailAddress;
-  params: SendTemplateParams;
-  status: SendStatus;
-  outcome: SendOutcome;
-}
-
 export interface DeliveredMessage {
   to: EmailAddress;
   status: SendStatus;
@@ -135,19 +119,10 @@ export type BatchEmailSender = (
   params: BatchEmailParams,
 ) => Promise<BatchEmailResponse>;
 
-export type SendRecorder = (
-  tenantId: string,
-  input: SendRecordInput,
-) => Promise<string>;
-
 const MISSING_BATCH_RESPONSE =
   "The provider returned no result for this message";
 
-/** The send id of a recipient no send row was written for. */
-export const UNRECORDED_SEND_ID = "";
-
 const SINGLE_MESSAGE = 1;
-const RECORDED_AT_ONCE = 50;
 
 const OUTCOME_SEVERITY: Record<SendStatus, number> = {
   clicked: 0,
@@ -440,90 +415,6 @@ async function supportsBatch(): Promise<boolean> {
 async function deliver(input: DeliveryInput): Promise<DeliveredMessage[]> {
   const canBatch = input.recipients.length > 1 && (await supportsBatch());
   return canBatch ? deliverBatch(input) : deliverEach(input);
-}
-
-async function record(
-  tenantId: string,
-  input: SendRecordInput,
-): Promise<string> {
-  const { prepared, to, params, status, outcome } = input;
-  const at = new Date();
-  const row = {
-    templateId: prepared.templateId,
-    templateSlug: prepared.slug,
-    locale: prepared.locale,
-    requestedLocale: prepared.requestedLocale,
-    templateVersion: prepared.version,
-    recipientEmail: addressOf(to),
-    recipientName: nameOf(to),
-    status,
-    stage: stageOf(status),
-    provider: outcome.provider,
-    providerMessageId: outcome.providerMessageId,
-    latencyMs: outcome.latencyMs,
-    error: outcome.error,
-    source: params.source,
-    json_origin: procedureOriginJson(),
-    json_variables: JSON.stringify(params.variables ?? {}),
-    json_attachments: attachmentsLog(prepared.attachments),
-    json_cc: prepared.cc && JSON.stringify(prepared.cc.map(addressOf)),
-    opens: 0,
-    clicks: 0,
-    isTest: Boolean(params.isTest),
-  };
-  const [sendId] = await GetModel(SendModel, tenantId).insertSend(row, at);
-  const details = outcome.error ? { reason: outcome.error } : {};
-  await new SendEventModel(tenantId).stream.append([
-    {
-      sendId,
-      type: status,
-      at,
-      json_details: JSON.stringify(details),
-    },
-  ]);
-  publishSendCreated(tenantId, sendId);
-  return sendId;
-}
-
-async function recordOne(
-  prepared: PreparedSend,
-  params: SendTemplateParams,
-  message: DeliveredMessage,
-  save: SendRecorder,
-): Promise<SendTemplateResult> {
-  try {
-    const sendId = await save(prepared.tenantId, {
-      prepared,
-      to: message.to,
-      params,
-      status: message.status,
-      outcome: message.outcome,
-    });
-    return {
-      sendId,
-      status: message.status,
-      messageId: message.outcome.providerMessageId,
-      error: message.outcome.error,
-    };
-  } catch (error) {
-    return {
-      sendId: UNRECORDED_SEND_ID,
-      status: "failed",
-      messageId: message.outcome.providerMessageId,
-      error: error instanceof Error ? error.message : String(error),
-    };
-  }
-}
-
-export function recordAll(
-  prepared: PreparedSend,
-  params: SendTemplateParams,
-  delivered: DeliveredMessage[],
-  save: SendRecorder = record,
-): Promise<SendTemplateResult[]> {
-  return mapInChunks(delivered, RECORDED_AT_ONCE, (message) =>
-    recordOne(prepared, params, message, save),
-  );
 }
 
 export function aggregateResults(

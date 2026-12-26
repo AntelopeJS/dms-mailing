@@ -1,4 +1,11 @@
-import { type MailingSend, MailingTemplate, type SendSummary } from "../../db";
+import { randomUUID } from "node:crypto";
+import {
+  type MailingSend,
+  MailingTemplate,
+  type NewSend,
+  type SendModel,
+  type SendSummary,
+} from "../../db";
 
 const EPOCH = new Date(0);
 
@@ -23,6 +30,16 @@ export function sendRow(fields: Partial<MailingSend> = {}): MailingSend {
     isTest: false,
     ...fields,
   };
+}
+
+/** Writes a send made now under an id of its own, which it answers. */
+export async function insertSend(
+  sends: SendModel,
+  send: Omit<NewSend, "_id" | "createdAt">,
+): Promise<string> {
+  const _id = randomUUID();
+  await sends.insertSends([{ ...send, _id, createdAt: new Date() }]);
+  return _id;
 }
 
 /** A complete send summary: the send row without its rendered variables. */

@@ -8,6 +8,7 @@ import type {
 } from "@antelopejs/interface-dms/hooks";
 import { expect } from "chai";
 import {
+  type NewSend,
   SendEventModel,
   SendModel,
   SettingsModel,
@@ -23,6 +24,7 @@ import {
   pseudonymOf,
 } from "../../hooks/user-deletion";
 import { checkedRow, checkedText } from "../helpers/checked";
+import { insertSend } from "../helpers/rows";
 
 const MEMBER_ID = "member-1";
 const MEMBER_EMAIL = "Member@Example.test";
@@ -55,10 +57,10 @@ class CollectingArchive implements TenantExportArchive {
 async function seedSend(
   tenantId: string,
   recipientEmail: string,
-  changes: Partial<Parameters<SendModel["insertSend"]>[0]> = {},
+  changes: Partial<NewSend> = {},
 ): Promise<string> {
   const sends = GetModel(SendModel, tenantId);
-  const [id] = await sends.insertSend({
+  const id = await insertSend(sends, {
     templateId: "template",
     templateSlug: "gdpr",
     locale: "en",
