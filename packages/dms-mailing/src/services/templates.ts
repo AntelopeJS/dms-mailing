@@ -10,6 +10,7 @@ import {
 import {
   type MailingTemplate,
   type MailingTemplateVersion,
+  type RevisedTemplate,
   type TemplateFields,
   TemplateModel,
   TemplateVersionModel,
@@ -57,6 +58,16 @@ export async function requireTemplate(
   id: string,
 ): Promise<MailingTemplate> {
   const template = await model.get(id);
+  if (!template) throw new HTTPResult(HTTP_NOT_FOUND, TEMPLATE_NOT_FOUND);
+  return template;
+}
+
+/** The template `id` names, for a conditional write; 404 when there is none. */
+export async function requireRevisedTemplate(
+  model: TemplateModel,
+  id: string,
+): Promise<RevisedTemplate> {
+  const template = await model.getRevised(id);
   if (!template) throw new HTTPResult(HTTP_NOT_FOUND, TEMPLATE_NOT_FOUND);
   return template;
 }
@@ -374,7 +385,7 @@ export interface AppliedPublish extends PublishOutcome {
  */
 export async function publishSnapshot(
   tenantId: string,
-  template: MailingTemplate,
+  template: RevisedTemplate,
   draft: TemplateDraft,
   author: Author,
   metadata: TemplateFields = {},

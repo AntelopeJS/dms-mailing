@@ -25,7 +25,12 @@ import {
   resolveEmail,
   valueFormatOf,
 } from "../engine";
-import { type MailingTemplate, SendModel, TemplateModel } from "../db";
+import {
+  type MailingTemplate,
+  type RevisedTemplate,
+  SendModel,
+  TemplateModel,
+} from "../db";
 import { INVALID_TEMPLATE, saveDetails } from "../data/templates-table";
 import { TemplatesPageController } from "../pages/templates";
 import { groupBy, statsWindowStart } from "../services/metrics";
@@ -68,6 +73,7 @@ import {
   workingContent,
   workingVariables,
   refuseTakenSlug,
+  requireRevisedTemplate,
   requireTemplate,
 } from "../services/templates";
 import {
@@ -369,8 +375,8 @@ export class TemplatesController extends Controller(
   private async requireTransition(
     id: string,
     action: TemplateAction,
-  ): Promise<MailingTemplate> {
-    const template = await requireTemplate(this.templates, id);
+  ): Promise<RevisedTemplate> {
+    const template = await requireRevisedTemplate(this.templates, id);
     assert(canTransition(template, action), HTTP_CONFLICT, INVALID_TRANSITION);
     return template;
   }

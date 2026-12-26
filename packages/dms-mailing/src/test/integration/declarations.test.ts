@@ -285,7 +285,11 @@ describe("[integration] template declarations racing, kept and refused", () => {
     const slug = `declared-archived-${stamp}`;
     const created = await DeclareTemplate(declaration(slug));
     const api = await client();
-    await api.post(`${TEMPLATES}/${created.templateId}/archive`, {});
+    const archived = await api.post(
+      `${TEMPLATES}/${created.templateId}/archive`,
+      {},
+    );
+    expect(archived.status, JSON.stringify(archived.data)).to.equal(HTTP_OK);
     const result = await DeclareTemplate(
       declaration(slug, { name: { en: "Again" } }),
     );
