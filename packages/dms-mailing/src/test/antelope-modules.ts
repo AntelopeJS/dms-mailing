@@ -51,6 +51,6 @@ export const SHARED_MODULE_SOURCES = {
   "dms-automation": {
     type: "package",
     package: "@antelopejs/dms-automation",
-    version: "0.18.0",
+    version: "0.19.0",
   },
 } as const;
