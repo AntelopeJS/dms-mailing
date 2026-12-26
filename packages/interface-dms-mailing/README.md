@@ -69,8 +69,8 @@ A `@antelopejs/dms-mailing` release implements one minor line of this interface.
 
 | Package                       | Supported | Tested with |
 | ----------------------------- | --------- | ----------- |
-| `@antelopejs/interface-core`  | `~0.5.2`  | `0.5.5`     |
-| `@antelopejs/interface-email` | `~0.2.0`  | `0.2.3`     |
+| `@antelopejs/interface-core`  | `~0.5.2`  | `0.5.6`     |
+| `@antelopejs/interface-email` | `~0.2.0`  | `0.2.4`     |
 
 <!-- antelopejs-docs-compat:end -->
 

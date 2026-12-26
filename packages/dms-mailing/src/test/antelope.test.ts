@@ -73,6 +73,7 @@ function processSmtpLine(
   state: SmtpConnectionState,
   line: string,
 ): void {
+  if (socket.writableEnded) return;
   if (state.isReadingData) return readDataLine(socket, state, line);
   const command = line.split(" ", 1)[0]?.toUpperCase() ?? "";
   if (isSmtpDown() && command !== "QUIT") {
