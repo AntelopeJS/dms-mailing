@@ -2,6 +2,7 @@
 
 ### Upgrade notes
 
+- **This release needs DMS 0.33.** Upgrade `@antelopejs/dms` to `~0.33.0`, `@antelopejs/interface-dms` to `~0.23.0`, `@antelopejs/core` to `~1.27.0` and `@antelopejs/dms-frontend` to `~0.15.0` together with this module, and every other DMS module of the project to a release that accepts `@antelopejs/interface-dms` 0.23. The project does not start on a mix. Follow the [upgrade notes of DMS 0.33](https://github.com/AntelopeJS/dms/releases/tag/v0.33.0) first: everyone signs in once more, and production needs `DMS_OAUTH_RELAY_SECRET` on the frontend server.
 - **Each workspace has its own entry for a suppressed address, on MongoDB as on PostgreSQL.** The ID of a new entry derives from the workspace and the address, and has 64 characters. Releases up to 0.16 derive it from the address only.
 
   Stored entries keep their ID, their reason and their effect, and you have nothing to run. The upgrade adds no entry: on MongoDB, a workspace lists an address that another one already had from its next permanent bounce, complaint or unsubscription, or when you add it by hand.
