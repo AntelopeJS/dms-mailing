@@ -1,5 +1,10 @@
 name: backend-tests
-description: Build the module and run its backend suite with the harness caches.
+description: Build the module and run its backend suite on one database with the harness caches.
+
+inputs:
+  database:
+    description: The database module the suite runs on, mongodb or postgres. postgres starts its server with Docker.
+    default: mongodb
 
 runs:
   using: composite
@@ -19,10 +24,12 @@ runs:
         restore-keys: antelope-${{ runner.os }}-${{ hashFiles('packages/dms-mailing/src/test/antelope-modules.ts', 'packages/*/pnpm-lock.yaml') }}-
     # mongodb-memory-server downloads mongod on first use; keyed on the
     # version the test config pins.
-    - id: mongo
+    - if: inputs.database == 'mongodb'
+      id: mongo
       shell: bash
-      run: echo "version=$(grep -oP 'MONGO_BINARY_VERSION = "\K[^"]+' packages/dms-mailing/src/test/antelope.test.ts)" >> "$GITHUB_OUTPUT"
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      run: echo "version=$(grep -oP 'MONGO_BINARY_VERSION = "\K[^"]+' packages/dms-mailing/src/test/helpers/test-database.ts)" >> "$GITHUB_OUTPUT"
+    - if: inputs.database == 'mongodb'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/mongodb-binaries
         key: mongodb-binaries-${{ runner.os }}-${{ steps.mongo.outputs.version }}
@@ -34,6 +41,7 @@ runs:
       run: pnpm --dir packages/dms-mailing test:backend
       env:
         DMS_PREBUILT: "1"
+        DMS_MAILING_TEST_DATABASE: ${{ inputs.database }}
     - name: Check that the module locks are committed
       if: ${{ !cancelled() }}
       uses: AntelopeJS/.github/.github/actions/module-locks-committed@v2

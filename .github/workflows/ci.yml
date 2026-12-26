@@ -97,9 +97,15 @@ jobs:
     if: needs.select.outputs.tier != 'draft' && needs.select.outputs.tier != 'none'
     runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [mongodb, postgres]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/backend-tests
+        with:
+          database: ${{ matrix.database }}
 
   backend-tests-windows:
     name: backend-tests on Windows

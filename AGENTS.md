@@ -28,6 +28,9 @@ The backend suite (`pnpm --dir packages/dms-mailing test:backend`) runs in its
 own CI job, not in `pnpm run checks`: run it when your change touches
 `packages/dms-mailing/src`.
 
+- CI runs the backend suite on MongoDB and on PostgreSQL. A run picks its
+  database with `DMS_MAILING_TEST_DATABASE`, `mongodb` (the default) or
+  `postgres`, which needs Docker.
 - With `DMS_PREBUILT=1` the backend scripts skip the build and test the
   existing `dist/`. Set it only after building the current sources; otherwise
   tests use stale output.
