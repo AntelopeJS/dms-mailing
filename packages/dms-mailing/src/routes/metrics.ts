@@ -345,22 +345,21 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
   /** The facts behind the Overview's first-run checklist, in one read. */
   @Get("/setup")
   async setup(): Promise<SetupFactsResponse> {
-    const [capabilities, templates, settings, testSends] = await Promise.all([
-      readCapabilities(),
-      this.namedTemplates(),
-      findSettings(this.tenantId),
-      this.sends.table
-        .filter((row) => row.key("isTest").eq(true))
-        .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
-        .without("json_variables")
-        .run(),
-    ]);
+    const [capabilities, liveTemplateCount, settings, testSends] =
+      await Promise.all([
+        readCapabilities(),
+        this.templates.table.getAll("live", "status").count().run(),
+        findSettings(this.tenantId),
+        this.sends.table
+          .filter((row) => row.key("isTest").eq(true))
+          .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
+          .pluck("_id")
+          .run(),
+      ]);
     return {
       isProviderConnected: capabilities !== null,
       isSenderSet: Boolean(settings?.senderEmail),
-      liveTemplateCount: templates.filter(
-        (template) => template.status === "live",
-      ).length,
+      liveTemplateCount,
       hasTestSend: testSends.length > 0,
     };
   }
