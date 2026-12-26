@@ -1,5 +1,6 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { UserModel } from "@antelopejs/interface-dms/auth/db";
+import { batchedRead } from "../batched-read";
 
 export interface NamedUser {
   name?: string;
@@ -32,27 +33,27 @@ export function labelAuthor(label: string): Author {
 }
 
 /**
- * The name each stored author reference reads as. A user id reads as that
- * user's display name; any other value (a declaration label, a name or
- * e-mail stored before authors were ids, a pseudonym, blank) reads as itself.
+ * The display name of each stored author reference that is a user id. Any
+ * other value (a declaration label, a name or e-mail stored before authors
+ * were ids, a pseudonym, blank) is left out: it reads as itself.
  */
 export async function authorNames(
   refs: Iterable<string>,
 ): Promise<Map<string, string>> {
-  const users = GetModel(UserModel);
   const distinct = [...new Set(refs)].filter(Boolean);
-  const names = await Promise.all(
-    distinct.map(async (ref) => {
-      const user = await users.get(ref);
-      return [ref, user ? displayName(user) : ref] as const;
-    }),
-  );
-  return new Map(names);
+  if (!distinct.length) return new Map();
+  const users = await GetModel(UserModel).getBy("_id", ...distinct);
+  return new Map(users.map((user) => [user._id, displayName(user)]));
 }
 
-/** The name one stored author reference reads as. */
+const readAuthorNames = batchedRead(authorNames);
+
+/**
+ * The name one stored author reference reads as; the rows of a page share one
+ * read.
+ */
 export async function authorName(ref: string): Promise<string> {
-  return (await authorNames([ref])).get(ref) ?? ref;
+  return (await readAuthorNames(ref)).get(ref) ?? ref;
 }
 
 interface AuthoredRow {

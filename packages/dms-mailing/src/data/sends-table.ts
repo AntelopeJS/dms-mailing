@@ -325,9 +325,7 @@ export class SendsTableAPI extends DataController(
   @Access(AccessMode.ReadOnly)
   get isRecipientSuppressed(): Promise<boolean> | boolean {
     if (this.stage !== PROBLEM_STAGE || !this.suppressions) return false;
-    return this.suppressions
-      .findByEmail(this.recipientEmail)
-      .then((row) => Boolean(row));
+    return this.suppressions.isListed(this.recipientEmail);
   }
 
   /** The address as the suppression list filters on it. */

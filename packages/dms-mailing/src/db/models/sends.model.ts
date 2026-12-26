@@ -16,6 +16,7 @@ import {
   parseStored,
   storedAddressesSchema,
 } from "../../validation/stored.schema";
+import { batchedRead } from "../../batched-read";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
 import { literalPattern } from "./literal-pattern";
 import { isPseudonym, PSEUDONYM_DOMAIN } from "./pseudonym";
@@ -616,6 +617,22 @@ export class SendModel extends BasicDataModel(
       .filter((row) => canRetire(row, limit))
       .count()
       .run();
+  }
+
+  private readonly readSentSlugs = batchedRead(async (slugs) => {
+    const sent = await this.table
+      .getAll(slugs, "templateSlug")
+      .distinct("templateSlug")
+      .run();
+    return new Set(sent);
+  });
+
+  /**
+   * Whether a template was ever sent, a test included; the rows of a page
+   * share one read.
+   */
+  async wasSent(slug: string): Promise<boolean> {
+    return (await this.readSentSlugs(slug)).has(slug);
   }
 
   /** The slugs of the real sends made from `from` until `to`. */
