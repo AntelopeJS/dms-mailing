@@ -32,6 +32,7 @@ import {
   LocalizationModifier,
 } from "@antelopejs/interface-database-decorators";
 import {
+  type JsonObject,
   LOCALIZED_TEXT_FALLBACK_LOCALE,
   type LocalizedText,
 } from "@antelopejs/interface-dms-mailing";
@@ -84,7 +85,6 @@ import {
   refuseTakenSlug,
 } from "../services/templates";
 import type { TemplateCategory } from "../types";
-import type { JsonObject } from "../types/json";
 
 import {
   createTemplateSchema,

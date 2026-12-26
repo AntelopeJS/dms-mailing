@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import {
   CreationTime,
   Field,
@@ -6,7 +7,7 @@ import {
   Table,
 } from "@antelopejs/interface-database-decorators";
 import { TENANT_SCHEMA_NAME } from "@antelopejs/interface-dms/constants";
-import type { SendStage, SendStatus } from "../../types";
+import type { SendStage } from "../../types";
 
 export const MAILING_SENDS_TABLE_NAME = "mailing_sends";
 

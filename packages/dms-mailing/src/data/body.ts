@@ -1,6 +1,6 @@
 import { HTTPResult } from "@antelopejs/interface-api";
 import { HTTP_BAD_REQUEST } from "../constants";
-import type { JsonValue } from "../types/json";
+import type { JsonValue } from "@antelopejs/interface-dms-mailing";
 import { isText } from "../validation/guards";
 import { parseJson } from "../validation/json";
 

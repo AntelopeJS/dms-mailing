@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type {
   Block,
   Condition,
@@ -9,7 +8,8 @@ import type {
   LogoVariant,
   TemplateContent,
   TextAlign,
-} from "../types/blocks";
+} from "@antelopejs/interface-dms-mailing";
+import { z } from "zod";
 
 /** What a stored JSON column holds, checked when it is read back. */
 export type StoredSchema<T> = z.ZodType<T, unknown>;

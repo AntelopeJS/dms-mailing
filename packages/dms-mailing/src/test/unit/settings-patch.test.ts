@@ -5,7 +5,7 @@ import {
   missingVariablesPolicy,
 } from "../../services/settings";
 import { DEFAULT_CATEGORIES, type MailingSettingsValues } from "../../types";
-import type { JsonObject } from "../../types/json";
+import type { JsonObject } from "@antelopejs/interface-dms-mailing";
 import { parseJsonObject } from "../../validation/json";
 import { settingsPatchSchema } from "../../validation/settings.schema";
 

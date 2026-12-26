@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { SendSummary } from "../../db";
 import { summaryRow } from "../helpers/rows";
@@ -7,7 +8,6 @@ import {
   isTransportFailure,
 } from "../../services/send-stats";
 import { totalsOf, windowOf } from "../helpers/tallies";
-import type { SendStatus } from "../../types";
 
 const send = (
   status: SendStatus,

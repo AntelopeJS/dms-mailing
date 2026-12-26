@@ -1,5 +1,5 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import type { EmailStatus } from "@antelopejs/interface-email";
-import type { SendStatus } from "../types";
 import { nullProto } from "../types/null-proto";
 
 const STATUS_MAP: Record<EmailStatus, SendStatus> = nullProto({

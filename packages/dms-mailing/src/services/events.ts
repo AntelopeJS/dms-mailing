@@ -13,10 +13,13 @@ import {
   SendModel,
   takesEvents,
 } from "../db";
-import type { EmailEvent } from "@antelopejs/interface-dms-mailing";
+import type {
+  EmailEvent,
+  SendEventType,
+  SendStatus,
+} from "@antelopejs/interface-dms-mailing";
 import { procedureOrigin } from "../automation/automation-interface";
 import { publishSendUpdated } from "../realtime";
-import type { SendEventType, SendStatus } from "../types";
 import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
 import { isText } from "../validation/guards";

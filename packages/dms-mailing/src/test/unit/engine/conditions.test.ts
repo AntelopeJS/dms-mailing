@@ -1,6 +1,6 @@
+import type { Condition } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { evaluateCondition } from "../../../engine";
-import type { Condition } from "../../../types";
 
 const condition = (operator: Condition["operator"], value = ""): Condition => ({
   path: "order.total",

@@ -1,14 +1,14 @@
+import type {
+  LocaleContent,
+  TemplateContent,
+  VariableDefinition,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import {
   collectContentVariablePaths,
   collectVariablePaths,
   missingRequiredVariables,
 } from "../../../engine";
-import type {
-  LocaleContent,
-  TemplateContent,
-  VariableDefinition,
-} from "../../../types";
 
 const CONTENT: LocaleContent = {
   subject: "Order {{order.ref}}",

@@ -1,5 +1,5 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import type { ValueProxy } from "@antelopejs/interface-database";
-import type { SendStatus } from "../../types";
 import type { MailingSend } from "../tables";
 
 /**

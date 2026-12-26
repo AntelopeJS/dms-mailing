@@ -3,7 +3,7 @@ import { z } from "zod";
 import { authorizedClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedRow, checkedText } from "../helpers/checked";
-import type { JsonObject } from "../../types/json";
+import type { JsonObject } from "@antelopejs/interface-dms-mailing";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;

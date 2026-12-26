@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { Controller } from "@antelopejs/interface-api";
 import {
   DataController,
@@ -34,7 +35,6 @@ import {
   SEND_STAGES,
   SEND_STATUSES,
   type SendStage,
-  type SendStatus,
 } from "../types";
 import { localeCode, localeFallbackSubline } from "./locale-fallback";
 import { TemplatesTableAPI } from "./templates-table";

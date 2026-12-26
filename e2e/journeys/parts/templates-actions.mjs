@@ -1,6 +1,6 @@
-import { check, mailing } from "../../mailing.mjs";
+import { check, mailing, text } from "../../mailing.mjs";
 import { wait } from "./browser-kit.mjs";
-import { content, created, live, save, table, text } from "./templates-kit.mjs";
+import { content, created, live, save, table } from "./templates-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Tab} Tab */

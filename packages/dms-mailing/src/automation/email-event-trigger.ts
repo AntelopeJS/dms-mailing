@@ -1,8 +1,9 @@
+import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import type {
   JsonSchema,
   ProcedureOrigin,
 } from "@antelopejs/interface-dms-automation";
-import { SEND_EVENT_TYPES, type SendEventType } from "../types";
+import { SEND_EVENT_TYPES } from "../types";
 import {
   type AutomationOriginFields,
   channelTrigger,

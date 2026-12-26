@@ -1,6 +1,6 @@
+import type { FooterBlock } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { collectContentVariablePaths, contentSystemPaths } from "../../engine";
-import type { FooterBlock } from "../../types";
 import {
   findStarter,
   STARTER_TEMPLATES,

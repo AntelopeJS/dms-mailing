@@ -1,11 +1,11 @@
 import type { MailingTemplate } from "../db";
 import type { TemplateChange } from "../engine";
+import type { CategoryInLocale } from "../types";
 import type {
-  CategoryInLocale,
+  JsonObject,
   TemplateContent,
   VariableDefinition,
-} from "../types";
-import type { JsonObject } from "../types/json";
+} from "@antelopejs/interface-dms-mailing";
 
 export interface TemplateSender {
   name: string;

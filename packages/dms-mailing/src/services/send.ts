@@ -24,13 +24,13 @@ import {
 import type {
   SendTemplateParams,
   SendTemplateResult,
+  SendStatus,
+  TemplateContent,
 } from "@antelopejs/interface-dms-mailing";
 import {
   type MailingSettingsValues,
   type ResolvedEmail,
-  type SendStatus,
   type TemplateAttentionReason,
-  type TemplateContent,
 } from "../types";
 import { checkAttachments } from "./attachments";
 import { renderEmailHtml } from "./render";

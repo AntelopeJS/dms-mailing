@@ -1,16 +1,16 @@
-import type { TemplateVariables } from "@antelopejs/interface-dms-mailing";
-import {
-  PREFERENCES_URL_PATH,
-  SYSTEM_VARIABLE_PATHS,
-  UNSUBSCRIBE_URL_PATH,
-} from "../constants";
 import type {
+  TemplateVariables,
   Block,
   FooterBlock,
   LocaleContent,
   TemplateContent,
   VariableDefinition,
-} from "../types";
+} from "@antelopejs/interface-dms-mailing";
+import {
+  PREFERENCES_URL_PATH,
+  SYSTEM_VARIABLE_PATHS,
+  UNSUBSCRIBE_URL_PATH,
+} from "../constants";
 import { collectReferencedPaths } from "./coverage";
 import { getPath, isPresent } from "./paths";
 import { walkBlocks } from "./walk";

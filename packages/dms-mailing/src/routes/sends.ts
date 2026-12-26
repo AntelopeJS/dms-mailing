@@ -14,7 +14,11 @@ import { ZodError, type z } from "zod";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import type { SendTemplateResult } from "@antelopejs/interface-dms-mailing";
+import type {
+  SendTemplateResult,
+  SendStatus,
+  JsonObject,
+} from "@antelopejs/interface-dms-mailing";
 import type {
   BannerContent,
   StatGroupItem,
@@ -67,8 +71,7 @@ import {
   requireTemplate,
   snapshotOfVersion,
 } from "../services/templates";
-import type { SendStatus, SuppressionSummary, TemplateStatus } from "../types";
-import type { JsonObject } from "../types/json";
+import type { SuppressionSummary, TemplateStatus } from "../types";
 import { parseJsonObject } from "../validation/json";
 import {
   type previewVersionSchema,

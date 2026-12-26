@@ -3,6 +3,7 @@ import type {
   EmailEvent,
   ImportSendsResult,
   SendImport,
+  SendEventType,
 } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
@@ -14,7 +15,7 @@ import {
   TemplateModel,
 } from "../db";
 import { chunksOf } from "../chunks";
-import { type SendEventType, stageOf } from "../types";
+import { stageOf } from "../types";
 import {
   type ParsedImportedSend,
   sendImportSchema,

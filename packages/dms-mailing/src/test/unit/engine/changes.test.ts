@@ -1,11 +1,11 @@
-import { expect } from "chai";
-import { diffContents, diffVariables } from "../../../engine";
 import type {
   Block,
   LocaleContent,
   TemplateContent,
   VariableDefinition,
-} from "../../../types";
+} from "@antelopejs/interface-dms-mailing";
+import { expect } from "chai";
+import { diffContents, diffVariables } from "../../../engine";
 
 const paragraph = (id: string, text: string): Block => ({
   id,

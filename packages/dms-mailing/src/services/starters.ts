@@ -1,11 +1,11 @@
 import type { TemplateFields } from "../db";
 import type {
+  JsonObject,
   Block,
   LocaleContent,
   TemplateContent,
   VariableDefinition,
-} from "../types";
-import type { JsonObject } from "../types/json";
+} from "@antelopejs/interface-dms-mailing";
 import { footerForCategory, formattingLocale } from "../engine";
 import { blankFields, footerBlock } from "./templates";
 

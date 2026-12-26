@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ProviderCapabilities } from "@antelopejs/interface-email";
 import {
@@ -6,7 +7,7 @@ import {
   type SendSummary,
   type SendTally,
 } from "../db";
-import { isResolvedStage, type SendStatus } from "../types";
+import { isResolvedStage } from "../types";
 import {
   aggregate,
   countOf,

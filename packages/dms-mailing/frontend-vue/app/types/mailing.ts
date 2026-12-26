@@ -3,7 +3,7 @@
  *
  * The block model, the resolved e-mail and the HTTP payloads are declared once
  * here so every component and composable reads the same shapes; the source of
- * truth is `src/types/blocks.ts` / `src/engine/resolved.ts` on the backend.
+ * truth is `@antelopejs/interface-dms-mailing` and `src/types/resolved.ts` on the backend.
  *
  * @packageDocumentation
  */

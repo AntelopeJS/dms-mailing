@@ -1,9 +1,10 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { SendModel } from "../../db";
 import type { NewSend } from "../../db/models/sends.model";
 import { isProviderFailure } from "../../services/send-stats";
-import { stageOf, type SendStatus } from "../../types";
+import { stageOf } from "../../types";
 
 const HOUR_MS = 3_600_000;
 const stamp = Date.now();

@@ -1,11 +1,8 @@
+import type { VariableDefinition } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { LOCALE_LIST_SEPARATOR } from "../constants";
 import { type MailingTemplate, TemplateModel } from "../db";
-import type {
-  TemplateAttentionReason,
-  TemplateStatus,
-  VariableDefinition,
-} from "../types";
+import type { TemplateAttentionReason, TemplateStatus } from "../types";
 import { readSettings } from "./settings";
 import { storedAttentionReasons } from "./template-attention";
 import { hasDraft, parseVariables, publishedVersionOf } from "./templates";

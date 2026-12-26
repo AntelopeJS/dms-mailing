@@ -1,7 +1,7 @@
+import type { LocaleContent } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { DeclarationError } from "../../services/declaration-error";
 import { assertDeclaredContent } from "../../services/declared-content";
-import type { LocaleContent } from "../../types";
 import type { ParsedTemplateDeclaration } from "../../validation/declarations.schema";
 
 const SLUG = "order-ready";

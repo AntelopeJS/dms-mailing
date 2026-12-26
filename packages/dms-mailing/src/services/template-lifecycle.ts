@@ -1,3 +1,4 @@
+import type { TemplateContent } from "@antelopejs/interface-dms-mailing";
 import { randomUUID } from "node:crypto";
 import { HTTPResult } from "@antelopejs/interface-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
@@ -15,7 +16,7 @@ import {
   TemplateModel,
 } from "../db";
 import { diffContents, diffVariables } from "../engine";
-import type { TemplateContent, TemplateStatus } from "../types";
+import type { TemplateStatus } from "../types";
 import { nullProto } from "../types/null-proto";
 import type { Author } from "./authors";
 import { refreshTemplateAttention } from "./template-attention";

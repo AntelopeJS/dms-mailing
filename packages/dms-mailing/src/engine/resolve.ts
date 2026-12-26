@@ -1,22 +1,18 @@
 import type {
   TemplateVariables,
   TemplateVariableValue,
+  Block,
+  FooterBlock,
+  IfBlock,
+  ListBlock,
+  LocaleContent,
 } from "@antelopejs/interface-dms-mailing";
 import {
   PREFERENCES_URL_PATH,
   SYSTEM_VARIABLE_PATHS,
   UNSUBSCRIBE_URL_PATH,
 } from "../constants";
-import type {
-  Block,
-  FooterBlock,
-  IfBlock,
-  ListBlock,
-  LocaleContent,
-  ResolvedBlock,
-  ResolvedEmail,
-  ResolvedListRow,
-} from "../types";
+import type { ResolvedBlock, ResolvedEmail, ResolvedListRow } from "../types";
 import { evaluateCondition } from "./conditions";
 import { safeUrl } from "./fallback-html";
 import { formatValue, plainText, type ValueFormat } from "./formats";
@@ -24,10 +20,8 @@ import { getPath, isPresent } from "./paths";
 import { footerLinkPaths } from "./system-variables";
 import { type InterpolationMode, interpolate } from "./tokens";
 
-type Data = TemplateVariables;
-
 interface ResolveState {
-  data: Data;
+  data: TemplateVariables;
   mode: InterpolationMode;
   missing: Set<string>;
   hidden: string[];
@@ -220,7 +214,7 @@ const isUserPath = (path: string): boolean =>
  */
 export function resolveEmail(
   content: LocaleContent,
-  data: Data,
+  data: TemplateVariables,
   mode: InterpolationMode = "preview",
   format?: ValueFormat,
 ): ResolvedEmail {

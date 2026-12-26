@@ -1,3 +1,4 @@
+import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { SendSummary } from "../../db";
 import { summaryRow } from "../helpers/rows";
@@ -11,7 +12,6 @@ import {
   problemWindowOf,
   shouldNotify,
 } from "../../services/notify";
-import type { SendStatus } from "../../types";
 
 const INPUT: ProblemNotificationInput = {
   sendId: "send-1",

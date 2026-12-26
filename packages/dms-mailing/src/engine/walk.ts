@@ -1,4 +1,4 @@
-import type { Block, IfBlock } from "../types";
+import type { Block, IfBlock } from "@antelopejs/interface-dms-mailing";
 
 export type BlockVisitor = (block: Block, depth: number) => void;
 
