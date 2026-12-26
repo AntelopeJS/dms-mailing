@@ -1,4 +1,4 @@
-import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
+import { DEFAULT_TENANT_ID as tenantId } from "@antelopejs/interface-dms/constants";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type {
   SendTemplateParams,
@@ -15,7 +15,6 @@ import { insertSend } from "../helpers/rows";
 
 const stamp = Date.now();
 const slug = `recipients-${stamp}`;
-const tenantId = DEFAULT_TENANT_ID;
 const address = (name: string) => `${name}-${stamp}@example.test`;
 
 interface Outcome {

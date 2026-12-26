@@ -2,11 +2,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "composite": true,
+    "module": "esnext",
     "emitDeclarationOnly": true,
     "rootDir": ".",
     "outDir": "../../node_modules/.cache/dms-mailing-config",
     "tsBuildInfoFile": "../../node_modules/.cache/dms-mailing-config/.tsbuildinfo",
     "paths": {}
   },
-  "include": ["./knip.config.ts"]
+  "include": ["./knip.config.ts", "./locales.config.mts"]
 }
