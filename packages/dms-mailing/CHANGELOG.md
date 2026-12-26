@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.17.0
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.16.0...v0.17.0)
+
+### 🔥 Performance
+
+- **tables:** Read what a page's rows need at once ([#367](https://github.com/AntelopeJS/dms-mailing/pull/367))
+- **routes:** Read only the template fields three routes use ([#368](https://github.com/AntelopeJS/dms-mailing/pull/368))
+- **metrics:** Count the latencies of the Overview in the database ([#370](https://github.com/AntelopeJS/dms-mailing/pull/370))
+
+### 🩹 Fixes
+
+- Write the rows and events of sends and imports in batches ([#364](https://github.com/AntelopeJS/dms-mailing/pull/364))
+- **templates:** Archive a never-edited template on PostgreSQL ([#365](https://github.com/AntelopeJS/dms-mailing/pull/365))
+- **docs:** Pass the Helio demo onboarding in the capture script ([#376](https://github.com/AntelopeJS/dms-mailing/pull/376))
+- Settle the webhook URL, recipients, account deletion, suppression entries and stored authors ([#378](https://github.com/AntelopeJS/dms-mailing/pull/378))
+- **deps:** Move to DMS 0.33, core 1.27 and dms-frontend 0.15 ([#380](https://github.com/AntelopeJS/dms-mailing/pull/380))
+
+### 💅 Refactors
+
+- Import each name from the file or package that declares it ([#372](https://github.com/AntelopeJS/dms-mailing/pull/372))
+- **automation:** Use the shared registration lifecycle ([#366](https://github.com/AntelopeJS/dms-mailing/pull/366))
+
+### 📖 Documentation
+
+- Rewrite the mailing guide as 8 pages ([#369](https://github.com/AntelopeJS/dms-mailing/pull/369))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#362](https://github.com/AntelopeJS/dms-mailing/pull/362))
+- Check locales and docs versions with the shared commands ([#373](https://github.com/AntelopeJS/dms-mailing/pull/373))
+
+### 🤖 CI
+
+- Run the backend suite on PostgreSQL too ([#374](https://github.com/AntelopeJS/dms-mailing/pull/374))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ### Upgrade notes
 
 - **This release needs DMS 0.33.** Upgrade `@antelopejs/dms` to `~0.33.0`, `@antelopejs/interface-dms` to `~0.23.0`, `@antelopejs/core` to `~1.27.0` and `@antelopejs/dms-frontend` to `~0.15.0` together with this module, and every other DMS module of the project to a release that accepts `@antelopejs/interface-dms` 0.23. The project does not start on a mix. Follow the [upgrade notes of DMS 0.33](https://github.com/AntelopeJS/dms/releases/tag/v0.33.0) first: everyone signs in once more, and production needs `DMS_OAUTH_RELAY_SECRET` on the frontend server.
