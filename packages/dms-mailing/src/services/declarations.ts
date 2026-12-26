@@ -21,7 +21,7 @@ import {
   templateDeclarationSchema,
 } from "../validation/declarations.schema";
 import { categoriesSchema } from "../validation/settings.schema";
-import { labelAuthor } from "./authors";
+import { DECLARATION_AUTHOR, labelAuthor } from "./authors";
 import { assertDeclaredContent } from "./declared-content";
 import { DeclarationError, parseDeclared } from "./declaration-error";
 import { findCategory, getSettings, saveSettings } from "./settings";
@@ -32,9 +32,6 @@ import {
   publishedAtCreation,
   requireTemplate,
 } from "./templates";
-
-/** Who a declaration's writes are shown as by default. */
-const DECLARATION_AUTHOR = "system";
 
 /** A category is left empty or one the workspace settings declare. */
 function assertKnownCategory(

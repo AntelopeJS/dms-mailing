@@ -27,6 +27,9 @@ export function memberAuthor(user: NamedUser & { _id: string }): Author {
   return { ref: user._id, name: displayName(user) };
 }
 
+/** Who a declaration's writes are shown as by default. */
+export const DECLARATION_AUTHOR = "system";
+
 /** A declaration's author: a label no account stands behind. */
 export function labelAuthor(label: string): Author {
   return { ref: label, name: label };

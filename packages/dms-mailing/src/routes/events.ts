@@ -43,7 +43,7 @@ const STATUS_OF_REFUSAL: Record<WebhookRefusal, number> = nullProto({
 interface ReceivedEvent {
   provider: string;
   secret: string | undefined;
-  body: JsonValue | undefined;
+  body: Buffer;
   /** The tenant the URL names. */
   tenantId: string;
 }
@@ -78,22 +78,20 @@ export class MailingEventsController extends Controller(
     @Parameter(WEBHOOK_SECRET_HEADER, "header") secret: string | undefined,
     @RawBody() body: Buffer,
   ): Promise<WebhookResponse> {
-    return this.record({ provider, secret, body: parseBody(body), tenantId });
+    return this.record({ provider, secret, body, tenantId });
   }
 
   /**
-   * Checks the secret before the body, so a caller without it learns nothing
-   * of the format. Every refusal of a known tenant is remembered for the
-   * settings, with its reason.
+   * Checks the secret, then reads the body. An unknown tenant answers like a
+   * known one. Refusals of a known tenant are remembered for the settings, with
+   * their reason.
    */
   private async record(received: ReceivedEvent): Promise<WebhookResponse> {
-    const parsed = eventSchema.safeParse(received.body);
     const { tenantId } = received;
     const settings = await findSettings(tenantId);
-    const refusal = settings
-      ? secretRefusal(received.secret, settings.webhookSecret)
-      : "bad_secret";
+    const refusal = secretRefusal(received.secret, settings?.webhookSecret);
     if (refusal) return this.refuse(tenantId, received, refusal, !!settings);
+    const parsed = eventSchema.safeParse(parseBody(received.body));
     if (!parsed.success)
       return this.refuse(tenantId, received, "invalid_event", true);
     return this.accept(tenantId, received.provider, parsed.data);

@@ -1,3 +1,4 @@
+import { mock } from "node:test";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
 import { checkedText } from "../helpers/checked";
@@ -163,5 +164,74 @@ describe("[integration] webhook secret the workspace owner set", () => {
     const refused = await createClient().post(ROTATE, {});
     expect(refused.status).to.be.at.least(HTTP_CLIENT_ERROR);
     expect(await storedSecret(DEFAULT_TENANT_ID)).to.deep.equal(before);
+  });
+});
+
+describe("[integration] a webhook secret rotated during another write", () => {
+  const ROTATED = secretOf("r");
+
+  async function tenantRotatedAfterItsNextRead(name: string) {
+    const { GetModel } =
+      await import("@antelopejs/interface-database-decorators");
+    const { SettingsModel } = await import("../../db");
+    const { getSettings, saveWebhookSecret } =
+      await import("../../services/settings");
+    const tenantId = `${name}-${Date.now()}`;
+    await getSettings(tenantId);
+    const model = GetModel(SettingsModel, tenantId);
+    const read = mock.method(SettingsModel.prototype, "get", async () => {
+      read.mock.restore();
+      const row = await model.get(tenantId);
+      await saveWebhookSecret(tenantId, ROTATED, "operator");
+      return row;
+    });
+    return { tenantId, restore: () => read.mock.restore() };
+  }
+
+  it("survives a sender and a category declared from a read made before", async () => {
+    const { DeclareSender, DeclareTemplateCategory } = await mailing();
+    const sender = await tenantRotatedAfterItsNextRead("rotated-sender");
+    await DeclareSender({
+      tenantId: sender.tenantId,
+      email: "from@example.test",
+      name: "Acme",
+    }).finally(sender.restore);
+    const category = await tenantRotatedAfterItsNextRead("rotated-category");
+    await DeclareTemplateCategory({
+      tenantId: category.tenantId,
+      id: "billing",
+      label: { en: "Billing" },
+      icon: "i-ph-receipt",
+    }).finally(category.restore);
+    for (const { tenantId } of [sender, category])
+      expect(await storedSecret(tenantId)).to.deep.equal({
+        webhookSecret: ROTATED,
+        webhookSecretSource: "operator",
+      });
+  });
+
+  it("is kept over a secret declared from a read made before, unless told to replace it", async () => {
+    const { DeclareWebhookSecret } = await mailing();
+    const kept = await tenantRotatedAfterItsNextRead("rotated-kept");
+    const secret = secretOf("d");
+    expect(
+      await DeclareWebhookSecret({ tenantId: kept.tenantId, secret }).finally(
+        kept.restore,
+      ),
+    ).to.deep.equal({ outcome: "kept" });
+    expect((await storedSecret(kept.tenantId)).webhookSecret).to.equal(ROTATED);
+
+    const replaced = await tenantRotatedAfterItsNextRead("rotated-replaced");
+    expect(
+      await DeclareWebhookSecret({
+        tenantId: replaced.tenantId,
+        secret,
+        replaceRotated: true,
+      }).finally(replaced.restore),
+    ).to.deep.equal({ outcome: "set" });
+    expect(await storedSecret(replaced.tenantId)).to.deep.equal({
+      webhookSecret: secret,
+      webhookSecretSource: "declared",
+    });
   });
 });

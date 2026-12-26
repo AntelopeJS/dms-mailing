@@ -1,16 +1,16 @@
-import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { type User, UserModel } from "@antelopejs/interface-dms/auth/db";
-import { TenantMemberModel, TenantModel } from "@antelopejs/interface-dms/db";
+import { TenantMemberModel } from "@antelopejs/interface-dms/db";
 import {
   type MailingTemplate,
   type MailingTemplateVersion,
+  SettingsModel,
   TemplateModel,
   TemplateVersionModel,
 } from "../db";
 import { isText } from "../validation/guards";
 import { parseJsonObject } from "../validation/json";
-import { displayName } from "./authors";
+import { DECLARATION_AUTHOR, displayName } from "./authors";
 
 /** The author values a template row holds, the latest published version's included. */
 function templateAuthors(template: MailingTemplate): unknown[] {
@@ -59,19 +59,14 @@ function uniqueMatch(candidates: User[], value: string): User | undefined {
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-/**
- * Rewrites, in one workspace, the template authors stored as a name or an
- * e-mail into the user id of the one member or platform owner they name. A
- * value that is already a user id, names nobody or names several people
- * stays. A repeated run finds nothing left to change.
- */
-export async function adoptMemberAuthors(tenantId: string): Promise<void> {
+async function rewriteAuthors(tenantId: string): Promise<void> {
   const templates = GetModel(TemplateModel, tenantId);
   const versions = GetModel(TemplateVersionModel, tenantId);
   const stored = storedAuthors(
     await templates.getAll(),
     await versions.getAll(),
   );
+  stored.delete(DECLARATION_AUTHOR);
   if (stored.size === 0) return;
   const candidates = await candidatesOf(tenantId);
   const users = GetModel(UserModel);
@@ -84,17 +79,17 @@ export async function adoptMemberAuthors(tenantId: string): Promise<void> {
   }
 }
 
-/** Adopts the authors of every workspace; one workspace failing never stops the others. */
-export async function adoptAllMemberAuthors(): Promise<void> {
-  const tenants = await GetModel(TenantModel).getAll();
-  for (const tenant of tenants) {
-    try {
-      await adoptMemberAuthors(tenant._id);
-    } catch (error) {
-      Logging.Error(
-        `Adopting the template authors of workspace ${tenant._id} failed:`,
-        error,
-      );
-    }
-  }
+/**
+ * Rewrites, in one workspace, the template authors stored as a name or an
+ * e-mail into the user id of the one member or platform owner they name. A
+ * value that is already a user id, names nobody or names several people
+ * stays, as does the label of a declaration. A workspace is converted once,
+ * with the names its members have then.
+ */
+export async function adoptMemberAuthors(tenantId: string): Promise<void> {
+  const settings = GetModel(SettingsModel, tenantId);
+  const stored = await settings.get(tenantId);
+  if (stored?.areAuthorsAdopted) return;
+  await rewriteAuthors(tenantId);
+  if (stored) await settings.update(tenantId, { areAuthorsAdopted: true });
 }

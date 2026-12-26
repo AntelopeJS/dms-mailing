@@ -8,6 +8,7 @@ import {
   parseStored,
   storedVersionRowSchema,
 } from "../../validation/stored.schema";
+import { literalPattern } from "./literal-pattern";
 import { TemplateModel } from "./templates.model";
 
 /** The latest committed history row, even before its separate insert completes. */
@@ -50,12 +51,20 @@ export class TemplateVersionModel extends BasicDataModel(
   }
 
   /** Replaces `author` where a version names them as its publisher, whatever the case. */
-  replaceAuthor(author: string, replacement: string): Promise<number> {
+  async replaceAuthor(author: string, replacement: string): Promise<void> {
     const lowered = author.toLowerCase();
-    return this.table
-      .filter((row) => row.key("publishedBy").downcase().eq(lowered))
-      .update({ publishedBy: replacement })
+    const stored = await this.table
+      .filter((row) =>
+        row.key("publishedBy").downcase().match(literalPattern(author)),
+      )
+      .pluck("publishedBy")
       .run();
+    for (const spelling of new Set(stored.map((row) => row.publishedBy)))
+      if (spelling.toLowerCase() === lowered)
+        await this.table
+          .filter((row) => row.key("publishedBy").eq(spelling))
+          .update({ publishedBy: replacement })
+          .run();
   }
 
   /**

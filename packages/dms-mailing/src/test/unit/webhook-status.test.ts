@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { expect } from "chai";
 import type { MailingWebhookStatus } from "../../db";
 import {
@@ -13,10 +14,12 @@ import {
 } from "../../services/webhook-status";
 import type { WebhookResponse } from "../../routes/events";
 import { checkedText } from "../helpers/checked";
+import { listening } from "../helpers/http";
 
 const SECRET = "s".repeat(48);
 const URL = "https://api.example.test/api/mailing/events/smtp/default";
 const HTTP_OK = 200;
+const HTTP_REDIRECT = 307;
 const HTTP_FORBIDDEN = 403;
 
 const answering =
@@ -128,6 +131,37 @@ describe("[unit] services/webhook-status", () => {
         httpStatus: HTTP_FORBIDDEN,
         refusal: undefined,
       });
+    }
+  });
+});
+
+describe("[unit] services/webhook-status redirects", () => {
+  it("answers a redirect as it is, and never follows it", async () => {
+    let followed = 0;
+    const target = createServer((_request, response) => {
+      followed += 1;
+      response.writeHead(HTTP_OK).end("{}");
+    });
+    const port = await listening(target);
+    const redirecting = createServer((_request, response) => {
+      response
+        .writeHead(HTTP_REDIRECT, { location: `http://127.0.0.1:${port}/` })
+        .end();
+    });
+    const from = await listening(redirecting);
+    try {
+      const outcome = await sendWebhookTest(
+        `http://127.0.0.1:${from}/`,
+        SECRET,
+      );
+      expect(outcome).to.deep.include({
+        isReceived: false,
+        httpStatus: HTTP_REDIRECT,
+      });
+      expect(followed).to.equal(0);
+    } finally {
+      target.close();
+      redirecting.close();
     }
   });
 });

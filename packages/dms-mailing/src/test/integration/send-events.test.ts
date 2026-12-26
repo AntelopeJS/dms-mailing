@@ -7,8 +7,11 @@ import { ApplyEventRetention } from "@antelopejs/interface-event-store";
 import { emailEventTrigger } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { clearErasedDetails } from "../../crons/retention";
-import { SendEventModel, SendModel } from "../../db";
-import { pseudonymOf } from "../../hooks/user-deletion";
+import { SendEventModel, SendModel, SuppressionModel } from "../../db";
+import {
+  pseudonymiseDeletedUser,
+  pseudonymOf,
+} from "../../hooks/user-deletion";
 import { RANK, recordEmailEvent } from "../../services/events";
 import { getSettings, saveSettings } from "../../services/settings";
 import { findSuppression } from "../../services/suppressions";
@@ -85,7 +88,11 @@ describe("[integration] events of an erased recipient", () => {
     const personal = JSON.stringify({ userAgent: "Mozilla/5.0" });
     const event = { type: "opened" as const, json_details: personal };
     const messageId = checkedRow((await f.sends.get(id))?.providerMessageId);
-    await f.sends.pseudonymise(id, pseudonymOf("member"));
+    const { recipientEmail } = checkedRow(await f.sends.get(id));
+    await f.sends.pseudonymise(id, {
+      email: recipientEmail,
+      replacement: pseudonymOf("member"),
+    });
 
     expect(
       await recordEmailEvent(f.tenantId, {
@@ -114,6 +121,99 @@ describe("[integration] events of an erased recipient", () => {
   });
 });
 
+describe("[integration] a bounce handled while its recipient is erased", () => {
+  it("leaves the address stopped and named nowhere, whichever writes last", async () => {
+    const f = fixture();
+    const email = `raced-${randomUUID()}@example.test`;
+    const messageId = randomUUID();
+    await insertSend(
+      f.sends,
+      sendRow({ recipientEmail: email, providerMessageId: messageId }),
+    );
+    const suppressions = GetModel(SuppressionModel, f.tenantId);
+    const add = mock.method(
+      SuppressionModel.prototype,
+      "add",
+      async (...args: Parameters<SuppressionModel["add"]>) => {
+        add.mock.restore();
+        await pseudonymiseDeletedUser({
+          userId: "raced",
+          email,
+          tenantIds: [f.tenantId],
+          reason: "self",
+        });
+        return suppressions.add(...args);
+      },
+    );
+    try {
+      await recordEmailEvent(f.tenantId, {
+        messageId,
+        provider: "fixture",
+        type: "bounced",
+        details: { bounceType: "hard", reason: `550 <${email}> unknown` },
+      });
+    } finally {
+      add.mock.restore();
+    }
+    const [entry, ...others] = await suppressions.table.run();
+    expect(others).to.deep.equal([]);
+    expect(entry).to.deep.include({
+      email: pseudonymOf("raced"),
+      reason: "hard_bounce",
+      detail: "",
+    });
+    expect(await findSuppression(f.tenantId, email)).to.not.equal(null);
+  });
+});
+
+describe("[integration] a repeat among a send's events", () => {
+  const at = new Date("2020-01-02T03:04:05.678Z");
+  const opened = (eventId: string, date?: Date) => ({
+    provider: "fixture",
+    type: "opened" as const,
+    at: date,
+    details: { eventId },
+  });
+
+  it("recognises an event stored under another id, with a date or without", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const { providerMessageId } = checkedRow(await f.sends.get(id));
+    const messageId = checkedRow(providerMessageId);
+    await f.events.stream.append(
+      ["old", "older"].map((eventId) => ({
+        sendId: id,
+        type: "opened" as const,
+        at,
+        json_details: JSON.stringify({ eventId }),
+      })),
+    );
+    const deliver = (event: ReturnType<typeof opened>) =>
+      recordEmailEvent(f.tenantId, { messageId, ...event });
+    expect(await deliver(opened("old", at))).to.equal(false);
+    expect(await deliver(opened("older"))).to.equal(false);
+    expect(await deliver(opened("new", at))).to.equal(true);
+    expect(checkedRow(await f.sends.get(id)).opens).to.equal(1);
+  });
+
+  it("does not read the whole history for a dated one", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const { providerMessageId } = checkedRow(await f.sends.get(id));
+    const history = mock.method(SendEventModel.prototype, "getBySend");
+    try {
+      const isCounted = await recordEmailEvent(f.tenantId, {
+        messageId: checkedRow(providerMessageId),
+        ...opened("fresh", at),
+      });
+      expect(isCounted).to.equal(true);
+      expect(history.mock.callCount()).to.equal(0);
+    } finally {
+      history.mock.restore();
+    }
+  });
+});
+
 describe("[integration] a webhook delivered again", () => {
   const AT = new Date("2020-01-02T03:04:05.678Z");
   const DELIVERIES = {
@@ -137,10 +237,8 @@ describe("[integration] a webhook delivered again", () => {
       await emailEventTrigger.activate({ tenantId: f.tenantId }, (payload) => {
         announced.push(payload.sendId);
       });
-      const unread = mock.method(
-        SendEventModel.prototype,
-        "getBySend",
-        async () => [],
+      const unread = (["getBySend", "listStoredAs"] as const).map((read) =>
+        mock.method(SendEventModel.prototype, read, async () => []),
       );
       await delay(LATER_MS);
       try {
@@ -149,7 +247,7 @@ describe("[integration] a webhook delivered again", () => {
         await deliver(inTurn);
         await Promise.all([deliver(together), deliver(together)]);
       } finally {
-        unread.mock.restore();
+        for (const read of unread) read.mock.restore();
         clearTriggerSubscriptions();
       }
       expect(announced).to.have.members([inTurn, together]);

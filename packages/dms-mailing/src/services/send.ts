@@ -49,7 +49,7 @@ import {
   workingSnapshot,
 } from "./templates";
 import { recordAll } from "./send-record";
-import { toRecipients } from "./addresses";
+import { replyToOf, toRecipients } from "./addresses";
 
 export interface PreparedSend {
   content: TemplateContent;
@@ -72,7 +72,7 @@ export interface PreparedSend {
   /** The files every recipient gets; absent for most sends. */
   attachments?: BufferAttachment[];
   cc?: EmailAddress[];
-  replyTo?: EmailAddress;
+  replyTo?: EmailAddress | EmailAddress[];
 }
 
 /**
@@ -261,7 +261,7 @@ export async function prepare(
     settings,
     attachments,
     cc: params.cc?.length ? params.cc : undefined,
-    replyTo: params.replyTo,
+    replyTo: replyToOf(params.replyTo),
   };
 }
 

@@ -50,4 +50,8 @@ export class MailingSettings extends Table {
   /** Who set `webhookSecret`; absent on rows written before it was kept. */
   @Field("string")
   declare webhookSecretSource?: string;
+
+  /** Whether the authors stored by name before user ids are converted: once per workspace. */
+  @Field("boolean")
+  declare areAuthorsAdopted?: boolean;
 }

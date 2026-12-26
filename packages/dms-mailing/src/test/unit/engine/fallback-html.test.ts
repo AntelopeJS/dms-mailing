@@ -61,7 +61,9 @@ describe("[unit] engine/fallback-html link schemes", () => {
       "https://x.test/a?b=1",
       "http://x.test",
       "mailto:a@b.test",
+      "\thttps://x.test/tab\n",
       "/relative/path",
+      "/a:b",
       "{{order.trackUrl}}",
     ]) {
       expect(renderFallbackHtml(withHref(href), "en", PALETTE)).to.contain(
@@ -78,6 +80,10 @@ describe("[unit] engine/fallback-html link schemes", () => {
       "javascript:alert(1)",
       "JavaScript:alert(1)",
       " javascript:alert(1)",
+      "java\tscript:alert(1)",
+      "java\r\nscript:alert(1)",
+      "\u0001javascript:alert(1)",
+      "\u0000\u001f \tdata:text/html,x",
       "data:text/html,<script>alert(1)</script>",
       "vbscript:msgbox",
     ]) {

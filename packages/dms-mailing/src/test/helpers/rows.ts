@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   type MailingSend,
   MailingTemplate,
@@ -41,6 +41,10 @@ export async function insertSend(
   await sends.insertSends([{ ...send, _id, createdAt: new Date() }]);
   return _id;
 }
+
+/** The id release 0.16 stored a lower-cased address's suppression entry under. */
+export const releasedSuppressionIdOf = (email: string): string =>
+  createHash("sha256").update(email).digest("hex").slice(0, 32);
 
 /** A complete send summary: the send row without its rendered variables. */
 export function summaryRow(fields: Partial<SendSummary> = {}): SendSummary {

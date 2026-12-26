@@ -15,8 +15,7 @@ import { recordAll, UNRECORDED_SEND_ID } from "./send-record";
 import { SendError } from "./send-error";
 import { readSettings } from "./settings";
 import { suppressionsOf } from "./suppressions";
-import { addressOf, toRecipients } from "./addresses";
-import { isSendableAddress } from "../validation/suppressions.schema";
+import { addressOf, isDeliverable, replyToOf, toRecipients } from "./addresses";
 
 /**
  * A send the module checks against the suppression list. `allowSuppressed`
@@ -32,6 +31,10 @@ const INVALID_RECIPIENT_ERROR = "$dms_mailing.errors.invalid_recipient";
 /** Why nothing was sent to a recipient, as the log and the dialogs say it. */
 const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
 
+/** What the log keeps of a send one of whose addresses is not one address. */
+const UNUSABLE_ADDRESS_ERROR =
+  "The recipient, a cc or the reply-to is not one e-mail address";
+
 const NO_LATENCY = null;
 
 /** The error a suppressed recipient's send keeps: an i18n key per reason. */
@@ -39,15 +42,27 @@ export function suppressedError(row: MailingSuppression): string {
   return `${SUPPRESSED_ERROR_PREFIX}${row.reason}`;
 }
 
-/** The entry of each recipient nothing may be sent to, by its address. */
+/**
+ * The entry of each recipient nothing may be sent to, by its address. An
+ * entry can hold a whole `Name <address>` text, as sends kept what the caller
+ * gave: it stands for each address of that text.
+ */
 async function blockedRecipients(
   params: CheckedSendParams,
-  recipients: EmailAddress[],
+  given: EmailAddress[],
 ): Promise<Map<string, MailingSuppression>> {
   const suppressed = await suppressionsOf(
     params.tenantId,
-    recipients.map(addressOf),
+    [...given, ...toRecipients(given)].map(addressOf),
   );
+  for (const text of given) {
+    const entry = suppressed.get(normalizeAddress(addressOf(text)));
+    if (!entry) continue;
+    for (const to of toRecipients(text)) {
+      const address = normalizeAddress(addressOf(to));
+      if (!suppressed.has(address)) suppressed.set(address, entry);
+    }
+  }
   for (const allowed of params.allowSuppressed ?? []) {
     suppressed.delete(normalizeAddress(allowed));
   }
@@ -65,18 +80,23 @@ function suppressedMessage(
   };
 }
 
+const unusableMessage = (to: EmailAddress): DeliveredMessage => ({
+  to,
+  status: "failed",
+  outcome: { latencyMs: NO_LATENCY, error: UNUSABLE_ADDRESS_ERROR },
+});
+
 /**
- * Logs a `suppressed` send for each blocked recipient, after the same checks
- * as a real send: an unknown or paused template is still refused.
+ * Logs a send for each recipient nothing leaves to, after the same checks as
+ * a real send: an unknown or paused template is still refused.
  */
-async function recordSuppressed(
+async function recordHeld(
   slug: string,
   params: CheckedSendParams,
-  blocked: { to: EmailAddress; row: MailingSuppression }[],
+  held: DeliveredMessage[],
 ): Promise<SendTemplateResult[]> {
   const prepared = await prepare(params.tenantId, slug, params);
-  const messages = blocked.map(({ to, row }) => suppressedMessage(to, row));
-  return recordAll(prepared, params, messages);
+  return recordAll(prepared, params, held);
 }
 
 async function sendAllowed(
@@ -97,13 +117,21 @@ async function withoutSuppressedCc(
   const blocked = await blockedRecipients(params, params.cc);
   return {
     ...params,
-    cc: params.cc.filter((to) => !blocked.has(normalizeAddress(addressOf(to)))),
+    cc: toRecipients(params.cc).filter(
+      (to) => !blocked.has(normalizeAddress(addressOf(to))),
+    ),
   };
+}
+
+/** Whether every address a message carries besides its recipient is one address. */
+function hasUsableCopies({ cc = [], replyTo }: CheckedSendParams): boolean {
+  return [...cc, replyToOf(replyTo) ?? []].flat().every(isDeliverable);
 }
 
 /**
  * Sends a template to every recipient but those on the suppression list,
- * which are logged as `suppressed` instead. The results keep the order the
+ * logged as `suppressed`, and those that are not one e-mail address, logged as
+ * `failed`: the provider sees neither. The results keep the order the
  * recipients were given in.
  */
 export async function sendUnlessSuppressed(
@@ -112,27 +140,26 @@ export async function sendUnlessSuppressed(
 ): Promise<SendTemplateResult> {
   const params = await withoutSuppressedCc(given);
   const recipients = toRecipients(params.to);
-  const rows = await blockedRecipients(params, recipients);
-  if (!rows.size) return sendTemplate(slug, params);
-  const rowOf = (to: EmailAddress) => rows.get(normalizeAddress(addressOf(to)));
-  const isBlocked = (to: EmailAddress): boolean => rowOf(to) !== undefined;
-  const blocked = recipients.flatMap((to) => {
-    const row = rowOf(to);
-    return row ? [{ to, row }] : [];
+  const rows = await blockedRecipients(params, [params.to].flat());
+  const areCopiesUsable = hasUsableCopies(params);
+  const messages = recipients.map((to) => {
+    const row = rows.get(normalizeAddress(addressOf(to)));
+    if (row) return suppressedMessage(to, row);
+    return areCopiesUsable && isDeliverable(to) ? null : unusableMessage(to);
   });
-  const suppressedResults = await recordSuppressed(slug, params, blocked);
+  const held = messages.filter((message) => message !== null);
+  if (!held.length) return sendTemplate(slug, params);
+  const heldResults = await recordHeld(slug, params, held);
   const sentResults = await sendAllowed(
     slug,
     params,
-    recipients.filter((to) => !isBlocked(to)),
+    recipients.filter((_to, index) => messages[index] === null),
   );
-  let nextSuppressed = 0;
+  let nextHeld = 0;
   let nextSent = 0;
   return aggregateResults(
-    recipients.map((to) =>
-      isBlocked(to)
-        ? suppressedResults[nextSuppressed++]
-        : sentResults[nextSent++],
+    messages.map((message) =>
+      message ? heldResults[nextHeld++] : sentResults[nextSent++],
     ),
   );
 }
@@ -175,7 +202,7 @@ function simulatedResult(
       status: "suppressed",
       error: suppressedError(row),
     };
-  if (!isSendableAddress(addressOf(to)))
+  if (!isDeliverable(to))
     return {
       sendId: UNRECORDED_SEND_ID,
       status: "failed",
@@ -196,7 +223,7 @@ export async function simulateUnlessSuppressed(
   const recipients = toRecipients(params.to);
   if (recipients.length === 0)
     throw new SendError("no_recipient", `Template "${slug}" has no recipient`);
-  const rows = await blockedRecipients(params, recipients);
+  const rows = await blockedRecipients(params, [params.to].flat());
   const rowOf = (to: EmailAddress) => rows.get(normalizeAddress(addressOf(to)));
   const isAnyAllowed = recipients.some((to) => rowOf(to) === undefined);
   const preview = isAnyAllowed ? await previewSend(slug, params) : null;

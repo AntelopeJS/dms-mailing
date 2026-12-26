@@ -52,18 +52,18 @@ export const urlJourneys = [
     },
   },
   {
-    id: "the-webhook-url-origin-falls-back-from-the-dashboard-to-the-api-to-the-server",
-    title: "The webhook URL starts with the dashboard origin (clientBaseUrl); without it, the API origin (apiBaseUrl) with its trailing slash dropped; without that, the origin the server was reached on",
+    id: "the-webhook-url-origin-falls-back-from-the-dashboard-to-the-api",
+    title: "The webhook URL starts with the dashboard origin (clientBaseUrl); without it, the API origin (apiBaseUrl) with its trailing slash dropped; without either, the settings show no webhook URL",
     entryPoint: "GET /api/mailing/settings",
     async run(ctx) {
       const path = `${EVENTS}/nodemailer/default`;
       const both = await settingsUnder(ctx, "both base URLs set", { VERIFY_MAILING_CLIENT_BASE_URL: DASHBOARD, VERIFY_MAILING_API_BASE_URL: API });
       const apiOnly = await settingsUnder(ctx, "only the API base URL set", { VERIFY_MAILING_CLIENT_BASE_URL: "unset", VERIFY_MAILING_API_BASE_URL: API });
       const neither = await settingsUnder(ctx, "no base URL", { VERIFY_MAILING_CLIENT_BASE_URL: "unset", VERIFY_MAILING_API_BASE_URL: "unset" });
-      await ctx.verify("each branch of the origin states a different one", [
+      await ctx.verify("each configured origin states a different URL", [
         check("clientBaseUrl and apiBaseUrl set: the dashboard origin", both.url === `${DASHBOARD}${path}`, both.url),
         check("only apiBaseUrl set: the API origin, its trailing slash dropped", apiOnly.url === `https://api.verify.example${path}`, apiOnly.url),
-        check("neither set: the origin the server was reached on", neither.url === `${new URL(ctx.state.apiUrl).origin}${path}`, neither.url),
+        check("neither set: no URL", neither.url === "", neither.url),
       ]);
     },
   },

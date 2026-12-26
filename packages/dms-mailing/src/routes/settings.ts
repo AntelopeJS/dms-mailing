@@ -16,7 +16,12 @@ import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import type { User } from "@antelopejs/interface-dms/auth/db";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import { z } from "zod";
-import { API_BASE_PATH, ARCHIVED_STATUS, HTTP_BAD_REQUEST } from "../constants";
+import {
+  API_BASE_PATH,
+  ARCHIVED_STATUS,
+  HTTP_BAD_REQUEST,
+  HTTP_CONFLICT,
+} from "../constants";
 import { parseBody } from "../data/body";
 import { SendModel, TemplateModel } from "../db";
 import { MailingSettingsPage } from "../pages/settings/page";
@@ -37,6 +42,7 @@ import {
   WEBHOOK_SECRET_BYTES,
 } from "../services/settings";
 import {
+  providerSlug,
   readWebhookStatus,
   sendWebhookTest,
   type WebhookTestOutcome,
@@ -53,11 +59,11 @@ import { isJsonObject } from "../validation/json";
 import { zodIssuesJson } from "./zod-json";
 
 const INVALID_SETTINGS = "$dms_mailing.errors.invalid_settings";
+const NO_PUBLIC_ORIGIN = "$dms_mailing.errors.no_public_origin";
 const CATEGORIES_REASSIGNED = "$dms_mailing.settings.categories.reassigned";
 const SENDER_NAME_IGNORED = "$dms_mailing.settings.sender_name_ignored";
 const WARNING_COLOR = "warning";
 const EVENTS_PATH = `${API_BASE_PATH}/events`;
-const DEFAULT_PROVIDER_SLUG = "provider";
 const TRAILING_SLASHES = /\/+$/;
 const NEXT_RUN_HOUR = 3;
 const NEXT_RUN_MINUTE = 15;
@@ -87,7 +93,10 @@ function formSettings(values: MailingSettingsValues): FormSettings {
 }
 
 export interface MailingSettingsResponse extends FormSettings {
-  /** Where the provider posts its events; read-only. */
+  /**
+   * Where the provider posts its events; read-only, blank when the DMS is
+   * configured with no public origin.
+   */
   webhookUrl: string;
   /** The configured provider, as the read-only provider row shows it. */
   provider: string;
@@ -116,11 +125,6 @@ export interface RetentionPreview {
   /** Sends the next nightly run would delete with this retention. */
   count: number;
   nextRunAt: string;
-}
-
-function providerSlug(name: string | undefined): string {
-  const slug = (name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return slug || DEFAULT_PROVIDER_SLUG;
 }
 
 /** The next 03:15 the retention cron fires at, server time. */
@@ -195,21 +199,20 @@ export class MailingSettingsController extends Controller(
   /**
    * The origin a provider reaches the event route on: the dashboard's public
    * URL (`clientBaseUrl`), whose proxy serves the route to anonymous callers
-   * as a declared public endpoint; else the API origin (`apiBaseUrl`), else
-   * this server's own. Always from the DMS configuration, never from
-   * forwarding headers: the webhook test posts to it from the server.
+   * as a declared public endpoint; else the API origin (`apiBaseUrl`). Always
+   * from the DMS configuration, never from the request: the webhook test
+   * posts to it from the server.
    */
-  private async publicOrigin(): Promise<string> {
-    return (
-      (await GetClientBaseUrl()) ??
-      (await GetApiBaseUrl()) ??
-      this.ctx.url.origin
-    );
+  private async publicOrigin(): Promise<string | undefined> {
+    return (await GetClientBaseUrl()) || (await GetApiBaseUrl());
   }
 
-  /** The address the provider posts to, as the form shows it. */
-  private async providerWebhookUrl(provider?: string): Promise<string> {
-    return webhookUrl(await this.publicOrigin(), provider, this.tenantId);
+  /** The address the provider posts to; absent without a public origin. */
+  private async providerWebhookUrl(
+    provider?: string,
+  ): Promise<string | undefined> {
+    const origin = await this.publicOrigin();
+    return origin && webhookUrl(origin, provider, this.tenantId);
   }
 
   @Get("")
@@ -220,7 +223,7 @@ export class MailingSettingsController extends Controller(
     ]);
     return {
       ...formSettings(values),
-      webhookUrl: await this.providerWebhookUrl(capabilities?.name),
+      webhookUrl: (await this.providerWebhookUrl(capabilities?.name)) ?? "",
       provider: capabilities?.name ?? "",
       missingVariables: missingVariablesPolicy(values),
     };
@@ -237,6 +240,12 @@ export class MailingSettingsController extends Controller(
     const current = await getSettings(this.tenantId);
     const merged = mergeSettingsPatch(current, patch);
     const categories = entries ? keptCategories(entries) : current.categories;
+    if (merged.webhookSecret !== current.webhookSecret)
+      await saveWebhookSecret(
+        this.tenantId,
+        merged.webhookSecret,
+        merged.webhookSecretSource,
+      );
     const saved = await saveSettings(this.tenantId, { ...merged, categories });
     const reassigned = entries
       ? await this.reassignCategories(categories, categoryMoves(entries))
@@ -277,7 +286,8 @@ export class MailingSettingsController extends Controller(
 
   /**
    * Posts a test event to the webhook URL the form shows, with the stored
-   * secret, as a provider would. It reaches no send.
+   * secret, as a provider would. It reaches no send. Answers 409 when there is
+   * no URL to post to.
    */
   @Post("/webhook-test")
   async webhookTest(): Promise<WebhookTestResponse> {
@@ -286,6 +296,7 @@ export class MailingSettingsController extends Controller(
       readCapabilities(),
     ]);
     const url = await this.providerWebhookUrl(capabilities?.name);
+    assert(url, HTTP_CONFLICT, NO_PUBLIC_ORIGIN);
     const outcome = await sendWebhookTest(url, values.webhookSecret);
     return { ...outcome, status: await readWebhookStatus(this.tenantId) };
   }

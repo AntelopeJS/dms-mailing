@@ -149,18 +149,26 @@ export class TemplateModel extends BasicDataModel(
   }
 
   /**
-   * Replaces `author` with `replacement` where a template names them: as its
-   * last editor, its draft's editor and its publisher, and as the publisher
-   * its latest version row carries. The write goes straight to the table: it
+   * Replaces `author` with `replacement` where a template names them, whatever
+   * the case: as its last editor, its draft's editor and its publisher, and as
+   * the publisher its latest version row carries. The write goes straight to the table: it
    * edits no template, so `updatedAt` and the revision stay where they were.
    */
   async replaceAuthor(author: string, replacement: string): Promise<void> {
     const lowered = author.toLowerCase();
     for (const field of AUTHOR_FIELDS) {
-      await this.table
-        .filter((row) => row.key(field).default("").downcase().eq(lowered))
-        .update({ [field]: replacement })
+      const stored = await this.table
+        .filter((row) =>
+          row.key(field).default("").downcase().match(literalPattern(author)),
+        )
+        .pluck(field)
         .run();
+      for (const spelling of new Set(stored.map((row) => row[field] ?? "")))
+        if (spelling.toLowerCase() === lowered)
+          await this.table
+            .filter((row) => row.key(field).default("").eq(spelling))
+            .update({ [field]: replacement })
+            .run();
     }
     const published = await this.table
       .filter((row) =>

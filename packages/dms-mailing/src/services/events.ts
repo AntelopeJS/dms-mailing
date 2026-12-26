@@ -7,10 +7,12 @@ import {
   type EmailEventPayload,
 } from "../automation/email-event-trigger";
 import {
+  isPseudonym,
   type MailingSend,
   type MailingSendEvent,
   SendEventModel,
   SendModel,
+  SuppressionModel,
   takesEvents,
 } from "../db";
 import type {
@@ -19,6 +21,7 @@ import type {
   SendStatus,
 } from "@antelopejs/interface-dms-mailing";
 import { procedureOrigin } from "../automation/automation-interface";
+import { mailboxesOf } from "../mailboxes";
 import { publishSendUpdated } from "../realtime";
 import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
@@ -247,13 +250,25 @@ function storedIdentityOf(
   return { _id: createHash("sha256").update(deliveryId).digest("hex"), at };
 }
 
+/**
+ * Whether the send's history holds the event already. A dated event is looked
+ * up under its own id and date, so the cost of an open does not grow with the
+ * opens before it; an id without a date can name a row stored under any.
+ */
 async function isRepeatedEvent(
   tenantId: string,
-  sendId: string,
+  send: MailingSend,
   event: EmailEvent,
 ): Promise<boolean> {
-  const stored = await new SendEventModel(tenantId).getBySend(sendId);
-  return stored.some((candidate) => isSameEvent(candidate, event));
+  const { _id } = storedIdentityOf(send, event);
+  if (!_id) return false;
+  const events = new SendEventModel(tenantId);
+  const stored = event.at
+    ? await events.listStoredAs(send._id, _id, event.at)
+    : await events.getBySend(send._id);
+  return stored.some(
+    (candidate) => candidate._id === _id || isSameEvent(candidate, event),
+  );
 }
 
 function recentEventsOf(send: MailingSend): string[] {
@@ -296,6 +311,33 @@ async function acceptEmailActivity(
 }
 
 /**
+ * The address an event on the send says something of. A send can hold a whole
+ * `Name <address>` text: that is its address, unless it names several.
+ */
+function reportedAddress(send: MailingSend): string {
+  const mailboxes = mailboxesOf(send.recipientEmail);
+  return mailboxes.length === 1 ? mailboxes[0].email : send.recipientEmail;
+}
+
+/**
+ * Takes `email` out of the entry an event just wrote when the send's
+ * recipient was erased since the event read it. An erasure that comes later
+ * finds the entry itself: it reads the list after the sends.
+ */
+async function forgetIfErased(
+  tenantId: string,
+  sendId: string,
+  email: string,
+): Promise<void> {
+  const send = await GetModel(SendModel, tenantId).get(sendId);
+  if (!send || !isPseudonym(send.recipientEmail)) return;
+  await GetModel(SuppressionModel, tenantId).forgetAddress({
+    email,
+    replacement: send.recipientEmail,
+  });
+}
+
+/**
  * Puts the send's address on the suppression list when the event says
  * nothing more must reach it. The event is recorded whatever happens here.
  */
@@ -311,17 +353,19 @@ async function suppressAfterEvent(
   });
   if (!reason) return;
   const origin = causeOf(send);
+  const email = reportedAddress(send);
   try {
     await suppressAddress(
       tenantId,
       {
-        email: send.recipientEmail,
+        email,
         reason,
         sendId: send._id,
         detail: textOf(event.details, "reason") || undefined,
       },
       origin ? { origin } : undefined,
     );
+    await forgetIfErased(tenantId, send._id, email);
   } catch (error) {
     Logging.Error("[dms-mailing] Could not suppress an address:", error);
   }
@@ -338,8 +382,7 @@ export async function recordEmailEvent(
 ): Promise<boolean> {
   const sends = GetModel(SendModel, tenantId);
   const found = await sends.getByProviderMessageId(event.messageId);
-  if (!found || (await isRepeatedEvent(tenantId, found._id, event)))
-    return false;
+  if (!found || (await isRepeatedEvent(tenantId, found, event))) return false;
   const activity = await acceptEmailActivity(sends, found, event);
   if (!activity) return false;
   const { send, isAlreadyCounted } = activity;

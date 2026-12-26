@@ -1,5 +1,14 @@
 # Changelog
 
+### Upgrade notes
+
+- **Each workspace has its own entry for a suppressed address, on MongoDB as on PostgreSQL.** The ID of a new entry derives from the workspace and the address, and has 64 characters. Releases up to 0.16 derive it from the address only.
+
+  Stored entries keep their ID, their reason and their effect, and you have nothing to run. The upgrade adds no entry: on MongoDB, a workspace lists an address that another one already had from its next permanent bounce, complaint or unsubscription, or when you add it by hand.
+
+- **A 0.16 backend on the same database.** It stops sends to the addresses that this release lists. It can list such an address a second time, and the next start of this release then leaves one entry with the first reason. It looks a deleted account's entry up by the address and by the old ID only, so stop the 0.16 backends before you delete accounts.
+- **Downgrade.** You can return to 0.16 without a change to the data. It then sends to the addresses of deleted accounts, whose entries hold a pseudonym, until you upgrade again.
+
 ## v0.16.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.15.1...v0.16.0)

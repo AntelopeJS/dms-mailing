@@ -1,6 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { expect } from "chai";
 import { z } from "zod";
-import { authorizedClient, eventsPath } from "../helpers/http";
+import { getSettings } from "../../services/settings";
+import { readWebhookStatus } from "../../services/webhook-status";
+import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
 
@@ -123,6 +126,60 @@ describe("[integration] webhook status", () => {
     expect(tested.data.status.lastReceived).to.deep.include({
       isTest: true,
       isMatched: false,
+    });
+  });
+});
+
+describe("[integration] webhook refusals over the secret", () => {
+  const EVENT = { messageId: "x", type: "opened" };
+  const path = (provider: string, tenantId: string) =>
+    `/api/mailing/events/${provider}/${tenantId}`;
+
+  async function newTenant(): Promise<string> {
+    const tenantId = randomUUID();
+    await getSettings(tenantId);
+    return tenantId;
+  }
+
+  it("answers a workspace that exists and one that does not alike", async () => {
+    const api = createClient();
+    const known = await newTenant();
+    const unknown = randomUUID();
+    for (const headers of [{}, { [SECRET_HEADER]: "wrong" }]) {
+      const [one, other] = await Promise.all(
+        [known, unknown].map((id) =>
+          api.post(path("p", id), EVENT, { headers }),
+        ),
+      );
+      expect(other.status).to.equal(one.status);
+      expect(other.data).to.deep.equal(one.data);
+    }
+  });
+
+  it("remembers a bounded provider label", async () => {
+    const tenantId = await newTenant();
+    const label = `Call_US_${"x".repeat(300)}`;
+    await createClient().post(path(label, tenantId), EVENT);
+    const { lastRefused } = await readWebhookStatus(tenantId);
+    expect(lastRefused?.provider).to.match(/^call-us-x+$/);
+    expect(lastRefused?.provider).to.have.length(64);
+  });
+
+  it("writes the first refusals of a minute, and still shows the next event refused with the secret", async () => {
+    const tenantId = await newTenant();
+    const api = createClient();
+    for (let index = 1; index <= 25; index++)
+      await api.post(path(`p${index}`, tenantId), EVENT);
+    const counted = await readWebhookStatus(tenantId);
+    expect(counted.lastRefused?.provider).to.equal("p20");
+
+    const { webhookSecret } = await getSettings(tenantId);
+    const headers = { [SECRET_HEADER]: webhookSecret };
+    await api.post(path("real", tenantId), { nonsense: true }, { headers });
+    const { lastRefused } = await readWebhookStatus(tenantId);
+    expect(lastRefused).to.deep.include({
+      provider: "real",
+      reason: "invalid_event",
     });
   });
 });

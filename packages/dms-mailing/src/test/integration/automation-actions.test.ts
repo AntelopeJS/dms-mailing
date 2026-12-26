@@ -40,7 +40,7 @@ const sendCount = async (tenantId: string) =>
   (await GetModel(SendModel, tenantId).getAll()).length;
 
 const entryOf = (tenantId: string, email: string) =>
-  GetModel(SuppressionModel, tenantId).findByEmail(email);
+  GetModel(SuppressionModel, tenantId).findByEmail(tenantId, email);
 
 async function failureOf(run: Promise<unknown>): Promise<Error | undefined> {
   return run.then(

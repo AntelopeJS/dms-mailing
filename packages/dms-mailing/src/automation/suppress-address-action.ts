@@ -99,7 +99,7 @@ async function simulate(
   if (existing) return outputOf(false, existing);
   return {
     added: true,
-    suppressionId: suppressionIdOf(entry.email),
+    suppressionId: suppressionIdOf(tenantId, entry.email),
     email: normalizeAddress(entry.email),
     reason: entry.reason,
     createdAt: new Date().toISOString(),

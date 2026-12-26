@@ -46,12 +46,11 @@ describe("[unit] services/suppressions", () => {
 
   it("keys an address whatever its case and spaces", () => {
     expect(normalizeAddress("  Ana@Example.COM ")).to.equal("ana@example.com");
-    expect(suppressionIdOf(" Ana@Example.COM")).to.equal(
-      suppressionIdOf("ana@example.com"),
+    expect(suppressionIdOf("acme", " Ana@Example.COM")).to.equal(
+      suppressionIdOf("acme", "ana@example.com"),
     );
-    expect(suppressionIdOf("ana@example.com")).to.match(/^[0-9a-f]{32}$/);
-    expect(suppressionIdOf("bob@example.com")).to.not.equal(
-      suppressionIdOf("ana@example.com"),
+    expect(suppressionIdOf("acme", "bob@example.com")).to.not.equal(
+      suppressionIdOf("acme", "ana@example.com"),
     );
   });
 

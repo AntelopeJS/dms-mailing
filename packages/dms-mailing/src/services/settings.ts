@@ -86,6 +86,7 @@ export async function readSettings(
 /**
  * Creates the tenant's row under its tenant id, so two concurrent first
  * readers cannot both insert one: the loser's insert is refused on the key.
+ * A new workspace stores its authors by id: none is left to adopt.
  * Resolves false when another writer created the row first.
  */
 async function insertKeyedSettings(
@@ -94,7 +95,11 @@ async function insertKeyedSettings(
 ): Promise<boolean> {
   const model = GetModel(SettingsModel, tenantId);
   try {
-    await model.insert({ ...toRow(values), _id: tenantId });
+    await model.insert({
+      ...toRow(values),
+      _id: tenantId,
+      areAuthorsAdopted: true,
+    });
     return true;
   } catch (error) {
     if (await model.get(tenantId)) return false;
@@ -120,15 +125,27 @@ export async function getSettings(
 /** Reads a tenant's settings: {@link getSettings}, or a read that stores nothing. */
 export type SettingsReader = typeof getSettings;
 
+/**
+ * Writes the settings but the webhook secret of a stored row: `values` was
+ * read before, and the secret may have been rotated since. Use
+ * {@link saveWebhookSecret} to change it.
+ * @returns The settings as stored
+ */
 export async function saveSettings(
   tenantId: string,
   values: MailingSettingsValues,
 ): Promise<MailingSettingsValues> {
   const model = GetModel(SettingsModel, tenantId);
   const isStored = Boolean(await model.get(tenantId));
-  if (isStored || !(await insertKeyedSettings(tenantId, values)))
-    await model.update(tenantId, toRow(values));
-  return values;
+  if (isStored || !(await insertKeyedSettings(tenantId, values))) {
+    const {
+      webhookSecret: _secret,
+      webhookSecretSource: _source,
+      ...others
+    } = toRow(values);
+    await model.update(tenantId, others);
+  }
+  return getSettings(tenantId);
 }
 
 /**

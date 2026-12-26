@@ -9,7 +9,7 @@ import type { TemplateStatus } from "../../types";
 import { checkedRow, parsedBody } from "../helpers/checked";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession, OWNER_CREDENTIALS } from "../helpers/owner";
-import { sendRow } from "../helpers/rows";
+import { releasedSuppressionIdOf, sendRow } from "../helpers/rows";
 
 const TABLES = "/api/mailing/tables";
 const STAMP = `row-lookup-${Date.now()}`;
@@ -34,8 +34,15 @@ describe("[integration] what a table looks up for each row of a page", () => {
     const api = authorizedClient((await ensureOwnerSession()).accessToken);
     const listed = `Listed@${STAMP}.test`;
     const free = `free@${STAMP}.test`;
-    await GetModel(SuppressionModel, DEFAULT_TENANT_ID).add({
+    const listedBefore = `before@${STAMP}.test`;
+    const suppressions = GetModel(SuppressionModel, DEFAULT_TENANT_ID);
+    await suppressions.add(DEFAULT_TENANT_ID, {
       email: listed,
+      reason: "manual",
+    });
+    await suppressions.insert({
+      _id: releasedSuppressionIdOf(listedBefore),
+      email: listedBefore,
       reason: "manual",
     });
     const sends = [
@@ -43,6 +50,7 @@ describe("[integration] what a table looks up for each row of a page", () => {
       { recipientEmail: free, stage: "problem" },
       { recipientEmail: listed.toLowerCase(), stage: "problem" },
       { recipientEmail: listed, stage: "delivered" },
+      { recipientEmail: listedBefore, stage: "problem" },
     ] as const;
     await GetModel(SendModel, DEFAULT_TENANT_ID)
       .table.insert(
@@ -60,6 +68,7 @@ describe("[integration] what a table looks up for each row of a page", () => {
       [`${STAMP}-1`]: false,
       [`${STAMP}-2`]: true,
       [`${STAMP}-3`]: false,
+      [`${STAMP}-4`]: true,
     });
   });
 

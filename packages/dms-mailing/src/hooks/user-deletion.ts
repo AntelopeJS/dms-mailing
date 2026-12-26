@@ -39,35 +39,33 @@ type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 /**
  * Sends keep their row for history: those addressed to the user lose what
  * identifies them and their events' details; those addressed to someone else
- * lose the user as a resolver and as a copied address.
+ * lose the user as a resolver and as a copied address. The details go before
+ * the address that finds them, so an interrupted run can be run again.
  */
 const eraseFromSends: ErasureStep = async (tenantId, user) => {
   const sends = GetModel(SendModel, tenantId);
-  for (const send of await sends.listToRecipient(user.email))
-    await sends.pseudonymise(send._id, user.replacement);
+  const events = new SendEventModel(tenantId);
+  const own = (await sends.listToRecipient(user.email)).map(({ _id }) => _id);
+  await events.clearDetailsBySends(own);
+  for (const sendId of own) await sends.pseudonymise(sendId, user);
   const erased = await sends.listToRecipient(user.replacement);
-  await new SendEventModel(tenantId).clearDetailsBySends(
-    erased.map((send) => send._id),
-  );
-  for (const send of await sends.listCopyingOrResolvedBy(
-    user.userId,
-    user.email,
-  )) {
-    await sends.removeUserFrom(send._id, user);
-  }
+  await events.clearDetailsBySends(erased.map(({ _id }) => _id));
+  const naming = (
+    await sends.listCopyingOrResolvedBy(user.userId, user.email)
+  ).map(({ _id }) => _id);
+  await events.clearDetailsQuoting(naming, user.email);
+  for (const sendId of naming) await sends.removeUserFrom(sendId, user);
 };
 
 /**
- * The entry of the user's own address goes: erasure wins over the list. The
- * entries they added by hand for other addresses stay, under the pseudonym.
+ * The list forgets the user's address and goes on stopping sends to it, until
+ * someone lifts the entry. The entries they added by hand for other addresses
+ * stay, under the pseudonym.
  */
-const eraseFromSuppressions: ErasureStep = async (
-  tenantId,
-  { userId, email, replacement },
-) => {
+const eraseFromSuppressions: ErasureStep = async (tenantId, user) => {
   const suppressions = GetModel(SuppressionModel, tenantId);
-  await suppressions.removeByEmail(email);
-  await suppressions.replaceCreator(userId, replacement);
+  await suppressions.forgetAddress(user);
+  await suppressions.replaceCreator(user.userId, user.replacement);
 };
 
 /**

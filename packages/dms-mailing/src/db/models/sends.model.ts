@@ -13,6 +13,13 @@ import {
 } from "../../validation/stored.schema";
 import { batchedRead } from "../../batched-read";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
+import {
+  type ErasedAddress,
+  namesAddress,
+  otherAddresses,
+  quotesAddress,
+  withoutAddress,
+} from "./address-text";
 import { literalPattern } from "./literal-pattern";
 import { isPseudonym, PSEUDONYM_DOMAIN } from "./pseudonym";
 import {
@@ -25,7 +32,6 @@ import {
   type SendTally,
   type TallyGroup,
 } from "./send-tallies";
-import { normalizeAddress } from "./suppressions.model";
 
 const FIRST_ROW_OFFSET = 0;
 const SINGLE_ROW = 1;
@@ -39,6 +45,8 @@ export type NewSend = Omit<
 const MAX_MUTATION_ATTEMPTS = 5;
 const EMPTY_JSON_OBJECT = "{}";
 const EMPTY_JSON_LIST = "[]";
+/** How the errors the module words itself start; they name nobody. */
+const TRANSLATED_ERROR = "$dms_mailing.";
 
 /** A send as the figures read it: only the fields they count. */
 export type SendSummary = Pick<
@@ -432,21 +440,29 @@ export class SendModel extends BasicDataModel(
   }
 
   /**
-   * Replaces what identifies a person in a send with `replacement`, keeping
-   * the row for history. A retiring send is rewritten too: it may still be
-   * read until the retention deletes it. `false` when the send is gone.
+   * Takes a person out of a send addressed to them, keeping the row for
+   * history: `replacement` stands for their address, unless the send went to
+   * others in the same message, who stay. A retiring send is rewritten too: it
+   * may still be read until the retention deletes it. `false` when the send is
+   * gone.
    */
-  pseudonymise(sendId: string, replacement: string): Promise<boolean> {
+  pseudonymise(sendId: string, user: ErasedAddress): Promise<boolean> {
     return this.mutateLatest(
       sendId,
       (send) => {
+        const others = otherAddresses(send.recipientEmail, user.email);
         const patch: SendPatch = {
-          recipientEmail: replacement,
+          recipientEmail: others.join(", ") || user.replacement,
           recipientName: "",
           json_variables: EMPTY_JSON_OBJECT,
-          json_cc: EMPTY_JSON_LIST,
         };
-        if (send.resolvedBy) patch.resolvedBy = replacement;
+        if (!others.length) {
+          patch.json_cc = EMPTY_JSON_LIST;
+          if (send.json_attachments) patch.json_attachments = EMPTY_JSON_LIST;
+          if (send.resolvedBy) patch.resolvedBy = user.replacement;
+        }
+        if (send.error && !send.error.startsWith(TRANSLATED_ERROR))
+          patch.error = "";
         return patch;
       },
       { isRetiringIncluded: true },
@@ -454,21 +470,19 @@ export class SendModel extends BasicDataModel(
   }
 
   /**
-   * The sends addressed to `email`, whatever its case: they store the address
-   * as the caller typed it. It scans the workspace's sends, which an erasure
-   * request can afford.
+   * The sends addressed to `email`, whatever its case and what the caller
+   * typed around it. It scans the workspace's sends, which an erasure request
+   * can afford.
    */
-  listToRecipient(email: string): Promise<MailingSend[]> {
-    const lowerCased = email.toLowerCase();
-    return this.table
+  async listToRecipient(email: string): Promise<MailingSend[]> {
+    const candidates = await this.table
       .filter((row) =>
-        row
-          .key("recipientEmail")
-          .downcase()
-          .eq(lowerCased)
-          .or(row.key("recipientEmail").eq(email)),
+        row.key("recipientEmail").downcase().match(literalPattern(email)),
       )
       .run();
+    return candidates.filter((send) =>
+      namesAddress(send.recipientEmail, email),
+    );
   }
 
   /**
@@ -494,14 +508,14 @@ export class SendModel extends BasicDataModel(
 
   /**
    * Takes a user out of a send addressed to someone else: `replacement`
-   * stands where the user resolved it, and the address leaves the copy list.
-   * `false` when the send is gone or names the user no more.
+   * stands where the user resolved it, the address leaves the copy list, and
+   * a provider error that quotes it goes. `false` when the send is gone or
+   * names the user no more.
    */
   removeUserFrom(
     sendId: string,
-    user: { userId: string; email: string; replacement: string },
+    user: ErasedAddress & { userId: string },
   ): Promise<boolean> {
-    const address = normalizeAddress(user.email);
     return this.mutateLatest(
       sendId,
       (send) => {
@@ -511,8 +525,10 @@ export class SendModel extends BasicDataModel(
         const copied = send.json_cc
           ? parseStored(send.json_cc, storedAddressesSchema, "a copy list")
           : [];
-        const kept = copied.filter((cc) => normalizeAddress(cc) !== address);
-        if (kept.length !== copied.length) patch.json_cc = JSON.stringify(kept);
+        const kept = withoutAddress(copied, user.email);
+        if (kept.join() !== copied.join()) patch.json_cc = JSON.stringify(kept);
+        if (send.error && quotesAddress(send.error, user.email))
+          patch.error = "";
         return Object.keys(patch).length ? patch : null;
       },
       { isRetiringIncluded: true },

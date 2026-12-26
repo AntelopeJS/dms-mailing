@@ -1,4 +1,6 @@
+import type { Server } from "node:http";
 import axios, { type AxiosInstance } from "axios";
+import { z } from "zod";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:5019";
 
@@ -31,4 +33,12 @@ const EVENTS_BASE_PATH = "/api/mailing/events";
 /** The webhook address a provider posts the test tenant's events to. */
 export function eventsPath(provider: string): string {
   return `${EVENTS_BASE_PATH}/${provider}/${TEST_TENANT_ID}`;
+}
+
+/** Starts a server on a free local port, and answers that port. */
+export async function listening(server: Server): Promise<number> {
+  await new Promise<void>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve()),
+  );
+  return z.object({ port: z.number() }).parse(server.address()).port;
 }

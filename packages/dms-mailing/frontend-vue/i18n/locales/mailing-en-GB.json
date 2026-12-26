@@ -434,6 +434,7 @@
 			"nothing_to_discard": "Nothing to discard: this template was never published.",
 			"empty_subject": "A language has no subject.",
 			"invalid_recipient": "One of the addresses is invalid.",
+			"no_public_origin": "The DMS has no public address yet, so there is no webhook URL. Set clientBaseUrl in the DMS configuration.",
 			"suppressed": {
 				"hard_bounce": "Not sent: this address bounced for good and is on the suppression list.",
 				"complaint": "Not sent: this recipient reported an earlier e-mail as spam.",

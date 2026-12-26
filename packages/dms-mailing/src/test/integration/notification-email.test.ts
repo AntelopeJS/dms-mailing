@@ -147,12 +147,12 @@ describe("[integration] notification e-mail channel", () => {
   });
 
   it("logs a suppressed address without sending to it or throwing", async () => {
-    const user = await createUser();
+    const { id, email } = await createUser();
     const { suppressions } = await models();
-    await suppressions.add({ email: user.email, reason: "hard_bounce" });
-    const outcome = await deliver(user.id, notification());
+    await suppressions.add(DEFAULT_TENANT_ID, { email, reason: "hard_bounce" });
+    const outcome = await deliver(id, notification());
     expect(outcome).to.include({ outcome: "logged", status: "suppressed" });
-    const rows = await sendsTo(user.email);
+    const rows = await sendsTo(email);
     expect(rows.map((row) => row.status)).to.deep.equal(["suppressed"]);
   });
 

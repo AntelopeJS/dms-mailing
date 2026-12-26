@@ -21,6 +21,13 @@ const WEBHOOK_TEST_EVENT_TYPE: SendEventType = "delivered";
 const WEBHOOK_TEST_TIMEOUT_MS = 10_000;
 const JSON_CONTENT_TYPE = "application/json";
 
+const DEFAULT_PROVIDER_SLUG = "provider";
+const MAX_PROVIDER_LENGTH = 64;
+
+/** How many refusals over the secret a workspace remembers per window. */
+const MAX_SECRET_REFUSALS = 20;
+const SECRET_REFUSAL_WINDOW_MS = 60_000;
+
 /** What the webhook answers a caller it refuses, in its own words. */
 const WEBHOOK_REFUSAL_MESSAGES: Record<WebhookRefusal, string> = nullProto({
   missing_secret: `The ${WEBHOOK_SECRET_HEADER} header is missing. Send the webhook secret shown in Mailing > Settings > Provider & webhook.`,
@@ -85,6 +92,15 @@ export async function hasSendForMessage(
   return send !== undefined;
 }
 
+/** A provider's label as the webhook URL and the last refusal hold it. */
+export function providerSlug(name: string | undefined): string {
+  const slug = (name ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, MAX_PROVIDER_LENGTH);
+  return slug || DEFAULT_PROVIDER_SLUG;
+}
+
 async function writeStatus(
   tenantId: string,
   patch: Partial<MailingWebhookStatus>,
@@ -110,15 +126,38 @@ export function noteWebhookReceived(
   });
 }
 
-/** Remembers the last request the webhook refused; never throws. */
-export function noteWebhookRefused(
+interface RefusalWindow {
+  startedAt: number;
+  count: number;
+}
+
+const secretRefusals = new Map<string, RefusalWindow>();
+
+/** Counts a refusal over the secret, and says whether its window is full. */
+function isWindowFull(tenantId: string): boolean {
+  const now = Date.now();
+  const current = secretRefusals.get(tenantId);
+  if (!current || now - current.startedAt >= SECRET_REFUSAL_WINDOW_MS) {
+    secretRefusals.set(tenantId, { startedAt: now, count: 1 });
+    return false;
+  }
+  current.count += 1;
+  return current.count > MAX_SECRET_REFUSALS;
+}
+
+/**
+ * Remembers the last request the webhook refused; never throws. Refusals over
+ * the secret are written until their window is full.
+ */
+export async function noteWebhookRefused(
   tenantId: string,
   provider: string,
   reason: WebhookRefusal,
 ): Promise<void> {
-  return writeStatus(tenantId, {
+  if (reason !== "invalid_event" && isWindowFull(tenantId)) return;
+  await writeStatus(tenantId, {
     refusedAt: new Date(),
-    refusedProvider: provider,
+    refusedProvider: providerSlug(provider),
     refusedReason: reason,
   });
 }
@@ -175,7 +214,8 @@ async function refusalOf(
 
 /**
  * Posts a test event to the webhook URL the settings show, the way a
- * provider would: the URL, the secret and the event format are all tried.
+ * provider would: the URL, the secret and the event format are all tried. A
+ * redirect is an answer, not an address to follow.
  */
 export async function sendWebhookTest(
   url: string,
@@ -187,6 +227,7 @@ export async function sendWebhookTest(
   try {
     const response = await fetcher(url, {
       method: "POST",
+      redirect: "manual",
       headers: {
         "content-type": JSON_CONTENT_TYPE,
         [WEBHOOK_SECRET_HEADER]: secret,
