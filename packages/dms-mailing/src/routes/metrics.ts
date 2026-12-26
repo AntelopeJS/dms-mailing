@@ -46,7 +46,7 @@ import {
   forAudience,
   groupBy,
   isDeliveryUntracked,
-  latencyMedian,
+  talliedLatencyMedian,
   leavesOutTests,
   leftForProvider,
   readAudience,
@@ -85,7 +85,7 @@ const KPI_EXTRACTORS = new Map<string, TotalsExtractor>([
   ["queued", (totals) => totals.queued],
 ]);
 
-/** The KPI read from each send's latency rather than from the tallies. */
+/** The KPI read from the latencies rather than from the tallies of traits. */
 const LATENCY_METRIC = "latency";
 
 const BY_TEMPLATE: TallyGroup = { by: "template" };
@@ -211,22 +211,22 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
 
   /**
    * The latency KPI: a median, which the database cannot compute, so it
-   * reads the latency of every send of the window.
+   * reads how many sends took each latency, and on which days.
    */
   private async latencyKpi(range: DateRange): Promise<KpiCardData> {
     const previousRange = isComparisonWanted(this.ctx)
       ? comparisonRange(this.ctx, range)
       : null;
     const [current, previous] = await Promise.all([
-      this.sends.listLatencies(this.scopeOf(range)),
+      this.sends.tallyDatedLatencies(this.scopeOf(range)),
       previousRange
-        ? this.sends.listLatencies(this.scopeOf(previousRange))
+        ? this.sends.tallyLatencies(this.scopeOf(previousRange))
         : null,
     ]);
     return {
       ...comparedFigure(
-        latencyMedian(current),
-        previous ? latencyMedian(previous) : null,
+        talliedLatencyMedian(current),
+        previous ? talliedLatencyMedian(previous) : null,
       ),
       sparkline: dailyLatencies(current, range),
     };
