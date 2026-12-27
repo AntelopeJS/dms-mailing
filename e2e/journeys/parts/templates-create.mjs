@@ -68,7 +68,7 @@ export const journeys = [
       const row = await table(ctx, "read it", "GET", `/get?id=${max.id}`);
       await ctx.verify("edit guards and clearing", [
         refused(unknown, 422, "unknown_category"),
-        check("a blank name is refused", emptied.status >= 400, emptied.body),
+        check("a blank name is a 400", emptied.status === 400, emptied.body),
         check("null clears the category", cleared.status === 200 && !text(row.body, "category") && text(row.body, "name") === "Cleared", row.body),
       ]);
     },
