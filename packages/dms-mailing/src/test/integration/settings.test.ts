@@ -22,7 +22,10 @@ const MARKETING = {
   icon: "i-ph-megaphone",
 };
 
-/** A settings read as a write takes it back: without its read-only fields. */
+/**
+ * A settings read as a write takes it back: without its read-only fields, nor
+ * the revision that would refuse a list put back after another change to it.
+ */
 const settingsWriteSchema = z.object({
   fallbackLocale: z.string(),
   logRetentionDays: z.number(),
@@ -31,7 +34,13 @@ const settingsWriteSchema = z.object({
   senderEmail: z.string(),
   replyTo: z.string(),
   webhookSecret: z.string(),
-  categories: z.array(z.object({ id: z.string() }).passthrough()),
+  categories: z.array(
+    z.object({
+      id: z.string(),
+      label: z.record(z.string(), z.string()),
+      icon: z.string(),
+    }),
+  ),
   missingVariables: z.enum(["refuse", "send"]),
 });
 
@@ -417,7 +426,9 @@ describe("[integration] settings categories in use", () => {
     });
     expect(removed.status, JSON.stringify(removed.data)).to.equal(HTTP_OK);
     expect(removed.data.notice.params.count).to.equal(2);
-    expect(removed.data.categories).to.deep.equal([...kept, BETA]);
+    expect(
+      settingsWriteSchema.shape.categories.parse(removed.data.categories),
+    ).to.deep.equal([...kept, BETA]);
     expect(await categoryOf(client, moved)).to.equal(BETA.id);
 
     const dropped = await client.put(SETTINGS, { categories: kept });

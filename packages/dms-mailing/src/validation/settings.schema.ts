@@ -39,9 +39,11 @@ export const categorySchema = z.object({
 
 /**
  * A category as the settings form sends it: a kept one, or one removed whose
- * templates go to `moveTo` (another kept category) once saved.
+ * templates go to `moveTo` (another kept category) once saved. `revision` is
+ * the one the form read it with; a category added in the form has none.
  */
 const categoryEntrySchema = categorySchema.extend({
+  revision: z.string().optional(),
   moveTo: z.string().regex(SLUG_PATTERN).optional(),
 });
 

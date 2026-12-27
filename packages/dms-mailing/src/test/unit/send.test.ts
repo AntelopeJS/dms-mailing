@@ -39,6 +39,7 @@ const PREPARED: PreparedSend = {
   locale: "en",
   requestedLocale: "en",
   version: 1,
+  variables: [],
   format: { locale: "en", datePaths: new Set() },
   templateId: "template-1",
   slug: "welcome",
@@ -257,12 +258,15 @@ describe("[unit] services/send message parts", () => {
 describe("[unit] services/send missing system URLs", () => {
   const SYSTEM = ["unsubscribeUrl"];
 
-  it("refuses an API send only when the workspace blocks on missing values", () => {
+  it("refuses an API send only when the workspace blocks on missing variables, and names a declared URL once", () => {
     expect(refusedMissing(PARAMS, false, ["a"], SYSTEM)).to.deep.equal([]);
     expect(refusedMissing(PARAMS, true, ["a"], SYSTEM)).to.deep.equal([
       "a",
       "unsubscribeUrl",
     ]);
+    expect(
+      refusedMissing(PARAMS, true, ["a", ...SYSTEM], SYSTEM),
+    ).to.deep.equal(["a", "unsubscribeUrl"]);
   });
 
   it("always refuses a manual real send without its unsubscribe URL", () => {
@@ -270,10 +274,12 @@ describe("[unit] services/send missing system URLs", () => {
     expect(refusedMissing(manual, false, ["a"], SYSTEM)).to.deep.equal(SYSTEM);
   });
 
-  it("never holds a test send for an unsubscribe URL", () => {
+  it("never holds a test send for an unsubscribe URL, even one declared required", () => {
     const test = { ...PARAMS, source: MANUAL_SEND_SOURCE, isTest: true };
     expect(refusedMissing(test, false, [], SYSTEM)).to.deep.equal([]);
-    expect(refusedMissing(test, true, ["a"], SYSTEM)).to.deep.equal(["a"]);
+    expect(refusedMissing(test, true, ["a", ...SYSTEM], SYSTEM)).to.deep.equal([
+      "a",
+    ]);
   });
 });
 

@@ -7,6 +7,13 @@ export type TemplateCategory = {
   icon: string;
 };
 
+/**
+ * A template category as the settings form reads it, with the revision of the
+ * whole list it was read in. The form sends each category back with it, as a
+ * DMS form submits a field's value and nothing else.
+ */
+export type RevisedCategory = TemplateCategory & { revision: string };
+
 /** A template category as one reader sees it: the label in their language. */
 export interface CategoryInLocale {
   id: string;

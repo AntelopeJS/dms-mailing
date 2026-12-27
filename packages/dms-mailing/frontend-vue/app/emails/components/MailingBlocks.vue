@@ -186,7 +186,7 @@ function footerLinks(block: ResolvedFooter): FooterLink[] {
 		</ESection>
 
 		<ESection
-			v-else-if="block.type === 'button'"
+			v-else-if="block.type === 'button' && block.href"
 			:style="buttonRowStyle(block)"
 		>
 			<EButton :href="block.href" :style="emailStyles.button">

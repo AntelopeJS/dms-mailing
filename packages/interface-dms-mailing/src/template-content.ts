@@ -11,12 +11,14 @@ export type JsonValue =
 export type JsonObject = { [key: string]: JsonValue };
 
 /**
- * An amount in the minor unit of its currency (cents for `EUR`), like the
- * DMS's composed-text `money` parameter: `{ value: 987420, currency: "EUR" }`
- * reads "€9,874.20" in English, "9 874,20 €" in French.
+ * An amount in the smallest unit `Intl.NumberFormat` shows for its currency:
+ * cents for `EUR`, whole forints for `HUF`, although ISO 4217 divides the
+ * forint by 100. Like the DMS's composed-text `money` parameter,
+ * `{ value: 987420, currency: "EUR" }` reads "€9,874.20" in English,
+ * "9 874,20 €" in French.
  */
 export type MoneyValue = {
-  /** The amount in the currency's minor unit: `4800` is 48 euros. */
+  /** The amount in that unit: `4800` is 48 euros in `EUR`, 4,800 forints in `HUF`. */
   value: number;
   /** ISO 4217 code. One that is not three letters writes `value` as a plain number. */
   currency: string;

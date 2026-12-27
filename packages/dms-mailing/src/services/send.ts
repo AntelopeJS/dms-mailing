@@ -12,7 +12,7 @@ import {
 } from "@antelopejs/interface-email";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { chunksOf } from "../chunks";
-import { MODULE_ID } from "../constants";
+import { MODULE_ID, SYSTEM_VARIABLE_PATHS } from "../constants";
 import { type MailingTemplate, TemplateModel } from "../db";
 import {
   missingRequiredVariables,
@@ -27,6 +27,7 @@ import type {
   SendTemplateResult,
   SendStatus,
   TemplateContent,
+  VariableDefinition,
 } from "@antelopejs/interface-dms-mailing";
 import {
   type MailingSettingsValues,
@@ -46,6 +47,7 @@ import {
   pickLocale,
   publishedSnapshot,
   publishedVersionOf,
+  snapshotOfVersion,
   type VersionedSnapshot,
   workingSnapshot,
 } from "./templates";
@@ -59,6 +61,8 @@ export interface PreparedSend {
   requestedLocale: string;
   /** Template version the content belongs to; 0 for a draft. */
   version: number;
+  /** The variables the content's version declares: a send is checked against them. */
+  variables: VariableDefinition[];
   /** How its typed values are written: the locale, the version's `date` paths. */
   format: ValueFormat;
   templateId: string;
@@ -139,24 +143,27 @@ const OUTCOME_SEVERITY: Record<SendStatus, number> = {
 };
 
 /**
- * The content a send renders and the version it belongs to. A real send gets
- * what customers receive; a test send gets the draft when there is one, so a
- * change can be tried before it is published.
+ * The content a send renders, the version it belongs to and the declarations
+ * it is checked against. A real send gets what customers receive; a test send
+ * gets the draft when there is one, so a change can be tried before it is
+ * published. A content of the caller's own takes the declarations of the
+ * version it repeats, else those the send would have had without it.
  */
-function resolveContent(
+async function resolveContent(
+  tenantId: string,
   template: MailingTemplate,
-  params: ModuleSendParams,
-): VersionedSnapshot {
-  if (params.content)
-    return {
-      ...workingSnapshot(template),
-      content: params.content,
-      version: params.version ?? DRAFT_VERSION,
-    };
-  if (params.isTest && (hasDraft(template) || !publishedVersionOf(template)))
-    return { ...workingSnapshot(template), version: DRAFT_VERSION };
-  const version = publishedVersionOf(template);
-  return { ...publishedSnapshot(template), version };
+  { content, version, isTest }: ModuleSendParams,
+): Promise<VersionedSnapshot> {
+  if (content && version) {
+    const repeated = await snapshotOfVersion(tenantId, template, version);
+    return { ...repeated, content, version };
+  }
+  const published = publishedVersionOf(template);
+  const isDraft = isTest && (hasDraft(template) || !published);
+  const snapshot = isDraft
+    ? { ...workingSnapshot(template), version: DRAFT_VERSION }
+    : { ...publishedSnapshot(template), version: published };
+  return content ? { ...snapshot, content, version: DRAFT_VERSION } : snapshot;
 }
 
 const isManualRealSend = (params: ModuleSendParams): boolean =>
@@ -177,20 +184,24 @@ export function missingManualVariables(
 }
 
 /**
- * The missing values a send is refused over. `blockOnMissingVariables` refuses
- * on any of them; a manual real send always refuses on the required system
- * URLs, like on its other required variables. A test send never waits for
- * an unsubscribe URL: it goes to the team, not to a subscriber.
+ * The missing required variables a send is refused over.
+ * `blockOnMissingVariables` refuses on any of them; a manual real send always
+ * refuses on the required system URLs, like on its other required variables.
+ * A test send never waits for an unsubscribe URL: it goes to the team, not to
+ * a subscriber.
  */
 export function refusedMissing(
   params: ModuleSendParams,
   isBlocking: boolean,
-  missing: string[],
+  missingRequired: string[],
   missingSystem: string[],
 ): string[] {
-  const system = params.isTest ? [] : missingSystem;
-  if (isBlocking) return [...missing, ...system];
-  return isManualRealSend(params) ? system : [];
+  if (params.isTest)
+    return isBlocking
+      ? missingRequired.filter((path) => !SYSTEM_VARIABLE_PATHS.includes(path))
+      : [];
+  if (isBlocking) return [...new Set([...missingRequired, ...missingSystem])];
+  return isManualRealSend(params) ? missingSystem : [];
 }
 
 /** The e-mail a send delivers, or a refusal over its missing values. */
@@ -206,17 +217,16 @@ export function resolveForSend(
     );
   }
   const variables = params.variables ?? {};
-  const email = resolveEmail(localeContent, variables, "send", prepared.format);
   const refused = refusedMissing(
     params,
     prepared.settings.blockOnMissingVariables,
-    email.missing,
+    missingRequiredVariables(prepared.variables, variables),
     missingSystemVariables(localeContent, prepared.category, variables),
   );
   if (refused.length) {
     throw new SendError("missing_variables", refused.join(", "));
   }
-  return email;
+  return resolveEmail(localeContent, variables, "send", prepared.format);
 }
 
 export async function prepare(
@@ -240,7 +250,11 @@ export async function prepare(
     throw new SendError("missing_variables", missing.join(", "));
   }
   const attachments = checkAttachments(params.attachments);
-  const { content, version, variables } = resolveContent(template, params);
+  const { content, version, variables } = await resolveContent(
+    tenantId,
+    template,
+    params,
+  );
   const settings = await settingsOf(tenantId);
   const locale = pickLocale(content, params.locale, settings.fallbackLocale);
   return {
@@ -248,6 +262,7 @@ export async function prepare(
     locale,
     requestedLocale: params.locale ?? "",
     version,
+    variables,
     format: valueFormatOf(locale, variables),
     templateId: template._id,
     slug,

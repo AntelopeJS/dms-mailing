@@ -88,7 +88,7 @@ const TEXT_RENDERERS = {
       ? `<div style="background:${palette.surface};border-radius:6px;margin:24px 0;padding:20px;text-align:center"><p style="${CODE_FONT};font-size:32px;font-weight:700;letter-spacing:6px;color:${palette.heading};margin:0;${WRAP}">${escapeHtml(block.text)}</p></div>`
       : "",
   button: (block, palette) =>
-    block.type === "button"
+    block.type === "button" && block.href
       ? `<div style="text-align:${block.align};margin:24px 0"><a href="${escapeHtml(safeUrl(block.href))}" style="${FONT};display:inline-block;padding:12px 24px;border-radius:6px;background:${palette.action};color:${palette.actionInk};text-decoration:none;font-size:15px;font-weight:600">${escapeHtml(block.text)}</a></div>`
       : "",
 } satisfies Record<string, BlockHtml>;

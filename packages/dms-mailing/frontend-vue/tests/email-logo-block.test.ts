@@ -194,6 +194,19 @@ describe('the logo block in an e-mail', () => {
 	})
 })
 
+describe('the button block in an e-mail', () => {
+	const buttonTo = (href: string): Promise<string> =>
+		blocksOnly(
+			[{ id: 'b', type: 'button', text: 'Track it', href, align: 'left' }],
+			{},
+		)
+
+	it('is left out when its link is empty: a button that leads nowhere fails it', async () => {
+		expect(await buttonTo('https://x.test/1')).toContain('Track it')
+		expect(await buttonTo('')).toBe('')
+	})
+})
+
 const LEGACY_CONTENT: TemplateContent = {
 	locales: {
 		en: {

@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
+import { HTTPResult } from "@antelopejs/interface-api";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { HTTP_CONFLICT } from "../constants";
 import { type MailingSettings, SettingsModel } from "../db";
 import {
   MODULE_DEFAULT_SETTINGS,
@@ -14,6 +16,13 @@ import {
   parseStored,
   storedCategoriesSchema,
 } from "../validation/stored.schema";
+import { categoriesRevision } from "./categories";
+
+/** The answer to a list made from another one than the stored, for its field. */
+const CATEGORIES_CONFLICT = {
+  field: "categories",
+  message: "$dms_mailing.errors.categories_conflict",
+};
 
 export const WEBHOOK_SECRET_BYTES = 24;
 
@@ -68,6 +77,18 @@ function toRow(
     ...rest,
     ...(categories && { json_categories: JSON.stringify(categories) }),
   };
+}
+
+/** What a save writes: the secret has its own writer, {@link saveWebhookSecret}. */
+function withoutSecret(
+  row: Partial<MailingSettings>,
+): Partial<MailingSettings> {
+  const {
+    webhookSecret: _secret,
+    webhookSecretSource: _source,
+    ...others
+  } = row;
+  return others;
 }
 
 /** The tenant's stored settings, without creating them when there are none. */
@@ -147,14 +168,34 @@ export async function saveSettings(
     isStored ||
     !(await insertKeyedSettings(tenantId, { ...defaults(), ...changes }))
   ) {
-    const {
-      webhookSecret: _secret,
-      webhookSecretSource: _source,
-      ...others
-    } = toRow(changes);
+    const others = withoutSecret(toRow(changes));
     if (Object.keys(others).length) await model.update(tenantId, others);
   }
   return getSettings(tenantId);
+}
+
+/**
+ * {@link saveSettings} for changes made from the category list `revision`
+ * names: a 409, and nothing written, when the stored list is another one by
+ * now.
+ */
+export async function saveSettingsFrom(
+  tenantId: string,
+  revision: string,
+  changes: Partial<MailingSettingsValues>,
+): Promise<void> {
+  const model = GetModel(SettingsModel, tenantId);
+  const row = await model.get(tenantId);
+  const isWritten =
+    row &&
+    categoriesRevision(toValues(row).categories) === revision &&
+    (await model.updateIf(
+      tenantId,
+      "json_categories",
+      row.json_categories,
+      withoutSecret(toRow(changes)),
+    ));
+  if (!isWritten) throw new HTTPResult(HTTP_CONFLICT, CATEGORIES_CONFLICT);
 }
 
 /**

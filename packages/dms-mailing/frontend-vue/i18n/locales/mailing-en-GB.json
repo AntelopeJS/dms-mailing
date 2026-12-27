@@ -300,7 +300,7 @@
 				"policy_link": "Change in Settings"
 			},
 			"checks": {
-				"undeclared": "{path} isn’t declared: calls that don’t pass it send the e-mail with a blank there, or fail when sends with missing variables are blocked.",
+				"undeclared": "{path} isn’t declared: calls that don’t pass it send the e-mail with a blank there, even when sends without a required variable are refused.",
 				"required_missing": "{path} is required but missing from the test data.",
 				"required_covered": "{count} required variable covered | {count} required variables covered",
 				"missing": "{path} is used but missing from the test data.",
@@ -329,7 +329,7 @@
 				"saved": "Template updated",
 				"envelope": "Envelope · {locale}",
 				"subject_help_send": "With the current setting, a missing variable goes out blank.",
-				"subject_help_block": "With the current setting, a send missing a variable fails."
+				"subject_help_block": "With the current setting, a send without a required variable fails. A missing optional one goes out blank."
 			},
 			"lifecycle": {
 				"title": "Lifecycle",
@@ -432,6 +432,7 @@
 			"invalid_template": "The template name or slug is invalid.",
 			"unknown_category": "This category does not exist.",
 			"draft_conflict": "This draft was changed elsewhere since you opened it.",
+			"categories_conflict": "The categories were changed elsewhere since you opened this page, so nothing was saved. Reload the page to get them, then make your changes again: a reload drops them.",
 			"nothing_to_discard": "Nothing to discard: this template was never published.",
 			"empty_subject": "A language has no subject.",
 			"invalid_recipient": "One of the addresses is invalid.",
@@ -781,7 +782,7 @@
 			},
 			"description": "Who e-mails come from, how sends are guarded, how long the log is kept and how templates are grouped.",
 			"fields": {
-				"blockOnMissingVariables": "Block the send when a variable is missing",
+				"blockOnMissingVariables": "Block the send when a required variable is missing",
 				"categories": {
 					"label": "Categories",
 					"description": "Drag to reorder the gallery."

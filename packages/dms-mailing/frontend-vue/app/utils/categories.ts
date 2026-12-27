@@ -29,8 +29,11 @@ export function withLabelIn(
 	return { [FALLBACK_LOCALE]: value, ...label, [locale]: value }
 }
 
+/** What a list holds, whichever revision it was read with. */
 export function serializeCategories(categories: StoredCategory[]): string {
-	return JSON.stringify(categories)
+	return JSON.stringify(
+		categories.map(({ revision: _revision, ...category }) => category),
+	)
 }
 
 /** The icons the categories editor offers ("Pick an icon"). */
@@ -85,6 +88,7 @@ export interface EditableCategory extends TemplateCategory {
 	key: string
 	isNew: boolean
 	labels: LocalizedText
+	revision?: string
 }
 
 /** The rows of `categories`, each label shown in `locale`. */
@@ -117,7 +121,9 @@ export function uniqueId(base: string, taken: Set<string>): string {
  * The categories an edit stores, one per row in its order: saved rows keep
  * their id, new rows get one derived from their label, unique among the
  * others. Each label is written in `locale`, its other languages kept. A row
- * without a label is sent too, for the server to name it. No new row takes an
+ * without a label is sent too, for the server to name it. A saved row keeps
+ * the revision it was read with, by which the server refuses a list edited
+ * from one that changed since. No new row takes an
  * id of `removedIds`: the templates of a category removed in this edit would
  * stay in the new one instead of moving.
  */
@@ -139,6 +145,7 @@ export function toStoredCategories(
 			id,
 			label: withLabelIn(row.labels, locale, row.label.trim()),
 			icon: row.icon || DEFAULT_CATEGORY_ICON,
+			...(row.revision !== undefined && { revision: row.revision }),
 		}
 	})
 }

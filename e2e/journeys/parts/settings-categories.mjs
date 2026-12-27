@@ -99,8 +99,9 @@ export const categoryJourneys = [
         check("an untouched category keeps its templates", categories["ord-a"] === "orders" && categories["ord-archived"] === "orders", categories),
         check("the stored list lost billing and forms", JSON.stringify((await mailing(ctx, "read the settings", "GET", "/settings")).body && list((await mailing(ctx, "read the settings", "GET", "/settings")).body, "categories").map((row) => row.id)) === '["orders","account","marketing"]', "list"),
       ]);
-      const quiet = await putSettings(ctx, "rename a category nobody uses", { categories: [byId("orders"), { ...byId("account"), label: { en: "Access", fr: "Accès" } }, byId("marketing")] });
-      await ctx.verify("a write that moves nothing carries no notice", [check("no notice", pick(quiet.body, "notice") === undefined, quiet.body)]);
+      const left = await categoriesOf(ctx);
+      const quiet = await putSettings(ctx, "rename a category nobody uses", { categories: left.map((row) => (row.id === "account" ? { ...row, label: { en: "Access", fr: "Accès" } } : row)) });
+      await ctx.verify("a write that moves nothing carries no notice", [check("HTTP 200 and no notice", quiet.status === 200 && pick(quiet.body, "notice") === undefined, quiet.body)]);
     },
   },
 ];

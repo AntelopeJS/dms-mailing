@@ -58,6 +58,18 @@ const GLOBALS = {
 	DmsInputText: slotStub('DmsInputText'),
 }
 
+/** A label input that types "Orders" when it is clicked. */
+const OrdersInputStub = defineComponent({
+	emits: ['update:modelValue'],
+	setup:
+		(_props, { emit }) =>
+		() =>
+			h('button', {
+				'data-label': '',
+				onClick: () => emit('update:modelValue', 'Orders'),
+			}),
+})
+
 function mountInput(): Mounted {
 	return mount(
 		CategoriesInput,
@@ -162,16 +174,7 @@ describe('CategoriesInput', () => {
 			},
 			{
 				...GLOBALS,
-				DmsInputText: defineComponent({
-					emits: ['update:modelValue'],
-					setup:
-						(_props, { emit }) =>
-						() =>
-							h('button', {
-								'data-label': '',
-								onClick: () => emit('update:modelValue', 'Orders'),
-							}),
-				}),
+				DmsInputText: OrdersInputStub,
 			},
 		)
 		await flush()
@@ -187,5 +190,66 @@ describe('CategoriesInput', () => {
 			'marketing',
 			'orders-2',
 		])
+	})
+})
+
+describe('CategoriesInput list revision', () => {
+	let mounted: Mounted | undefined
+
+	beforeEach(() => {
+		stubNuxtGlobals()
+		stubApiData().respond(() => ({ counts: {} }))
+	})
+
+	afterEach(() => {
+		mounted?.unmount()
+		vi.unstubAllGlobals()
+	})
+
+	it('sends each saved category with the revision it was read with, the one a save answered from then on', async () => {
+		const readAt = (list: StoredCategory[], revision: string) =>
+			list.map((category) => ({ ...category, revision }))
+		const form = reactive({
+			value: readAt(CATEGORIES, 'first'),
+			saved: readAt(CATEGORIES, 'first'),
+		})
+		mounted = mount(
+			() =>
+				h(CategoriesInput, {
+					modelValue: form.value,
+					initialValue: form.saved,
+					'onUpdate:modelValue': (value: StoredCategory[]) => {
+						form.value = value.map((category) => ({
+							...category,
+							revision: category.revision ?? '',
+						}))
+					},
+				}),
+			{},
+			{ ...GLOBALS, DmsInputText: OrdersInputStub },
+		)
+		await flush()
+		const { host } = mounted
+		const label = (index: number) =>
+			host.querySelectorAll<HTMLElement>('[data-label]')[index]
+		const revisions = () => form.value.map((category) => category.revision)
+		host
+			.querySelector<HTMLElement>(
+				'button[label="dms_mailing.settings.categories.add"]',
+			)
+			?.click()
+		await flush()
+		label(2)?.click()
+		await flush()
+		expect(revisions()).toEqual(['first', 'first', ''])
+
+		const firstRow = label(0)
+		form.saved = readAt(form.value, 'second')
+		form.value = readAt(form.value, 'second')
+		await flush()
+		expect(label(0)).toBe(firstRow)
+		label(0)?.click()
+		await flush()
+		expect(revisions()).toEqual(['second', 'second', 'second'])
 	})
 })
