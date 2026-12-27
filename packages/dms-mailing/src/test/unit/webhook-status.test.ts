@@ -118,6 +118,20 @@ describe("[unit] services/webhook-status", () => {
     expect(unreachable.httpStatus).to.equal(undefined);
   });
 
+  it("takes only the webhook's own answer for a received event", async () => {
+    for (const body of ["<html>dashboard</html>", "{}", "null"]) {
+      const outcome = await sendWebhookTest(
+        URL,
+        SECRET,
+        async () => new Response(body, { status: HTTP_OK }),
+      );
+      expect(outcome, body).to.deep.include({
+        isReceived: false,
+        httpStatus: HTTP_OK,
+      });
+    }
+  });
+
   it("reads a reason the webhook never gives as no refusal", async () => {
     for (const body of [{ reason: "Forbidden" }, { reason: 403 }, "denied"]) {
       const outcome = await sendWebhookTest(

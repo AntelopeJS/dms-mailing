@@ -893,9 +893,10 @@
 					"received": "Test event received in {duration} ms",
 					"refused": "The webhook refused the test event",
 					"http_error": "The webhook URL answered {status}",
-					"proxy_hint": "A proxy in front of the API refuses provider calls: set the DMS apiBaseUrl to the API’s public address.",
+					"not_webhook_hint": "Another page answered instead of the webhook: check the DMS clientBaseUrl, or apiBaseUrl when it has none.",
+					"proxy_hint": "A proxy in front of the API refuses provider calls: set the DMS clientBaseUrl, or apiBaseUrl when it has none, to a public address that passes these calls on.",
 					"unreachable": "Could not reach {url}",
-					"unreachable_hint": "{error}. The server cannot reach the address it shows: check the DMS apiBaseUrl."
+					"unreachable_hint": "{error}. The server cannot reach the address it shows: check the DMS clientBaseUrl, or apiBaseUrl when it has none."
 				}
 			}
 		},

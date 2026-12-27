@@ -893,9 +893,10 @@
 					"received": "Événement de test reçu en {duration} ms",
 					"refused": "Le webhook a refusé l’événement de test",
 					"http_error": "L’URL du webhook a répondu {status}",
-					"proxy_hint": "Un proxy devant l’API refuse les appels des fournisseurs : renseignez dans apiBaseUrl du DMS l’adresse publique de l’API.",
+					"not_webhook_hint": "Une autre page a répondu à la place du webhook : vérifiez clientBaseUrl dans la configuration du DMS, ou apiBaseUrl s’il n’y en a pas.",
+					"proxy_hint": "Un proxy devant l’API refuse les appels des fournisseurs : renseignez dans clientBaseUrl du DMS, ou dans apiBaseUrl s’il n’en a pas, une adresse publique qui transmet ces appels.",
 					"unreachable": "Impossible de joindre {url}",
-					"unreachable_hint": "{error}. Le serveur ne joint pas l’adresse qu’il affiche : vérifiez apiBaseUrl dans la configuration du DMS."
+					"unreachable_hint": "{error}. Le serveur ne joint pas l’adresse qu’il affiche : vérifiez clientBaseUrl dans la configuration du DMS, ou apiBaseUrl s’il n’y en a pas."
 				}
 			}
 		},

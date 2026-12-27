@@ -198,18 +198,21 @@ function isWebhookRefusal(value: unknown): value is WebhookRefusal {
   return isText(value) && Object.hasOwn(WEBHOOK_REFUSAL_MESSAGES, value);
 }
 
-/** The webhook's own refusal reason in a response, not one another endpoint gives. */
-async function refusalOf(
+/**
+ * What the webhook itself says in a response: that it took the test event, or
+ * why it refused it. Neither when another endpoint answers.
+ */
+async function answerOf(
   response: Response,
-): Promise<WebhookRefusal | undefined> {
-  try {
-    const body: unknown = await response.json();
-    return isObject(body) && isWebhookRefusal(body.reason)
-      ? body.reason
-      : undefined;
-  } catch {
-    return undefined;
-  }
+): Promise<Pick<WebhookTestOutcome, "isReceived" | "refusal">> {
+  const body: unknown = await response.json().catch(() => undefined);
+  if (!isObject(body)) return { isReceived: false, refusal: undefined };
+  return response.ok
+    ? { isReceived: body.test === true }
+    : {
+        isReceived: false,
+        refusal: isWebhookRefusal(body.reason) ? body.reason : undefined,
+      };
 }
 
 /**
@@ -240,11 +243,10 @@ export async function sendWebhookTest(
       signal: AbortSignal.timeout(WEBHOOK_TEST_TIMEOUT_MS),
     });
     return {
-      isReceived: response.ok,
+      ...(await answerOf(response)),
       url,
       durationMs: elapsed(),
       httpStatus: response.status,
-      refusal: response.ok ? undefined : await refusalOf(response),
     };
   } catch (error) {
     const cause = error instanceof Error ? error.cause : undefined;
