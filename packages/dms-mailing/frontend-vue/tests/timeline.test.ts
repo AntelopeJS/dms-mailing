@@ -120,6 +120,17 @@ describe('buildTimeline steps to come', () => {
 		expect(items.some((item) => item.isPending)).toBe(false)
 	})
 
+	it('waits for neither the delivery nor the open once the recipient clicked', () => {
+		const items = buildTimeline(
+			[
+				event('1', 'sent', '2026-09-09T10:00:00.000Z'),
+				event('2', 'clicked', '2026-09-09T10:05:00.000Z'),
+			],
+			{ ...SEND, status: 'clicked' },
+		)
+		expect(items.some((item) => item.isPending)).toBe(false)
+	})
+
 	it('draws no step to come after an unsubscription', () => {
 		const items = buildTimeline(
 			[
