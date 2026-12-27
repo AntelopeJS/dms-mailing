@@ -76,6 +76,16 @@ describe('sendFooterActions', () => {
 		}
 	})
 
+	it('offers no send again of a real send with a content of its own', () => {
+		const actionsOf = (isTest: boolean, templateVersion: number) =>
+			sendFooterActions({ status: 'failed', isTest, templateVersion }).map(
+				(action) => action.id,
+			)
+		expect(actionsOf(false, 0)).toEqual(['rendering', 'copy_address'])
+		expect(actionsOf(true, 0)).toContain('send_again')
+		expect(actionsOf(false, 1)).toContain('send_again')
+	})
+
 	it('always offers the rendering', () => {
 		for (const status of SEND_STATUSES)
 			expect(ids(status)).toContain('rendering')

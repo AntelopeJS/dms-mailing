@@ -43,6 +43,21 @@ export function isJsonObject(
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/** An amount in minor units and its currency, which the engine writes as money. */
+interface MoneyValue extends JsonObject {
+	value: number
+	currency: string
+}
+
+/** Whether `value` is an amount with its currency, as the engine recognises one. */
+export function isMoneyValue(
+	value: JsonValue | undefined,
+): value is MoneyValue {
+	return (
+		isJsonObject(value) && isNumber(value.value) && isString(value.currency)
+	)
+}
+
 /** Whether `value` is JSON all the way down: scalars, lists and objects of them. */
 function isJsonValue(value: unknown): value is JsonValue {
 	if (value === null) return true

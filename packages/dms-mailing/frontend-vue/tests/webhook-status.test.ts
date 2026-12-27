@@ -95,6 +95,10 @@ describe('webhookTestMessage', () => {
 			titleKey: 'dms_mailing.settings.webhook_status.test.http_error',
 			descriptionKey: 'dms_mailing.settings.webhook_status.test.proxy_hint',
 		})
+		expect(webhookTestMessage(tested({ httpStatus: 200 }))).toMatchObject({
+			color: 'error',
+			descriptionKey: 'dms_mailing.settings.webhook_status.test.not_webhook_hint',
+		})
 		expect(
 			webhookTestMessage(tested({ httpStatus: 502 })).descriptionKey,
 		).toBeUndefined()

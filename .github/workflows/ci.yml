@@ -72,9 +72,11 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           TIER: ${{ steps.pick.outputs.tier }}
+          NIGHTLY: ${{ inputs.nightly == true }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
         run: |
           tier="$TIER"
+          if [[ "$EVENT" == workflow_dispatch && "$NIGHTLY" == true ]]; then tier=nightly; fi
 
           e2e=none
           shards='[1]'

@@ -74,6 +74,10 @@ import {
 import type { SuppressionSummary, TemplateStatus } from "../types";
 import { parseJsonObject } from "../validation/json";
 import {
+  parseStored,
+  storedAddressesSchema,
+} from "../validation/stored.schema";
+import {
   type previewVersionSchema,
   realSendSchema,
   replayFailedSchema,
@@ -92,6 +96,7 @@ const NEEDS_NEW_ADDRESS = "$dms_mailing.errors.replay_needs_new_address";
 const NO_REPLAY_AFTER_SPAM = "$dms_mailing.errors.no_replay_after_spam";
 const NO_REPLAY_WITH_ATTACHMENTS =
   "$dms_mailing.errors.no_replay_with_attachments";
+const NO_REPLAY_OF_OWN_CONTENT = "$dms_mailing.errors.no_replay_of_own_content";
 const TEST_SEND_SOURCE = "dms-mailing:test-send";
 const REPLAY_SOURCE = "dms-mailing:replay";
 const FIX_ADDRESS_SOURCE = "dms-mailing:fix-address";
@@ -509,6 +514,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
     source: string,
   ): Promise<SendTemplateResult> {
     assert(!send.json_attachments, HTTP_CONFLICT, NO_REPLAY_WITH_ATTACHMENTS);
+    assert(!hasOwnContent(send), HTTP_CONFLICT, NO_REPLAY_OF_OWN_CONTENT);
     const template = await requireTemplate(this.templates, send.templateId);
     const version = send.templateVersion;
     const content =
@@ -519,6 +525,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
       {
         tenantId: this.tenantId,
         to: to ?? send.recipientEmail,
+        cc: copiesOf(send),
         locale: send.requestedLocale || send.locale,
         variables: variablesOf(send),
         content,
@@ -557,6 +564,15 @@ function requestedVersionOf(
 ): number | undefined {
   return version === "draft" || version === "published" ? undefined : version;
 }
+
+/** A real send of no version: its caller gave the content, which no log keeps. */
+const hasOwnContent = (send: MailingSend): boolean =>
+  !send.isTest && send.templateVersion === DRAFT_VERSION;
+
+const copiesOf = ({ json_cc }: MailingSend): string[] | undefined =>
+  json_cc
+    ? parseStored(json_cc, storedAddressesSchema, "a copy list")
+    : undefined;
 
 function variablesOf(send: MailingSend): JsonObject {
   return parseJsonObject(send.json_variables || "{}");

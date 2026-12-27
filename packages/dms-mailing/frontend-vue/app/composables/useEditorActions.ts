@@ -199,7 +199,8 @@ function createPublishAction(
 	test: () => void,
 ) {
 	const component = resolveRegistered(PUBLISH_REVIEW_COMPONENT)
-	return async (): Promise<void> => {
+	let isRunning = false
+	async function review(): Promise<void> {
 		if (!canPublishNow(deps)) return
 		if (!(await deps.session.save())) return
 		if (!(await refreshChanges(deps)) || !canPublishNow(deps)) return
@@ -217,6 +218,15 @@ function createPublishAction(
 			keep: () => undefined,
 		}
 		if (choice) await handlers[choice]()
+	}
+	return async (): Promise<void> => {
+		if (isRunning) return
+		isRunning = true
+		try {
+			await review()
+		} finally {
+			isRunning = false
+		}
 	}
 }
 

@@ -83,7 +83,7 @@ watch(
 			:placeholder="t(`${KEY}.search`)"
 			:aria-label="t(`${KEY}.search`)"
 			class="w-full"
-			@keydown.enter.prevent="addFirstMatch()"
+			@keydown.enter.exact.prevent="addFirstMatch()"
 			@keydown.escape.stop="query = ''"
 		>
 			<template #trailing>

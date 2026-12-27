@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { VariableDefinition } from '../../types/mailing'
 import { useEditorContext } from '../../composables/useEditorContext'
+import { normalizePath } from '../../utils/paths'
 import {
 	countPathUsages,
 	inferVariableType,
@@ -40,6 +41,8 @@ const systemChecks = computed(() =>
 	),
 )
 const draft = ref<VariableDraft | null>(null)
+/** Counts the times the form opened: each opening starts a form of its own. */
+const openings = ref(0)
 
 const usageCount = computed(() =>
 	draft.value?.usedPath
@@ -47,8 +50,13 @@ const usageCount = computed(() =>
 		: 0,
 )
 
+function open(next: VariableDraft): void {
+	openings.value += 1
+	draft.value = next
+}
+
 function startNew(path = ''): void {
-	draft.value = {
+	open({
 		original: null,
 		usedPath: path || null,
 		value: {
@@ -56,12 +64,12 @@ function startNew(path = ''): void {
 			type: inferVariableType(editor.content, path),
 			required: false,
 		},
-	}
+	})
 }
 
 function edit(variable: MergedVariable): void {
 	if (variable.usage === 'detected') return startNew(variable.path)
-	draft.value = {
+	open({
 		original: variable.path,
 		usedPath: variable.usage === 'unused' ? null : variable.path,
 		value: {
@@ -69,7 +77,7 @@ function edit(variable: MergedVariable): void {
 			type: variable.type,
 			required: variable.required,
 		},
-	}
+	})
 }
 
 /**
@@ -80,7 +88,9 @@ function save({ value, shouldReplaceInContent }: VariableSubmission): void {
 	const original = draft.value?.original
 	const usedPath = draft.value?.usedPath
 	const kept = editor.variables.filter(
-		(variable) => variable.path !== original && variable.path !== value.path,
+		(variable) =>
+			variable.path !== original &&
+			normalizePath(variable.path) !== normalizePath(value.path),
 	)
 	const rename =
 		shouldReplaceInContent && usedPath
@@ -132,6 +142,7 @@ function insert(path: string): void {
 
 		<MailingEditorVariableForm
 			v-if="draft"
+			:key="openings"
 			:value="draft.value"
 			:is-new="draft.original === null"
 			:used-path="draft.usedPath"

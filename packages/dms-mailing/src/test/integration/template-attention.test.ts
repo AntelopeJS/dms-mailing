@@ -1,5 +1,11 @@
+import { mock } from "node:test";
+import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { z } from "zod";
+import { ATTENTION_JOB } from "../../crons/attention";
+import { TemplateModel } from "../../db";
+import { blankContent, blankFields } from "../../services/templates";
+import { newTenant } from "../helpers/automation";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
@@ -69,5 +75,33 @@ describe("[integration] templates needing attention", () => {
     });
     expect(sent.status, JSON.stringify(sent.data)).to.equal(HTTP_OK);
     expect(await attentionRow(api, slug)).to.equal(undefined);
+  });
+});
+
+describe("[integration] hourly attention refresh", () => {
+  it("goes on to the other workspaces when one fails", async () => {
+    const templates = await Promise.all(
+      [await newTenant(), await newTenant()].map(async (tenantId) => {
+        const model = GetModel(TemplateModel, tenantId);
+        const [id] = await model.insertFields({
+          ...blankFields(blankContent("en")),
+          slug: "never-sent",
+          name: { en: "Never sent" },
+          status: "live",
+        });
+        return { model, id };
+      }),
+    );
+    const read = mock.method(TemplateModel.prototype, "getAll", async () => {
+      read.mock.restore();
+      throw new Error("This workspace cannot be read");
+    });
+    await ATTENTION_JOB.run();
+    const stored = await Promise.all(
+      templates.map(({ model, id }) => model.get(id)),
+    );
+    expect(stored.map((template) => template?.attention)).to.include(
+      "never_sent",
+    );
   });
 });

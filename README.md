@@ -24,10 +24,11 @@
 
 ## Install
 
-Run the AntelopeJS CLI from the root of a project that already loads `@antelopejs/dms`. Add an e-mail provider if the project has none:
+Run the AntelopeJS CLI from the root of a project that already loads `@antelopejs/dms`. Add an event store and an e-mail provider if the project has none:
 
 ```bash
 ajs project modules add @antelopejs/dms-mailing
+ajs project modules add @antelopejs/event-store-database
 ajs project modules add @antelopejs/nodemailer
 ```
 
@@ -70,6 +71,7 @@ The [module README compatibility block](packages/dms-mailing/README.md#compatibi
 - A DMS backend in a release that implements the `@antelopejs/interface-dms` range of that block.
 - The `@antelopejs/dms-frontend` renderer in the range of `engines["@antelopejs/dms-frontend"]` in `packages/dms-mailing/frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
+- An event store, which is an `@antelopejs/interface-event-store` implementation such as `@antelopejs/event-store-database`. The project does not start without one.
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.
 
 ## Packages

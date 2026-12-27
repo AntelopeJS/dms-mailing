@@ -85,10 +85,7 @@ const rows = computed(() =>
 function isRestoreConfirmed(version: number): Promise<boolean> {
 	return confirm({
 		title: t(`${KEY}.restore_title`, { version }),
-		description: t(`${KEY}.restore_description`, {
-			version,
-			current: props.currentVersion,
-		}),
+		description: t(`${KEY}.restore_description`),
 		color: 'warning',
 		icon: RESTORE_ICON,
 		confirmLabel: t(`${KEY}.restore`, { version }),

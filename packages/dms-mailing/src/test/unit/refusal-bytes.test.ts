@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { z } from "zod";
+import { SINGLE_ADDRESS } from "../../mailboxes";
 import { MailingSettingsController } from "../../routes/settings";
 import { SuppressionsController } from "../../routes/suppressions";
 import { isHttpResult } from "../helpers/http-result";
@@ -33,7 +33,7 @@ const EXPECTED_SUPPRESSION = JSON.stringify({
       origin: "string",
       code: "invalid_format",
       format: "email",
-      pattern: String(z.regexes.email),
+      pattern: String(SINGLE_ADDRESS),
       path: ["email"],
       message: "Invalid email address",
     },

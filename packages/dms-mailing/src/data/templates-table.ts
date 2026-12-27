@@ -378,12 +378,21 @@ const isFlagged: FilterFunction<TemplatesTableAPI, TemplatesTableAPI> = (
   proxy,
 ) => proxy.default(false).eq(true);
 
+const {
+  import: _unmountedImport,
+  archive: _unmountedArchive,
+  restore: _unmountedRestore,
+  ...tableRoutes
+} = TableViewRoutes.All;
+
 /**
  * The table's routes. `select` answers the template pickers, which send no
- * sort and cut the list: the templates edited longest ago come first.
+ * sort and cut the list: the templates edited longest ago come first. An
+ * import would write rows without the draft a creation seeds, and the
+ * module's own routes archive and restore.
  */
 const templateRoutes = {
-  ...TableViewRoutes.All,
+  ...tableRoutes,
   select: DefaultRoutes.WithOptions(TableViewRoutes.Select, {
     sortKey: "updatedAt",
     sortDirection: "asc",

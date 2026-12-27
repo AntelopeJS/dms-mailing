@@ -212,6 +212,8 @@ export function isDeliveryUntracked(
 const dayKey = (date: Date): string =>
   date.toISOString().slice(0, DAY_KEY_LENGTH);
 
+const CLOCK_CHANGE_MS = 3_600_000;
+
 interface DayBucket<Item> {
   x: string;
   items: Item[];
@@ -232,6 +234,9 @@ interface DayBucket<Item> {
  * Counting whole buckets also keeps the last day: cutting the walk at `to` used
  * to drop it, so a send made today was missing from the chart while the KPI
  * still counted it.
+ *
+ * A window with the autumn clock change lasts an hour more than its days. That
+ * hour is the end of its last day, and draws no day of its own.
  */
 function dailyBuckets<Item>(
   items: Item[],
@@ -239,17 +244,16 @@ function dailyBuckets<Item>(
   range: DateRange,
 ): Array<DayBucket<Item>> {
   const start = range.from.getTime();
-  const dayCount = Math.max(
-    1,
-    Math.ceil((range.to.getTime() - start) / DAY_MS),
-  );
+  const span = range.to.getTime() - start;
+  const dayCount = Math.max(1, Math.ceil((span - CLOCK_CHANGE_MS) / DAY_MS));
   const buckets = Array.from({ length: dayCount }, (_, index) => ({
     x: dayKey(new Date(start + index * DAY_MS + DAY_MS / 2)),
     items: new Array<Item>(),
   }));
   for (const item of items) {
     const day = Number(dayOf(item));
-    if (day >= 0) buckets[day]?.items.push(item);
+    if (day < 0 || day * DAY_MS > span) continue;
+    buckets[Math.min(day, dayCount - 1)].items.push(item);
   }
   return buckets;
 }

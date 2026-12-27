@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addressSchema } from "./address.schema";
 
 /** The longest address a mail server accepts in a path (RFC 5321). */
 export const MAX_ADDRESS_LENGTH = 254;
@@ -6,15 +7,11 @@ export const MAX_ADDRESS_LENGTH = 254;
 export const MAX_NOTE_LENGTH = 500;
 
 /** An address as the suppression list takes it: trimmed, then checked. */
-export const suppressionAddressSchema = z
-  .string()
-  .trim()
-  .max(MAX_ADDRESS_LENGTH)
-  .email();
+export const suppressionAddressSchema = addressSchema.max(MAX_ADDRESS_LENGTH);
 
 /** An address put on the list by hand, from the dashboard. */
 export const manualSuppressionSchema = z.object({
-  email: z.string().trim().email(),
+  email: addressSchema,
   note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
 });
 
@@ -30,7 +27,3 @@ export const automationSuppressionSchema = z.object({
   reason: z.enum(AUTOMATION_SUPPRESSION_REASONS).default("manual"),
   detail: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
 });
-
-/** Whether a text is an address a send may go to. */
-export const isSendableAddress = (address: string): boolean =>
-  z.string().email().safeParse(address).success;

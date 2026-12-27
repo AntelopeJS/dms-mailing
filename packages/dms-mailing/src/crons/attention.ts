@@ -1,5 +1,4 @@
-import { GetModel } from "@antelopejs/interface-database-decorators";
-import { TenantModel } from "@antelopejs/interface-dms/db";
+import { forEachTenant } from "../services/each-tenant";
 import { refreshTemplateAttention } from "../services/template-attention";
 import type { CronJob } from "./jobs";
 
@@ -9,10 +8,11 @@ import type { CronJob } from "./jobs";
  */
 const ATTENTION_SCHEDULE = "5 * * * *";
 
-async function runAttentionRefresh(): Promise<void> {
-  const tenants = await GetModel(TenantModel).getAll();
-  for (const tenant of tenants) await refreshTemplateAttention(tenant._id);
-}
+const runAttentionRefresh = (): Promise<void> =>
+  forEachTenant(
+    "Refreshing the templates needing attention",
+    refreshTemplateAttention,
+  );
 
 export const ATTENTION_JOB: CronJob = {
   name: "mailing-attention",

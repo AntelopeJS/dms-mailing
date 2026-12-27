@@ -21,6 +21,29 @@ export const PREFERENCES_URL_PATH = 'preferencesUrl'
  */
 export const SYSTEM_PATHS = [UNSUBSCRIBE_URL_PATH, PREFERENCES_URL_PATH]
 
+/** A path without the `[]` that may mark it as a list. */
+export function normalizePath(path: string): string {
+	const trimmed = path.trim()
+	return trimmed.endsWith(ARRAY_SUFFIX)
+		? trimmed.slice(0, -ARRAY_SUFFIX.length)
+		: trimmed
+}
+
+/**
+ * The list `path` reads into (`order.lines` for `order.lines.0.label` or
+ * `order.lines.length`), else `path` itself.
+ */
+export function listRoot(
+	path: string,
+	isList: (candidate: string) => boolean,
+): string {
+	const segments = path.split(PATH_SEPARATOR)
+	const ancestors = segments
+		.slice(1)
+		.map((_segment, index) => segments.slice(0, index + 1).join(PATH_SEPARATOR))
+	return ancestors.find(isList) ?? path
+}
+
 /**
  * A path cut after each separator ("order." + "number"): where a narrow
  * column may wrap it, rather than in the middle of a name.
@@ -95,7 +118,9 @@ function pathsInLocale(locale: LocaleContent): string[] {
 export function collectContentPaths(
 	content: Pick<TemplateContent, 'locales'>,
 ): string[] {
-	const paths = Object.values(content.locales ?? {}).flatMap(pathsInLocale)
+	const paths = Object.values(content.locales ?? {})
+		.flatMap(pathsInLocale)
+		.map(normalizePath)
 	return [
 		...new Set(paths.filter((path) => path && !SYSTEM_PATHS.includes(path))),
 	].sort()
@@ -122,11 +147,7 @@ export function readPath(
 	data: JsonValue | undefined,
 	path: string,
 ): JsonValue | undefined {
-	const trimmed = path.trim()
-	const normalized = trimmed.endsWith(ARRAY_SUFFIX)
-		? trimmed.slice(0, -ARRAY_SUFFIX.length)
-		: trimmed
-	return normalized
+	return normalizePath(path)
 		.split(PATH_SEPARATOR)
 		.reduce<JsonValue | undefined>(readSegment, data)
 }

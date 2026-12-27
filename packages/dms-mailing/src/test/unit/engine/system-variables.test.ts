@@ -88,6 +88,19 @@ describe("[unit] engine/system-variables", () => {
     expect(missingSystemVariables(content, "orders", {})).to.deep.equal([]);
   });
 
+  it("takes a blank URL for a missing one", () => {
+    const content = locale(footer());
+    const blank = { unsubscribeUrl: "", preferencesUrl: "  " };
+    expect(missingSystemVariables(content, "marketing", blank)).to.deep.equal([
+      "unsubscribeUrl",
+      "preferencesUrl",
+    ]);
+    expect(resolveEmail(content, blank).blocks[0]).to.include({
+      unsubscribeUrl: "",
+      preferencesUrl: "",
+    });
+  });
+
   it("keeps the links of uncategorised and marketing footers only", () => {
     expect(hasFooterLinksByDefault("")).to.equal(true);
     expect(hasFooterLinksByDefault("marketing")).to.equal(true);

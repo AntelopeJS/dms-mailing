@@ -146,3 +146,12 @@ describe("[unit] services/send-stats", () => {
     ).to.equal(false);
   });
 });
+
+describe("[unit] services/send-stats, sends nobody timed", () => {
+  it("states no latency for sends nobody timed, as imported ones", () => {
+    const imported = windowOf([send("delivered", { latencyMs: null })]);
+    const stats = buildSendStats(imported, imported);
+    expect(stats.latencyMedian).to.equal(null);
+    expect(stats.compared?.latencyMedian).to.equal(null);
+  });
+});

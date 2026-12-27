@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
-import { jsonText } from './guards'
+import { isMoneyValue, jsonText } from './guards'
 import type { JsonObject, JsonValue } from './guards'
 import { isPresent, readPath } from './paths'
 import { splitTokens } from './token-segments'
@@ -40,7 +40,7 @@ const MISSING_TOKEN: Record<InterpolationMode, (path: string) => string> = {
  * preview and the sends show them formatted, the paper shows them raw.
  */
 function formatValue(value: JsonValue): string {
-	return jsonText(value)
+	return isMoneyValue(value) ? JSON.stringify(value) : jsonText(value)
 }
 
 /** Reads one token path in `data`, as the paper shows it. */

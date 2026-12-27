@@ -78,7 +78,7 @@ const preheader = computed({
 				v-model="name"
 				class="w-full"
 				@blur="saveName()"
-				@keydown.enter.prevent="saveName()"
+				@keydown.enter.exact.prevent="saveName()"
 			/>
 		</UFormField>
 		<UFormField :label="t(`${KEY}.slug`)" :hint="t(`${KEY}.locked`)" size="sm">

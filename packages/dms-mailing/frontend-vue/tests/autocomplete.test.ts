@@ -76,6 +76,13 @@ describe('insertSuggestion', () => {
 			'Hi {{order.number}}!',
 		)
 	})
+	it('replaces a token whose braces stand apart from its path', () => {
+		const text = 'Hi {{ order.id }}!'
+		const query = expectDefined(tokenQueryAt(text, 11))
+		expect(insertSuggestion(text, query, 11, 'order.total').text).toBe(
+			'Hi {{order.total}}!',
+		)
+	})
 	it('inserts a token at the caret', () => {
 		expect(insertTokenAt('Hello !', 6, 'customer.firstName')).toEqual({
 			text: 'Hello {{customer.firstName}}!',

@@ -4,12 +4,10 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { normalizeAddress } from "../db";
+import { isSingleAddress } from "../mailboxes";
 import { suppressionsOf } from "../services/suppressions";
 import { SUPPRESSION_REASONS, type SuppressionReason } from "../types";
-import {
-  isSendableAddress,
-  MAX_ADDRESS_LENGTH,
-} from "../validation/suppressions.schema";
+import { MAX_ADDRESS_LENGTH } from "../validation/suppressions.schema";
 import { parseInput, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
@@ -119,10 +117,8 @@ export const checkSuppressionsAction: ActionType<
       input.tenantId,
     );
     const distinct = distinctAddresses(emails);
-    const invalid = distinct.filter(
-      (email) => !isSendableAddress(email.trim()),
-    );
-    const valid = distinct.filter((email) => isSendableAddress(email.trim()));
+    const invalid = distinct.filter((email) => !isSingleAddress(email.trim()));
+    const valid = distinct.filter((email) => isSingleAddress(email.trim()));
     const entries = await suppressionsOf(tenantId, valid);
     const suppressed: SuppressedAddress[] = [];
     const allowed: string[] = [];

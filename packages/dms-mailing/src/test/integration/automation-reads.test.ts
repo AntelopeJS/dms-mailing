@@ -110,6 +110,24 @@ describe("[integration] find-suppression and check-suppressions actions", () => 
     expect(elsewhere.allowed).to.deep.equal(["blocked@example.test"]);
   });
 
+  it("finds an international address a bounce put on the list", async () => {
+    const tenantId = await newTenant();
+    const email = "josé@münchen.test";
+    await suppressAddress(tenantId, { email, reason: "hard_bounce" });
+
+    const found = await findSuppressionAction.execute(
+      { tenantId, email },
+      stepCtx(),
+    );
+    const checked = await checkSuppressionsAction.execute(
+      { tenantId, emails: [email] },
+      stepCtx(),
+    );
+
+    expect(found.suppressed).to.equal(true);
+    expect(checked).to.deep.include({ suppressedCount: 1, invalid: [] });
+  });
+
   it("refuses more than 1000 addresses", async () => {
     const failure = await failureOf(
       checkSuppressionsAction.execute(

@@ -31,7 +31,7 @@ export const settingsSurviveRestart = {
       check("45 days of retention, in the settings and in the preview", pick(read, "logRetentionDays") === 45 && pick(preview.body, "days") === 45, [pick(read, "logRetentionDays"), preview.body]),
       check("the two categories, in order, with their labels and icons", JSON.stringify(stored.map((row) => [row.id, pick(row, "label", "en"), pick(row, "label", "fr"), row.icon])) === JSON.stringify(categories.map((row) => [row.id, row.label.en, row.label.fr, row.icon])), stored),
       check("the settings show the rotated secret", text(read, "webhookSecret") === rotated, "other"),
-      check("the rotated secret is accepted by the webhook", fresh.status !== 403, fresh.text),
+      check("the rotated secret is accepted by the webhook", fresh.status === 200 && pick(fresh.json, "recorded") === false, fresh.text),
       check("the replaced secret is still refused: 403 bad_secret", old.status === 403 && pick(old.json, "reason") === "bad_secret", old.text),
     ]);
   },

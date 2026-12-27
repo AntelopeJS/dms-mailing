@@ -12,6 +12,7 @@ import {
   UNSUBSCRIBE_URL_PATH,
 } from "../constants";
 import { collectReferencedPaths } from "./coverage";
+import { plainText } from "./formats";
 import { getPath, isPresent } from "./paths";
 import { walkBlocks } from "./walk";
 
@@ -90,6 +91,12 @@ export function systemVariables(
   return paths.map((path) => ({ path, type: SYSTEM_VARIABLE_TYPE, required }));
 }
 
+/** The URL `data` gives at a system path, empty when missing or blank. */
+export function systemUrlOf(data: TemplateVariables, path: string): string {
+  const value = getPath(data, path);
+  return isPresent(value) ? plainText(value).trim() : "";
+}
+
 /** The required system URLs `data` does not provide. */
 export function missingSystemVariables(
   content: LocaleContent,
@@ -99,7 +106,7 @@ export function missingSystemVariables(
   return systemVariables(localeSystemPaths(content), category)
     .filter((variable) => variable.required)
     .map((variable) => variable.path)
-    .filter((path) => !isPresent(getPath(data, path)));
+    .filter((path) => !systemUrlOf(data, path));
 }
 
 const withoutLinks = (block: Block): Block =>

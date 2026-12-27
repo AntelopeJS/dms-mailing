@@ -8,6 +8,7 @@ import type {
 import { useMailingApi } from '../../composables/useMailingApi'
 import { describeChanges } from '../../utils/changes'
 import { EMAIL_PAPER_STYLE } from '../../utils/email-paper'
+import { latestRequest } from '../../utils/latest'
 import { own } from '../../utils/own'
 import type { JsonObject } from '../../utils/guards'
 
@@ -125,7 +126,10 @@ const sides = computed<ComparedSide[]>(() => {
 	]
 })
 
+const startLoad = latestRequest()
+
 async function load(): Promise<void> {
+	const isLatest = startLoad()
 	const base = { locale: locale.value, data: props.data }
 	failed.value = false
 	previews.value = { published: null, draft: null }
@@ -134,9 +138,9 @@ async function load(): Promise<void> {
 			api.preview(props.templateId, { ...base, version: 'published' }),
 			api.preview(props.templateId, { ...base, content: props.content }),
 		])
-		previews.value = { published, draft }
+		if (isLatest()) previews.value = { published, draft }
 	} catch {
-		failed.value = true
+		if (isLatest()) failed.value = true
 	}
 }
 

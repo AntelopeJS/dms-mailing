@@ -1,9 +1,12 @@
 import type { VariableDefinition, VariableType } from '../types/mailing'
+import { normalizePath } from './paths'
 
 const TOKEN_OPEN = '{{'
 const TOKEN_CLOSE = '}}'
 const PATH_CHARACTERS = /^[\w.[\]]*$/
 const PATH_CHARACTER = /[\w.[\]]/
+/** What closes a token after its path: spaces, then `}}`. */
+const REST_OF_TOKEN = /^\s*\}\}/
 const MAX_SUGGESTIONS = 8
 
 /** An open `{{` the caret is typing a path after. */
@@ -43,7 +46,9 @@ export interface SuggestionSources {
 }
 
 function allSuggestions(sources: SuggestionSources): PathSuggestion[] {
-	const declared = new Set(sources.variables.map((variable) => variable.path))
+	const declared = new Set(
+		sources.variables.map((variable) => normalizePath(variable.path)),
+	)
 	return [
 		...sources.variables.map((variable) => ({
 			path: variable.path,
@@ -51,7 +56,10 @@ function allSuggestions(sources: SuggestionSources): PathSuggestion[] {
 			status: 'declared' as const,
 		})),
 		...sources.detected
-			.filter((path) => !declared.has(path) && !sources.system.includes(path))
+			.filter(
+				(path) =>
+					!declared.has(normalizePath(path)) && !sources.system.includes(path),
+			)
 			.map((path) => ({ path, type: null, status: 'undeclared' as const })),
 		...sources.system.map((path) => ({
 			path,
@@ -98,7 +106,7 @@ export function insertSuggestion(
 ): TextEdit {
 	let end = caret
 	while (end < text.length && PATH_CHARACTER.test(text.charAt(end))) end += 1
-	if (text.startsWith(TOKEN_CLOSE, end)) end += TOKEN_CLOSE.length
+	end += REST_OF_TOKEN.exec(text.slice(end))?.[0].length ?? 0
 	const token = `${TOKEN_OPEN}${path}${TOKEN_CLOSE}`
 	return {
 		text: `${text.slice(0, query.start)}${token}${text.slice(end)}`,

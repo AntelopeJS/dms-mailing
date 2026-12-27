@@ -14,7 +14,7 @@ const HEADER_SYNTAX = /[\p{Cc}<>\\]+/gu;
  * One address and nothing else: no space, line break or list syntax. Letters
  * of any alphabet pass.
  */
-const SINGLE_ADDRESS =
+export const SINGLE_ADDRESS =
   /^[^\s\p{Cc}<>()[\]\\,;:"@]+@(?:[^\s\p{Cc}<>()[\]\\,;:"@]+|\[[\d.]+\])$/u;
 
 export const isSingleAddress = (text: string): boolean =>
@@ -43,4 +43,13 @@ export function mailboxesOf(text: string): Mailbox[] {
     .map((item) => item.trim())
     .filter(Boolean);
   return items.length ? items.map(mailboxOf) : [{ email: text }];
+}
+
+/**
+ * The address a logged send went to. An older send can hold a whole
+ * `Name <address>` text: that is its address, unless it names several.
+ */
+export function recipientAddress(recipientEmail: string): string {
+  const mailboxes = mailboxesOf(recipientEmail);
+  return mailboxes.length === 1 ? mailboxes[0].email : recipientEmail;
 }

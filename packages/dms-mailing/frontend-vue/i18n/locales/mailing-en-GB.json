@@ -425,6 +425,7 @@
 			"no_replay_after_spam": "The recipient reported this e-mail as spam: it is not sent again.",
 			"nothing_to_publish": "This template has no content to publish yet.",
 			"replay_needs_new_address": "This address bounced. Send to a corrected address instead.",
+			"no_replay_of_own_content": "This e-mail had a content of its own, which the send log does not keep. Send it again from the application that sent it.",
 			"no_replay_with_attachments": "This e-mail carried attachments, which the send log does not keep. Send it again from the application that sent it.",
 			"starter_not_found": "This starter template does not exist.",
 			"template_in_use": "Only an archived template that was never sent can be deleted. Archive it instead.",
@@ -689,7 +690,7 @@
 				},
 				"spam_report": {
 					"title": "Marked as spam",
-					"description": "The recipient flagged this e-mail. Their address is on the suppression list: nothing more is sent to it."
+					"description": "The recipient flagged this e-mail."
 				},
 				"provider_timeout": {
 					"title": "{provider} didn’t answer in time",
@@ -715,7 +716,7 @@
 				},
 				"unsubscribed": {
 					"title": "The recipient unsubscribed",
-					"description": "Their address is on the suppression list: nothing more is sent to it."
+					"description": "They asked not to receive these e-mails any more."
 				}
 			},
 			"fix_address": {
@@ -893,9 +894,10 @@
 					"received": "Test event received in {duration} ms",
 					"refused": "The webhook refused the test event",
 					"http_error": "The webhook URL answered {status}",
-					"proxy_hint": "A proxy in front of the API refuses provider calls: set the DMS apiBaseUrl to the API’s public address.",
+					"not_webhook_hint": "Another page answered instead of the webhook: check the DMS clientBaseUrl, or apiBaseUrl when it has none.",
+					"proxy_hint": "A proxy in front of the API refuses provider calls: set the DMS clientBaseUrl, or apiBaseUrl when it has none, to a public address that passes these calls on.",
 					"unreachable": "Could not reach {url}",
-					"unreachable_hint": "{error}. The server cannot reach the address it shows: check the DMS apiBaseUrl."
+					"unreachable_hint": "{error}. The server cannot reach the address it shows: check the DMS clientBaseUrl, or apiBaseUrl when it has none."
 				}
 			}
 		},
@@ -1041,12 +1043,12 @@
 			"slug_errors": {
 				"required": "Give the template a slug.",
 				"format": "Lowercase letters, digits and dashes only, starting with a letter or a digit.",
-				"too_long": "Keep the slug under 64 characters.",
+				"too_long": "Keep the slug to 64 characters at most.",
 				"taken": "Another template already uses this slug."
 			},
 			"name_errors": {
 				"required": "Give the template a name.",
-				"too_long": "Keep the name under 120 characters."
+				"too_long": "Keep the name to 120 characters at most."
 			},
 			"lifecycle": {
 				"publish": "Publish the draft",
@@ -1375,7 +1377,7 @@
 		"history": {
 			"tab": "History",
 			"title": "Version history",
-			"intro": "Every publish keeps a version. Preview one, or restore it as a draft: customers keep the live version until you publish again.",
+			"intro": "Every publish keeps a version. Preview one, or restore it as a draft: nothing changes for customers until you publish.",
 			"never_published": "No version yet: the history starts with the first publish.",
 			"empty": "No published version yet.",
 			"version": "Version {version}",
@@ -1389,9 +1391,9 @@
 			"summary_more": "{changes} and {count} more | {changes} and {count} more",
 			"close": "Close",
 			"restore": "Restore v{version} as draft",
-			"restore_hint": "Restoring replaces the current draft. Customers keep the live version until you publish.",
+			"restore_hint": "Restoring replaces the current draft. Nothing changes for customers until you publish.",
 			"restore_title": "Restore v{version} as the draft?",
-			"restore_description": "Its content and variable declarations replace the current draft. Sends keep using v{current} until you review and publish.",
+			"restore_description": "Its content and variable declarations replace the current draft. Nothing changes for customers until you review and publish.",
 			"restored": "v{version} restored as the draft",
 			"restored_description": "Review it, then publish to send it."
 		},
