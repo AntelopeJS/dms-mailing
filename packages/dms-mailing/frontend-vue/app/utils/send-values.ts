@@ -4,18 +4,20 @@ import {
 	childObject,
 	isBoolean,
 	isJsonObject,
+	isNumber,
 	isString,
 	jsonText,
 	ownValue,
 } from './guards'
 import type { JsonObject, JsonValue } from './guards'
-import { isPresent, readPath } from './paths'
+import { isPresent, listRoot, normalizePath, readPath } from './paths'
 
 /**
- * How a value of a real send is entered: typed, ticked, or a list or an object
- * taken as is from the test data (neither has a one-line form).
+ * How a value of a real send is entered: typed (as text or as a number),
+ * ticked, or a list or an object taken as is from the test data (neither has a
+ * one-line form).
  */
-type SendValueKind = 'text' | 'boolean' | 'list' | 'object'
+type SendValueKind = 'text' | 'number' | 'boolean' | 'list' | 'object'
 
 /** One variable the real-send dialog asks a value for. */
 export interface SendField {
@@ -28,7 +30,6 @@ export interface SendField {
 export type SendValues = Record<string, JsonValue | undefined>
 
 const PATH_SEPARATOR = '.'
-const ARRAY_SUFFIX = '[]'
 const RESERVED_SEGMENTS = ['__proto__', 'constructor', 'prototype']
 
 const KIND_BY_TYPE: Partial<Record<VariableType, SendValueKind>> = {
@@ -36,17 +37,22 @@ const KIND_BY_TYPE: Partial<Record<VariableType, SendValueKind>> = {
 	array: 'list',
 }
 
+/** The types typed as a number when the test data has no value to follow. */
+const NUMERIC_TYPES = new Set<VariableType>(['number', 'money'])
+
 function kindOfValue(value: JsonValue | undefined): SendValueKind {
 	if (isBoolean(value)) return 'boolean'
+	if (isNumber(value)) return 'number'
 	if (Array.isArray(value)) return 'list'
 	return isJsonObject(value) ? 'object' : 'text'
 }
 
-function normalize(path: string): string {
-	const trimmed = path.trim()
-	return trimmed.endsWith(ARRAY_SUFFIX)
-		? trimmed.slice(0, -ARRAY_SUFFIX.length)
-		: trimmed
+function declaredKind(
+	type: VariableType,
+	value: JsonValue | undefined,
+): SendValueKind {
+	const isTypedNumber = !isPresent(value) && NUMERIC_TYPES.has(type)
+	return KIND_BY_TYPE[type] ?? (isTypedNumber ? 'number' : kindOfValue(value))
 }
 
 /** Whether `path` holds `other` (`order` holds `order.number`). */
@@ -58,25 +64,33 @@ function isAncestor(path: string, other: string): boolean {
  * The variables a real send needs values for: the declared ones first, then
  * the ones the content uses without declaring them, never required. An
  * undeclared path whose children are asked for (`{{order}}` next to
- * `{{order.number}}`) gets no field of its own: its children build it.
+ * `{{order.number}}`) gets no field of its own: its children build it. A path
+ * into a list of the test data (`order.lines.length`) stands for that list,
+ * which is sent whole.
  */
 export function sendFields(
 	declared: VariableDefinition[],
 	detected: string[],
 	testData: JsonObject,
 ): SendField[] {
-	const fields = declared.map((variable) => ({
-		path: normalize(variable.path),
-		required: variable.required,
-		kind:
-			KIND_BY_TYPE[variable.type] ??
-			kindOfValue(readPath(testData, variable.path)),
-	}))
-	const known = new Set(fields.map((field) => field.path))
-	const paths = [...new Set(detected.map(normalize))].filter(
-		(path) => path && !known.has(path),
+	const rootOf = (path: string): string =>
+		listRoot(normalizePath(path), (candidate) =>
+			Array.isArray(readPath(testData, candidate)),
+		)
+	const fields = new Map<string, SendField>()
+	for (const { path: declaredPath, type, required } of declared) {
+		const path = rootOf(declaredPath)
+		const isInList = path !== normalizePath(declaredPath)
+		fields.set(path, {
+			path,
+			required: required || !!fields.get(path)?.required,
+			kind: isInList ? 'list' : declaredKind(type, readPath(testData, path)),
+		})
+	}
+	const paths = [...new Set(detected.map(rootOf))].filter(
+		(path) => path && !fields.has(path),
 	)
-	const every = [...known, ...paths]
+	const every = [...fields.keys(), ...paths]
 	const undeclared = paths
 		.filter((path) => !every.some((other) => isAncestor(path, other)))
 		.map((path) => ({
@@ -84,7 +98,7 @@ export function sendFields(
 			required: false,
 			kind: kindOfValue(readPath(testData, path)),
 		}))
-	return [...fields, ...undeclared]
+	return [...fields.values(), ...undeclared]
 }
 
 type ValueReader<T> = (value: JsonValue | undefined) => T
@@ -94,6 +108,7 @@ const INITIAL_VALUES: Record<
 	ValueReader<JsonValue | undefined>
 > = {
 	text: (value) => (isPresent(value) ? jsonText(value) : ''),
+	number: (value) => (isPresent(value) ? jsonText(value) : ''),
 	boolean: (value) => Boolean(value),
 	list: (value) => (isPresent(value) ? value : undefined),
 	object: (value) => (isPresent(value) ? value : undefined),
@@ -114,6 +129,7 @@ export function initialSendValues(
 
 const HAS_VALUE: Record<SendValueKind, ValueReader<boolean>> = {
 	text: (value) => isString(value) && value.trim() !== '',
+	number: (value) => isString(value) && value.trim() !== '',
 	boolean: () => true,
 	list: isPresent,
 	object: isPresent,
@@ -138,6 +154,16 @@ function setPath(target: JsonObject, path: string, value: JsonValue): void {
 	parent[last] = value
 }
 
+/**
+ * A value as the send carries it. A number typed the way it prints goes as a
+ * number, so a condition reads the `0` of a real send as the preview did.
+ */
+function sentValue(field: SendField, value: JsonValue): JsonValue {
+	if (field.kind !== 'number') return cloneJson(value)
+	const number = Number(value)
+	return Number.isFinite(number) && String(number) === value ? number : value
+}
+
 function depth(field: SendField): number {
 	return field.path.split(PATH_SEPARATOR).length
 }
@@ -157,7 +183,8 @@ export function buildSendData(
 		.sort((left, right) => depth(left) - depth(right))
 		.forEach((field) => {
 			const value = ownValue(values, field.path)
-			if (value !== undefined) setPath(data, field.path, cloneJson(value))
+			if (value !== undefined)
+				setPath(data, field.path, sentValue(field, value))
 		})
 	return data
 }

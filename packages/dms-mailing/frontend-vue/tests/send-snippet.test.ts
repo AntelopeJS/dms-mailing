@@ -25,6 +25,23 @@ describe('exampleVariables', () => {
 	})
 })
 
+describe('exampleVariables of a list', () => {
+	it('keeps the list when the content also reads its length or an item', () => {
+		expect(
+			exampleVariables({
+				slug: 'order',
+				locale: 'en',
+				variables: [
+					{ path: 'order.lines', type: 'array' },
+					{ path: 'order.lines.0.label', type: 'string' },
+					{ path: 'order.lines.length', type: 'number' },
+				],
+				testData: { order: { lines: [{ label: 'Chair' }] } },
+			}),
+		).toEqual({ order: { lines: [{ label: 'Chair' }] } })
+	})
+})
+
 describe('sendSnippet', () => {
 	it('writes a call with every required parameter', () => {
 		const snippet = sendSnippet({

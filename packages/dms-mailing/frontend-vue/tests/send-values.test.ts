@@ -91,6 +91,44 @@ describe('real send values', () => {
 		})
 	})
 
+	it('sends a list whole when the content also reads its length or an item', () => {
+		const lines = [{ label: 'Chair' }]
+		const data = { order: { lines } }
+		const detected = [
+			'order.lines',
+			'order.lines.0.label',
+			'order.lines.length',
+		]
+		for (const declared of [
+			[],
+			[{ path: 'order.lines', type: 'array' as const, required: true }],
+		]) {
+			const listFields = sendFields(declared, detected, data)
+			expect(
+				buildSendData(listFields, initialSendValues(listFields, data)),
+			).toEqual(data)
+		}
+	})
+
+	it('sends a number as the number the preview had, and any other text as typed', () => {
+		const data = { cart: { count: 0, total: 12.5 } }
+		const cartFields = sendFields(
+			[
+				{ path: 'cart.total', type: 'money', required: false },
+				{ path: 'cart.fee', type: 'money', required: false },
+			],
+			['cart.count'],
+			data,
+		)
+		const values: SendValues = initialSendValues(cartFields, data)
+		expect(buildSendData(cartFields, { ...values, 'cart.fee': '0' })).toEqual({
+			cart: { count: 0, total: 12.5, fee: 0 },
+		})
+		expect(
+			buildSendData(cartFields, { ...values, 'cart.total': '12.50' }),
+		).toEqual({ cart: { count: 0, total: '12.50' } })
+	})
+
 	it('applies the parent object first and never changes the test data', () => {
 		const data = { order: { number: 'A-42', total: 12 } }
 		const parentFirst = [
