@@ -192,7 +192,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
     range: DateRange,
     group: (range: DateRange) => TallyGroup,
   ): Promise<SendTally[]> {
-    return this.sends.tally(this.scopeOf(range), group(range));
+    return this.sends.sharedTally(this.scopeOf(range), group(range));
   }
 
   /** The comparison window and its sends; `null` when the user turned it off. */
@@ -326,7 +326,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
     const range = currentRange(this.ctx);
     const [templates, rows, tracking, settings] = await Promise.all([
       this.namedTemplates(),
-      this.sends.tally({ ...range, isTestLeftOut: false }, BY_TEMPLATE),
+      this.sends.sharedTally({ ...range, isTestLeftOut: false }, BY_TEMPLATE),
       readTracking(),
       findSettings(this.tenantId),
     ]);
