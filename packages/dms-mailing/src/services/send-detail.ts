@@ -5,6 +5,7 @@ import {
   SendEventModel,
   SendModel,
 } from "../db";
+import { recipientAddress } from "../mailboxes";
 import type { SuppressionSummary } from "../types";
 import { RANK } from "./events";
 import { findSuppression } from "./suppressions";
@@ -41,7 +42,7 @@ export async function sendDetail(
   if (!send) return undefined;
   const [events, suppression] = await Promise.all([
     new SendEventModel(tenantId).getBySend(sendId),
-    findSuppression(tenantId, send.recipientEmail),
+    findSuppression(tenantId, recipientAddress(send.recipientEmail)),
   ]);
   events.sort(byTime);
   return { send, events, suppression };

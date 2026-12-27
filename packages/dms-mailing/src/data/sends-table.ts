@@ -35,6 +35,7 @@ import {
   SendModel,
   SuppressionModel,
 } from "../db";
+import { recipientAddress } from "../mailboxes";
 import {
   RESOLVED_STAGE,
   SEND_STAGES,
@@ -335,7 +336,7 @@ export class SendsTableAPI extends DataController(
     if (this.stage !== PROBLEM_STAGE || !this.suppressions) return false;
     return this.suppressions.isListed(
       getRequestTenantId(this.ctx),
-      this.recipientEmail,
+      recipientAddress(this.recipientEmail),
     );
   }
 
@@ -343,6 +344,6 @@ export class SendsTableAPI extends DataController(
   @Listable(["recipientEmail"])
   @Access(AccessMode.ReadOnly)
   get suppressionAddress(): string {
-    return normalizeAddress(this.recipientEmail ?? "");
+    return normalizeAddress(recipientAddress(this.recipientEmail ?? ""));
   }
 }

@@ -44,3 +44,12 @@ export function mailboxesOf(text: string): Mailbox[] {
     .filter(Boolean);
   return items.length ? items.map(mailboxOf) : [{ email: text }];
 }
+
+/**
+ * The address a logged send went to. An older send can hold a whole
+ * `Name <address>` text: that is its address, unless it names several.
+ */
+export function recipientAddress(recipientEmail: string): string {
+  const mailboxes = mailboxesOf(recipientEmail);
+  return mailboxes.length === 1 ? mailboxes[0].email : recipientEmail;
+}
