@@ -33,6 +33,9 @@ export interface FooterSend extends Pick<
 	DrawerSend,
 	'status' | 'isSoftBounce' | 'replayedBy' | 'json_attachments'
 > {
+	isTest?: boolean
+	/** 0 for a draft, or for the content a caller gave for one real send. */
+	templateVersion?: number
 	/**
 	 * Whether the recipient is on the suppression list today; unknown until
 	 * the send's detail is loaded.
@@ -99,14 +102,18 @@ const ACTIONS_BY_STATUS: Partial<Record<SendStatus, SendAction[]>> = {
 }
 
 /**
- * Footers that win over the status: a send that carried attachments cannot be
- * repeated since the log keeps no file, a send someone already sent again offers
- * no second one, a temporary bounce (a full mailbox) may go to the same
- * address later, and so may a suppressed send once its address is
- * reactivated.
+ * Footers that win over the status: a send that carried attachments, or a
+ * content of its own, cannot be repeated since the log keeps neither, a send
+ * someone already sent again offers no second one, a temporary bounce (a full
+ * mailbox) may go to the same address later, and so may a suppressed send once
+ * its address is reactivated.
  */
 const FOOTER_RULES: FooterRule[] = [
 	{ matches: (send) => !!send.json_attachments, actions: LOOK_ONLY },
+	{
+		matches: (send) => !send.isTest && send.templateVersion === 0,
+		actions: LOOK_ONLY,
+	},
 	{ matches: (send) => !!send.replayedBy, actions: LOOK_ONLY },
 	{
 		matches: (send) => send.status === 'bounced' && !!send.isSoftBounce,
