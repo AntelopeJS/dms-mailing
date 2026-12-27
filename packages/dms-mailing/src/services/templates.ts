@@ -262,13 +262,29 @@ export function isStaleRevision(
   return revision !== undefined && revision !== template.draftRevision;
 }
 
-function draftWriteFields(template: MailingTemplate, author: Author) {
-  return {
-    draftRevision: template.draftRevision + 1,
+export const DRAFT_CONFLICT = "$dms_mailing.errors.draft_conflict";
+
+/**
+ * Writes over the draft `seen` holds; 409 when it was replaced since. Answers
+ * the draft's new revision.
+ */
+async function writeDraft(
+  tenantId: string,
+  seen: MailingTemplate,
+  author: Author,
+  fields: TemplateFields,
+): Promise<number> {
+  const model = GetModel(TemplateModel, tenantId);
+  const draftRevision = seen.draftRevision + 1;
+  const isWritten = await model.updateDraft(seen, {
+    ...fields,
+    draftRevision,
     draftUpdatedAt: new Date(),
     draftUpdatedBy: author.ref,
     updatedBy: author.ref,
-  } satisfies TemplateFields;
+  });
+  if (!isWritten) throw new HTTPResult(HTTP_CONFLICT, DRAFT_CONFLICT);
+  return draftRevision;
 }
 
 /** Whether `draft` is exactly what customers and callers already have. */
@@ -295,16 +311,14 @@ export async function saveDraft(
   const { content, variables } = draft;
   const locales = isPublished(template) ? {} : { locales: localesOf(content) };
   const isClean = isPublishedDraft(template, draft);
-  const fields = draftWriteFields(template, author);
-  await GetModel(TemplateModel, tenantId).updateFields(template._id, {
+  const revision = await writeDraft(tenantId, template, author, {
     json_draft: isClean ? "" : serializeContent(content),
     json_variables_draft: isClean ? "" : JSON.stringify(variables),
     isDraftPending: !isClean,
-    ...fields,
     ...locales,
   });
   await refreshAttentionIfFlagged(tenantId, template, STALE_DRAFT);
-  return fields.draftRevision;
+  return revision;
 }
 
 export async function discardDraft(
@@ -312,11 +326,10 @@ export async function discardDraft(
   template: MailingTemplate,
   author: Author,
 ): Promise<void> {
-  await GetModel(TemplateModel, tenantId).updateFields(template._id, {
+  await writeDraft(tenantId, template, author, {
     json_draft: "",
     json_variables_draft: "",
     isDraftPending: false,
-    ...draftWriteFields(template, author),
   });
 }
 

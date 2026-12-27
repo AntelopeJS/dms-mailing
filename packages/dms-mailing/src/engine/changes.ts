@@ -6,7 +6,6 @@ import type {
   VariableDefinition,
 } from "@antelopejs/interface-dms-mailing";
 import { isDeepStrictEqual } from "node:util";
-import { walkBlocks } from "./walk";
 
 export type TemplateChangeKind =
   | "locale_added"
@@ -40,8 +39,11 @@ export interface TemplateChange {
 const CONTRACT_LOCALE = "";
 
 interface BlockSnapshot {
+  id: string;
   type: BlockType;
   fields: object;
+  /** The branch the block sits in: a condition's key and which one, blank at the top. */
+  branch: string;
 }
 
 const NESTED_KEYS = new Set(["children", "elseChildren"]);
@@ -52,18 +54,28 @@ function ownFields(block: Block): object {
   );
 }
 
-function snapshotBlocks(blocks: Block[]): Map<string, BlockSnapshot> {
-  const snapshots = new Map<string, BlockSnapshot>();
-  walkBlocks(blocks, (block) => {
-    snapshots.set(block.id, { type: block.type, fields: ownFields(block) });
-  });
-  return snapshots;
+/** The key of a block: its id, numbered from the second block holding it on. */
+function keyOf(id: string, taken: Map<string, BlockSnapshot>): string {
+  let key = id;
+  for (let copy = 2; taken.has(key); copy++) key = JSON.stringify([id, copy]);
+  return key;
 }
 
-function orderOf(blocks: Block[]): string[] {
-  const ids: string[] = [];
-  walkBlocks(blocks, (block) => ids.push(block.id));
-  return ids;
+/** Every block by its key, in reading order. */
+function snapshotBlocks(
+  blocks: Block[],
+  branch = "",
+  snapshots = new Map<string, BlockSnapshot>(),
+): Map<string, BlockSnapshot> {
+  for (const block of blocks) {
+    const key = keyOf(block.id, snapshots);
+    const { id, type } = block;
+    snapshots.set(key, { id, type, fields: ownFields(block), branch });
+    if (block.type !== "if") continue;
+    snapshotBlocks(block.children, `then:${key}`, snapshots);
+    snapshotBlocks(block.elseChildren ?? [], `else:${key}`, snapshots);
+  }
+  return snapshots;
 }
 
 function blockChanges(
@@ -72,15 +84,13 @@ function blockChanges(
   after: Map<string, BlockSnapshot>,
 ): TemplateChange[] {
   const removed = [...before]
-    .filter(([id]) => !after.has(id))
-    .map(([id, snapshot]) =>
-      blockChange(locale, "block_removed", id, snapshot),
-    );
-  const touched = [...after].flatMap(([id, snapshot]) => {
-    const previous = before.get(id);
-    if (!previous) return [blockChange(locale, "block_added", id, snapshot)];
+    .filter(([key]) => !after.has(key))
+    .map(([, snapshot]) => blockChange(locale, "block_removed", snapshot));
+  const touched = [...after].flatMap(([key, snapshot]) => {
+    const previous = before.get(key);
+    if (!previous) return [blockChange(locale, "block_added", snapshot)];
     if (isDeepStrictEqual(previous.fields, snapshot.fields)) return [];
-    return [blockChange(locale, "block_changed", id, snapshot)];
+    return [blockChange(locale, "block_changed", snapshot)];
   });
   return [...touched, ...removed];
 }
@@ -88,18 +98,24 @@ function blockChanges(
 function blockChange(
   locale: string,
   kind: TemplateChangeKind,
-  blockId: string,
   snapshot: BlockSnapshot,
 ): TemplateChange {
-  return { locale, kind, blockId, blockType: snapshot.type };
+  return { locale, kind, blockId: snapshot.id, blockType: snapshot.type };
 }
 
-function isReordered(before: LocaleContent, after: LocaleContent): boolean {
-  const kept = new Set(orderOf(after.blocks));
-  const previous = orderOf(before.blocks).filter((id) => kept.has(id));
-  const surviving = new Set(previous);
-  const next = orderOf(after.blocks).filter((id) => surviving.has(id));
-  return previous.join() !== next.join();
+/** Whether a block both contents hold moved, in the order or to another branch. */
+function isReordered(
+  before: Map<string, BlockSnapshot>,
+  after: Map<string, BlockSnapshot>,
+): boolean {
+  const placesIn = (
+    blocks: Map<string, BlockSnapshot>,
+    others: Map<string, BlockSnapshot>,
+  ) =>
+    [...blocks]
+      .filter(([key]) => others.has(key))
+      .map(([key, { branch }]) => [key, branch]);
+  return !isDeepStrictEqual(placesIn(before, after), placesIn(after, before));
 }
 
 function localeChanges(
@@ -112,14 +128,10 @@ function localeChanges(
     changes.push({ locale, kind: "subject" });
   if (before.preheader !== after.preheader)
     changes.push({ locale, kind: "preheader" });
-  changes.push(
-    ...blockChanges(
-      locale,
-      snapshotBlocks(before.blocks),
-      snapshotBlocks(after.blocks),
-    ),
-  );
-  if (isReordered(before, after))
+  const blocksBefore = snapshotBlocks(before.blocks);
+  const blocksAfter = snapshotBlocks(after.blocks);
+  changes.push(...blockChanges(locale, blocksBefore, blocksAfter));
+  if (isReordered(blocksBefore, blocksAfter))
     changes.push({ locale, kind: "blocks_reordered" });
   return changes;
 }

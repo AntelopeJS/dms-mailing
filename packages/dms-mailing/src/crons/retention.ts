@@ -1,6 +1,5 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { TenantModel } from "@antelopejs/interface-dms/db";
 import { retentionPurgedChannel } from "../automation/retention-purged-trigger";
 import { mapInChunks } from "../chunks";
 import {
@@ -10,6 +9,7 @@ import {
   SendModel,
   SettingsModel,
 } from "../db";
+import { forEachTenant } from "../services/each-tenant";
 import type { CronJob } from "./jobs";
 
 export interface RetentionLimits {
@@ -185,12 +185,12 @@ export async function purgeTenant(
 }
 
 async function runRetention(now: Date = new Date()): Promise<number> {
-  const tenants = await GetModel(TenantModel).getAll();
   let purged = 0;
-  for (const tenant of tenants) {
-    await clearErasedDetails(tenant._id);
-    purged += await purgeTenant(tenant._id, now);
-  }
+  await forEachTenant("The nightly retention", async (tenantId) => {
+    await clearErasedDetails(tenantId);
+    const count = await purgeTenant(tenantId, now);
+    purged += count;
+  });
   Logging.Info(`[dms-mailing] Retention purged ${purged} sends`);
   return purged;
 }

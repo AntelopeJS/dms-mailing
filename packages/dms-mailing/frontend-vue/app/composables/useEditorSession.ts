@@ -59,6 +59,8 @@ export interface SessionState {
 	blockOnMissingVariables: boolean
 	performance: TemplatePerformance | null
 	saveStatus: SaveStatus
+	/** The server is replacing the draft: an edit made meanwhile would be lost. */
+	isLocked: boolean
 	activeField: TokenFieldHandle | null
 }
 
@@ -89,6 +91,7 @@ function createState({ loaded, unsavedTestData }: SessionDeps): SessionState {
 		blockOnMissingVariables: loaded.blockOnMissingVariables,
 		performance: null,
 		saveStatus: 'idle',
+		isLocked: false,
 		activeField: null,
 	}
 	return reactive(state)
@@ -254,20 +257,30 @@ function createSaver(deps: SessionDeps, state: SessionState) {
 	}
 }
 
+/**
+ * What the editor writes besides the draft. A write of the details sends them
+ * all, so each one waits for the last.
+ */
 function createRecordActions(
 	{ api, reads, templateId }: SessionDeps,
 	state: SessionState,
 ) {
+	let lastWrite: Promise<void> = Promise.resolve()
+	async function writeDetails(patch: Partial<TemplateDetails>): Promise<void> {
+		const details: TemplateDetails = {
+			name: state.template.name,
+			slug: state.template.slug,
+			category: state.template.category || null,
+			...patch,
+		}
+		await api.saveTemplateDetails(templateId, details)
+		state.template = { ...state.template, ...details }
+	}
 	return {
-		async saveDetails(patch: Partial<TemplateDetails>): Promise<void> {
-			const details: TemplateDetails = {
-				name: state.template.name,
-				slug: state.template.slug,
-				category: state.template.category || null,
-				...patch,
-			}
-			await api.saveTemplateDetails(templateId, details)
-			state.template = { ...state.template, ...details }
+		saveDetails(patch: Partial<TemplateDetails>): Promise<void> {
+			const write = lastWrite.then(() => writeDetails(patch))
+			lastWrite = write.catch(() => undefined)
+			return write
 		},
 		async saveTestData(): Promise<boolean> {
 			const source = state.testDataSource

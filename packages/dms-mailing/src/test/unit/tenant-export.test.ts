@@ -12,18 +12,20 @@ const EXTRA_ROW = 1;
 const ROW_COUNT = PAGE_SIZE * 2 + EXTRA_ROW;
 
 interface ExportedRow {
-  index: number;
+  _id: string;
 }
 
 const ROWS: ExportedRow[] = Array.from(
   { length: ROW_COUNT },
-  (_row, index) => ({ index }),
+  (_row, index) => ({ _id: String(index) }),
 );
 
-function pagedLoader(offsets: number[]): ExportPageLoader<ExportedRow> {
-  return (offset, size) => {
-    offsets.push(offset);
-    return Promise.resolve(ROWS.slice(offset, offset + size));
+function pagedLoader(cursors: string[]): ExportPageLoader<ExportedRow> {
+  return (after, size) => {
+    cursors.push(after);
+    return Promise.resolve(
+      ROWS.filter(({ _id }) => _id > after).slice(0, size),
+    );
   };
 }
 
@@ -43,15 +45,15 @@ describe("[unit] hooks/tenant-export", () => {
   });
 
   it("streams a collection as one JSON array read page by page", async () => {
-    const offsets: number[] = [];
+    const cursors: string[] = [];
     const signal = new AbortController().signal;
 
     const text = await collect(
-      jsonArrayChunks(pagedLoader(offsets), signal, PAGE_SIZE),
+      jsonArrayChunks(pagedLoader(cursors), signal, PAGE_SIZE),
     );
 
     expect(JSON.parse(text)).to.deep.equal(ROWS);
-    expect(offsets).to.deep.equal([0, PAGE_SIZE, PAGE_SIZE * 2]);
+    expect(cursors).to.deep.equal(["", "2", "5"]);
   });
 
   it("streams an empty array when the collection has no row", async () => {
@@ -66,9 +68,9 @@ describe("[unit] hooks/tenant-export", () => {
 
   it("stops streaming as soon as the export is aborted", async () => {
     const controller = new AbortController();
-    const offsets: number[] = [];
+    const cursors: string[] = [];
     const chunks = jsonArrayChunks(
-      pagedLoader(offsets),
+      pagedLoader(cursors),
       controller.signal,
       PAGE_SIZE,
     );
@@ -83,6 +85,6 @@ describe("[unit] hooks/tenant-export", () => {
     }
 
     expect(aborted).to.equal(true);
-    expect(offsets).to.deep.equal([]);
+    expect(cursors).to.deep.equal([]);
   });
 });

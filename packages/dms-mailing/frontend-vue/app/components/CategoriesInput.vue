@@ -66,6 +66,8 @@ const root = ref<HTMLElement | null>(null)
 const source = computed(() => props.modelValue ?? props.initialValue ?? [])
 const rows = ref<EditableCategory[]>(toRows(source.value))
 const removed = ref<CategoryEntry[]>(movesOf(source.value))
+/** The saved categories removed in this edit, moved elsewhere or not. */
+const removedIds = ref<string[]>([])
 const usageRead = useCategoryUsage()
 /** Templates per category; none known while the read is missing or failed. */
 const usage = computed<Record<string, number>>(() =>
@@ -96,12 +98,16 @@ function movesOf(value: CategoryEntry[]): CategoryEntry[] {
 	return value.filter((entry) => entry.moveTo)
 }
 
+function storedRows(): StoredCategory[] {
+	return toStoredCategories(rows.value, locale.value, removedIds.value)
+}
+
 function currentEntries(): CategoryEntry[] {
-	return withMoves(toStoredCategories(rows.value, locale.value), removed.value)
+	return withMoves(storedRows(), removed.value)
 }
 
 function onEdit(): void {
-	const stored = toStoredCategories(rows.value, locale.value)
+	const stored = storedRows()
 	stored.forEach((category, index) => {
 		const row = rows.value[index]
 		if (row) row.id = category.id
@@ -133,6 +139,7 @@ function pendingCount(row: EditableCategory): number {
 
 function dropRow(row: EditableCategory, target: string): void {
 	rows.value = rows.value.filter((entry) => entry.key !== row.key)
+	if (!row.isNew) removedIds.value.push(row.id)
 	removed.value = redirectMoves(removed.value, row.id, target)
 	if (target) removed.value.push({ ...categoryOf(row), moveTo: target })
 	onEdit()
@@ -231,12 +238,14 @@ watch(source, (value) => {
 	if (serializeCategories(value) === lastEmitted) return
 	rows.value = toRows(value)
 	removed.value = movesOf(value)
+	removedIds.value = []
 	lastEmitted = serializeCategories(currentEntries())
 })
 
 watch(
 	() => props.initialValue,
 	(value) => {
+		removedIds.value = []
 		const saved = new Set((value ?? []).map((category) => category.id))
 		rows.value
 			.filter((row) => row.isNew && saved.has(row.id))

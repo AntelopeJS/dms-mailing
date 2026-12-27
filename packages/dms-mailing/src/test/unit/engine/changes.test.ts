@@ -124,6 +124,44 @@ describe("[unit] engine/changes diffContents", () => {
   });
 });
 
+describe("[unit] engine/changes diffContents of moved and repeated blocks", () => {
+  const condition = (children: Block[], elseChildren: Block[]): Block => ({
+    id: "if",
+    type: "if",
+    condition: { path: "customer.isVip", operator: "truthy", value: "" },
+    children,
+    elseChildren,
+    visibleIf: null,
+  });
+  const secret = paragraph("secret", "For VIPs");
+  const intro = paragraph("intro", "Hello");
+  const kindsBetween = (published: Block[], draft: Block[]) =>
+    diffContents(
+      content({ en: locale("Hi", published) }),
+      content({ en: locale("Hi", draft) }),
+    ).map(({ kind }) => kind);
+
+  it("notices a block that crosses the edge of a condition", () => {
+    const inside = [condition([intro, secret], [])];
+    const below = [condition([intro], []), secret];
+    const otherwise = [condition([intro], [secret])];
+    expect(kindsBetween(inside, below)).to.deep.equal(["blocks_reordered"]);
+    expect(kindsBetween(below, inside)).to.deep.equal(["blocks_reordered"]);
+    expect(kindsBetween(inside, otherwise)).to.deep.equal(["blocks_reordered"]);
+  });
+
+  it("notices an edit of either block that shares an id", () => {
+    const button = (text: string) => paragraph("cta", text);
+    const published = [condition([button("Buy")], [button("Join")])];
+    expect(
+      kindsBetween(published, [condition([button("Order")], [button("Join")])]),
+    ).to.deep.equal(["block_changed"]);
+    expect(
+      kindsBetween(published, [condition([button("Buy")], [button("Enter")])]),
+    ).to.deep.equal(["block_changed"]);
+  });
+});
+
 describe("[unit] engine/changes diffVariables", () => {
   const declare = (
     path: string,

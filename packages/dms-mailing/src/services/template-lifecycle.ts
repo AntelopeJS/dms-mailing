@@ -22,6 +22,7 @@ import type { Author } from "./authors";
 import { refreshTemplateAttention } from "./template-attention";
 import {
   type AppliedPublish,
+  DRAFT_CONFLICT,
   parseContent,
   parseVariables,
   type PublishOutcome,
@@ -34,7 +35,6 @@ import {
 export type { TemplateAction } from "../automation/template-status-changed-trigger";
 
 export const INVALID_TRANSITION = "$dms_mailing.errors.invalid_transition";
-const DRAFT_CONFLICT = "$dms_mailing.errors.draft_conflict";
 const TRANSITION_ATTEMPTS = 2;
 
 /** The statuses each lifecycle action may start from. */
@@ -55,10 +55,13 @@ const TARGET_STATUS: Record<StatusAction, TemplateStatus> = nullProto({
 });
 
 /** What a lifecycle action records besides the new status. */
-const TRANSITION_FIELDS: Partial<Record<StatusAction, () => TemplateFields>> =
-  nullProto({
-    unpublish: () => ({ unpublishedAt: new Date() }),
-  });
+const TRANSITION_FIELDS: Partial<
+  Record<StatusAction, (template: MailingTemplate) => TemplateFields>
+> = nullProto({
+  unpublish: () => ({ unpublishedAt: new Date() }),
+  archive: ({ status }: MailingTemplate) =>
+    status === "live" ? { unpublishedAt: new Date() } : {},
+});
 
 const localeList = (content: TemplateContent): string[] =>
   Object.keys(content.locales);
@@ -191,7 +194,7 @@ async function applyTransition(
   const revision = randomUUID();
   const applied = await GetModel(TemplateModel, tenantId).updateIfCurrent(
     template,
-    { status, updatedBy: author.ref, ...TRANSITION_FIELDS[action]?.() },
+    { status, updatedBy: author.ref, ...TRANSITION_FIELDS[action]?.(template) },
     revision,
   );
   if (!applied) return false;

@@ -26,9 +26,14 @@ export function lifecycleActions(status: TemplateStatus): LifecycleButton[] {
 
 /** What an action stamps on the template besides its status, at `now`. */
 const STAMPS: Partial<
-	Record<LifecycleAction, (now: Date) => Partial<TemplateRow>>
+	Record<
+		LifecycleAction,
+		(now: Date, template: TemplateRow) => Partial<TemplateRow>
+	>
 > = {
 	unpublish: (now) => ({ unpublishedAt: now.toISOString() }),
+	archive: (now, { status }) =>
+		status === 'live' ? { unpublishedAt: now.toISOString() } : {},
 }
 
 /**
@@ -41,7 +46,7 @@ export function afterLifecycle(
 	status: TemplateStatus,
 	now = new Date(),
 ): TemplateRow {
-	return { ...template, ...STAMPS[action]?.(now), status }
+	return { ...template, ...STAMPS[action]?.(now, template), status }
 }
 
 /** Publishing is refused from `archived`; restore the template first. */

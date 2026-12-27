@@ -872,6 +872,7 @@
 				"preview_none": "Prochain passage {when} à {time} · aucun envoi n’a encore plus de {duration}.",
 				"confirm_title": "Supprimer les anciens envois ?",
 				"confirm_description": "{count} envoi de plus de {duration} sera supprimé {when} à {time}. Il ne pourra plus être renvoyé. | {count} envoi de plus de {duration} sera supprimé {when} à {time}. Il ne pourra plus être renvoyé. | {count} envois de plus de {duration} seront supprimés {when} à {time}. Ils ne pourront plus être renvoyés.",
+				"confirm_uncounted": "Les envois de plus de {duration} seront supprimés au prochain passage de nuit. Ils ne pourront plus être renvoyés.",
 				"confirm_action": "Enregistrer et supprimer"
 			},
 			"sender_name_ignored": "Le nom d’expéditeur ne sert qu’avec une adresse d’expédition.",

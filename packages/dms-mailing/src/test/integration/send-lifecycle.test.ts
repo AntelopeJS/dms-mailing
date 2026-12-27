@@ -16,6 +16,7 @@ const sendListSchema = z.object({
 });
 
 const HTTP_OK = 200;
+const HTTP_BAD_REQUEST = 400;
 const HTTP_CONFLICT = 409;
 const HTTP_UNPROCESSABLE = 422;
 const TABLE = "/api/mailing/tables/templates";
@@ -255,6 +256,12 @@ describe("[integration] send lifecycle replays and stat strip", () => {
     expect(original.data.send.resolvedAt).to.be.a("string");
     const resent = await api.get(`${SENDS}/${replay.data.sendId}`);
     expect(resent.data.send.replayOf).to.equal(sendId);
+  });
+
+  it("refuses to send again the failures since a null date", async () => {
+    const api = await client();
+    const bulk = await api.post(`${SENDS}/replay-failed`, { since: null });
+    expect(bulk.status, JSON.stringify(bulk.data)).to.equal(HTTP_BAD_REQUEST);
   });
 
   it("sends the failures again only once", async () => {

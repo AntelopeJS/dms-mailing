@@ -32,7 +32,16 @@ interface ErasedUser {
   userId: string;
   email: string;
   replacement: string;
+  /**
+   * When the account went. A new account may use the address since, so a
+   * later row that names the address alone is not the deleted user's.
+   */
+  deletedAt?: Date;
 }
+
+/** Whether a row that only carries the user's address may be theirs. */
+const isFromBefore = (user: ErasedUser, row: { createdAt: Date }): boolean =>
+  !user.deletedAt || row.createdAt <= user.deletedAt;
 
 type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 
@@ -45,14 +54,18 @@ type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 const eraseFromSends: ErasureStep = async (tenantId, user) => {
   const sends = GetModel(SendModel, tenantId);
   const events = new SendEventModel(tenantId);
-  const own = (await sends.listToRecipient(user.email)).map(({ _id }) => _id);
+  const own = (await sends.listToRecipient(user.email))
+    .filter((send) => isFromBefore(user, send))
+    .map(({ _id }) => _id);
   await events.clearDetailsBySends(own);
   for (const sendId of own) await sends.pseudonymise(sendId, user);
   const erased = await sends.listToRecipient(user.replacement);
   await events.clearDetailsBySends(erased.map(({ _id }) => _id));
-  const naming = (
-    await sends.listCopyingOrResolvedBy(user.userId, user.email)
-  ).map(({ _id }) => _id);
+  const naming = (await sends.listCopyingOrResolvedBy(user.userId, user.email))
+    .filter(
+      (send) => send.resolvedBy === user.userId || isFromBefore(user, send),
+    )
+    .map(({ _id }) => _id);
   await events.clearDetailsQuoting(naming, user.email);
   for (const sendId of naming) await sends.removeUserFrom(sendId, user);
 };
@@ -64,13 +77,14 @@ const eraseFromSends: ErasureStep = async (tenantId, user) => {
  */
 const eraseFromSuppressions: ErasureStep = async (tenantId, user) => {
   const suppressions = GetModel(SuppressionModel, tenantId);
-  await suppressions.forgetAddress(user);
+  await suppressions.forgetAddress(user, user.deletedAt);
   await suppressions.replaceCreator(user.userId, user.replacement);
 };
 
 /**
  * A template stores its author by user id; rows written before that, and not
- * yet converted, hold the e-mail.
+ * yet converted, hold the e-mail. Nothing writes an e-mail there since, so
+ * none is a later account's.
  */
 const eraseFromTemplates: ErasureStep = async (
   tenantId,
@@ -106,8 +120,10 @@ export const pseudonymiseDeletedUser: HookHandler<Hook.USER_DELETED> = async ({
   userId,
   email,
   tenantIds,
+  deletedAt,
 }) => {
-  const user = { userId, email, replacement: pseudonymOf(userId) };
+  const replacement = pseudonymOf(userId);
+  const user = { userId, email, replacement, deletedAt };
   for (const tenantId of tenantIds) {
     for (const step of ERASURE_STEPS) await step(tenantId, user);
   }

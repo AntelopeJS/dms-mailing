@@ -146,7 +146,10 @@ export class SuppressionModel extends BasicDataModel(
    * it, and a detail that quotes it goes. Their entry still stops every send
    * to the address, which only its id, a digest, tells.
    */
-  async forgetAddress({ email, replacement }: ErasedAddress): Promise<void> {
+  async forgetAddress(
+    { email, replacement }: ErasedAddress,
+    addedUntil?: Date,
+  ): Promise<void> {
     const pattern = literalPattern(email);
     const candidates = await this.table
       .filter((row) =>
@@ -158,6 +161,7 @@ export class SuppressionModel extends BasicDataModel(
       )
       .run();
     for (const row of candidates) {
+      if (addedUntil && row.createdAt > addedUntil) continue;
       const isTheirs = namesAddress(row.email, email);
       if (!isTheirs && !quotesAddress(row.detail ?? "", email)) continue;
       const others = otherAddresses(row.email, email).join(", ");

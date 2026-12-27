@@ -54,6 +54,7 @@ import {
 import {
   contentFieldsOf,
   discardDraft,
+  DRAFT_CONFLICT,
   hasDraft,
   isPublished,
   isStaleRevision,
@@ -100,7 +101,6 @@ const STARTER_NOT_FOUND = "$dms_mailing.errors.starter_not_found";
 const INVALID_CONTENT = "$dms_mailing.errors.invalid_content";
 const NOTHING_TO_PUBLISH = "$dms_mailing.errors.nothing_to_publish";
 const NOTHING_TO_DISCARD = "$dms_mailing.errors.nothing_to_discard";
-const DRAFT_CONFLICT = "$dms_mailing.errors.draft_conflict";
 const EMPTY_SUBJECT = "$dms_mailing.errors.empty_subject";
 
 export interface CategoriesResponse {
@@ -348,11 +348,22 @@ export class TemplatesController extends Controller(
     return { status: "live", ...outcome };
   }
 
-  /** Drops the draft back to the published content; nothing before v1. */
+  /**
+   * Drops the draft back to the published content; nothing before v1. A
+   * discard carrying a revision drops only that draft: one saved elsewhere
+   * since is kept, and the discard refused.
+   */
   @Post("/:id/discard")
-  async discard(@Parameter("id", "param") id: string) {
+  async discard(
+    @Parameter("id", "param") id: string,
+    @JSONBody() body: unknown,
+  ) {
+    const { revision } = assertValidation(body ?? {}, (value) =>
+      revisionBodySchema.parse(value),
+    );
     const template = await requireTemplate(this.templates, id);
     assert(isPublished(template), HTTP_CONFLICT, NOTHING_TO_DISCARD);
+    assertCurrentDraft(template, revision);
     await discardDraft(this.tenantId, template, this.author);
     return { discarded: true };
   }

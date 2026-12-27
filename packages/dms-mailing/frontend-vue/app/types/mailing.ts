@@ -337,7 +337,7 @@ export interface TemplateRow {
 	/** Version customers receive; 0 or absent when never published. */
 	publishedVersion?: number
 	publishedAt?: string | null
-	/** When the template last left `live` by an unpublish. */
+	/** When the template last left `live`, unpublished or archived. */
 	unpublishedAt?: string | null
 	/** Whether a draft holds changes customers do not receive yet. */
 	isDraftPending?: boolean

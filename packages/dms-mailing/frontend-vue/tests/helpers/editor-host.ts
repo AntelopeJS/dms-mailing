@@ -81,7 +81,7 @@ export function mountInEditor(
 				reload: async () => {},
 			})
 			provideEditorContext({ ...deps, session, actions })
-			useEditorShortcuts(editor, actions)
+			useEditorShortcuts(editor, actions, session)
 			created = { editor, session, actions }
 			return () => h(pane)
 		},

@@ -138,7 +138,7 @@ export class MailingTemplate extends Table.with(LocalizationModifier) {
   @Field("boolean")
   declare needsAttention: boolean;
 
-  /** When the template last left `live` by an unpublish. */
+  /** When the template last left `live`, unpublished or archived. */
   @Field("date")
   declare unpublishedAt?: Date;
 

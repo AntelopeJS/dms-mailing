@@ -15,9 +15,10 @@ import { suppressAddress } from "../../services/suppressions";
 import { checkedRow } from "../helpers/checked";
 import { declaration, mailing } from "../helpers/declarations";
 import { capturedMail } from "../helpers/mail-store";
-import { insertSend, sendRow } from "../helpers/rows";
-import { newTenant } from "../helpers/automation";
+import { insertSend } from "../helpers/rows";
+import { newTenant, seedSend } from "../helpers/automation";
 
+const SECOND_MS = 1000;
 const stamp = Date.now();
 const slug = `recipients-${stamp}`;
 const address = (name: string) => `${name}-${stamp}@example.test`;
@@ -163,6 +164,28 @@ describe("[integration] send recipients", () => {
   });
 });
 
+describe("[integration] a send refused over its content", () => {
+  it("logs nothing, not even for its suppressed recipient", async () => {
+    const workspace = await newTenant();
+    const blocked = address("refused-blocked");
+    const { DeclareTemplate, SendTemplate } = await mailing();
+    await DeclareTemplate(
+      declaration(slug, { tenantId: workspace, category: "" }),
+    );
+    await suppressAddress(workspace, { email: blocked, reason: "manual" });
+    const refusal = await SendTemplate(slug, {
+      tenantId: workspace,
+      to: [blocked, address("refused")],
+      content: { locales: {} },
+    }).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect(refusal).to.have.property("code", "invalid_content");
+    expect(await GetModel(SendModel, workspace).getAll()).to.deep.equal([]);
+  });
+});
+
 describe("[integration] provider health of a workspace", () => {
   it("blames the provider neither for a refused address nor for fewer failures than it had", async () => {
     const blocked = address("blocked");
@@ -179,18 +202,20 @@ describe("[integration] provider health of a workspace", () => {
     const refused = await providerHealthOf(workspace, new Date());
     expect(refused.recentFailures).to.equal(0);
 
-    const sends = GetModel(SendModel, workspace);
     await suppressAddress(workspace, { email: blocked, reason: "manual" });
     await SendTemplate(slug, {
       tenantId: workspace,
       to: Array.from({ length: 28 }, () => blocked),
       variables: { customer: { firstName: "Sofie" } },
     });
-    for (const status of ["failed", "failed", "failed"] as const)
-      await insertSend(
-        sends,
-        sendRow({ status, stage: "problem", error: "550 Policy" }),
-      );
+    const aSecondAgo = new Date(Date.now() - SECOND_MS);
+    for (let index = 0; index < 3; index++)
+      await seedSend(workspace, {
+        createdAt: aSecondAgo,
+        status: "failed",
+        stage: "problem",
+        error: "550 Policy",
+      });
     const failing = await providerHealthOf(workspace, new Date());
     expect(failing).to.deep.include({ recentFailures: 3, recentSends: 3 });
     expect(isProviderFailing(failing)).to.equal(true);

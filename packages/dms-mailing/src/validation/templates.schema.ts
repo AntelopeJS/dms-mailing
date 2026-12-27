@@ -1,6 +1,7 @@
 import type { Block } from "@antelopejs/interface-dms-mailing";
 import { z } from "zod";
 import { MAX_NAME_LENGTH, MAX_SLUG_LENGTH, SLUG_PATTERN } from "../constants";
+import { dateSchema } from "./date.schema";
 import { addressSchema } from "./address.schema";
 import { jsonObjectSchema } from "./json.schema";
 
@@ -123,7 +124,7 @@ export const templateContentSchema = z.object({
  */
 const draftRevisionSchema = z.number().int().min(0).optional();
 
-/** The body of a publish or of a version restore, which writes the draft. */
+/** The body of a publish, a discard or a version restore, which write the draft. */
 export const revisionBodySchema = z.object({ revision: draftRevisionSchema });
 
 /** A published version's number, as the route's parameter spells it. */
@@ -220,5 +221,5 @@ export const replaySchema = z.object({
 });
 
 export const replayFailedSchema = z.object({
-  since: z.coerce.date().optional(),
+  since: dateSchema.optional(),
 });

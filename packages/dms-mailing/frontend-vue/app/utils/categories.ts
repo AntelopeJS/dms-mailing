@@ -117,13 +117,19 @@ export function uniqueId(base: string, taken: Set<string>): string {
  * The categories an edit stores, one per row in its order: saved rows keep
  * their id, new rows get one derived from their label, unique among the
  * others. Each label is written in `locale`, its other languages kept. A row
- * without a label is sent too, for the server to name it.
+ * without a label is sent too, for the server to name it. No new row takes an
+ * id of `removedIds`: the templates of a category removed in this edit would
+ * stay in the new one instead of moving.
  */
 export function toStoredCategories(
 	rows: EditableCategory[],
 	locale: string,
+	removedIds: string[] = [],
 ): StoredCategory[] {
-	const taken = new Set(rows.filter((row) => !row.isNew).map((row) => row.id))
+	const taken = new Set([
+		...removedIds,
+		...rows.filter((row) => !row.isNew).map((row) => row.id),
+	])
 	return rows.map((row) => {
 		const id = row.isNew
 			? uniqueId(slugifyId(row.label) || FALLBACK_ID_BASE, taken)

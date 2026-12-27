@@ -872,6 +872,7 @@
 				"preview_none": "Next run {when} at {time} · no send is older than {duration} yet.",
 				"confirm_title": "Delete old sends?",
 				"confirm_description": "{count} send older than {duration} will be deleted {when} at {time}. It can no longer be sent again. | {count} sends older than {duration} will be deleted {when} at {time}. They can no longer be sent again.",
+				"confirm_uncounted": "Sends older than {duration} will be deleted at the next nightly run. They can no longer be sent again.",
 				"confirm_action": "Save and delete"
 			},
 			"sender_name_ignored": "The sender name is only used with a sender address.",

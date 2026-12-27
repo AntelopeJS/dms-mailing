@@ -223,8 +223,8 @@ export function useMailingApi() {
 			post<PublishResponse>(mailingPath('templates', id, 'publish'), {
 				revision,
 			}),
-		discard: (id: string) =>
-			post<unknown>(mailingPath('templates', id, 'discard'), {}),
+		discard: (id: string, revision: number) =>
+			post<unknown>(mailingPath('templates', id, 'discard'), { revision }),
 		unpublish: (id: string) =>
 			post<StatusResponse>(mailingPath('templates', id, 'unpublish'), {}),
 		archive: (id: string) =>

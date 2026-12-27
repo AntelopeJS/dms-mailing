@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import type { Table } from "@antelopejs/interface-database";
+import type { Stream } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
   Hook,
@@ -27,8 +27,16 @@ type ExportedSettings = Omit<
   "webhookSecret" | "webhookSecretSource"
 > & { _id: string };
 
-export type ExportPageLoader<T> = (
-  offset: number,
+interface ExportedRow {
+  _id: string;
+}
+
+/**
+ * Reads the `size` rows whose id follows `after`, in the order of their ids.
+ * A page read by its offset would skip a row for each one deleted since.
+ */
+export type ExportPageLoader<T extends ExportedRow> = (
+  after: string,
   size: number,
 ) => Promise<T[]>;
 
@@ -38,7 +46,7 @@ interface RowCodec<T> {
 
 export interface ExportedCollection {
   entry: string;
-  load: ExportPageLoader<object>;
+  load: ExportPageLoader<ExportedRow>;
 }
 
 /** How many rows one archive entry reads at a time while it streams. */
@@ -57,25 +65,25 @@ const ARRAY_OPEN = "[";
 const ARRAY_CLOSE = "]";
 const ROW_SEPARATOR = ",";
 const NO_SEPARATOR = "";
-const FIRST_OFFSET = 0;
+const BEFORE_FIRST_ID = "";
 
-export async function* jsonArrayChunks<T>(
+export async function* jsonArrayChunks<T extends ExportedRow>(
   load: ExportPageLoader<T>,
   signal: AbortSignal,
   pageSize: number = TENANT_EXPORT_PAGE_SIZE,
 ): AsyncGenerator<string> {
   yield ARRAY_OPEN;
-  let offset = FIRST_OFFSET;
+  let after = BEFORE_FIRST_ID;
   let separator = NO_SEPARATOR;
   for (;;) {
     signal.throwIfAborted();
-    const page = await load(offset, pageSize);
+    const page = await load(after, pageSize);
     for (const row of page) {
       yield `${separator}${JSON.stringify(row)}`;
       separator = ROW_SEPARATOR;
     }
     if (page.length < pageSize) break;
-    offset += page.length;
+    after = page[page.length - 1]._id;
   }
   yield ARRAY_CLOSE;
 }
@@ -97,13 +105,12 @@ async function exportedSettings(
   };
 }
 
-async function loadPage<T extends object>(
-  table: Table<T>,
+async function loadPage<T extends ExportedRow>(
+  following: Stream<T>,
   codec: RowCodec<T>,
-  offset: number,
   size: number,
 ): Promise<T[]> {
-  const rows = await table.slice(offset, size).run();
+  const rows = await following.orderBy("_id", "asc").slice(0, size).run();
   return rows
     .map((row) => codec.fromDatabase(row))
     .filter((row): row is T => row !== undefined);
@@ -129,43 +136,68 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
   return [
     {
       entry: TEMPLATES_ENTRY,
-      load: (offset, size) =>
-        loadPage(templates.table, templateCodec, offset, size),
+      load: (after, size) =>
+        loadPage(
+          templates.table.filter((row) => row.key("_id").gt(after)),
+          templateCodec,
+          size,
+        ),
     },
     {
       entry: TEMPLATE_VERSIONS_ENTRY,
-      load: (offset, size) =>
-        loadPage(versions.table, TemplateVersionModel, offset, size),
+      load: (after, size) =>
+        loadPage(
+          versions.table.filter((row) => row.key("_id").gt(after)),
+          TemplateVersionModel,
+          size,
+        ),
     },
     {
       entry: SUPPRESSIONS_ENTRY,
-      load: (offset, size) =>
-        loadPage(suppressions.table, SuppressionModel, offset, size),
+      load: (after, size) =>
+        loadPage(
+          suppressions.table.filter((row) => row.key("_id").gt(after)),
+          SuppressionModel,
+          size,
+        ),
     },
     {
       entry: SENDS_ENTRY,
-      load: (offset, size) => loadPage(sends.table, SendModel, offset, size),
+      load: (after, size) =>
+        loadPage(
+          sends.table.filter((row) => row.key("_id").gt(after)),
+          SendModel,
+          size,
+        ),
     },
     {
       entry: SEND_EVENTS_ENTRY,
-      load: async (offset, limit) =>
+      load: async (after, limit) =>
         (
           await events.stream.read({
-            sort: { direction: "asc" },
-            offset,
+            filter: [{ field: "_id", op: "gt", value: after }],
+            sort: { field: "_id", direction: "asc" },
             limit,
           })
         ).events,
     },
     {
       entry: RETENTION_RUNS_ENTRY,
-      load: (offset, size) =>
-        loadPage(retentionRuns.table, RetentionRunModel, offset, size),
+      load: (after, size) =>
+        loadPage(
+          retentionRuns.table.filter((row) => row.key("_id").gt(after)),
+          RetentionRunModel,
+          size,
+        ),
     },
     {
       entry: WEBHOOK_STATUS_ENTRY,
-      load: (offset, size) =>
-        loadPage(webhookStatus.table, WebhookStatusModel, offset, size),
+      load: (after, size) =>
+        loadPage(
+          webhookStatus.table.filter((row) => row.key("_id").gt(after)),
+          WebhookStatusModel,
+          size,
+        ),
     },
   ];
 }

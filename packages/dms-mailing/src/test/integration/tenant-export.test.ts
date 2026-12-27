@@ -2,6 +2,7 @@ import type { Readable } from "node:stream";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import type { JsonValue } from "@antelopejs/interface-dms/base/types";
 import type { TenantExportArchive } from "@antelopejs/interface-dms/hooks";
+import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { z } from "zod";
 import {
@@ -9,9 +10,11 @@ import {
   exportedCollections,
   jsonArrayChunks,
 } from "../../hooks/tenant-export";
+import { SendModel } from "../../db";
+import { newTenant, seedSend } from "../helpers/automation";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
-import { checkedText } from "../helpers/checked";
+import { checkedRow, checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
 const TABLE = "/api/mailing/tables/templates";
@@ -125,5 +128,29 @@ describe("[integration] tenant export", () => {
     const paged = slugsOf(text);
     expect(paged).to.have.members(slugs);
     expect(new Set(paged).size).to.equal(paged.length);
+  });
+
+  it("keeps every row left when one already read goes meanwhile", async () => {
+    const tenantId = await newTenant();
+    const seeded = await Promise.all(
+      Array.from({ length: 5 }, () => seedSend(tenantId)),
+    );
+    const collection = exportedCollections(tenantId).find(
+      ({ entry }) => entry === "sends.json",
+    );
+    const exported: string[] = [];
+    const chunks = jsonArrayChunks(
+      async (after, size) => {
+        const rows = await checkedRow(collection).load(after, size);
+        if (!exported.length)
+          await GetModel(SendModel, tenantId).delete(rows[0]._id);
+        exported.push(...rows.map(({ _id }) => _id));
+        return rows;
+      },
+      new AbortController().signal,
+      2,
+    );
+    for await (const chunk of chunks) expect(chunk).to.be.a("string");
+    expect(exported).to.have.members(seeded);
   });
 });
