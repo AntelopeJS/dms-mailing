@@ -690,7 +690,7 @@
 				},
 				"spam_report": {
 					"title": "Signalé comme spam",
-					"description": "Le destinataire a signalé cet e-mail. Son adresse est dans la liste d’exclusion : plus rien ne lui est envoyé."
+					"description": "Le destinataire a signalé cet e-mail."
 				},
 				"provider_timeout": {
 					"title": "{provider} n’a pas répondu à temps",
@@ -716,7 +716,7 @@
 				},
 				"unsubscribed": {
 					"title": "Le destinataire s’est désinscrit",
-					"description": "Son adresse est dans la liste d’exclusion : plus rien ne lui est envoyé."
+					"description": "Il a demandé à ne plus recevoir ces e-mails."
 				}
 			},
 			"fix_address": {
@@ -1043,12 +1043,12 @@
 			"slug_errors": {
 				"required": "Donnez un slug au modèle.",
 				"format": "Uniquement des minuscules, des chiffres et des tirets, en commençant par une lettre ou un chiffre.",
-				"too_long": "Le slug doit faire moins de 64 caractères.",
+				"too_long": "Le slug doit faire 64 caractères au plus.",
 				"taken": "Un autre modèle utilise déjà ce slug."
 			},
 			"name_errors": {
 				"required": "Donnez un nom au modèle.",
-				"too_long": "Le nom doit faire moins de 120 caractères."
+				"too_long": "Le nom doit faire 120 caractères au plus."
 			},
 			"lifecycle": {
 				"publish": "Publier le brouillon",
@@ -1377,7 +1377,7 @@
 		"history": {
 			"tab": "Historique",
 			"title": "Historique des versions",
-			"intro": "Chaque publication garde une version. Prévisualisez-en une ou restaurez-la comme brouillon : les clients gardent la version en ligne jusqu’à la prochaine publication.",
+			"intro": "Chaque publication garde une version. Prévisualisez-en une ou restaurez-la comme brouillon : rien ne change pour les clients jusqu’à la publication.",
 			"never_published": "Aucune version pour l’instant : l’historique commence à la première publication.",
 			"empty": "Aucune version publiée pour l’instant.",
 			"version": "Version {version}",
@@ -1391,9 +1391,9 @@
 			"summary_more": "{changes} et {count} autre | {changes} et {count} autre | {changes} et {count} autres",
 			"close": "Fermer",
 			"restore": "Restaurer la v{version} comme brouillon",
-			"restore_hint": "La restauration remplace le brouillon actuel. Les clients gardent la version en ligne jusqu’à la publication.",
+			"restore_hint": "La restauration remplace le brouillon actuel. Rien ne change pour les clients jusqu’à la publication.",
 			"restore_title": "Restaurer la v{version} comme brouillon ?",
-			"restore_description": "Son contenu et ses déclarations de variables remplacent le brouillon actuel. Les envois continuent d’utiliser la v{current} jusqu’à la revue et la publication.",
+			"restore_description": "Son contenu et ses déclarations de variables remplacent le brouillon actuel. Rien ne change pour les clients jusqu’à la revue et la publication.",
 			"restored": "v{version} restaurée comme brouillon",
 			"restored_description": "Relisez-la, puis publiez-la pour l’envoyer."
 		},

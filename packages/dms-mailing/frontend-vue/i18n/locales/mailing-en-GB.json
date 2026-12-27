@@ -690,7 +690,7 @@
 				},
 				"spam_report": {
 					"title": "Marked as spam",
-					"description": "The recipient flagged this e-mail. Their address is on the suppression list: nothing more is sent to it."
+					"description": "The recipient flagged this e-mail."
 				},
 				"provider_timeout": {
 					"title": "{provider} didn’t answer in time",
@@ -716,7 +716,7 @@
 				},
 				"unsubscribed": {
 					"title": "The recipient unsubscribed",
-					"description": "Their address is on the suppression list: nothing more is sent to it."
+					"description": "They asked not to receive these e-mails any more."
 				}
 			},
 			"fix_address": {
@@ -1043,12 +1043,12 @@
 			"slug_errors": {
 				"required": "Give the template a slug.",
 				"format": "Lowercase letters, digits and dashes only, starting with a letter or a digit.",
-				"too_long": "Keep the slug under 64 characters.",
+				"too_long": "Keep the slug to 64 characters at most.",
 				"taken": "Another template already uses this slug."
 			},
 			"name_errors": {
 				"required": "Give the template a name.",
-				"too_long": "Keep the name under 120 characters."
+				"too_long": "Keep the name to 120 characters at most."
 			},
 			"lifecycle": {
 				"publish": "Publish the draft",
@@ -1377,7 +1377,7 @@
 		"history": {
 			"tab": "History",
 			"title": "Version history",
-			"intro": "Every publish keeps a version. Preview one, or restore it as a draft: customers keep the live version until you publish again.",
+			"intro": "Every publish keeps a version. Preview one, or restore it as a draft: nothing changes for customers until you publish.",
 			"never_published": "No version yet: the history starts with the first publish.",
 			"empty": "No published version yet.",
 			"version": "Version {version}",
@@ -1391,9 +1391,9 @@
 			"summary_more": "{changes} and {count} more | {changes} and {count} more",
 			"close": "Close",
 			"restore": "Restore v{version} as draft",
-			"restore_hint": "Restoring replaces the current draft. Customers keep the live version until you publish.",
+			"restore_hint": "Restoring replaces the current draft. Nothing changes for customers until you publish.",
 			"restore_title": "Restore v{version} as the draft?",
-			"restore_description": "Its content and variable declarations replace the current draft. Sends keep using v{current} until you review and publish.",
+			"restore_description": "Its content and variable declarations replace the current draft. Nothing changes for customers until you review and publish.",
 			"restored": "v{version} restored as the draft",
 			"restored_description": "Review it, then publish to send it."
 		},
