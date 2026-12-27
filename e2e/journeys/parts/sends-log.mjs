@@ -51,7 +51,7 @@ export const journeys = guarded([
         check("Delivered 55% with its change and 6 of 11", /DELIVERED 55% ▲ 9% vs 50% · 6 of 11/.test(strip), strip),
         check("Problems 4 with its change and the breakdown", /PROBLEMS 4 ▲ 300% vs 1 · 2 bounces · 1 failed · 1 spam/.test(strip), strip),
         check("Queued 1 states the oldest wait and never compares", /QUEUED 1 Oldest queued 9 hours ago MEDIAN LATENCY/.test(strip), strip),
-        check("Median latency is stated in ms with the provider", /MEDIAN LATENCY 0 ms (vs 0 ms · )?API call to nodemailer/.test(strip), strip),
+        check("Median latency is a dash, since nothing timed these sends, with the provider", /MEDIAN LATENCY — API call to nodemailer/.test(strip), strip),
         check("the period is 24H by default", (await attributeOf(tab, { role: "radio", name: "Last 24 hours" }, "aria-checked")) === "true" || /24H/.test(strip), strip),
         check("the footnote says the period applies to the figures only", /The period applies to the figures above; the log lists every kept send\./.test(strip), strip),
       ]);

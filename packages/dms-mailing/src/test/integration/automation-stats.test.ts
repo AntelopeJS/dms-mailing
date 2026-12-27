@@ -37,7 +37,10 @@ const stripFiguresSchema = z.object({
   failed: z.number(),
   spam: z.number(),
   queued: z.number(),
-  latencyMedian: z.number(),
+  latencyMedian: z
+    .number()
+    .nullable()
+    .transform((median) => median ?? 0),
   isDeliveryUntracked: z.boolean(),
 });
 

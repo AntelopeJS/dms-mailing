@@ -89,7 +89,7 @@ function statsOutput(range: DateRange, stats: SendStats): SendStatsOutput {
     spam: stats.spam,
     queued: stats.queued,
     oldestQueuedAt: orAbsent(stats.oldestQueuedAt),
-    latencyMedian: stats.latencyMedian,
+    latencyMedian: stats.latencyMedian ?? 0,
     sendsDelta: orAbsent(stats.sendsDelta),
     previous: compared
       ? {

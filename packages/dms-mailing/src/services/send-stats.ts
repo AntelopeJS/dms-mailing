@@ -54,7 +54,8 @@ export interface SendStats {
   queued: number;
   /** When the oldest send still queued was made; `null` with none queued. */
   oldestQueuedAt: string | null;
-  latencyMedian: number;
+  /** `null` without a real send to time, such as with imported ones only. */
+  latencyMedian: number | null;
   /** The same figures over the comparison window; `null` with it turned off. */
   compared: ComparedSendStats | null;
 }
@@ -109,6 +110,11 @@ function problemBreakdown(real: SendTally[]): ProblemBreakdown {
 
 const isRealSend = (send: SendTally): boolean => !send.isTest;
 
+const latencyMedianOf = ({ latencies }: SendWindow): number | null =>
+  latencies.some(({ latencyMs }) => latencyMs !== null)
+    ? talliedLatencyMedian(latencies)
+    : null;
+
 function comparedStats(
   previous: SendWindow,
   tracking: ProviderTracking | null,
@@ -121,9 +127,7 @@ function comparedStats(
       ? null
       : totals.deliverability,
     problems: problemBreakdown(real).problems,
-    latencyMedian: totals.sends
-      ? talliedLatencyMedian(previous.latencies)
-      : null,
+    latencyMedian: latencyMedianOf(previous),
   };
 }
 
@@ -146,7 +150,7 @@ export function buildSendStats(
     ...problemBreakdown(real),
     queued: totals.queued,
     oldestQueuedAt: oldestQueuedAt(real),
-    latencyMedian: talliedLatencyMedian(current.latencies),
+    latencyMedian: latencyMedianOf(current),
     compared,
   };
 }

@@ -165,7 +165,7 @@ export function latencyText(ms: number): ComposedText {
 /** The latency's change; none without a timed send on either side. */
 function latencyCompared(stats: SendStats): ComposedText[] {
   const previous = stats.compared?.latencyMedian ?? null;
-  if (!stats.sends || previous === null) return [];
+  if (stats.latencyMedian === null || previous === null) return [];
   return comparedText(
     deltaPercent(stats.latencyMedian, previous),
     latencyText(previous),
@@ -180,7 +180,10 @@ function latencyItem(stats: SendStats, provider: string): StatGroupItem {
     id: "latency",
     icon: "i-ph-timer",
     eyebrow: key("latency"),
-    value: stats.sends ? latencyText(stats.latencyMedian) : EMPTY_FIGURE,
+    value:
+      stats.latencyMedian === null
+        ? EMPTY_FIGURE
+        : latencyText(stats.latencyMedian),
     detail: joined([...latencyCompared(stats), call], call),
   };
 }
