@@ -1,4 +1,5 @@
 import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
+import { authenticateTenantRequest } from "@antelopejs/interface-dms/guards";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { ButtonVariant, Color } from "@antelopejs/interface-dms/base/types";
@@ -19,6 +20,7 @@ import {
   assertEditable,
   TemplatesTableAPI,
 } from "../data/templates-table";
+import { memberAuthor } from "../services/authors";
 import { localeOfRequest } from "../services/localized-text";
 import { mailingComponent, permissionMeta } from "./anatomy";
 import { mailingNavCategory } from "./module";
@@ -107,9 +109,8 @@ export class TemplatesPageController extends PageController(
       },
       async edit(ctx, { id, body, current }) {
         await assertEditable(getRequestTenantId(ctx), body, current);
-        return body.name === undefined
-          ? undefined
-          : afterEdit(this.model, id, localeOfRequest(ctx));
+        const author = memberAuthor(await authenticateTenantRequest(ctx));
+        return afterEdit(this.model, id, localeOfRequest(ctx), author);
       },
     },
     rowActions: {
