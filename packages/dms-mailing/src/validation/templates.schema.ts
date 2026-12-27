@@ -1,6 +1,7 @@
 import type { Block } from "@antelopejs/interface-dms-mailing";
 import { z } from "zod";
 import { MAX_NAME_LENGTH, MAX_SLUG_LENGTH, SLUG_PATTERN } from "../constants";
+import { dateSchema } from "./date.schema";
 import { jsonObjectSchema } from "./json.schema";
 
 const MIN_HEADING_SIZE = 12;
@@ -219,5 +220,5 @@ export const replaySchema = z.object({
 });
 
 export const replayFailedSchema = z.object({
-  since: z.coerce.date().optional(),
+  since: dateSchema.optional(),
 });

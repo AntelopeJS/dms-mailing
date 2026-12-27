@@ -9,6 +9,7 @@ import {
   variableListSchema,
 } from "./templates.schema";
 import { jsonObjectSchema } from "./json.schema";
+import { dateSchema } from "./date.schema";
 
 const MAX_AUTHOR_LENGTH = MAX_NAME_LENGTH;
 const MAX_IMPORT_ID_LENGTH = 200;
@@ -83,7 +84,7 @@ const recipientSchema = z.union([
 
 const importedEventSchema = z.object({
   type: sendEventTypeSchema,
-  at: z.coerce.date(),
+  at: dateSchema,
   details: jsonObjectSchema.optional(),
 });
 
@@ -91,7 +92,7 @@ const importedSendSchema = z.object({
   importId: z.string().trim().min(1).max(MAX_IMPORT_ID_LENGTH),
   templateSlug: slugSchema,
   to: recipientSchema,
-  sentAt: z.coerce.date(),
+  sentAt: dateSchema,
   locale: z.string().trim().min(1).optional(),
   variables: jsonObjectSchema.default({}),
   provider: z.string().optional(),
