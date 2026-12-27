@@ -150,4 +150,42 @@ describe('CategoriesInput', () => {
 			'i-ph-lock',
 		)
 	})
+
+	it('gives a new category another id than one removed in the same edit', async () => {
+		const emitted: StoredCategory[][] = []
+		mounted = mount(
+			CategoriesInput,
+			{
+				modelValue: CATEGORIES,
+				initialValue: CATEGORIES,
+				'onUpdate:modelValue': (value: StoredCategory[]) => emitted.push(value),
+			},
+			{
+				...GLOBALS,
+				DmsInputText: defineComponent({
+					emits: ['update:modelValue'],
+					setup:
+						(_props, { emit }) =>
+						() =>
+							h('button', {
+								'data-label': '',
+								onClick: () => emit('update:modelValue', 'Orders'),
+							}),
+				}),
+			},
+		)
+		await flush()
+		const { host } = mounted
+		const press = async (selector: string, index = 0) => {
+			host.querySelectorAll<HTMLElement>(selector)[index]?.click()
+			await flush()
+		}
+		await press('button[aria-label^="dms_mailing.settings.categories.remove"]')
+		await press('button[label="dms_mailing.settings.categories.add"]')
+		await press('[data-label]', 1)
+		expect(emitted.at(-1)?.map((category) => category.id)).toEqual([
+			'marketing',
+			'orders-2',
+		])
+	})
 })
