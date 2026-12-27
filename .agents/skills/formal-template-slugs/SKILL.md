@@ -99,6 +99,7 @@ Assumptions, each a fact of the code at the sync commit:
 Left out:
 
 - Deleting a template. It needs the template archived first, which is a user action, and it only frees the slug.
+- A `new` whose seeding fails. `withSeeding` then deletes the row it inserted and the request fails, which frees the slug. A declaration that answered `kept` meanwhile names the deleted template. The model runs no failing database call, so it never takes this path.
 - Databases that do not enforce unique indexes. The module needs a database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`, and RethinkDB refuses the schema. The check models a database that does enforce them (`UniqueSlug`).
 - The reads of other tables: the settings, the starter or the source template that seeds a creation, the user lookup, and the attention refresh after a creation.
 - The validation of the body, the category and the permissions.

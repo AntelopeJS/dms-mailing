@@ -1,8 +1,8 @@
 {
   "packages/dms-mailing/src/db/tables/templates.table.ts": "e68405e0f5c4576c475b883fc8b916bf07f170c268c2401de82bbaa9a405a6f5",
-  "packages/dms-mailing/src/services/templates.ts": "154600acf3fe3a9bc445f8baf8b76943ae29c8fbd1a04de0e2df9ee8b38fd969",
-  "packages/dms-mailing/src/data/templates-table.ts": "2f8984a878201eb698d4d029b68ea7fcbc7d03204f163927a2338e7f9e2ed071",
-  "packages/dms-mailing/src/routes/templates.ts": "54548c66d59606b3a7a4381f0751d933cecead8db28e6f1531506e71c4cc9829",
-  "packages/dms-mailing/src/services/declarations.ts": "01ea3c8fd85d0cb8641534d49a2c763d1d1a51879f517de36a3dd956c8a058d9",
-  "packages/dms-mailing/src/db/models/templates.model.ts": "085a758f6bc1baf2e47ba59da9349dbd7473d090533410e01bae64a78ed775c1"
+  "packages/dms-mailing/src/services/templates.ts": "a2f7454dfe77079254f9f9696fab3d5dee8669a170fb03dae1db715a500c4ff5",
+  "packages/dms-mailing/src/data/templates-table.ts": "088c3c95e3f3acedf8579c7759943913085eb1a446a8f78b164eb1f6404ebb39",
+  "packages/dms-mailing/src/routes/templates.ts": "e67739bae685a2a3a6bdc79eaba03bddb4ac1364147ee88ab8478bda73238ee6",
+  "packages/dms-mailing/src/services/declarations.ts": "e5ce07a0e8b905aab6fc0627ef9a2e1fe149492b7a7084ba15fb4c0921950d24",
+  "packages/dms-mailing/src/db/models/templates.model.ts": "6aed3e065a0d8a14139bd366af65ef6ab90c2a39d60572e128737d76fa4b116d"
 }
