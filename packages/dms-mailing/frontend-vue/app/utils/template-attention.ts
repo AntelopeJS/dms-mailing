@@ -5,7 +5,7 @@ import type {
 	VariableDefinition,
 } from '../types/mailing'
 import type { JsonObject, JsonValue } from './guards'
-import { readPath } from './paths'
+import { normalizePath, readPath } from './paths'
 
 const MS_PER_DAY = 86_400_000
 
@@ -105,8 +105,12 @@ export function variablesCovered(
 	detected: string[],
 	testData: JsonObject,
 ): boolean {
-	const declaredPaths = new Set(declared.map((entry) => entry.path))
-	const everyUsedDeclared = detected.every((path) => declaredPaths.has(path))
+	const declaredPaths = new Set(
+		declared.map((entry) => normalizePath(entry.path)),
+	)
+	const everyUsedDeclared = detected.every((path) =>
+		declaredPaths.has(normalizePath(path)),
+	)
 	const everyRequiredFilled = declared
 		.filter((entry) => entry.required)
 		.every((entry) => isFilled(readPath(testData, entry.path)))

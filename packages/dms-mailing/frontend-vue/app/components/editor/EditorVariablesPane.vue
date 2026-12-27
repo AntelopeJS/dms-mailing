@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { VariableDefinition } from '../../types/mailing'
 import { useEditorContext } from '../../composables/useEditorContext'
+import { normalizePath } from '../../utils/paths'
 import {
 	countPathUsages,
 	inferVariableType,
@@ -80,7 +81,9 @@ function save({ value, shouldReplaceInContent }: VariableSubmission): void {
 	const original = draft.value?.original
 	const usedPath = draft.value?.usedPath
 	const kept = editor.variables.filter(
-		(variable) => variable.path !== original && variable.path !== value.path,
+		(variable) =>
+			variable.path !== original &&
+			normalizePath(variable.path) !== normalizePath(value.path),
 	)
 	const rename =
 		shouldReplaceInContent && usedPath

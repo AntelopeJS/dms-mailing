@@ -8,6 +8,9 @@ import {
 	suggestVariablePath,
 } from '../app/utils/variables'
 import type { TemplateContent, VariableDefinition } from '../app/types/mailing'
+import { undeclaredPaths } from '../app/utils/editor-checks'
+import { collectContentPaths } from '../app/utils/paths'
+import { variablesCovered } from '../app/utils/template-attention'
 import { expectDefined } from './helpers/narrow'
 
 const DECLARED: VariableDefinition[] = [
@@ -50,6 +53,32 @@ describe('mergeVariables', () => {
 			'unused',
 			'unused',
 		])
+	})
+})
+
+describe('a list declared or used with its [] suffix', () => {
+	const list = { type: 'array' as const, required: true }
+
+	it('is the same variable as without it', () => {
+		expect(
+			mergeVariables(['order.lines'], [{ ...list, path: 'order.lines[]' }]),
+		).toEqual([{ ...list, path: 'order.lines[]', usage: 'declared' }])
+		expect(
+			variablesCovered([{ ...list, path: 'order.lines[]' }], ['order.lines'], {
+				order: { lines: [1] },
+			}),
+		).toBe(true)
+		expect(
+			undeclaredPaths(['order.lines'], [{ ...list, path: 'order.lines[]' }]),
+		).toEqual([])
+		expect(countPathUsages(usingContent(), 'order.lines[]')).toBe(1)
+	})
+
+	it('is renamed and typed where the content spells it otherwise', () => {
+		const content = usingContent()
+		expect(inferVariableType(content, 'order.lines[]')).toBe('array')
+		renameVariablePath(content, 'order.lines[]', 'cart.items[]')
+		expect(collectContentPaths(content)).toContain('cart.items')
 	})
 })
 

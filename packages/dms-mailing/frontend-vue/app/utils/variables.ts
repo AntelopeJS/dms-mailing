@@ -11,7 +11,7 @@ import type {
 } from '../types/mailing'
 import { stringFields } from './blocks/strings'
 import { flattenBlocks } from './blocks/tree'
-import { pathsInBlocks, textPaths } from './paths'
+import { normalizePath, pathsInBlocks, textPaths } from './paths'
 
 /**
  * `declared` — the content uses it and someone typed it;
@@ -38,19 +38,21 @@ export function mergeVariables(
 	detected: string[],
 	declared: VariableDefinition[],
 ): MergedVariable[] {
-	const byPath = new Map(declared.map((entry) => [entry.path, entry]))
-	const used = detected.map((path) => {
+	const byPath = new Map(
+		declared.map((entry) => [normalizePath(entry.path), entry]),
+	)
+	const seen = new Set(detected.map(normalizePath))
+	const used = [...seen].map((path) => {
 		const declaration = byPath.get(path)
 		return {
-			path,
+			path: declaration?.path ?? path,
 			type: declaration?.type ?? DEFAULT_TYPE,
 			required: declaration?.required ?? false,
 			usage: declaration ? ('declared' as const) : ('detected' as const),
 		}
 	})
-	const seen = new Set(detected)
 	const unused = declared
-		.filter((entry) => !seen.has(entry.path))
+		.filter((entry) => !seen.has(normalizePath(entry.path)))
 		.map((entry) => ({
 			path: entry.path,
 			type: entry.type,
@@ -142,12 +144,15 @@ export function countPathUsages(
 	content: TemplateContent,
 	path: string,
 ): number {
+	const target = normalizePath(path)
+	const isUsedIn = (paths: string[]): boolean =>
+		paths.some((candidate) => normalizePath(candidate) === target)
 	return localesOf(content).reduce((total, locale) => {
 		const envelope = [locale.subject, locale.preheader].filter((text) =>
-			textPaths(text).includes(path),
+			isUsedIn(textPaths(text)),
 		)
 		const blocks = flattenBlocks(locale.blocks).filter((block) =>
-			ownPaths(block).includes(path),
+			isUsedIn(ownPaths(block)),
 		)
 		return total + envelope.length + blocks.length
 	}, 0)
@@ -157,7 +162,7 @@ const REGEXP_SPECIALS = /[.*+?^${}()|[\]\\]/g
 
 function tokenPattern(path: string): RegExp {
 	const escaped = path.replace(REGEXP_SPECIALS, '\\$&')
-	return new RegExp(`\\{\\{\\s*${escaped}\\s*\\}\\}`, 'g')
+	return new RegExp(`\\{\\{\\s*${escaped}(?:\\[\\])?\\s*\\}\\}`, 'g')
 }
 
 function renameInCondition(
@@ -165,7 +170,7 @@ function renameInCondition(
 	from: string,
 	to: string,
 ): void {
-	if (condition?.path === from) condition.path = to
+	if (condition && normalizePath(condition.path) === from) condition.path = to
 }
 
 interface PathRename {
@@ -187,7 +192,7 @@ function renameInBlock(block: Block, rename: PathRename): void {
 	renameInCondition(block.visibleIf, rename.from, rename.to)
 	if (block.type === 'if')
 		renameInCondition(block.condition, rename.from, rename.to)
-	if (block.type === 'list' && block.source === rename.from)
+	if (block.type === 'list' && normalizePath(block.source) === rename.from)
 		block.source = rename.to
 }
 
@@ -200,11 +205,13 @@ export function renameVariablePath(
 	from: string,
 	to: string,
 ): void {
-	const pattern = tokenPattern(from)
+	const target = normalizePath(to)
+	const source = normalizePath(from)
+	const pattern = tokenPattern(source)
 	const rename: PathRename = {
-		from,
-		to,
-		rewrite: (text) => text.replace(pattern, () => `{{${to}}}`),
+		from: source,
+		to: target,
+		rewrite: (text) => text.replace(pattern, () => `{{${target}}}`),
 	}
 	localesOf(content).forEach((locale) => {
 		locale.subject = rename.rewrite(locale.subject)
@@ -230,14 +237,15 @@ interface TypeRule {
 const TYPE_RULES: TypeRule[] = [
 	{
 		type: 'array',
-		matches: (block, path) => block.type === 'list' && block.source === path,
+		matches: (block, path) =>
+			block.type === 'list' && normalizePath(block.source) === path,
 	},
 	{
 		type: 'boolean',
 		matches: (block, path) =>
 			conditionsOf(block).some(
 				(condition) =>
-					condition.path === path &&
+					normalizePath(condition.path) === path &&
 					BOOLEAN_OPERATORS.includes(condition.operator),
 			),
 	},
@@ -254,8 +262,9 @@ export function inferVariableType(
 	const blocks = localesOf(content).flatMap((locale) =>
 		flattenBlocks(locale.blocks),
 	)
+	const target = normalizePath(path)
 	const rule = TYPE_RULES.find((candidate) =>
-		blocks.some((block) => candidate.matches(block, path)),
+		blocks.some((block) => candidate.matches(block, target)),
 	)
 	return rule?.type ?? DEFAULT_TYPE
 }

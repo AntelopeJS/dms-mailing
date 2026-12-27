@@ -13,7 +13,7 @@ import { evaluateCondition } from './conditions'
 import { isJsonObject } from './guards'
 import type { JsonObject, JsonValue } from './guards'
 import { pickLocale } from './locales'
-import { isPresent, readPath } from './paths'
+import { isPresent, normalizePath, readPath } from './paths'
 import { splitTokens } from './tokens'
 
 type EditorCheckState = 'ok' | 'warn' | 'info'
@@ -49,8 +49,10 @@ export function undeclaredPaths(
 	detected: string[],
 	variables: VariableDefinition[],
 ): string[] {
-	const declared = new Set(variables.map((variable) => variable.path))
-	return detected.filter((path) => !declared.has(path))
+	const declared = new Set(
+		variables.map((variable) => normalizePath(variable.path)),
+	)
+	return detected.filter((path) => !declared.has(normalizePath(path)))
 }
 
 /** Required declarations the data set does not provide. */
@@ -236,12 +238,13 @@ function requiredCheck(input: CheckInput): EditorCheck[] {
 	const required = input.variables.filter((variable) => variable.required)
 	if (!required.length) return []
 	const missing = missingRequired(input.variables, input.data)
+	const detected = new Set(input.detected.map(normalizePath))
 	if (!missing.length)
 		return [
 			check('required', 'ok', 'required_covered', { count: required.length }),
 		]
 	return missing
-		.filter((path) => !input.detected.includes(path))
+		.filter((path) => !detected.has(normalizePath(path)))
 		.map((path) =>
 			check(`required-${path}`, 'warn', 'required_missing', { path }),
 		)
