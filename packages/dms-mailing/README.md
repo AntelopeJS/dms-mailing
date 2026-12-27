@@ -70,7 +70,7 @@ await SendTemplate("order-confirmed", {
 | Package                                     | Supported | Tested with |
 | ------------------------------------------- | --------- | ----------- |
 | `@antelopejs/dms-design`                    | `~0.1.1`  | `0.1.1`     |
-| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.1`     |
+| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.2`     |
 | `@antelopejs/interface-api-util`            | `~0.4.0`  | `0.4.1`     |
 | `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.6`     |
 | `@antelopejs/interface-data-api`            | `~0.9.2`  | `0.9.3`     |
