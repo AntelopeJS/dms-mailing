@@ -43,7 +43,7 @@ export function isJsonObject(
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** An amount in minor units and its currency, which the engine writes as money. */
+/** An amount in the smallest unit shown for its currency (cents for `EUR`, whole forints for `HUF`), which the engine writes as money. */
 interface MoneyValue extends JsonObject {
 	value: number
 	currency: string
