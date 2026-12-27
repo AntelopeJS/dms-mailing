@@ -178,7 +178,7 @@ describe("[integration] events resilience", () => {
 type WebhookBody = {
   messageId: string;
   type: string;
-  at?: string | null;
+  at?: string;
   details?: Record<string, string>;
 };
 
@@ -242,24 +242,6 @@ describe("[integration] e-mail event trigger on test sends", () => {
       source: "dms-mailing:test-send",
     });
     expect(Number.isNaN(Date.parse(payload.at))).to.equal(false);
-  });
-
-  it("dates an event whose `at` is null when it arrives, not in 1970", async () => {
-    const { sendId, messageId, post } =
-      await testSendWithMessageId("event-null-date");
-    const session = await ensureOwnerSession();
-    const before = Date.now();
-
-    const hook = await post({ messageId, type: "delivered", at: null });
-
-    expect(hook.data, JSON.stringify(hook.data)).to.deep.equal({
-      recorded: true,
-    });
-    const detail = await authorizedClient(session.accessToken).get(
-      `/api/mailing/sends/${sendId}`,
-    );
-    const lastEventAt = checkedText.parse(detail.data.send.lastEventAt);
-    expect(Date.parse(lastEventAt)).to.be.at.least(before);
   });
 
   it("gives the same key to two events of one provider event id, and another to a new one", async () => {

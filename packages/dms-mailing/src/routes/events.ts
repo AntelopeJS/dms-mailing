@@ -28,7 +28,7 @@ import { nullProto } from "../types/null-proto";
 const eventSchema = z.object({
   messageId: z.string().min(1),
   type: sendEventTypeSchema,
-  at: z.coerce.date().nullish(),
+  at: z.coerce.date().optional(),
   details: jsonObjectSchema.optional(),
 });
 
@@ -120,7 +120,7 @@ export class MailingEventsController extends Controller(
         provider,
         messageId: event.messageId,
         type: event.type,
-        at: event.at ?? undefined,
+        at: event.at,
         details: event.details,
       }));
     const isMatched =
