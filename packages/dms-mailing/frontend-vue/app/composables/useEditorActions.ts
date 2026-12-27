@@ -149,6 +149,19 @@ function reviewOptions(deps: ActionDeps, tools: ActionTools) {
 	}
 }
 
+/** Runs `replace`, which has the server replace the draft, with the editor locked. */
+async function whileLocked(
+	{ session }: ActionDeps,
+	replace: () => Promise<void>,
+): Promise<void> {
+	session.state.isLocked = true
+	try {
+		await replace()
+	} finally {
+		session.state.isLocked = false
+	}
+}
+
 async function runPublish(deps: ActionDeps, tools: ActionTools): Promise<void> {
 	try {
 		const { version } = await deps.api.publish(
@@ -212,7 +225,7 @@ function createPublishAction(
 			size: REVIEW_SIZE,
 		}).result
 		const handlers: Record<PublishReviewChoice, () => void | Promise<void>> = {
-			publish: () => runPublish(deps, tools),
+			publish: () => whileLocked(deps, () => runPublish(deps, tools)),
 			test,
 			keep: () => undefined,
 		}
@@ -226,6 +239,7 @@ function createDiscardAction(deps: ActionDeps, tools: ActionTools) {
 		const count = state.changes.length
 		deps.session.cancel()
 		await deps.session.settle()
+		let isConflict = false
 		const confirmed = await tools.confirm({
 			title: tools.t(`${KEY}.discard_dialog.title`),
 			description: tools.t(
@@ -238,10 +252,16 @@ function createDiscardAction(deps: ActionDeps, tools: ActionTools) {
 			confirmLabel: tools.t(`${KEY}.discard_dialog.confirm`, { count }, count),
 			cancelLabel: tools.t(`${KEY}.discard_dialog.cancel`),
 			onConfirm: async () => {
-				await deps.api.discard(deps.templateId)
+				try {
+					await deps.api.discard(deps.templateId, state.revision)
+				} catch (error) {
+					if (!isDraftConflict(asReportedError(error))) throw error
+					isConflict = true
+				}
 			},
 		})
 		if (!confirmed) return void deps.session.save()
+		if (isConflict) return deps.session.markConflict()
 		deps.editor.markSaved()
 		await deps.reload()
 	}
@@ -276,8 +296,7 @@ function createCompareAction(deps: ActionDeps, tools: ActionTools) {
  * then reloads on the restored draft; publishing it is the normal review.
  */
 function createRestoreAction(deps: ActionDeps, tools: ActionTools) {
-	return async (version: number): Promise<void> => {
-		if (!(await deps.session.save())) return
+	async function restore(version: number): Promise<void> {
 		try {
 			await deps.api.restoreVersion(
 				deps.templateId,
@@ -296,6 +315,10 @@ function createRestoreAction(deps: ActionDeps, tools: ActionTools) {
 		})
 		deps.editor.markSaved()
 		await deps.reload()
+	}
+	return async (version: number): Promise<void> => {
+		if (!(await deps.session.save())) return
+		await whileLocked(deps, () => restore(version))
 	}
 }
 

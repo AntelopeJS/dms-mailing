@@ -36,16 +36,17 @@ function handlersFor(
 
 /**
  * The editor's keyboard (ML-08): ⌘S, ⌘↵, T, /, ⌫, ⌘D, ⌘Z, Esc. Nothing fires
- * while a dialog is open, and single keys leave text fields alone.
+ * while a dialog is open or the session is locked, and single keys leave text fields alone.
  */
 export function useEditorShortcuts(
 	editor: EditorState,
 	actions: EditorActions,
+	session: EditorSession,
 ): void {
 	const handlers = handlersFor(editor, actions)
 	function onKeydown(event: KeyboardEvent): void {
-		if (event.defaultPrevented || document.querySelector(OPEN_DIALOG_SELECTOR))
-			return
+		if (event.defaultPrevented || session.state.isLocked) return
+		if (document.querySelector(OPEN_DIALOG_SELECTOR)) return
 		const shortcut = matchShortcut(event, isTypingTarget(event.target))
 		if (!shortcut) return
 		event.preventDefault()

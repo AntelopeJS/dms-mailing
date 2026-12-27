@@ -59,6 +59,8 @@ export interface SessionState {
 	blockOnMissingVariables: boolean
 	performance: TemplatePerformance | null
 	saveStatus: SaveStatus
+	/** The server is replacing the draft: an edit made meanwhile would be lost. */
+	isLocked: boolean
 	activeField: TokenFieldHandle | null
 }
 
@@ -87,6 +89,7 @@ function createState(loaded: TemplateContentResponse): SessionState {
 		blockOnMissingVariables: loaded.blockOnMissingVariables,
 		performance: null,
 		saveStatus: 'idle',
+		isLocked: false,
 		activeField: null,
 	}
 	return reactive(state)
