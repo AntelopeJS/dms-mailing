@@ -21,7 +21,9 @@ runs:
           packages/*/frontend-vue/pnpm-lock.yaml
 
     # Includes root tooling, interface, backend and Vue; excludes playground.
-    - run: pnpm install --frozen-lockfile
+    # The Vue layer's `prepare` script writes `.dms-types`, which only lint and
+    # typecheck read: they run in ci-node.yml, which installs with scripts.
+    - run: pnpm install --frozen-lockfile --ignore-scripts
       shell: bash
     # The module compiles against the interface's declarations.
     - run: pnpm --dir packages/interface-dms-mailing build
