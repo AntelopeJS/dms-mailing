@@ -89,6 +89,24 @@ describe("[integration] send-template test runs", () => {
     });
   });
 
+  it("answers as the send does when nothing could leave", async () => {
+    const tenantId = await newTenant();
+    await declared("dry-nobody", tenantId);
+    await saveSettings(tenantId, {
+      ...(await getSettings(tenantId)),
+      blockOnMissingVariables: true,
+    });
+    const input = { tenantId, slug: "dry-nobody", to: "nobody" };
+
+    const real = await sendTemplateAction.execute(input, stepCtx());
+    const dry = await dryRunOf(sendTemplateAction)(
+      input,
+      stepCtx("procedure-1", true),
+    );
+
+    expect([real.status, dry.status]).to.deep.equal(["failed", "failed"]);
+  });
+
   it("keeps the recipients' order and tells the suppressed and the invalid ones", async () => {
     await declared("dry-mixed");
     await suppressAddress(DEFAULT_TENANT_ID, {
