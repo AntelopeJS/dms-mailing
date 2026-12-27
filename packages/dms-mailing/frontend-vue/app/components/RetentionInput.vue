@@ -52,6 +52,12 @@ const savedDays = computed(() => toDays(props.initialValue))
 const isCustomPicked = ref(false)
 let lastEmitted: number | null = null
 let confirmedDays: number | null = null
+const isShorter = computed(
+	() =>
+		days.value !== null &&
+		savedDays.value !== null &&
+		days.value < savedDays.value,
+)
 const isCustom = computed(
 	() =>
 		isCustomPicked.value ||
@@ -119,20 +125,30 @@ const previewText = computed(() => {
 		: key('preview_none', params)
 })
 
+/** The preview once it is of the days now picked. */
+const previewOfDays = computed(() =>
+	preview.value?.days === days.value ? preview.value : null,
+)
+
 /** The preview of the days now picked, when it deletes sends kept so far. */
 const deletion = computed<RetentionPreview | null>(() => {
-	const value = preview.value
-	const isShorter =
-		days.value !== null &&
-		savedDays.value !== null &&
-		days.value < savedDays.value
-	return isShorter && value?.days === days.value && value.count ? value : null
+	const value = previewOfDays.value
+	return isShorter.value && value?.count ? value : null
 })
 
-async function confirmDeletion(value: RetentionPreview): Promise<void> {
+/** What the confirmation says goes: without a count while none is known. */
+function deletionText(value: RetentionPreview | null, picked: number): string {
+	return value
+		? key('confirm_description', previewParams(value), value.count)
+		: key('confirm_uncounted', {
+				duration: key('days', { count: picked }, picked),
+			})
+}
+
+async function confirmDeletion(picked: number): Promise<void> {
 	const isConfirmed = await confirm({
 		title: key('confirm_title'),
-		description: key('confirm_description', previewParams(value), value.count),
+		description: deletionText(deletion.value, picked),
 		color: 'warning',
 		icon: 'i-ph-trash',
 		confirmLabel: key('confirm_action'),
@@ -140,17 +156,24 @@ async function confirmDeletion(value: RetentionPreview): Promise<void> {
 		initialFocus: 'cancel',
 	})
 	if (!isConfirmed) return
-	confirmedDays = value.days
+	confirmedDays = picked
 	await form?.submit()
 }
 
-/** Holds a save that deletes sends until it is confirmed. */
+/**
+ * Holds a save that deletes sends, or may while no preview tells, until it is
+ * confirmed.
+ */
 function guardSubmit(): boolean {
-	const value = deletion.value
-	if (!value || confirmedDays === value.days) return true
-	void confirmDeletion(value)
+	const picked = days.value
+	if (picked === null || !isShorter.value) return true
+	const isHarmless = previewOfDays.value?.count === 0
+	if (isHarmless || confirmedDays === picked) return true
+	void confirmDeletion(picked)
 	return false
 }
+
+watch([days, savedDays], () => (confirmedDays = null))
 
 watch(
 	() => props.modelValue,

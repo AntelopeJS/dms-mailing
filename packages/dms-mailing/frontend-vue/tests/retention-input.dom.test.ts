@@ -71,6 +71,14 @@ function segmented(host: HTMLElement): HTMLElement {
 	return query(host, '[data-stub="DmsSegmentedControl"]', HTMLElement)
 }
 
+/** Picks `days` and waits for its preview to be answered. */
+async function pick({ state }: Harness, days: number): Promise<void> {
+	state.days = days
+	await nextTick()
+	await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
+	await flush()
+}
+
 describe('RetentionInput', () => {
 	let stubs: NuxtStubs
 	let api: ApiDataStub
@@ -150,5 +158,46 @@ describe('RetentionInput', () => {
 		expect(validator?.()).toBe(true)
 		expect(stubs.confirmations).toHaveLength(0)
 		expect(harness.submit).not.toHaveBeenCalled()
+	})
+
+	it('asks before a shorter retention whose preview is not read yet', async () => {
+		harness = mountRetention()
+		await flush()
+		harness.state.days = 30
+		await nextTick()
+		const [validator] = [...harness.validators]
+		expect(validator?.()).toBe(false)
+		await flush()
+		expect(stubs.confirmations).toHaveLength(1)
+		expect(stubs.confirmations[0]?.description).toContain(
+			'dms_mailing.settings.retention.confirm_uncounted',
+		)
+		expect(harness.submit).toHaveBeenCalledTimes(1)
+	})
+
+	it('asks before a shorter retention whose preview cannot be read', async () => {
+		api.respond(() => Promise.reject(new Error('offline')))
+		harness = mountRetention()
+		await pick(harness, 30)
+		const [validator] = [...harness.validators]
+		expect(validator?.()).toBe(false)
+		await flush()
+		expect(stubs.confirmations).toHaveLength(1)
+	})
+
+	it('asks again for the same days once other days were saved in between', async () => {
+		harness = mountRetention()
+		const { state, validators } = harness
+		const [validator] = [...validators]
+		await pick(harness, 30)
+		expect(validator?.()).toBe(false)
+		await flush()
+		state.initial = 30
+		await pick(harness, SAVED_DAYS)
+		state.initial = SAVED_DAYS
+		await pick(harness, 30)
+		expect(validator?.()).toBe(false)
+		await flush()
+		expect(stubs.confirmations).toHaveLength(2)
 	})
 })
