@@ -118,6 +118,10 @@ const locale = ref('')
 const subject = ref('')
 const isRenaming = ref(false)
 const draftName = ref('')
+/** Counts the reloads in place: the preview and the history read again. */
+const refreshes = ref(0)
+/** Counts the refused category changes: the picker shows the stored one again. */
+const refusals = ref(0)
 const previewBox = ref<HTMLElement | null>(null)
 const { width: previewBoxWidth } = useElementSize(previewBox)
 
@@ -276,7 +280,7 @@ const snippet = computed(() =>
 )
 
 function reloadInPlace(): void {
-	void load()
+	void load().then(() => (refreshes.value += 1))
 	props.onChanged?.()
 }
 
@@ -310,6 +314,7 @@ async function saveDetails(changes: Partial<TemplateDetails>): Promise<void> {
 		})
 		reloadInPlace()
 	} catch (error) {
+		refusals.value += 1
 		errorPresenter.presentError(error, { fallbackKey: 'error.500.description' })
 	}
 }
@@ -554,6 +559,7 @@ function onResolved(preview: PreviewResponse): void {
 						{{ t('dms_mailing.templates.drawer.category') }}
 					</span>
 					<MailingCategoryInput
+						:key="refusals"
 						class="min-w-0 flex-1"
 						:model-value="template.category ?? null"
 						@update:model-value="onCategoryChange"
@@ -597,6 +603,7 @@ function onResolved(preview: PreviewResponse): void {
 							:version="previewVersion"
 							:width="PREVIEW_WIDTH"
 							:scale="previewScale"
+							:refresh-key="refreshes"
 							:label="template.name"
 							@resolved="onResolved"
 						/>
@@ -663,6 +670,7 @@ function onResolved(preview: PreviewResponse): void {
 					{{ t('dms_mailing.history.intro') }}
 				</p>
 				<MailingVersionHistory
+					:key="refreshes"
 					:template-id="templateId"
 					:current-version="detail?.version ?? 0"
 					:status="template.status"
