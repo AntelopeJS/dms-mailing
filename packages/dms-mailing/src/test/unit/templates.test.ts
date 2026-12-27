@@ -54,6 +54,10 @@ describe("[unit] services/templates blankContent", () => {
   it("localises the labels and falls back to English", () => {
     const french = blankContent("fr").locales.fr;
     expect(french.blocks[0]).to.include({ unsubscribeLabel: "Se désinscrire" });
+    const regional = blankContent("fr-BE").locales["fr-BE"];
+    expect(regional.blocks[0]).to.include({
+      unsubscribeLabel: "Se désinscrire",
+    });
     const unknown = blankContent("de").locales.de;
     expect(unknown.blocks[0]).to.include({ unsubscribeLabel: "Unsubscribe" });
   });

@@ -229,7 +229,8 @@ const FOOTER_BLOCK_ID = "footer";
 
 /** A footer in `locale`: its legal line and the labels of its two links. */
 export function footerBlock(locale: string, text = ""): Block {
-  const labels = FOOTER_LABELS.get(locale) ?? ENGLISH_FOOTER_LABELS;
+  const [language] = locale.toLowerCase().split(/[-_]/);
+  const labels = FOOTER_LABELS.get(language) ?? ENGLISH_FOOTER_LABELS;
   return {
     id: FOOTER_BLOCK_ID,
     type: "footer",
