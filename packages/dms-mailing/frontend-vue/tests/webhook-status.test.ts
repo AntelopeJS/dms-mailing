@@ -97,7 +97,8 @@ describe('webhookTestMessage', () => {
 		})
 		expect(webhookTestMessage(tested({ httpStatus: 200 }))).toMatchObject({
 			color: 'error',
-			descriptionKey: 'dms_mailing.settings.webhook_status.test.not_webhook_hint',
+			descriptionKey:
+				'dms_mailing.settings.webhook_status.test.not_webhook_hint',
 		})
 		expect(
 			webhookTestMessage(tested({ httpStatus: 502 })).descriptionKey,
