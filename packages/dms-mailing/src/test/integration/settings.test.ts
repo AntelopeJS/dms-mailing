@@ -228,6 +228,21 @@ describe("[integration] settings writes (partial patch, refused values)", () => 
     await restore(client, settingsWriteSchema.parse(staleTab.data));
   });
 
+  it("keeps both fields when two writes meet", async () => {
+    const client = authorizedClient((await ensureOwnerSession()).accessToken);
+    for (let round = 0; round < 10; round++) {
+      const senderName = `Acme ${round}`;
+      const replyTo = `reply-${round}@example.test`;
+      await Promise.all([
+        client.put(SETTINGS, { senderName }),
+        client.put(SETTINGS, { replyTo }),
+      ]);
+      const stored = await client.get(SETTINGS);
+      expect(stored.data).to.include({ senderName, replyTo });
+    }
+    await client.put(SETTINGS, { senderName: null, replyTo: null });
+  });
+
   it("answers 400, never 500, to a body that is not a settings patch", async () => {
     const client = await ownerClient();
     const bodies = ['"hello"', "[1,2]", "{not json", '{"bogus":1}'];

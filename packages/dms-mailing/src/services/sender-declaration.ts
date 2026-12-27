@@ -1,7 +1,7 @@
 import type { SenderDeclaration } from "@antelopejs/interface-dms-mailing";
 import { senderDeclarationSchema } from "../validation/declarations.schema";
 import { parseDeclared } from "./declaration-error";
-import { getSettings, saveSettings } from "./settings";
+import { saveSettings } from "./settings";
 
 /**
  * Writes the workspace's sender (from name, address, reply-to) a project
@@ -17,9 +17,7 @@ export async function declareSender(input: SenderDeclaration): Promise<void> {
     "sender declaration",
   );
   const { tenantId } = declaration;
-  const settings = await getSettings(tenantId);
   await saveSettings(tenantId, {
-    ...settings,
     senderName: declaration.name,
     senderEmail: declaration.email,
     replyTo: declaration.replyTo,

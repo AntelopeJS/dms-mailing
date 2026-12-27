@@ -60,9 +60,14 @@ function toValues(row: MailingSettings): MailingSettingsValues {
   };
 }
 
-function toRow(values: MailingSettingsValues): Partial<MailingSettings> {
+function toRow(
+  values: Partial<MailingSettingsValues>,
+): Partial<MailingSettings> {
   const { categories, ...rest } = values;
-  return { ...rest, json_categories: JSON.stringify(categories) };
+  return {
+    ...rest,
+    ...(categories && { json_categories: JSON.stringify(categories) }),
+  };
 }
 
 /** The tenant's stored settings, without creating them when there are none. */
@@ -126,24 +131,28 @@ export async function getSettings(
 export type SettingsReader = typeof getSettings;
 
 /**
- * Writes the settings but the webhook secret of a stored row: `values` was
- * read before, and the secret may have been rotated since. Use
+ * Writes the settings `changes` names and leaves the others as stored, so two
+ * writers of different settings both keep theirs. The webhook secret of a
+ * stored row stays too: it may have been rotated since the caller read it. Use
  * {@link saveWebhookSecret} to change it.
  * @returns The settings as stored
  */
 export async function saveSettings(
   tenantId: string,
-  values: MailingSettingsValues,
+  changes: Partial<MailingSettingsValues>,
 ): Promise<MailingSettingsValues> {
   const model = GetModel(SettingsModel, tenantId);
   const isStored = Boolean(await model.get(tenantId));
-  if (isStored || !(await insertKeyedSettings(tenantId, values))) {
+  if (
+    isStored ||
+    !(await insertKeyedSettings(tenantId, { ...defaults(), ...changes }))
+  ) {
     const {
       webhookSecret: _secret,
       webhookSecretSource: _source,
       ...others
-    } = toRow(values);
-    await model.update(tenantId, others);
+    } = toRow(changes);
+    if (Object.keys(others).length) await model.update(tenantId, others);
   }
   return getSettings(tenantId);
 }
@@ -193,22 +202,30 @@ export function clearedToEmpty(patch: JsonObject): JsonObject {
 }
 
 /**
- * The settings once `patch` (the fields a form changed, cleared ones already
- * stored as empty) is laid over the stored ones, the missing-variables choice
- * folded back into its boolean. A secret the patch changes becomes the
- * workspace owner's.
+ * The settings `patch` (the fields a form changed, cleared ones already stored
+ * as empty) writes, the missing-variables choice folded back into its boolean.
  */
-export function mergeSettingsPatch(
-  current: MailingSettingsValues,
+export function settingsChanges(
   patch: SettingsPatch,
-): MailingSettingsValues {
-  const { missingVariables: policy, ...written } = patch;
+): Partial<MailingSettingsValues> {
+  const { missingVariables: policy, categories: _entries, ...written } = patch;
   const isChoice = policy === REFUSE_POLICY || policy === SEND_POLICY;
   const guard =
     isChoice && !("blockOnMissingVariables" in patch)
       ? { blockOnMissingVariables: policy === REFUSE_POLICY }
       : {};
-  const merged = { ...current, ...written, ...guard };
+  return { ...written, ...guard };
+}
+
+/**
+ * The settings once `patch` is laid over the stored ones. A secret the patch
+ * changes becomes the workspace owner's.
+ */
+export function mergeSettingsPatch(
+  current: MailingSettingsValues,
+  patch: SettingsPatch,
+): MailingSettingsValues {
+  const merged = { ...current, ...settingsChanges(patch) };
   return merged.webhookSecret === current.webhookSecret
     ? merged
     : { ...merged, webhookSecretSource: OPERATOR_SECRET };

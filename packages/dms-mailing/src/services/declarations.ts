@@ -163,7 +163,7 @@ async function applyCategory(
     label: category.label,
     icon: category.icon,
   }));
-  await saveSettings(tenantId, { ...settings, categories });
+  await saveSettings(tenantId, { categories });
   return { id, outcome: "created" };
 }
 

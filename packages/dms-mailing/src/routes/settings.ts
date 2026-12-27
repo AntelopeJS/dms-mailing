@@ -39,6 +39,7 @@ import {
   missingVariablesPolicy,
   saveSettings,
   saveWebhookSecret,
+  settingsChanges,
   WEBHOOK_SECRET_BYTES,
 } from "../services/settings";
 import {
@@ -246,7 +247,10 @@ export class MailingSettingsController extends Controller(
         merged.webhookSecret,
         merged.webhookSecretSource,
       );
-    const saved = await saveSettings(this.tenantId, { ...merged, categories });
+    const saved = await saveSettings(this.tenantId, {
+      ...settingsChanges(patch),
+      ...(entries && { categories }),
+    });
     const reassigned = entries
       ? await this.reassignCategories(categories, categoryMoves(entries))
       : 0;
