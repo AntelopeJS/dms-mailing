@@ -354,21 +354,25 @@ function tidyNames(names: LocalizedText, locale: string): LocalizedText {
 }
 
 /**
- * Once an edit of the name is written, stores it trimmed, and gives the
- * fallback language a name when it has none, so every reader sees one.
+ * Once an edit is written, names its author, stores the name trimmed, and
+ * gives the fallback language a name when it has none, so every reader sees
+ * one.
  */
 export function afterEdit(
   model: TemplateModel,
   id: string,
   locale: string,
+  author: Author,
 ): AfterWrite {
   return async () => {
     const template = await model.get(id);
     if (!template) return;
     const names = TemplateModel.namesOf(template);
     const tidy = tidyNames(names, locale);
-    if (JSON.stringify(tidy) !== JSON.stringify(names))
-      await model.updateFields(id, { name: tidy });
+    await model.updateFields(id, {
+      ...(JSON.stringify(tidy) !== JSON.stringify(names) && { name: tidy }),
+      updatedBy: author.ref,
+    });
   };
 }
 
