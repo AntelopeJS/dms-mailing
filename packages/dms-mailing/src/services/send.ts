@@ -193,11 +193,16 @@ export function refusedMissing(
   return isManualRealSend(params) ? system : [];
 }
 
+export interface RenderedSend {
+  email: ResolvedEmail;
+  html: string;
+}
+
 /** The e-mail a send delivers, or a refusal over its missing values. */
-export function resolveForSend(
+export async function renderForSend(
   prepared: PreparedSend,
   params: ModuleSendParams,
-): ResolvedEmail {
+): Promise<RenderedSend> {
   const localeContent = localeContentOf(prepared.content, prepared.locale);
   if (!localeContent) {
     throw new SendError(
@@ -216,7 +221,7 @@ export function resolveForSend(
   if (refused.length) {
     throw new SendError("missing_variables", refused.join(", "));
   }
-  return email;
+  return { email, html: await renderEmailHtml(email, prepared.locale) };
 }
 
 export async function prepare(
@@ -458,8 +463,7 @@ export async function sendTemplate(
     throw new SendError("no_recipient", `Template "${slug}" has no recipient`);
   }
   const prepared = await prepare(params.tenantId, slug, params);
-  const email = resolveForSend(prepared, params);
-  const html = await renderEmailHtml(email, prepared.locale);
+  const { email, html } = await renderForSend(prepared, params);
   const delivered = await deliver({
     prepared,
     subject: subjectFor(email.subject, Boolean(params.isTest)),

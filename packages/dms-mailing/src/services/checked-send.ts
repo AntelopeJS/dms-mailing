@@ -9,7 +9,7 @@ import {
   type ModuleSendParams,
   type PreparedSend,
   prepare,
-  resolveForSend,
+  renderForSend,
   sendTemplate,
 } from "./send";
 import { recordAll, UNRECORDED_SEND_ID } from "./send-record";
@@ -26,7 +26,7 @@ export interface CheckedSendParams extends ModuleSendParams {
   allowSuppressed?: string[];
 }
 
-/** Why a simulated send would not reach a recipient over an unusable address. */
+/** Why a simulated send would not reach an address that is no e-mail address. */
 const INVALID_RECIPIENT_ERROR = "$dms_mailing.errors.invalid_recipient";
 
 /** Why nothing was sent to a recipient, as the log and the dialogs say it. */
@@ -85,17 +85,14 @@ const unusableMessage = (to: EmailAddress): DeliveredMessage => ({
 
 /**
  * Logs a send for each recipient nothing leaves to, after the same checks as
- * a real send: an unknown or paused template is still refused, and so is a
- * content that cannot go to the other recipients.
+ * a real send: an unknown or paused template is still refused.
  */
 async function recordHeld(
   slug: string,
   params: CheckedSendParams,
   held: DeliveredMessage[],
-  hasOthers: boolean,
 ): Promise<SendTemplateResult[]> {
   const prepared = await prepare(params.tenantId, slug, params);
-  if (hasOthers) resolveForSend(prepared, params);
   return recordAll(prepared, params, held);
 }
 
@@ -128,29 +125,6 @@ function hasUsableCopies({ cc = [], replyTo }: CheckedSendParams): boolean {
   return [...cc, replyToOf(replyTo) ?? []].flat().every(isDeliverable);
 }
 
-interface CheckedRecipients {
-  /** The send without its suppressed copies. */
-  params: CheckedSendParams;
-  recipients: EmailAddress[];
-  /** The outcome of each recipient nothing leaves to; `null` for the others. */
-  messages: Array<DeliveredMessage | null>;
-}
-
-async function checkRecipients(
-  given: CheckedSendParams,
-): Promise<CheckedRecipients> {
-  const params = await withoutSuppressedCc(given);
-  const recipients = toRecipients(params.to);
-  const rows = await blockedRecipients(params, [params.to].flat());
-  const areCopiesUsable = hasUsableCopies(params);
-  const messages = recipients.map((to) => {
-    const row = rows.get(normalizeAddress(addressOf(to)));
-    if (row) return suppressedMessage(to, row);
-    return areCopiesUsable && isDeliverable(to) ? null : unusableMessage(to);
-  });
-  return { params, recipients, messages };
-}
-
 /**
  * Sends a template to every recipient but those on the suppression list,
  * logged as `suppressed`, and those that are not one e-mail address, logged as
@@ -161,12 +135,23 @@ export async function sendUnlessSuppressed(
   slug: string,
   given: CheckedSendParams,
 ): Promise<SendTemplateResult> {
-  const { params, recipients, messages } = await checkRecipients(given);
+  const params = await withoutSuppressedCc(given);
+  const recipients = toRecipients(params.to);
+  const rows = await blockedRecipients(params, [params.to].flat());
+  const areCopiesUsable = hasUsableCopies(params);
+  const messages = recipients.map((to) => {
+    const row = rows.get(normalizeAddress(addressOf(to)));
+    if (row) return suppressedMessage(to, row);
+    return areCopiesUsable && isDeliverable(to) ? null : unusableMessage(to);
+  });
   const held = messages.filter((message) => message !== null);
   if (!held.length) return sendTemplate(slug, params);
-  const allowed = recipients.filter((_to, index) => messages[index] === null);
-  const heldResults = await recordHeld(slug, params, held, allowed.length > 0);
-  const sentResults = await sendAllowed(slug, params, allowed);
+  const heldResults = await recordHeld(slug, params, held);
+  const sentResults = await sendAllowed(
+    slug,
+    params,
+    recipients.filter((_to, index) => messages[index] === null),
+  );
   let nextHeld = 0;
   let nextSent = 0;
   return aggregateResults(
@@ -183,8 +168,8 @@ interface SendPreview {
 }
 
 /**
- * Runs the checks of a send and works out the e-mail it would deliver: the
- * same refusals as a send, with no settings row created, no send
+ * Runs the checks of a send, renders what it would deliver and discards it:
+ * the same refusals as a send, with no settings row created, no send
  * recorded and no provider called.
  */
 async function previewSend(
@@ -192,25 +177,35 @@ async function previewSend(
   params: ModuleSendParams,
 ): Promise<SendPreview> {
   const prepared = await prepare(params.tenantId, slug, params, readSettings);
-  return { prepared, email: resolveForSend(prepared, params) };
+  const { email } = await renderForSend(prepared, params);
+  return { prepared, email };
 }
 
 /** What a simulated send would have done, and what it would have delivered. */
 export interface SimulatedSend {
   result: SendTemplateResult;
-  /** `null` when nothing would leave to any recipient. */
+  /** `null` when every recipient is suppressed: nothing would be rendered. */
   preview: SendPreview | null;
   suppressed: number;
 }
 
-function simulatedResult(message: DeliveredMessage | null): SendTemplateResult {
-  if (!message) return { sendId: UNRECORDED_SEND_ID, status: "sent" };
-  const { status, outcome } = message;
-  return {
-    sendId: UNRECORDED_SEND_ID,
-    status,
-    error: status === "failed" ? INVALID_RECIPIENT_ERROR : outcome.error,
-  };
+function simulatedResult(
+  to: EmailAddress,
+  row: MailingSuppression | undefined,
+): SendTemplateResult {
+  if (row)
+    return {
+      sendId: UNRECORDED_SEND_ID,
+      status: "suppressed",
+      error: suppressedError(row),
+    };
+  if (!isDeliverable(to))
+    return {
+      sendId: UNRECORDED_SEND_ID,
+      status: "failed",
+      error: INVALID_RECIPIENT_ERROR,
+    };
+  return { sendId: UNRECORDED_SEND_ID, status: "sent" };
 }
 
 /**
@@ -220,16 +215,17 @@ function simulatedResult(message: DeliveredMessage | null): SendTemplateResult {
  */
 export async function simulateUnlessSuppressed(
   slug: string,
-  given: CheckedSendParams,
+  params: CheckedSendParams,
 ): Promise<SimulatedSend> {
-  const { params, messages } = await checkRecipients(given);
-  if (messages.length === 0)
+  const recipients = toRecipients(params.to);
+  if (recipients.length === 0)
     throw new SendError("no_recipient", `Template "${slug}" has no recipient`);
-  const preview = messages.includes(null)
-    ? await previewSend(slug, params)
-    : null;
+  const rows = await blockedRecipients(params, [params.to].flat());
+  const rowOf = (to: EmailAddress) => rows.get(normalizeAddress(addressOf(to)));
+  const isAnyAllowed = recipients.some((to) => rowOf(to) === undefined);
+  const preview = isAnyAllowed ? await previewSend(slug, params) : null;
   if (!preview) await prepare(params.tenantId, slug, params, readSettings);
-  const results = messages.map(simulatedResult);
+  const results = recipients.map((to) => simulatedResult(to, rowOf(to)));
   return {
     result: aggregateResults(results),
     preview,

@@ -196,25 +196,3 @@ describe("[integration] provider health of a workspace", () => {
     expect(isProviderFailing(failing)).to.equal(true);
   });
 });
-
-describe("[integration] a send refused over its content", () => {
-  it("logs nothing, not even for its suppressed recipient", async () => {
-    const workspace = await newTenant();
-    const blocked = address("refused-blocked");
-    const { DeclareTemplate, SendTemplate } = await mailing();
-    await DeclareTemplate(
-      declaration(slug, { tenantId: workspace, category: "" }),
-    );
-    await suppressAddress(workspace, { email: blocked, reason: "manual" });
-    const refusal = await SendTemplate(slug, {
-      tenantId: workspace,
-      to: [blocked, address("refused")],
-      content: { locales: {} },
-    }).then(
-      () => undefined,
-      (error: unknown) => error,
-    );
-    expect(refusal).to.have.property("code", "invalid_content");
-    expect(await GetModel(SendModel, workspace).getAll()).to.deep.equal([]);
-  });
-});
