@@ -201,17 +201,20 @@ function createSaver(deps: SessionDeps, state: SessionState) {
 	}
 	async function save(): Promise<boolean> {
 		cancel()
-		if (inFlight) await inFlight
+		while (inFlight) await inFlight
 		if (state.saveStatus === 'conflict') return false
 		if (editor.dirty === 0) return state.saveStatus !== 'error'
 		return run()
 	}
 	async function overwrite(): Promise<boolean> {
 		cancel()
-		if (inFlight) await inFlight
-		const latest = await reads.changes().catch(() => null)
-		if (!latest) return false
-		state.revision = latest.revision
+		while (inFlight) await inFlight
+		try {
+			state.revision = (await reads.changes()).revision
+		} catch (error) {
+			onError(asReportedError(error))
+			return false
+		}
 		return run()
 	}
 	function flush(): void {
@@ -265,10 +268,11 @@ function createRecordActions(
 			state.template = { ...state.template, ...details }
 		},
 		async saveTestData(): Promise<boolean> {
-			const data = parseTestData(state.testDataSource)
+			const source = state.testDataSource
+			const data = parseTestData(source)
 			if (!data) return false
 			await api.saveTestData(templateId, data)
-			state.savedTestDataSource = state.testDataSource
+			state.savedTestDataSource = source
 			return true
 		},
 		resetTestData(): void {

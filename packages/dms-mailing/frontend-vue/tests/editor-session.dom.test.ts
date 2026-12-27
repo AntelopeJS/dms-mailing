@@ -37,6 +37,8 @@ const CONFLICT = {
 	statusCode: 409,
 	data: { message: '$dms_mailing.errors.draft_conflict' },
 }
+/** How long the server takes to write a draft. */
+const WRITE_MS = 100
 const SERVER_ERROR = { statusCode: 500, data: 'boom' }
 
 const LOADED: TemplateContentResponse = {
@@ -75,7 +77,7 @@ interface Harness {
 }
 
 function setup(): Harness {
-	stubAuthFetch()
+	stubAuthFetch().respond(() => ({}))
 	const api = useMailingApi()
 	const saveContent = vi.spyOn(api, 'saveContent')
 	const readChanges = vi.fn<ReadOnDemand<ChangesResponse>>()
@@ -234,5 +236,50 @@ describe('editor session autosave', () => {
 		const event = new Event('beforeunload', { cancelable: true })
 		window.dispatchEvent(event)
 		expect(event.defaultPrevented).toBe(true)
+	})
+})
+
+describe('editor session writes that overlap', () => {
+	let harness: Harness
+
+	beforeEach(() => {
+		vi.useFakeTimers()
+		harness = setup()
+	})
+	afterEach(() => {
+		harness.mounted.unmount()
+		vi.useRealTimers()
+	})
+
+	it('writes one revision at a time when saves wait for the same one: a conflict with itself fails it', async () => {
+		let stored = 3
+		harness.saveContent.mockImplementation(async (_id, { revision }) => {
+			await new Promise((resolve) => setTimeout(resolve, WRITE_MS))
+			if (revision !== stored) throw new Error(`stale revision ${revision}`)
+			stored += 1
+			return saved(stored)
+		})
+		harness.editor.updateLocale({ subject: 'A' })
+		const saves = [harness.session.save()]
+		harness.editor.updateLocale({ subject: 'AB' })
+		saves.push(harness.session.save(), harness.session.save())
+		await vi.runAllTimersAsync()
+		expect(await Promise.all(saves)).toEqual([true, true, true])
+		expect(harness.saveContent).toHaveBeenCalledTimes(2)
+		expect(harness.errors).toEqual([])
+	})
+
+	it('says why an overwrite did nothing', async () => {
+		harness.readChanges.mockRejectedValue(SERVER_ERROR)
+		expect(await harness.session.overwrite()).toBe(false)
+		expect(harness.errors).toEqual([SERVER_ERROR])
+	})
+
+	it('still guards the test data typed while the previous one was saved', async () => {
+		harness.session.state.testDataSource = '{"a": 1}'
+		const saving = harness.session.saveTestData()
+		harness.session.state.testDataSource = '{"a": 1, "b": 2}'
+		await saving
+		expect(harness.guardDirty()).toBe(true)
 	})
 })
