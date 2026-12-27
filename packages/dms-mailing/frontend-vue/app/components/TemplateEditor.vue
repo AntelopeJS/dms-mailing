@@ -34,6 +34,7 @@ const contentRead = useServedContentRead(templateId)
 const locale = ref<string | null>(
 	route.query.locale ? String(route.query.locale) : null,
 )
+const unsavedTestData = ref<string | null>(null)
 
 const loaded = ref<TemplateContentResponse | null>(null)
 const loading = ref(true)
@@ -133,6 +134,7 @@ onMounted(() => {
 			v-else
 			:key="`${templateId}-${generation}`"
 			v-model:locale="locale"
+			v-model:unsaved-test-data="unsavedTestData"
 			:loaded="loaded"
 			:template-id="templateId"
 			:reload="load"

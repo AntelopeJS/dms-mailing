@@ -68,10 +68,12 @@ export interface SessionDeps {
 	reads: EditorReads
 	templateId: string
 	loaded: TemplateContentResponse
+	/** Test data typed before a reload of the editor and not saved yet. */
+	unsavedTestData?: string | null
 	onError: (error: ReportedError) => void
 }
 
-function createState(loaded: TemplateContentResponse): SessionState {
+function createState({ loaded, unsavedTestData }: SessionDeps): SessionState {
 	const testData = JSON.stringify(loaded.testData, null, JSON_INDENT)
 	const state: SessionState = {
 		template: { ...loaded.template },
@@ -80,7 +82,7 @@ function createState(loaded: TemplateContentResponse): SessionState {
 		publishedContent: loaded.publishedContent,
 		changes: loaded.changes,
 		serverDetected: loaded.detectedVariables,
-		testDataSource: testData,
+		testDataSource: unsavedTestData ?? testData,
 		savedTestDataSource: testData,
 		categories: loaded.categories,
 		fallbackLocale: loaded.fallbackLocale,
@@ -291,7 +293,7 @@ function createRecordActions(
  * `useEditorActions`.
  */
 export function useEditorSession(deps: SessionDeps) {
-	const state = createState(deps.loaded)
+	const state = createState(deps)
 	return reactive({
 		state,
 		reportError: deps.onError,

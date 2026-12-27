@@ -21,6 +21,10 @@ interface Props {
 
 const props = defineProps<Props>()
 const locale = defineModel<string | null>('locale', { default: null })
+/** Test data typed and not saved, which outlives a reload of the editor. */
+const unsavedTestData = defineModel<string | null>('unsavedTestData', {
+	default: null,
+})
 const emit = defineEmits<{ renamed: [string] }>()
 
 const errorPresenter = useApiErrorPresenter()
@@ -54,6 +58,7 @@ const session = useEditorSession({
 	reads,
 	templateId: props.templateId,
 	loaded: props.loaded,
+	unsavedTestData: unsavedTestData.value,
 	onError: reportFailure,
 })
 
@@ -81,6 +86,10 @@ useEditorLeaveGuard(session)
 watch(
 	() => editor.locale,
 	(code) => (locale.value = code),
+)
+watch(
+	() => (session.isTestDataDirty ? session.state.testDataSource : null),
+	(source) => (unsavedTestData.value = source),
 )
 watch(
 	() => session.state.template.name,
