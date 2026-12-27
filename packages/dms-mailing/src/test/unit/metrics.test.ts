@@ -267,6 +267,18 @@ describe("[unit] services/metrics daily series over a DMS period", () => {
     expect(points.find((point) => point.x === "2026-09-07")?.y).to.equal(1);
   });
 
+  it("draws a day per local day of a window with the autumn clock change", () => {
+    const from = new Date("2026-10-23T22:00:00.000Z");
+    const to = new Date("2026-10-27T22:59:59.999Z");
+    const points = seriesOf([sentAt("2026-10-27T22:30:00.000Z")], from, to);
+    expect(points).to.deep.equal([
+      { x: "2026-10-24", y: 0 },
+      { x: "2026-10-25", y: 0 },
+      { x: "2026-10-26", y: 0 },
+      { x: "2026-10-27", y: 1 },
+    ]);
+  });
+
   it("ignores a send outside the window rather than folding it into an edge", () => {
     const points = seriesOf(
       [sentAt("2026-09-03T10:00:00.000Z"), sentAt("2026-09-11T10:00:00.000Z")],
