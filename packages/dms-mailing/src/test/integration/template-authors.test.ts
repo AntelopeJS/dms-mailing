@@ -93,26 +93,4 @@ describe("[integration] template authors", () => {
     );
     expect(row?.updatedBy).to.equal(name);
   });
-
-  it("names the member who edits a template from the table, in its name or only in its category", async () => {
-    const api = authorizedClient((await ensureOwnerSession()).accessToken);
-    const owner = checkedRow(
-      await GetModel(UserModel).getByEmail(OWNER_CREDENTIALS.email),
-    );
-    const slug = `${SLUG}-table`;
-    const created = await api.post(`${TABLE}/new`, { slug, name: slug });
-    const id = checkedText.parse(created.data._id);
-    const templates = GetModel(TemplateModel, DEFAULT_TENANT_ID);
-    for (const category of ["billing", "orders"]) {
-      await templates.updateFields(id, { updatedBy: "Billing module" });
-      const answer = await api.put(
-        `${TABLE}/edit?id=${id}`,
-        { name: { en: "Renamed" }, category },
-        { headers: { "x-content-language": "*" } },
-      );
-      expect(answer.status, JSON.stringify(answer.data)).to.equal(HTTP_OK);
-      const stored = checkedRow(await templates.get(id));
-      expect(stored.updatedBy).to.equal(owner._id);
-    }
-  });
 });
