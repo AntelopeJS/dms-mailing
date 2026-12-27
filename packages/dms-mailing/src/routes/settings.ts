@@ -29,6 +29,8 @@ import {
   categoryMoves,
   keptCategories,
   reassignRemovedCategories,
+  revisedCategories,
+  seenRevision,
 } from "../services/categories";
 import { readCapabilities } from "../services/provider";
 import {
@@ -38,6 +40,7 @@ import {
   mergeSettingsPatch,
   missingVariablesPolicy,
   saveSettings,
+  saveSettingsFrom,
   saveWebhookSecret,
   settingsChanges,
   WEBHOOK_SECRET_BYTES,
@@ -48,7 +51,11 @@ import {
   sendWebhookTest,
   type WebhookTestOutcome,
 } from "../services/webhook-status";
-import type { MailingSettingsValues, WebhookStatus } from "../types";
+import type {
+  MailingSettingsValues,
+  RevisedCategory,
+  WebhookStatus,
+} from "../types";
 import {
   MAX_RETENTION_DAYS,
   MIN_RETENTION_DAYS,
@@ -86,11 +93,16 @@ const retentionDaysSchema = z.coerce
  * The DMS form reads and writes localized values whole
  * (`x-content-language: *`): category labels travel with every language.
  */
-type FormSettings = Omit<MailingSettingsValues, "webhookSecretSource">;
+interface FormSettings extends Omit<
+  MailingSettingsValues,
+  "webhookSecretSource" | "categories"
+> {
+  categories: RevisedCategory[];
+}
 
 function formSettings(values: MailingSettingsValues): FormSettings {
-  const { webhookSecretSource: _source, ...form } = values;
-  return form;
+  const { webhookSecretSource: _source, categories, ...form } = values;
+  return { ...form, categories: revisedCategories(categories) };
 }
 
 export interface MailingSettingsResponse extends FormSettings {
@@ -233,7 +245,9 @@ export class MailingSettingsController extends Controller(
   /**
    * Applies what the form changed. The DMS form puts only the changed fields,
    * `null` for a cleared one, so the body is a patch over the stored settings:
-   * each field sent is checked, the others are left as stored.
+   * each field sent is checked, the others are left as stored. A category list
+   * replaces the stored one whole, so a body whose list was read before
+   * another change to it is refused with a 409, and writes nothing.
    */
   @Put("")
   async update(@RawBody() raw: Buffer): Promise<SettingsWriteResponse> {
@@ -241,16 +255,21 @@ export class MailingSettingsController extends Controller(
     const current = await getSettings(this.tenantId);
     const merged = mergeSettingsPatch(current, patch);
     const categories = entries ? keptCategories(entries) : current.categories;
+    const revision = entries && seenRevision(entries);
+    const changes = {
+      ...settingsChanges(patch),
+      ...(entries && { categories }),
+    };
+    await (revision === undefined
+      ? saveSettings(this.tenantId, changes)
+      : saveSettingsFrom(this.tenantId, revision, changes));
     if (merged.webhookSecret !== current.webhookSecret)
       await saveWebhookSecret(
         this.tenantId,
         merged.webhookSecret,
         merged.webhookSecretSource,
       );
-    const saved = await saveSettings(this.tenantId, {
-      ...settingsChanges(patch),
-      ...(entries && { categories }),
-    });
+    const saved = await getSettings(this.tenantId);
     const reassigned = entries
       ? await this.reassignCategories(categories, categoryMoves(entries))
       : 0;

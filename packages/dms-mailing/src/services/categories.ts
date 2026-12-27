@@ -1,5 +1,10 @@
+import { createHash } from "node:crypto";
 import type { MailingTemplate } from "../db";
-import type { CategoryInLocale, TemplateCategory } from "../types";
+import type {
+  CategoryInLocale,
+  RevisedCategory,
+  TemplateCategory,
+} from "../types";
 import type { CategoryEntry } from "../validation/settings.schema";
 import { textIn } from "./localized-text";
 
@@ -14,6 +19,22 @@ export function categoriesIn(
     icon,
   }));
 }
+
+/** Names a stored list: another label, icon, order or category gives another one. */
+export const categoriesRevision = (categories: TemplateCategory[]): string =>
+  createHash("sha256").update(JSON.stringify(categories)).digest("hex");
+
+/** The categories as the settings form reads them. */
+export function revisedCategories(
+  categories: TemplateCategory[],
+): RevisedCategory[] {
+  const revision = categoriesRevision(categories);
+  return categories.map((category) => ({ ...category, revision }));
+}
+
+/** The revision of the list `entries` were edited from; none from a caller that names none. */
+export const seenRevision = (entries: CategoryEntry[]): string | undefined =>
+  entries.find((entry) => entry.revision !== undefined)?.revision;
 
 /** The categories a list keeps, without the removed ones it moves away. */
 export function keptCategories(entries: CategoryEntry[]): TemplateCategory[] {

@@ -49,8 +49,9 @@ export async function declareWebhookSecret(
     const stored = await getSettings(tenantId);
     const outcome = webhookSecretOutcome(stored, secret, replaceRotated);
     if (outcome !== SET) return { outcome };
-    const isWritten = await model.updateIfSecret(
+    const isWritten = await model.updateIf(
       tenantId,
+      "webhookSecret",
       stored.webhookSecret || "",
       { webhookSecret: secret, webhookSecretSource: "declared" },
     );

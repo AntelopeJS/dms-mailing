@@ -321,6 +321,8 @@ export interface StoredCategory {
 	id: string
 	label: LocalizedText
 	icon: string
+	/** The list it was read in; none for a category added in the form. */
+	revision?: string
 }
 
 export interface TemplateRow {

@@ -432,6 +432,7 @@
 			"invalid_template": "Le nom ou le slug du modèle est invalide.",
 			"unknown_category": "Cette catégorie n’existe pas.",
 			"draft_conflict": "Ce brouillon a été modifié ailleurs depuis que vous l’avez ouvert.",
+			"categories_conflict": "Les catégories ont été modifiées ailleurs depuis l’ouverture de cette page : rien n’a été enregistré. Rechargez la page pour les obtenir, puis refaites vos modifications : le rechargement les abandonne.",
 			"nothing_to_discard": "Rien à abandonner : ce modèle n’a jamais été publié.",
 			"empty_subject": "Une langue n’a pas d’objet.",
 			"invalid_recipient": "Une des adresses est invalide.",

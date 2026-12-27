@@ -234,8 +234,14 @@ useSortableList(rowList, () => rows.value, {
 	onEnd: onEdit,
 })
 
+/** A save answers the rows as they are, read with a new revision. */
+function adoptRevisions(value: CategoryEntry[]): void {
+	const kept = keptCategories(value)
+	rows.value.forEach((row, index) => (row.revision = kept[index]?.revision))
+}
+
 watch(source, (value) => {
-	if (serializeCategories(value) === lastEmitted) return
+	if (serializeCategories(value) === lastEmitted) return adoptRevisions(value)
 	rows.value = toRows(value)
 	removed.value = movesOf(value)
 	removedIds.value = []

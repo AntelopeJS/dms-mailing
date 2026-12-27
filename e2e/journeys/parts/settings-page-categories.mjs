@@ -17,7 +17,7 @@ const NAME = { role: "textbox", name: "Category name" };
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */
 export const categoriesPage = {
   id: "the-categories-editor-adds-renames-reorders-and-asks-where-templates-go",
-  title: "the Template categories editor lists the categories with their template counts, adds one, renames one, reorders with the arrow keys, offers no removal of marketing, and asks where the templates go before it removes a category in use",
+  title: "the Template categories editor lists the categories with their template counts, adds one, renames one, reorders with the arrow keys, offers no removal of marketing, asks where the templates go before it removes a category in use, and keeps the typed name when the list changed elsewhere and the save is refused",
   entryPoint: "/modules/mailing/settings",
   async run(ctx) {
     await declareLive(ctx, "cat-bill-a", { category: "billing", variables: [] });
@@ -76,5 +76,17 @@ export const categoriesPage = {
     ]);
     await saveChanges(tab);
     await ctx.verify("the removal is stored", [tab.shows(/Settings saved/), check("four categories left, subscriptions among the removed", JSON.stringify((await stored(ctx)).map((row) => row.id)) === JSON.stringify(["account", "orders", "marketing", "forms"]), (await stored(ctx)).map((row) => row.id))]);
+
+    const press = { id: "press", label: { en: "Press" }, icon: "i-ph-newspaper" };
+    await mailing(ctx, "add a category elsewhere", "PUT", "/settings", { body: { categories: [...(await stored(ctx)), press] } });
+    const elsewhere = await stored(ctx);
+    await fillUntilChanged(tab, { ...NAME, nth: 0 }, "Accounts");
+    await saveChanges(tab);
+    await ctx.verify("a save from the old list is refused, asks to reload and keeps what was typed", [
+      tab.shows(/The categories were changed elsewhere since you opened this page/),
+      check("the typed name is still there", (await tab.value({ ...NAME, nth: 0 })) === "Accounts", "value"),
+      tab.visible({ role: "button", name: "Save changes" }),
+      check("the stored list is the one made elsewhere", JSON.stringify(await stored(ctx)) === JSON.stringify(elsewhere) && elsewhere.length === 5, elsewhere.map((row) => row.id)),
+    ]);
   },
 };
