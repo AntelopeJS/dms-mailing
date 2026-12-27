@@ -84,6 +84,16 @@ export type RetirableSend = Pick<
   (typeof RETIRABLE_SEND_FIELDS)[number]
 >;
 
+const SEND_FOR_EVENTS_FIELDS = [
+  "_id",
+  "createdAt",
+  "isRetiring",
+  "recipientEmail",
+] as const;
+
+/** A send as the write of its events reads it. */
+type SendForEvents = Pick<MailingSend, (typeof SEND_FOR_EVENTS_FIELDS)[number]>;
+
 /** Which sends a tally counts: made from `from` until `to`, when it is set. */
 export interface SendScope {
   from: Date;
@@ -130,7 +140,9 @@ function canRetire(row: ValueProxy<MailingSend>, limit: Date) {
  * Whether a send still takes events: not once the retention retires it, nor
  * once the person it was sent to is erased.
  */
-export function takesEvents(send: MailingSend): boolean {
+export function takesEvents(
+  send: Pick<MailingSend, "isRetiring" | "recipientEmail">,
+): boolean {
   return !send.isRetiring && !isPseudonym(send.recipientEmail);
 }
 
@@ -180,6 +192,14 @@ export class SendModel extends BasicDataModel(
 
   listByIds(sendIds: string[]): Promise<MailingSend[]> {
     return this.table.getAll(sendIds).run();
+  }
+
+  /** The sends new events are for, without the content of their rows. */
+  listForEvents(sendIds: string[]): Promise<SendForEvents[]> {
+    return this.table
+      .getAll(sendIds)
+      .pluck(...SEND_FOR_EVENTS_FIELDS)
+      .run();
   }
 
   /** Which of the ids still name a send. */

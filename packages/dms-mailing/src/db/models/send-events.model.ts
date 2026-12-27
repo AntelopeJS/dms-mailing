@@ -86,7 +86,7 @@ export class SendEventModel {
    * @returns How many events had such a send
    */
   async insertForActiveSends(events: NewSendEvent[]): Promise<number> {
-    const sends = await GetModel(SendModel, this.tenantId).listByIds([
+    const sends = await GetModel(SendModel, this.tenantId).listForEvents([
       ...new Set(events.map((event) => event.sendId)),
     ]);
     const dates = new Map(
