@@ -20,7 +20,6 @@ import {
 } from "../services/webhook-status";
 import type { WebhookRefusal } from "../types";
 import type { JsonValue } from "@antelopejs/interface-dms-mailing";
-import { dateSchema } from "../validation/date.schema";
 import { parseJson } from "../validation/json";
 import { jsonObjectSchema } from "../validation/json.schema";
 import { sendEventTypeSchema } from "../validation/send-event-type.schema";
@@ -29,7 +28,7 @@ import { nullProto } from "../types/null-proto";
 const eventSchema = z.object({
   messageId: z.string().min(1),
   type: sendEventTypeSchema,
-  at: dateSchema.nullish(),
+  at: z.coerce.date().nullish(),
   details: jsonObjectSchema.optional(),
 });
 

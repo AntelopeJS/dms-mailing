@@ -10,7 +10,6 @@ import {
 } from "./templates.schema";
 import { jsonObjectSchema } from "./json.schema";
 import { addressSchema } from "./address.schema";
-import { dateSchema } from "./date.schema";
 
 const MAX_AUTHOR_LENGTH = MAX_NAME_LENGTH;
 const MAX_IMPORT_ID_LENGTH = 200;
@@ -85,7 +84,7 @@ const recipientSchema = z.union([
 
 const importedEventSchema = z.object({
   type: sendEventTypeSchema,
-  at: dateSchema,
+  at: z.coerce.date(),
   details: jsonObjectSchema.optional(),
 });
 
@@ -93,7 +92,7 @@ const importedSendSchema = z.object({
   importId: z.string().trim().min(1).max(MAX_IMPORT_ID_LENGTH),
   templateSlug: slugSchema,
   to: recipientSchema,
-  sentAt: dateSchema,
+  sentAt: z.coerce.date(),
   locale: z.string().trim().min(1).optional(),
   variables: jsonObjectSchema.default({}),
   provider: z.string().optional(),
