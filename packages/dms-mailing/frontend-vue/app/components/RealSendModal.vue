@@ -10,6 +10,7 @@ import { useTemplateDrawer } from '../composables/useTemplateDrawer'
 import { firstName, formatCardDate } from '../utils/gallery'
 import { jsonText, ownValue } from '../utils/guards'
 import type { JsonValue } from '../utils/guards'
+import { latestRequest } from '../utils/latest'
 import { localeChipClass, missingLocales } from '../utils/locales'
 import { isSendableRecipients, localeOptions } from '../utils/recipients'
 import { sendLogRoute } from '../utils/send-link'
@@ -131,12 +132,15 @@ const absentLocales = computed(() =>
 	missingLocales(sentLocales.value, workspaceCodes.value),
 )
 
+const startSubject = latestRequest()
+
 /**
  * The subject as the recipient reads it: resolved with the values of this
  * send, a variable left without one printed blank as a real send does.
  */
 async function loadSubject(): Promise<void> {
 	if (!isLive.value || !locale.value) return
+	const isLatest = startSubject()
 	isSubjectLoading.value = true
 	try {
 		const preview = await api.preview(templateId.value, {
@@ -144,11 +148,11 @@ async function loadSubject(): Promise<void> {
 			version: 'published',
 			data: sendData.value,
 		})
-		subject.value = interpolateText(preview.subject, {}, 'send')
+		if (isLatest()) subject.value = interpolateText(preview.subject, {}, 'send')
 	} catch {
-		subject.value = ''
+		if (isLatest()) subject.value = ''
 	} finally {
-		isSubjectLoading.value = false
+		if (isLatest()) isSubjectLoading.value = false
 	}
 }
 

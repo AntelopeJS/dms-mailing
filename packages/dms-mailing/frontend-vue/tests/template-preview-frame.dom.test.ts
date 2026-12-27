@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { h, reactive } from 'vue'
 import TemplatePreviewFrame from '../app/components/TemplatePreviewFrame.vue'
 import { flush, mount, stubNuxtGlobals } from './helpers/nuxt-globals'
 import { elementAs } from './helpers/narrow'
@@ -72,6 +73,28 @@ describe('TemplatePreviewFrame', () => {
 		expect(skeleton(view.host)).toBeNull()
 		expect(fallback(view.host)?.textContent).toContain(
 			'dms_mailing.common.preview_unavailable',
+		)
+		view.unmount()
+	})
+
+	it('keeps the last language asked when an older preview answers late', async () => {
+		const answers = new Map<string, (html: string) => void>()
+		api.preview.mockImplementation(
+			(_id: string, { locale }: { locale: string }) =>
+				new Promise((resolve) =>
+					answers.set(locale, (html) => resolve({ html })),
+				),
+		)
+		const props = reactive({ templateId: 't1', width: 600, locale: 'en' })
+		const view = mount(() => h(TemplatePreviewFrame, props), {})
+		await settle()
+		props.locale = 'fr'
+		await settle()
+		answers.get('fr')?.('<p>Bonjour</p>')
+		answers.get('en')?.('<p>Hello</p>')
+		await flush()
+		expect(view.host.querySelector('iframe')?.getAttribute('srcdoc')).toContain(
+			'Bonjour',
 		)
 		view.unmount()
 	})
