@@ -40,7 +40,9 @@ const DOMAIN_SEPARATOR = '@'
 
 /**
  * Plain-language readings of a send problem, most specific first: the SMTP
- * class or the provider's wording decides, the status is the fallback.
+ * class or the provider's wording decides, the status is the fallback. A bare
+ * `550` comes last of the codes: servers also refuse spam and full mailboxes
+ * with it.
  */
 const PROBLEM_RULES: ProblemRule[] = [
 	{
@@ -48,7 +50,7 @@ const PROBLEM_RULES: ProblemRule[] = [
 		icon: 'i-ph-at',
 		statuses: ['bounced', 'failed'],
 		pattern:
-			/5\.1\.[0-3]|\b550\b|\b553\b|does ?n[o']t exist|unknown (user|recipient)|no such (user|mailbox)|user unknown|invalid (recipient|address)/i,
+			/5\.1\.[0-3]|does ?n[o']t exist|unknown (user|recipient)|no such (user|mailbox)|user unknown|invalid (recipient|address)/i,
 	},
 	{
 		kind: 'mailbox_full',
@@ -62,6 +64,12 @@ const PROBLEM_RULES: ProblemRule[] = [
 		icon: 'i-ph-shield-warning',
 		statuses: ['bounced', 'failed'],
 		pattern: /5\.7\.\d|\bspam\b|blocked|blacklist|reputation/i,
+	},
+	{
+		kind: 'address_missing',
+		icon: 'i-ph-at',
+		statuses: ['bounced', 'failed'],
+		pattern: /\b550\b|\b553\b/,
 	},
 	{ kind: 'spam_report', icon: 'i-ph-prohibit', statuses: ['spam'] },
 	{
