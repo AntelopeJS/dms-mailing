@@ -123,7 +123,7 @@ export const templateContentSchema = z.object({
  */
 const draftRevisionSchema = z.number().int().min(0).optional();
 
-/** The body of a publish or of a version restore, which writes the draft. */
+/** The body of a publish, a discard or a version restore, which write the draft. */
 export const revisionBodySchema = z.object({ revision: draftRevisionSchema });
 
 /** A published version's number, as the route's parameter spells it. */

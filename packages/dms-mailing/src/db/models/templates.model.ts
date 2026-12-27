@@ -11,6 +11,9 @@ import { literalPattern } from "./literal-pattern";
 
 const AUTHOR_FIELDS = ["updatedBy", "draftUpdatedBy", "publishedBy"] as const;
 
+/** How often a draft write reads the template again when another field moved. */
+const DRAFT_WRITE_ATTEMPTS = 5;
+
 /** The attention fields of a template, as the refresh writes them. */
 export type TemplateAttentionFields = Pick<
   MailingTemplate,
@@ -137,6 +140,23 @@ export class TemplateModel extends BasicDataModel(
         "Mailing template write outcome is unknown; not retrying",
       );
     return outcome === "applied";
+  }
+
+  /**
+   * Writes a patch over the draft `seen` holds, and no other. A write of
+   * another field, the test data say, only makes it read the template again.
+   * @returns Whether the write applied: false when another draft came first
+   */
+  async updateDraft(
+    seen: MailingTemplate,
+    patch: TemplateFields,
+  ): Promise<boolean> {
+    for (let attempt = 0; attempt < DRAFT_WRITE_ATTEMPTS; attempt++) {
+      const template = await this.getRevised(seen._id);
+      if (template?.draftRevision !== seen.draftRevision) return false;
+      if (await this.updateIfCurrent(template, patch)) return true;
+    }
+    return false;
   }
 
   /** Publishes only over the exact semantic revision that was inspected. */

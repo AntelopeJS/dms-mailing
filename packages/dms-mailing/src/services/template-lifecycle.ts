@@ -22,6 +22,7 @@ import type { Author } from "./authors";
 import { refreshTemplateAttention } from "./template-attention";
 import {
   type AppliedPublish,
+  DRAFT_CONFLICT,
   parseContent,
   parseVariables,
   type PublishOutcome,
@@ -34,7 +35,6 @@ import {
 export type { TemplateAction } from "../automation/template-status-changed-trigger";
 
 export const INVALID_TRANSITION = "$dms_mailing.errors.invalid_transition";
-const DRAFT_CONFLICT = "$dms_mailing.errors.draft_conflict";
 const TRANSITION_ATTEMPTS = 2;
 
 /** The statuses each lifecycle action may start from. */

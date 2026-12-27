@@ -261,6 +261,19 @@ export function isStaleRevision(
   return revision !== undefined && revision !== template.draftRevision;
 }
 
+export const DRAFT_CONFLICT = "$dms_mailing.errors.draft_conflict";
+
+/** Writes over the draft `seen` holds; 409 when it was replaced since. */
+async function writeDraft(
+  tenantId: string,
+  seen: MailingTemplate,
+  fields: TemplateFields,
+): Promise<void> {
+  const model = GetModel(TemplateModel, tenantId);
+  if (!(await model.updateDraft(seen, fields)))
+    throw new HTTPResult(HTTP_CONFLICT, DRAFT_CONFLICT);
+}
+
 function draftWriteFields(template: MailingTemplate, author: Author) {
   return {
     draftRevision: template.draftRevision + 1,
@@ -295,7 +308,7 @@ export async function saveDraft(
   const locales = isPublished(template) ? {} : { locales: localesOf(content) };
   const isClean = isPublishedDraft(template, draft);
   const fields = draftWriteFields(template, author);
-  await GetModel(TemplateModel, tenantId).updateFields(template._id, {
+  await writeDraft(tenantId, template, {
     json_draft: isClean ? "" : serializeContent(content),
     json_variables_draft: isClean ? "" : JSON.stringify(variables),
     isDraftPending: !isClean,
@@ -311,7 +324,7 @@ export async function discardDraft(
   template: MailingTemplate,
   author: Author,
 ): Promise<void> {
-  await GetModel(TemplateModel, tenantId).updateFields(template._id, {
+  await writeDraft(tenantId, template, {
     json_draft: "",
     json_variables_draft: "",
     isDraftPending: false,
