@@ -190,9 +190,8 @@ const RESOLVERS: Record<Block["type"], BlockResolver> = {
 
 /**
  * Visibility decides before a block is resolved, not after: resolving first
- * would record a hidden block's unresolved paths in `state.missing`, and
- * `blockOnMissingVariables` refuses a send on that set, so a hidden block
- * could block a send over a variable it never rendered.
+ * would record a hidden block's unresolved paths in `state.missing`, and a
+ * preview would list a variable the e-mail never shows.
  */
 function resolveBlocks(blocks: Block[], state: ResolveState): ResolvedBlock[] {
   return blocks.flatMap((block) => {

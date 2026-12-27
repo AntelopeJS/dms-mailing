@@ -407,7 +407,7 @@ export interface TemplateContentResponse {
 	publishedDetectedVariables?: string[] | null
 	testData: JsonObject
 	fallbackLocale: string
-	/** Whether a send missing a variable fails rather than goes out blank. */
+	/** Whether a send without a required variable fails rather than goes out blank. */
 	blockOnMissingVariables: boolean
 	categories: TemplateCategory[]
 	sender: TemplateSender

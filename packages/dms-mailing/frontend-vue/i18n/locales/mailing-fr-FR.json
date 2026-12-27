@@ -300,7 +300,7 @@
 				"policy_link": "Modifier dans les réglages"
 			},
 			"checks": {
-				"undeclared": "{path} n’est pas déclarée : un envoi qui ne la fournit pas part avec un blanc à cet endroit, ou échoue si les envois incomplets sont bloqués.",
+				"undeclared": "{path} n’est pas déclarée : un envoi qui ne la fournit pas part avec un blanc à cet endroit, même quand les envois sans une variable obligatoire sont refusés.",
 				"required_missing": "{path} est obligatoire mais absente des données de test.",
 				"required_covered": "{count} variable obligatoire couverte | {count} variable obligatoire couverte | {count} variables obligatoires couvertes",
 				"missing": "{path} est utilisée mais absente des données de test.",
@@ -329,7 +329,7 @@
 				"saved": "Modèle mis à jour",
 				"envelope": "Enveloppe · {locale}",
 				"subject_help_send": "Avec le réglage actuel, une variable manquante part vide.",
-				"subject_help_block": "Avec le réglage actuel, un envoi auquel il manque une variable échoue."
+				"subject_help_block": "Avec le réglage actuel, un envoi sans une variable obligatoire échoue. Une variable facultative manquante part vide."
 			},
 			"lifecycle": {
 				"title": "Cycle de vie",
@@ -781,7 +781,7 @@
 			},
 			"description": "De qui partent les e-mails, comment les envois sont protégés, combien de temps le journal est gardé et comment les modèles sont rangés.",
 			"fields": {
-				"blockOnMissingVariables": "Bloquer l’envoi si une variable manque",
+				"blockOnMissingVariables": "Bloquer l’envoi si une variable obligatoire manque",
 				"categories": {
 					"label": "Catégories",
 					"description": "Glissez pour réordonner la galerie."
