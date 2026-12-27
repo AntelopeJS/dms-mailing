@@ -18,6 +18,7 @@ import {
 	type NuxtStubs,
 } from './helpers/nuxt-globals'
 import { submitForm } from './helpers/dom'
+import { SegmentedControlStub } from './helpers/segmented-control-stub'
 import { expectDefined, query, queryAll } from './helpers/narrow'
 import { mailingReads, stubApiData } from './helpers/api-data'
 import { mailingWrites, stubAuthFetch } from './helpers/auth-fetch'
@@ -323,6 +324,58 @@ describe('RealSendModal acknowledgement', () => {
 		expect(api.realSend.mock.calls.at(-1)?.[1].data).toEqual({
 			customer: { firstName: 'Julie' },
 		})
+		view.unmount()
+	})
+})
+
+describe('RealSendModal on a slow or failed read', () => {
+	it('refuses to send while the content it would check is not read', async () => {
+		api.templateContent.mockRejectedValue({ statusCode: 500 })
+		api.realSend.mockClear()
+		const view = mount(
+			RealSendModal,
+			{ rowData: detail('live').template },
+			globals,
+		)
+		await flush()
+		await typeInto(tagsInput(view.host), 'margaux@northwind.co')
+		await acknowledge(view.host)
+		expect(isDisabled(view.host)).toBe(true)
+		await submit(view.host)
+		expect(api.realSend).not.toHaveBeenCalled()
+		view.unmount()
+	})
+
+	it('reviews the subject of the language chosen, not of a late preview', async () => {
+		const answers = new Map<string, (subject: string) => void>()
+		api.preview.mockImplementation(
+			(_id: string, { locale }: { locale: string }) =>
+				new Promise((resolve) =>
+					answers.set(locale, (subject) => resolve({ subject })),
+				),
+		)
+		api.templateContent.mockResolvedValue(detail('live'))
+		const view = mount(
+			RealSendModal,
+			{ templateId: 't1' },
+			{
+				...globals,
+				DmsInputSelect: SegmentedControlStub,
+			},
+		)
+		await flush()
+		expectDefined(
+			queryAll(view.host, 'button[role="radio"]', HTMLElement)[1],
+		).click()
+		await flush()
+		answers.get('fr')?.('Salut')
+		answers.get('en')?.('Hi')
+		await flush()
+		expect(
+			view.host
+				.querySelector('[data-review] [data-id="subject"]')
+				?.textContent?.trim(),
+		).toBe('Salut')
 		view.unmount()
 	})
 })

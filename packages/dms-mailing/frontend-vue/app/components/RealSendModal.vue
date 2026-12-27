@@ -202,6 +202,7 @@ const publishedOn = computed(() =>
 const canSend = computed(
 	() =>
 		isLive.value &&
+		detail.value !== null &&
 		isAcknowledged.value &&
 		isSendableRecipients(recipients.value) &&
 		!missingRequired.value.length &&
