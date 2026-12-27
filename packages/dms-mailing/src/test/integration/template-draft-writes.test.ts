@@ -1,4 +1,8 @@
+import { mock } from "node:test";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
+import { TemplateModel } from "../../db";
 import { checkedNumber, checkedText } from "../helpers/checked";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -91,5 +95,25 @@ describe("[integration] template draft writes that meet", () => {
       revision: checkedNumber.parse(kept.data.revision),
     });
     expect(current.status).to.equal(HTTP_OK);
+  });
+});
+
+describe("[integration] a template creation that fails half-way", () => {
+  it("leaves no template, so the slug can be used again", async () => {
+    const api = await client();
+    const slug = `half-created-${stamp}`;
+    const seeding = mock.method(
+      TemplateModel.prototype,
+      "updateFields",
+      async () => {
+        seeding.mock.restore();
+        throw new Error("The database went away");
+      },
+    );
+    const failed = await api.post(`${TABLE}/new`, creation(slug));
+    expect(failed.status).to.not.equal(HTTP_OK);
+    const model = GetModel(TemplateModel, DEFAULT_TENANT_ID);
+    expect(await model.getBySlug(slug)).to.equal(undefined);
+    await createTemplate(api, slug);
   });
 });
