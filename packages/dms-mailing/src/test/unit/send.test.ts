@@ -135,6 +135,46 @@ describe("[unit] services/send delivery", () => {
     ]);
     expect(messages[0]?.outcome.error).to.contain(TRANSPORT_FAILURE);
   });
+
+  it("keeps each batch under the provider's limit, and a refused one apart from the others", async () => {
+    const recipients = ["a", "b", "c", "d", "e"].map(
+      (name) => `${name}@test.local`,
+    );
+    const sizes: number[] = [];
+    const messages = await deliverBatch(
+      input(recipients),
+      async ({ messages: batch }) => {
+        sizes.push(batch.length);
+        if (sizes.length === 2) throw new Error(TRANSPORT_FAILURE);
+        return {
+          success: true,
+          total: batch.length,
+          successful: batch.length,
+          failed: 0,
+          responses: batch.map((message, index) => {
+            const recipient = checkedText.parse(message.to);
+            return { ...accepted(`m-${recipient}`), index, recipient };
+          }),
+        };
+      },
+      2,
+    );
+
+    expect(sizes).to.deep.equal([2, 2, 1]);
+    expect(
+      messages.map(({ to, status, outcome }) => [
+        to,
+        status,
+        outcome.providerMessageId,
+      ]),
+    ).to.deep.equal([
+      ["a@test.local", "sent", "m-a@test.local"],
+      ["b@test.local", "sent", "m-b@test.local"],
+      ["c@test.local", "failed", undefined],
+      ["d@test.local", "failed", undefined],
+      ["e@test.local", "sent", "m-e@test.local"],
+    ]);
+  });
 });
 
 describe("[unit] services/send result aggregation", () => {

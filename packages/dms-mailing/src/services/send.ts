@@ -11,6 +11,7 @@ import {
   SendBatch,
 } from "@antelopejs/interface-email";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { chunksOf } from "../chunks";
 import { MODULE_ID } from "../constants";
 import { type MailingTemplate, TemplateModel } from "../db";
 import {
@@ -380,41 +381,59 @@ function failAll(
   }));
 }
 
-export async function deliverBatch(
+async function deliverOneBatch(
   input: DeliveryInput,
-  sendBatch: BatchEmailSender = SendBatch,
+  recipients: EmailAddress[],
+  sendBatch: BatchEmailSender,
 ): Promise<DeliveredMessage[]> {
   const startedAt = Date.now();
   try {
     const batch = await sendBatch({
-      messages: input.recipients.map((to) => messageFor(input, to)),
+      messages: recipients.map((to) => messageFor(input, to)),
     });
     return matchBatchResponses(
-      input.recipients,
+      recipients,
       batch.responses,
       Date.now() - startedAt,
     );
   } catch (error) {
     return failAll(
-      input.recipients,
+      recipients,
       Date.now() - startedAt,
       error instanceof Error ? error.message : String(error),
     );
   }
 }
 
-async function supportsBatch(): Promise<boolean> {
+/** Sends in batches of at most `maxBatchSize`; one that fails leaves the others. */
+export async function deliverBatch(
+  input: DeliveryInput,
+  sendBatch: BatchEmailSender = SendBatch,
+  maxBatchSize = Number.POSITIVE_INFINITY,
+): Promise<DeliveredMessage[]> {
+  const delivered: DeliveredMessage[] = [];
+  for (const recipients of chunksOf(input.recipients, maxBatchSize))
+    delivered.push(...(await deliverOneBatch(input, recipients, sendBatch)));
+  return delivered;
+}
+
+/** The most messages the provider takes in one call; one when it has no batch. */
+async function readMaxBatchSize(): Promise<number> {
   try {
-    const capabilities = await GetCapabilities();
-    return capabilities.features.batch;
+    const { features, maxBatchSize } = await GetCapabilities();
+    if (!features.batch) return SINGLE_MESSAGE;
+    return maxBatchSize ?? Number.POSITIVE_INFINITY;
   } catch {
-    return false;
+    return SINGLE_MESSAGE;
   }
 }
 
 async function deliver(input: DeliveryInput): Promise<DeliveredMessage[]> {
-  const canBatch = input.recipients.length > 1 && (await supportsBatch());
-  return canBatch ? deliverBatch(input) : deliverEach(input);
+  if (input.recipients.length === SINGLE_MESSAGE) return deliverEach(input);
+  const maxBatchSize = await readMaxBatchSize();
+  return maxBatchSize > SINGLE_MESSAGE
+    ? deliverBatch(input, SendBatch, maxBatchSize)
+    : deliverEach(input);
 }
 
 export function aggregateResults(
