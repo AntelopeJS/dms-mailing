@@ -1,7 +1,10 @@
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
+import { TemplateVersionModel } from "../../db";
 import { authorizedClient } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
-import { checkedText, checkedNumber } from "../helpers/checked";
+import { checkedRow, checkedText, checkedNumber } from "../helpers/checked";
 
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
@@ -131,6 +134,33 @@ describe("[integration] template history and restore", () => {
     const after = await api.get(`${TEMPLATES}/${id}/content`);
     expect(after.data.hasDraft).to.equal(false);
     expect(after.data.changes).to.deep.equal([]);
+  });
+
+  it("previews only a published version, its missing row recovered", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "history-one-row");
+    await api.post(`${TEMPLATES}/${id}/content`, draft("First"));
+    await publish(api, id);
+    await api.post(`${TEMPLATES}/${id}/content`, draft("Second"));
+    await publish(api, id);
+    const versions = GetModel(TemplateVersionModel, DEFAULT_TENANT_ID);
+    const rows = await versions.getBy("templateId", id);
+    const first = checkedRow(rows.find((row) => row.version === 1));
+    const second = checkedRow(rows.find((row) => row.version === 2));
+    await versions.delete(second._id);
+    await versions.insert(
+      Object.assign(first, { _id: `${id}-v3`, version: 3 }),
+    );
+
+    const recovered = await api.post(`${TEMPLATES}/${id}/preview`, {
+      version: 2,
+    });
+    expect(recovered.status, JSON.stringify(recovered.data)).to.equal(HTTP_OK);
+    expect(recovered.data.subject).to.equal("Second");
+    const unpublished = await api.post(`${TEMPLATES}/${id}/preview`, {
+      version: 3,
+    });
+    expect(unpublished.status).to.equal(HTTP_NOT_FOUND);
   });
 });
 
