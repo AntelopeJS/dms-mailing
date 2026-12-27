@@ -1,5 +1,13 @@
 import { vi } from 'vitest'
-import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import {
+	computed,
+	getCurrentScope,
+	onScopeDispose,
+	ref,
+	toValue,
+	watch,
+	type MaybeRefOrGetter,
+} from 'vue'
 import type { ApiAnswer, ApiQuery, ApiReply } from './answer'
 
 /** A backend read a component made through `useApiData`. */
@@ -27,6 +35,9 @@ export interface ApiDataStub {
 	respond: (backend: ApiBackend) => void
 }
 
+/** Settles a read its component closed on. */
+const CLOSED = Symbol('closed')
+
 function picked(value: ApiAnswer, keys: string[] | undefined): ApiAnswer {
 	if (!keys || value === null || value === undefined) return value
 	if (Object(value) !== value) return value
@@ -38,7 +49,9 @@ function picked(value: ApiAnswer, keys: string[] | undefined): ApiAnswer {
  * Stands in for the DMS's `useApiData` (an auto-import the layer's tests do
  * not have): reads the URL, and again whenever it or its query changes, from
  * `respond`'s backend, with the result's `data`, `error`, `status` and
- * `refresh()`; with `immediate: false`, only once `execute()` asks. Whether the server renders it and hands it over is the DMS's
+ * `refresh()`; with `immediate: false`, only once `execute()` asks. A read
+ * whose component closes meanwhile settles with neither data nor error, back
+ * to `idle`. Whether the server renders it and hands it over is the DMS's
  * and the renderer's, proven on the playground.
  */
 export function stubApiData(): ApiDataStub {
@@ -60,6 +73,9 @@ export function stubApiData(): ApiDataStub {
 			const data = ref<unknown>(null)
 			const error = ref<unknown>(null)
 			const status = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
+			const closed = new Promise<typeof CLOSED>((resolve) => {
+				if (getCurrentScope()) onScopeDispose(() => resolve(CLOSED))
+			})
 			const request = () => ({
 				url: toValue(url),
 				query: toValue(options.query) ?? {},
@@ -71,7 +87,12 @@ export function stubApiData(): ApiDataStub {
 				stub.reads.push(read)
 				status.value = 'pending'
 				try {
-					data.value = picked(await backend(read), options.pick)
+					const answer = await Promise.race([backend(read), closed])
+					if (answer === CLOSED) {
+						status.value = 'idle'
+						return
+					}
+					data.value = picked(answer, options.pick)
 					error.value = null
 					status.value = 'success'
 				} catch (failure) {
