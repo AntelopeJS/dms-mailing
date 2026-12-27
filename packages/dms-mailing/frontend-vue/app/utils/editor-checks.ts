@@ -10,7 +10,7 @@ import type { LogoChoice } from './email-logo'
 import { stringFields } from './blocks/strings'
 import { flattenBlocks } from './blocks/tree'
 import { evaluateCondition } from './conditions'
-import { isJsonObject } from './guards'
+import { isJsonObject, isMoneyValue } from './guards'
 import type { JsonObject, JsonValue } from './guards'
 import { pickLocale } from './locales'
 import { isPresent, normalizePath, readPath } from './paths'
@@ -158,7 +158,7 @@ function malformedTokenChecks(content: TemplateContent): EditorCheck[] {
 }
 
 const isStructured = (value: JsonValue | undefined): boolean =>
-	Array.isArray(value) || isJsonObject(value)
+	Array.isArray(value) || (isJsonObject(value) && !isMoneyValue(value))
 
 /** Tokens whose test value is an object or a list: they print as raw data. */
 function structuredTokenChecks(

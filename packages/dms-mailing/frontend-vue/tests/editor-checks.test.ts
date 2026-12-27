@@ -241,11 +241,15 @@ describe('footer and token checks', () => {
 				en: {
 					subject: 'Order {{order.number}} {{ order number }}',
 					preheader: '{{order}}',
-					blocks: [{ ...PARAGRAPH, text: 'Lines: {{order.lines}}' }, FOOTER],
+					blocks: [
+						{ ...PARAGRAPH, text: 'Lines: {{order.lines}} {{order.total}}' },
+						FOOTER,
+					],
 				},
 			},
 		}
-		const data = { order: { number: '#1', lines: [{ sku: 'a' }] } }
+		const total = { value: 4800, currency: 'EUR' }
+		const data = { order: { number: '#1', total, lines: [{ sku: 'a' }] } }
 		expect(
 			tokenChecks(content, data).map((check) => [
 				check.key.split('.').at(-1),

@@ -5,6 +5,8 @@ const TOKEN_OPEN = '{{'
 const TOKEN_CLOSE = '}}'
 const PATH_CHARACTERS = /^[\w.[\]]*$/
 const PATH_CHARACTER = /[\w.[\]]/
+/** What closes a token after its path: spaces, then `}}`. */
+const REST_OF_TOKEN = /^\s*\}\}/
 const MAX_SUGGESTIONS = 8
 
 /** An open `{{` the caret is typing a path after. */
@@ -104,7 +106,7 @@ export function insertSuggestion(
 ): TextEdit {
 	let end = caret
 	while (end < text.length && PATH_CHARACTER.test(text.charAt(end))) end += 1
-	if (text.startsWith(TOKEN_CLOSE, end)) end += TOKEN_CLOSE.length
+	end += REST_OF_TOKEN.exec(text.slice(end))?.[0].length ?? 0
 	const token = `${TOKEN_OPEN}${path}${TOKEN_CLOSE}`
 	return {
 		text: `${text.slice(0, query.start)}${token}${text.slice(end)}`,
