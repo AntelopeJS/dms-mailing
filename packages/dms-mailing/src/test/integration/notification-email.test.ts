@@ -245,6 +245,24 @@ describe("[integration] notification e-mail channel", () => {
   });
 });
 
+describe("[integration] notification template deleted", () => {
+  after(removeNotificationTemplate);
+
+  it("declares its template again after it was deleted, and logs one send", async () => {
+    const first = await createUser();
+    await deliver(first.id, notification());
+    await removeNotificationTemplate();
+    const user = await createUser();
+    const outcome = await deliver(user.id, notification());
+    expect(outcome).to.deep.equal({ outcome: "logged", status: "sent" });
+    const rows = await sendsTo(user.email);
+    expect(rows.map((row) => row.status)).to.deep.equal(["sent"]);
+    const { templates } = await models();
+    const template = await templates.getBySlug("dms-notification");
+    expect(template).to.include({ status: "live" });
+  });
+});
+
 describe("[integration] notification template locales", () => {
   after(removeNotificationTemplate);
 

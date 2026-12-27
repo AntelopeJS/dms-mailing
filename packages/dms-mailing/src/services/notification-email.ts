@@ -7,12 +7,16 @@ import {
   type NotificationData,
   NotificationEmailChannel,
 } from "@antelopejs/interface-dms/notifications";
-import type { SendStatus } from "@antelopejs/interface-dms-mailing";
-import { sendUnlessSuppressed } from "./checked-send";
+import type {
+  SendStatus,
+  SendTemplateResult,
+} from "@antelopejs/interface-dms-mailing";
+import { type CheckedSendParams, sendUnlessSuppressed } from "./checked-send";
 import {
   declareNotificationTemplate,
   NOTIFICATION_TEMPLATE_SLUG,
 } from "./notification-template";
+import { SendError } from "./send-error";
 
 /** Labels a notification e-mail in the send log. */
 const NOTIFICATION_SEND_SOURCE = "dms-mailing:notification";
@@ -44,6 +48,23 @@ function absoluteLink(
 }
 
 /**
+ * Sends the workspace's notification template, declaring it only when the
+ * workspace has none: its first notification, or one after it was deleted.
+ */
+async function sendNotification(
+  params: CheckedSendParams,
+): Promise<SendTemplateResult> {
+  try {
+    return await sendUnlessSuppressed(NOTIFICATION_TEMPLATE_SLUG, params);
+  } catch (error) {
+    if (!(error instanceof SendError) || error.code !== "template_not_found")
+      throw error;
+    await declareNotificationTemplate(params.tenantId);
+    return sendUnlessSuppressed(NOTIFICATION_TEMPLATE_SLUG, params);
+  }
+}
+
+/**
  * Mails one DMS notification to `userId` through the workspace's
  * `dms-notification` template. Skips a notification without a workspace or
  * with a `$` translation key (only the dashboard translates those), and a
@@ -66,9 +87,8 @@ export async function deliverNotificationEmail(
     !(await GetModel(TenantMemberModel, tenantId).existsByUser(user._id))
   )
     return { outcome: "skipped", reason: "not_a_member" };
-  await declareNotificationTemplate(tenantId);
   const base = await GetClientBaseUrl();
-  const { status } = await sendUnlessSuppressed(NOTIFICATION_TEMPLATE_SLUG, {
+  const { status } = await sendNotification({
     tenantId,
     to: { email: user.email, name: user.name || undefined },
     locale: user.language || undefined,
