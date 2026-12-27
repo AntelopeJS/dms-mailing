@@ -68,6 +68,7 @@ interface Harness {
 	editor: EditorState
 	session: EditorSession
 	saveContent: MockInstance<MailingApi['saveContent']>
+	saveDetails: MockInstance<MailingApi['saveTemplateDetails']>
 	readChanges: Mock<ReadOnDemand<ChangesResponse>>
 	errors: unknown[]
 	guardDirty: () => boolean
@@ -78,6 +79,7 @@ function setup(): Harness {
 	stubAuthFetch()
 	const api = useMailingApi()
 	const saveContent = vi.spyOn(api, 'saveContent')
+	const saveDetails = vi.spyOn(api, 'saveTemplateDetails')
 	const readChanges = vi.fn<ReadOnDemand<ChangesResponse>>()
 	const errors: unknown[] = []
 	let guardDirty = () => false
@@ -110,6 +112,7 @@ function setup(): Harness {
 		editor,
 		session,
 		saveContent,
+		saveDetails,
 		readChanges,
 		errors,
 		guardDirty: () => guardDirty(),
@@ -234,5 +237,39 @@ describe('editor session autosave', () => {
 		const event = new Event('beforeunload', { cancelable: true })
 		window.dispatchEvent(event)
 		expect(event.defaultPrevented).toBe(true)
+	})
+})
+
+describe('editor session details', () => {
+	let harness: Harness
+
+	beforeEach(() => {
+		harness = setup()
+	})
+	afterEach(() => harness.mounted.unmount())
+
+	it('keeps a rename still on its way when the category changes', async () => {
+		const bodies: unknown[] = []
+		const answers: Array<() => void> = []
+		harness.saveDetails.mockImplementation((_id, details) => {
+			bodies.push(details)
+			return new Promise((resolve) => answers.push(() => resolve(undefined)))
+		})
+		const renamed = harness.session.saveDetails({ name: 'Hello' })
+		const moved = harness.session.saveDetails({ category: 'marketing' })
+		await flush()
+		answers.shift()?.()
+		await renamed
+		await flush()
+		answers.shift()?.()
+		await moved
+		expect(bodies.at(-1)).toMatchObject({
+			name: 'Hello',
+			category: 'marketing',
+		})
+		expect(harness.session.state.template).toMatchObject({
+			name: 'Hello',
+			category: 'marketing',
+		})
 	})
 })
