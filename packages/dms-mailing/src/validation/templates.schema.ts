@@ -1,6 +1,7 @@
 import type { Block } from "@antelopejs/interface-dms-mailing";
 import { z } from "zod";
 import { MAX_NAME_LENGTH, MAX_SLUG_LENGTH, SLUG_PATTERN } from "../constants";
+import { addressSchema } from "./address.schema";
 import { dateSchema } from "./date.schema";
 import { jsonObjectSchema } from "./json.schema";
 
@@ -187,13 +188,13 @@ export const previewSchema = z.object({
  * `content` override, so what goes out is what is published.
  */
 export const realSendSchema = z.object({
-  to: z.array(z.string().email()).min(1).max(MAX_TEST_RECIPIENT_COUNT),
+  to: z.array(addressSchema).min(1).max(MAX_TEST_RECIPIENT_COUNT),
   locale: z.string().min(1).optional(),
   data: jsonObjectSchema.optional(),
 });
 
 export const testSendSchema = previewSchema.extend({
-  to: z.array(z.string().email()).min(1).max(MAX_TEST_RECIPIENT_COUNT),
+  to: z.array(addressSchema).min(1).max(MAX_TEST_RECIPIENT_COUNT),
 });
 
 /**
@@ -216,7 +217,7 @@ export const duplicateSchema = z.object({
 
 /** A send again; `to` corrects the address of a bounced send. */
 export const replaySchema = z.object({
-  to: z.string().trim().email().optional(),
+  to: addressSchema.optional(),
 });
 
 export const replayFailedSchema = z.object({

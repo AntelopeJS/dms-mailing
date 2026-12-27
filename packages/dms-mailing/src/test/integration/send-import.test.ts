@@ -272,6 +272,22 @@ describe("[integration] send import refusals", () => {
     expect(error).to.have.property("code", "template_not_found");
   });
 
+  it("takes an international address, as a send does", async () => {
+    const { ImportSends } = await mailing();
+    const result = await ImportSends({
+      tenantId,
+      sends: [
+        {
+          importId: "international-1",
+          templateSlug: SLUG,
+          to: "josé@münchen.test",
+          sentAt,
+        },
+      ],
+    });
+    expect(result.imported).to.equal(1);
+  });
+
   it("refuses an entry it cannot read, naming the field", async () => {
     const { ImportSends } = await mailing();
     const error = await ImportSends({

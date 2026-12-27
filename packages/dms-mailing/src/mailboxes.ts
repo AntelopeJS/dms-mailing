@@ -14,7 +14,7 @@ const HEADER_SYNTAX = /[\p{Cc}<>\\]+/gu;
  * One address and nothing else: no space, line break or list syntax. Letters
  * of any alphabet pass.
  */
-const SINGLE_ADDRESS =
+export const SINGLE_ADDRESS =
   /^[^\s\p{Cc}<>()[\]\\,;:"@]+@(?:[^\s\p{Cc}<>()[\]\\,;:"@]+|\[[\d.]+\])$/u;
 
 export const isSingleAddress = (text: string): boolean =>
