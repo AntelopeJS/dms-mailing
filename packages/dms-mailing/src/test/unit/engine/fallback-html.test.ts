@@ -75,6 +75,12 @@ describe("[unit] engine/fallback-html link schemes", () => {
     }
   });
 
+  it("leaves out a button whose link is empty, as the plain-text part does", () => {
+    const html = renderFallbackHtml(withHref(""), "en", PALETTE);
+    expect(html).to.not.contain("<a ");
+    expect(html).to.not.contain(">Go<");
+  });
+
   it("neutralises a scheme that carries code", () => {
     for (const href of [
       "javascript:alert(1)",
