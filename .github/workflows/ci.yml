@@ -184,7 +184,7 @@ jobs:
       - if: env.E2E == 'smoke'
         run: pnpm e2e --grep @smoke
       - if: env.E2E == 'all'
-        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob
+        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: e2e/blob-report
       # The suite's two entry files against the declarations @antelopejs/dms/e2e publishes.
