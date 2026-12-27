@@ -6,6 +6,7 @@ import {
   type Stream,
   type ValueProxy,
 } from "@antelopejs/interface-database";
+import { UNUSABLE_ADDRESS_ERROR } from "../../constants";
 import { isResolvedStage, RESOLVED_STAGE, stageOf } from "../../types";
 import {
   parseStored,
@@ -212,7 +213,8 @@ export class SendModel extends BasicDataModel(
 
   /**
    * The provider failures made from `from` until `to`, oldest first: failed,
-   * not a test, not already sent again. The database filters them, so a long
+   * not a test, not already sent again, and handed to the provider: it never
+   * saw a send refused over its address. The database filters them, so a long
    * window of other sends is never read.
    */
   listProviderFailures(from: Date, to: Date): Promise<SendFailure[]> {
@@ -222,6 +224,7 @@ export class SendModel extends BasicDataModel(
       .filter((row) => row.key("createdAt").lt(to))
       .filter((row) => row.key("isTest").ne(true))
       .filter((row) => row.key("stage").ne(RESOLVED_STAGE))
+      .filter((row) => row.key("error").default("").ne(UNUSABLE_ADDRESS_ERROR))
       .orderBy("createdAt", "asc")
       .pluck(...SEND_FAILURE_FIELDS)
       .run();
@@ -322,9 +325,14 @@ export class SendModel extends BasicDataModel(
       .run();
   }
 
-  /** How many real sends were made since `since`. */
+  /** How many real sends left for the provider since `since`. */
   countReal(since: Date): Promise<number> {
-    return this.inScope({ from: since, to: new Date(), isTestLeftOut: true })
+    return this.leftForProvider({
+      from: since,
+      to: new Date(),
+      isTestLeftOut: true,
+    })
+      .filter((row) => row.key("error").default("").ne(UNUSABLE_ADDRESS_ERROR))
       .count()
       .run();
   }

@@ -7,6 +7,7 @@ import {
   type SendSummary,
   type SendTally,
 } from "../db";
+import { UNUSABLE_ADDRESS_ERROR } from "../constants";
 import { isResolvedStage } from "../types";
 import {
   aggregate,
@@ -164,11 +165,14 @@ const TRANSPORT_ERROR =
 
 /**
  * Provider failures worth a send again: failed, not a bounce, not a test, and
- * not already sent again by someone.
+ * not already sent again by someone, and handed to the provider.
  */
 export function isProviderFailure(send: SendSummary): boolean {
   return (
-    send.status === "failed" && !send.isTest && !isResolvedStage(send.stage)
+    send.status === "failed" &&
+    !send.isTest &&
+    !isResolvedStage(send.stage) &&
+    send.error !== UNUSABLE_ADDRESS_ERROR
   );
 }
 
