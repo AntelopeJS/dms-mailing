@@ -140,6 +140,12 @@ export function errorAfter(
   return recovered && !PROBLEM_EVENTS.has(next) ? CLEARED_ERROR : undefined;
 }
 
+/** The newest event of the send, whatever the order events arrive in. */
+function lastEventAtAfter(send: MailingSend, event: EmailEvent): Date {
+  const at = event.at ?? new Date();
+  return send.lastEventAt && send.lastEventAt > at ? send.lastEventAt : at;
+}
+
 function activityOf(send: MailingSend, event: EmailEvent) {
   const counters = applyEvent(
     { status: send.status, opens: send.opens, clicks: send.clicks },
@@ -147,7 +153,7 @@ function activityOf(send: MailingSend, event: EmailEvent) {
   );
   return {
     ...counters,
-    lastEventAt: event.at ?? new Date(),
+    lastEventAt: lastEventAtAfter(send, event),
     provider: event.provider,
     error: errorAfter(event, send.status, counters.status),
     isSoftBounce: event.type === "bounced" ? isSoftBounce(event) : undefined,
