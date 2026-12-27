@@ -11,7 +11,7 @@ import {
 } from '../app/utils/lifecycle'
 
 describe('lifecycle transitions', () => {
-	it('dates an unpublish now, so the notice reads its moment', () => {
+	it('dates now whatever ends the calls of a live template, so the notice reads its moment', () => {
 		const template = {
 			_id: 't1',
 			slug: 'welcome',
@@ -31,6 +31,12 @@ describe('lifecycle transitions', () => {
 		expect(noticeMomentOf('unpublished', unpublished)).toBe(now.toISOString())
 		expect(afterLifecycle(template, 'archive', 'archived', now)).toEqual({
 			...template,
+			status: 'archived',
+			unpublishedAt: now.toISOString(),
+		})
+		const draft = { ...template, status: 'draft' as const }
+		expect(afterLifecycle(draft, 'archive', 'archived', now)).toEqual({
+			...draft,
 			status: 'archived',
 		})
 	})

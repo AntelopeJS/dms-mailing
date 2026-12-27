@@ -117,3 +117,21 @@ describe("[integration] a template creation that fails half-way", () => {
     await createTemplate(api, slug);
   });
 });
+
+describe("[integration] an archived template restored", () => {
+  it("dates the end of its calls from the archive, not from an older unpublish", async () => {
+    const api = await client();
+    const id = await createTemplate(api, `archived-${stamp}`);
+    const model = GetModel(TemplateModel, DEFAULT_TENANT_ID);
+    const longAgo = new Date("2026-02-01T00:00:00.000Z");
+    await api.post(`${TEMPLATES}/${id}/content`, withSubject("Live"));
+    await api.post(`${TEMPLATES}/${id}/publish`, {});
+    await model.updateFields(id, { unpublishedAt: longAgo });
+    await api.post(`${TEMPLATES}/${id}/archive`, {});
+    const archivedAt = (await model.get(id))?.unpublishedAt;
+    expect(archivedAt).to.be.greaterThan(longAgo);
+    await api.post(`${TEMPLATES}/${id}/restore`, {});
+    await api.post(`${TEMPLATES}/${id}/archive`, {});
+    expect((await model.get(id))?.unpublishedAt).to.deep.equal(archivedAt);
+  });
+});
