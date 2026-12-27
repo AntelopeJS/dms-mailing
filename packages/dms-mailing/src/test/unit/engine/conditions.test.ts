@@ -1,4 +1,7 @@
-import type { Condition } from "@antelopejs/interface-dms-mailing";
+import type {
+  Condition,
+  TemplateVariableValue,
+} from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { evaluateCondition } from "../../../engine";
 
@@ -45,6 +48,20 @@ describe("[unit] engine/conditions", () => {
       }),
     ).to.equal(true);
     expect(evaluateCondition(condition("eq", "undefined"), {})).to.equal(true);
+  });
+  it("reads an empty list as empty, and compares no number with a blank value", () => {
+    const passes = (
+      operator: Condition["operator"],
+      total: TemplateVariableValue,
+    ) => evaluateCondition(condition(operator, "5"), { order: { total } });
+    expect([passes("truthy", []), passes("falsy", [])]).to.deep.equal([
+      false,
+      true,
+    ]);
+    expect(passes("truthy", ["one"])).to.equal(true);
+    for (const blank of [null, "", " ", []])
+      expect(passes("lt", blank), JSON.stringify(blank)).to.equal(false);
+    expect(passes("lt", "4")).to.equal(true);
   });
   it("compares a Date as its time for gt/lt", () => {
     expect(

@@ -35,13 +35,21 @@ export function describeCondition(
 
 type Evaluator = (actual: JsonValue | undefined, expected: string) => boolean
 
+/** Whether a value is filled in: an empty list is not. */
+const isFilled = (actual: JsonValue | undefined): boolean =>
+	Array.isArray(actual) ? actual.length > 0 : Boolean(actual)
+
+/** A value as a number; `NaN`, which no comparison passes, for a blank one. */
+const numberOf = (actual: JsonValue | undefined): number =>
+	jsonText(actual ?? '').trim() ? Number(actual) : Number.NaN
+
 const EVALUATORS: Record<ConditionOperator, Evaluator> = {
-	truthy: (actual) => Boolean(actual),
-	falsy: (actual) => !actual,
+	truthy: isFilled,
+	falsy: (actual) => !isFilled(actual),
 	eq: (actual, expected) => jsonText(actual) === expected,
 	ne: (actual, expected) => jsonText(actual) !== expected,
-	gt: (actual, expected) => Number(actual) > Number(expected),
-	lt: (actual, expected) => Number(actual) < Number(expected),
+	gt: (actual, expected) => numberOf(actual) > Number(expected),
+	lt: (actual, expected) => numberOf(actual) < Number(expected),
 }
 
 /**
