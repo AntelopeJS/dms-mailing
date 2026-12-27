@@ -88,6 +88,14 @@ describe("[unit] validation settingsPatchSchema", () => {
     expect(accepts({ missingVariables: "bogus" })).to.equal(false);
   });
 
+  it("drops the white space around a webhook secret, which no header can carry", () => {
+    const secret = "k".repeat(40);
+    expect(
+      settingsPatchSchema.parse({ webhookSecret: ` ${secret}\n` }),
+    ).to.deep.equal({ webhookSecret: secret });
+    expect(accepts({ webhookSecret: " ".repeat(40) })).to.equal(false);
+  });
+
   it("refuses to clear a field that cannot be empty", () => {
     expect(accepts({ webhookSecret: null })).to.equal(false);
     expect(accepts({ fallbackLocale: null })).to.equal(false);

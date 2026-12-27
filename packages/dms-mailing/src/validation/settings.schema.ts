@@ -220,6 +220,7 @@ export const settingsSchema = z.object({
   replyTo: optionalAddressSchema,
   webhookSecret: z
     .string()
+    .trim()
     .min(MIN_WEBHOOK_SECRET_LENGTH, WEBHOOK_SECRET_TOO_SHORT)
     .max(MAX_NAME_LENGTH),
   categories: categoriesSchema,
