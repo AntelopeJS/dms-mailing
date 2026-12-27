@@ -64,7 +64,7 @@ export interface CategoryReassignment {
  * must never leave a template pointing at nothing.
  */
 export function reassignRemovedCategories(
-  templates: MailingTemplate[],
+  templates: Pick<MailingTemplate, "_id" | "category">[],
   categories: TemplateCategory[],
   moves: ReadonlyMap<string, string> = new Map(),
 ): CategoryReassignment[] {

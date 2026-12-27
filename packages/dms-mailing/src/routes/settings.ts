@@ -375,7 +375,7 @@ export class MailingSettingsController extends Controller(
     categories: MailingSettingsValues["categories"],
     moves: ReadonlyMap<string, string>,
   ): Promise<number> {
-    const templates = await this.templates.getAll();
+    const templates = await this.templates.table.pluck("_id", "category").run();
     const changes = reassignRemovedCategories(templates, categories, moves);
     for (const { templateId, category } of changes) {
       await this.templates.updateFields(templateId, { category });
