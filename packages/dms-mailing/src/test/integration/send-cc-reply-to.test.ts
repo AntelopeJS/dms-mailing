@@ -3,12 +3,25 @@ import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { SendModel } from "../../db";
 import { suppressAddress } from "../../services/suppressions";
-import { declaration, mailing } from "../helpers/declarations";
+import { contentWith, declaration, mailing } from "../helpers/declarations";
+import { authorizedClient } from "../helpers/http";
+import { ensureOwnerSession } from "../helpers/owner";
 import { capturedMail, rawMail } from "../helpers/mail-store";
 
 const stamp = Date.now();
 const slug = `cc-reply-to-${stamp}`;
 const VARIABLES = { customer: { firstName: "Sofie" } };
+
+const HTTP_OK = 200;
+const HTTP_CONFLICT = 409;
+
+async function replayOf(sendId: string) {
+  const session = await ensureOwnerSession();
+  return authorizedClient(session.accessToken).post(
+    `/api/mailing/sends/${sendId}/replay`,
+    {},
+  );
+}
 
 const mailTo = (address: string): string =>
   capturedMail()
@@ -43,6 +56,28 @@ describe("[integration] sends with cc and reply-to", () => {
     expect(JSON.parse(send?.json_cc ?? "null")).to.deep.equal([cc]);
   });
 
+  it("copies the same addresses when the send goes again", async () => {
+    const { SendTemplate } = await mailing();
+    const to = `again-${stamp}@example.test`;
+    const cc = `again-cc-${stamp}@example.test`;
+    const { sendId } = await SendTemplate(slug, {
+      tenantId: DEFAULT_TENANT_ID,
+      to,
+      cc: [cc],
+      variables: VARIABLES,
+    });
+    const before = capturedMail().length;
+
+    const replay = await replayOf(sendId);
+
+    expect(replay.status, JSON.stringify(replay.data)).to.equal(HTTP_OK);
+    expect(
+      capturedMail()
+        .slice(before)
+        .map((mail) => mail.to),
+    ).to.deep.equal([[`<${to}>`, `<${cc}>`]]);
+  });
+
   it("leaves a suppressed address out of the copies", async () => {
     const { SendTemplate } = await mailing();
     const to = `to-suppressed-cc-${stamp}@example.test`;
@@ -67,5 +102,27 @@ describe("[integration] sends with cc and reply-to", () => {
       result.sendId,
     );
     expect(JSON.parse(send?.json_cc ?? "null")).to.deep.equal([allowed]);
+  });
+});
+
+describe("[integration] a send with a content of its own", () => {
+  it("does not go again, since the log keeps no such content", async () => {
+    const { DeclareTemplate, SendTemplate } = await mailing();
+    await DeclareTemplate(declaration(slug));
+    const { sendId } = await SendTemplate(slug, {
+      tenantId: DEFAULT_TENANT_ID,
+      to: `one-off-${stamp}@example.test`,
+      content: contentWith("One-off notice"),
+      variables: VARIABLES,
+    });
+    const before = capturedMail().length;
+
+    const replay = await replayOf(sendId);
+
+    expect(capturedMail()).to.have.length(before);
+    expect(replay.status, JSON.stringify(replay.data)).to.equal(HTTP_CONFLICT);
+    expect(JSON.stringify(replay.data)).to.contain(
+      "$dms_mailing.errors.no_replay_of_own_content",
+    );
   });
 });

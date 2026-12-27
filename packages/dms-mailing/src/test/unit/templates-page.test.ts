@@ -39,6 +39,11 @@ describe("[unit] pages/templates displays", () => {
     });
   });
 
+  it("offers no import, which refused every file: a template is created with its draft", async () => {
+    const { options } = await TemplatesPageController.table.serialize();
+    expect(options?.enableTableImport).to.equal(false);
+  });
+
   it("pages the gallery by whole rows of cards", async () => {
     const { options } = await TemplatesPageController.table.serialize();
     expect(options?.pageSize).to.equal(GALLERY_PAGE_SIZE);

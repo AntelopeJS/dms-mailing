@@ -108,7 +108,8 @@ type ReadQuery = MaybeRefOrGetter<Record<string, string> | undefined>
  * A read a drawer, a dialog, a preview frame or the editor makes when it
  * opens or asks, through `useApiData` with `immediate: false`: the call reads
  * the current URL and resolves with its answer, or rejects with what the read
- * failed with. The caller keeps the answer, so the page's refreshes leave it.
+ * failed with, or with an `AbortError` when its component closed meanwhile.
+ * The caller keeps the answer, so the page's refreshes leave it.
  */
 export type ReadOnDemand<T> = () => Promise<T>
 
@@ -128,8 +129,11 @@ async function answerOf<T>(
 	await read.execute({ dedupe: 'defer' })
 	if (read.error.value) throw read.error.value
 	const answer = read.data.value
-	if (answer === null || answer === undefined)
-		throw new Error('The read answered nothing')
+	if (answer === null || answer === undefined) {
+		if (read.status.value === 'success')
+			throw new Error('The read answered nothing')
+		throw new DOMException('The read was dropped', 'AbortError')
+	}
 	return answer
 }
 

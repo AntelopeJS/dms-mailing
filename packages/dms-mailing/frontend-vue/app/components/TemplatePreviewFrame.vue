@@ -3,6 +3,7 @@ import { useDebounceFn, useIntersectionObserver } from '@vueuse/core'
 import { useMailingApi } from '../composables/useMailingApi'
 import { useStarterPreviewRead } from '../composables/useMailingReads'
 import { EMAIL_PAPER_STYLE } from '../utils/email-paper'
+import { latestRequest } from '../utils/latest'
 import type { JsonObject } from '../utils/guards'
 import type {
 	PreviewResponse,
@@ -112,30 +113,39 @@ useIntersectionObserver(box, ([entry]) => {
 	if (entry?.isIntersecting) isVisible.value = true
 })
 
-async function fetchStarter(): Promise<void> {
+async function fetchStarter(isLatest: () => boolean): Promise<void> {
 	const preview = await readStarterPreview()
+	if (!isLatest()) return
 	fetchedHtml.value = preview.html
 }
 
-async function fetchTemplate(templateId: string): Promise<void> {
+async function fetchTemplate(
+	templateId: string,
+	isLatest: () => boolean,
+): Promise<void> {
 	const preview = await api.preview(templateId, {
 		locale: props.locale,
 		version: props.content ? undefined : props.version,
 		content: props.content,
 		data: props.data,
 	})
+	if (!isLatest()) return
 	fetchedHtml.value = preview.html
 	emit('resolved', preview)
 }
 
+const startLoad = latestRequest()
+
 async function load(): Promise<void> {
 	if (props.html !== undefined || !isVisible.value) return
+	const isLatest = startLoad()
 	try {
-		if (props.starterId) await fetchStarter()
-		else if (props.templateId) await fetchTemplate(props.templateId)
+		if (props.starterId) await fetchStarter(isLatest)
+		else if (props.templateId) await fetchTemplate(props.templateId, isLatest)
 		else return
-		hasFailed.value = false
+		if (isLatest()) hasFailed.value = false
 	} catch {
+		if (!isLatest()) return
 		fetchedHtml.value = ''
 		hasFailed.value = true
 	}

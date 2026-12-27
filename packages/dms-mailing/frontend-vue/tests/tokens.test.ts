@@ -40,6 +40,12 @@ describe('token values', () => {
 			text: 'order.total',
 		})
 	})
+	it('shows an amount as the data holds it, not as "[object Object]"', () => {
+		const total = { value: 4800, currency: 'EUR' }
+		expect(resolveToken('total', { total }).text).toBe(
+			'{"value":4800,"currency":"EUR"}',
+		)
+	})
 	it('interpolates the tokens it can and keeps the others', () => {
 		expect(
 			interpolateText('Hi {{ customer.firstName }}, {{order.total}}', data),

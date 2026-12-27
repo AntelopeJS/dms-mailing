@@ -1,6 +1,6 @@
 import { childObject, isJsonObject, ownValue } from './guards'
 import type { JsonObject, JsonValue } from './guards'
-import { readPath } from './paths'
+import { listRoot, readPath } from './paths'
 import type { VariableType } from '../types/mailing'
 
 interface SnippetVariable {
@@ -54,8 +54,17 @@ function setPath(tree: JsonObject, path: string, value: JsonValue): void {
 /** The variables a send passes, as one object of example values. */
 export function exampleVariables(input: SendSnippetInput): JsonObject {
 	const tree: JsonObject = {}
-	input.variables
-		.map(rootVariable)
+	const variables = input.variables.map(rootVariable)
+	const lists = new Set(
+		variables.filter(({ type }) => type === 'array').map(({ path }) => path),
+	)
+	const isList = (path: string): boolean =>
+		lists.has(path) || Array.isArray(readPath(input.testData, path))
+	variables
+		.map((variable): SnippetVariable => {
+			const path = listRoot(variable.path, isList)
+			return path === variable.path ? variable : { path, type: 'array' }
+		})
 		.filter((variable) => variable.path)
 		.forEach((variable) => {
 			const example = readPath(input.testData, variable.path)

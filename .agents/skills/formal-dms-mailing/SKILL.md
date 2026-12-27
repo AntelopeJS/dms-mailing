@@ -65,7 +65,7 @@ Read every result with the pstack `/statechart` skill, a passing one as well as 
 node .agents/skills/formal-dms-mailing/check.mjs --model "$TMPDIR/webhook-events"
 ```
 
-The folder holds `MailingEvents.tla`, the generated `MailingTables.tla`, `fold.cfg` and `race.cfg`. When a rule differs from its record, `check.mjs` also prints `TLC output kept in <dir>`, with TLC's full trace in `<dir>/<rule>.out`.
+The folder holds `MailingEvents.tla`, the generated `MailingTables.tla` and the four `.cfg` files, one per configuration. When a rule differs from its record, `check.mjs` also prints `TLC output kept in <dir>`, with TLC's full trace in `<dir>/<rule>.out`.
 
 Tell a product bug from a modeling error by replaying the path against the code. Map each step to its call through the [coverage record](#coverage-record). If the code allows every step in that order, it is a bug. Report it with the path in the code's words, and leave the rule as it is. If one step cannot happen in the code, the model is wrong at that step. Fix the action so it does what the call does, and say in the commit which call it now matches. A broken `TypeOK` is always a modeling error.
 

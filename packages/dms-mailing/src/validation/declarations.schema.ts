@@ -10,6 +10,7 @@ import {
 } from "./templates.schema";
 import { jsonObjectSchema } from "./json.schema";
 import { dateSchema } from "./date.schema";
+import { addressSchema } from "./address.schema";
 
 const MAX_AUTHOR_LENGTH = MAX_NAME_LENGTH;
 const MAX_IMPORT_ID_LENGTH = 200;
@@ -75,9 +76,9 @@ export const webhookSecretDeclarationSchema = z.object({
 });
 
 const recipientSchema = z.union([
-  z.string().trim().email(),
+  addressSchema,
   z.object({
-    email: z.string().trim().email(),
+    email: addressSchema,
     name: z.string().optional(),
   }),
 ]);

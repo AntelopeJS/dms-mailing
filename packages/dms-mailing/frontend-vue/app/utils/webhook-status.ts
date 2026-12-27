@@ -60,6 +60,7 @@ export interface WebhookTestMessage {
 }
 
 const KEY_PREFIX = 'dms_mailing.settings.webhook_status.'
+const HTTP_OK = 200
 /** What a front-end proxy answers a cross-site call it refuses. */
 const HTTP_FORBIDDEN = 403
 
@@ -129,6 +130,12 @@ export function webhookStatusLines(status: WebhookStatus): WebhookStatusLine[] {
 	return [receivedLine(status.lastReceived), ...refusedLine(status)]
 }
 
+/** What an answer that is not the webhook's own points to, when it tells. */
+function httpHintKey(status: number): string | undefined {
+	if (status === HTTP_FORBIDDEN) return key('test.proxy_hint')
+	return status === HTTP_OK ? key('test.not_webhook_hint') : undefined
+}
+
 /**
  * What a test event tells: received, refused (and why), answered with an
  * error status, or not reached at all.
@@ -155,10 +162,7 @@ export function webhookTestMessage(
 		return {
 			color: 'error',
 			titleKey: key('test.http_error'),
-			descriptionKey:
-				result.httpStatus === HTTP_FORBIDDEN
-					? key('test.proxy_hint')
-					: undefined,
+			descriptionKey: httpHintKey(result.httpStatus),
 			params,
 		}
 	return {

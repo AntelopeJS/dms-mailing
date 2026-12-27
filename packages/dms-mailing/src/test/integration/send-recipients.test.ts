@@ -7,11 +7,15 @@ import type {
 import { expect } from "chai";
 import { SendModel, SuppressionModel } from "../../db";
 import { recordEmailEvent } from "../../services/events";
+import {
+  isProviderFailing,
+  providerHealthOf,
+} from "../../services/provider-banner";
 import { suppressAddress } from "../../services/suppressions";
 import { checkedRow } from "../helpers/checked";
 import { declaration, mailing } from "../helpers/declarations";
 import { capturedMail } from "../helpers/mail-store";
-import { insertSend } from "../helpers/rows";
+import { insertSend, sendRow } from "../helpers/rows";
 import { newTenant } from "../helpers/automation";
 
 const stamp = Date.now();
@@ -178,5 +182,39 @@ describe("[integration] a send refused over its content", () => {
     );
     expect(refusal).to.have.property("code", "invalid_content");
     expect(await GetModel(SendModel, workspace).getAll()).to.deep.equal([]);
+  });
+});
+
+describe("[integration] provider health of a workspace", () => {
+  it("blames the provider neither for a refused address nor for fewer failures than it had", async () => {
+    const blocked = address("blocked");
+    const workspace = await newTenant();
+    const { DeclareTemplate, SendTemplate } = await mailing();
+    await DeclareTemplate(
+      declaration(slug, { tenantId: workspace, category: "" }),
+    );
+    await SendTemplate(slug, {
+      tenantId: workspace,
+      to: ["nobody", "nowhere", "no address"],
+      variables: { customer: { firstName: "Sofie" } },
+    });
+    const refused = await providerHealthOf(workspace, new Date());
+    expect(refused.recentFailures).to.equal(0);
+
+    const sends = GetModel(SendModel, workspace);
+    await suppressAddress(workspace, { email: blocked, reason: "manual" });
+    await SendTemplate(slug, {
+      tenantId: workspace,
+      to: Array.from({ length: 28 }, () => blocked),
+      variables: { customer: { firstName: "Sofie" } },
+    });
+    for (const status of ["failed", "failed", "failed"] as const)
+      await insertSend(
+        sends,
+        sendRow({ status, stage: "problem", error: "550 Policy" }),
+      );
+    const failing = await providerHealthOf(workspace, new Date());
+    expect(failing).to.deep.include({ recentFailures: 3, recentSends: 3 });
+    expect(isProviderFailing(failing)).to.equal(true);
   });
 });

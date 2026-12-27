@@ -70,10 +70,12 @@ export interface SessionDeps {
 	reads: EditorReads
 	templateId: string
 	loaded: TemplateContentResponse
+	/** Test data typed before a reload of the editor and not saved yet. */
+	unsavedTestData?: string | null
 	onError: (error: ReportedError) => void
 }
 
-function createState(loaded: TemplateContentResponse): SessionState {
+function createState({ loaded, unsavedTestData }: SessionDeps): SessionState {
 	const testData = JSON.stringify(loaded.testData, null, JSON_INDENT)
 	const state: SessionState = {
 		template: { ...loaded.template },
@@ -82,7 +84,7 @@ function createState(loaded: TemplateContentResponse): SessionState {
 		publishedContent: loaded.publishedContent,
 		changes: loaded.changes,
 		serverDetected: loaded.detectedVariables,
-		testDataSource: testData,
+		testDataSource: unsavedTestData ?? testData,
 		savedTestDataSource: testData,
 		categories: loaded.categories,
 		fallbackLocale: loaded.fallbackLocale,
@@ -204,17 +206,20 @@ function createSaver(deps: SessionDeps, state: SessionState) {
 	}
 	async function save(): Promise<boolean> {
 		cancel()
-		if (inFlight) await inFlight
+		while (inFlight) await inFlight
 		if (state.saveStatus === 'conflict') return false
 		if (editor.dirty === 0) return state.saveStatus !== 'error'
 		return run()
 	}
 	async function overwrite(): Promise<boolean> {
 		cancel()
-		if (inFlight) await inFlight
-		const latest = await reads.changes().catch(() => null)
-		if (!latest) return false
-		state.revision = latest.revision
+		while (inFlight) await inFlight
+		try {
+			state.revision = (await reads.changes()).revision
+		} catch (error) {
+			onError(asReportedError(error))
+			return false
+		}
 		return run()
 	}
 	function flush(): void {
@@ -278,10 +283,11 @@ function createRecordActions(
 			return write
 		},
 		async saveTestData(): Promise<boolean> {
-			const data = parseTestData(state.testDataSource)
+			const source = state.testDataSource
+			const data = parseTestData(source)
 			if (!data) return false
 			await api.saveTestData(templateId, data)
-			state.savedTestDataSource = state.testDataSource
+			state.savedTestDataSource = source
 			return true
 		},
 		resetTestData(): void {
@@ -300,7 +306,7 @@ function createRecordActions(
  * `useEditorActions`.
  */
 export function useEditorSession(deps: SessionDeps) {
-	const state = createState(deps.loaded)
+	const state = createState(deps)
 	return reactive({
 		state,
 		reportError: deps.onError,

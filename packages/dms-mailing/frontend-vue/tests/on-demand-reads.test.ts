@@ -54,6 +54,15 @@ describe('reads made on demand', () => {
 		await expect(readContent()).rejects.toBe(failure)
 	})
 
+	it('reject with an abort, which raises no error toast, when their component closes meanwhile', async () => {
+		reads.respond(() => new Promise(() => {}))
+		const scope = effectScope()
+		const readContent = scope.run(() => useTemplateContentRead('t1'))
+		const answer = readContent?.()
+		scope.stop()
+		await expect(answer).rejects.toMatchObject({ name: 'AbortError' })
+	})
+
 	it('send their query with the read', async () => {
 		reads.respond(() => ({}))
 		const readList = inScope(() => useTemplateListRead())

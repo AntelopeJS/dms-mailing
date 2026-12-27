@@ -1,4 +1,4 @@
-import { calling, check, mailing, TENANT } from "../../mailing.mjs";
+import { calling, check, mailing, pick, TENANT } from "../../mailing.mjs";
 import { pageText, wait } from "./browser-kit.mjs";
 import { ago, declareTemplates, importSends, sendOf, testOf, withFields } from "./ui-kit.mjs";
 
@@ -67,7 +67,7 @@ export async function seedLog(ctx) {
   const ids = await importSends(ctx, "the log", logImports());
   const added = await mailing(ctx, "suppress an address", "POST", "/suppressions", { body: { email: WHO.suppressed } });
   const blocked = await calling(ctx, "send to the suppressed address", "send", ["order", { tenantId: TENANT, to: WHO.suppressed }]);
-  await ctx.verify("the suppressed send exists", [check("it is suppressed", added.status === 200 && blocked.ok, blocked.result)], { critical: true });
+  await ctx.verify("the suppressed send exists", [check("it is suppressed", added.status === 200 && pick(blocked.result, "status") === "suppressed", blocked.result)], { critical: true });
   return ids;
 }
 

@@ -174,6 +174,21 @@ describe("[unit] services/send-stat-items problems, queue, latency and empty str
     });
   });
 
+  it("answers a dash and no change for sends nobody timed", () => {
+    const untimed = buildSendStatItems(
+      { ...STATS, latencyMedian: null },
+      "Brevo",
+      NOW,
+    ).find((item) => item.id === "latency");
+    expect(untimed).to.deep.include({
+      value: "—",
+      detail: {
+        key: "$dms_mailing.sends.stats.latency_detail",
+        params: { provider: "Brevo" },
+      },
+    });
+  });
+
   it("answers an empty strip with dashes and quiet details", () => {
     const empty = buildSendStatItems(
       {

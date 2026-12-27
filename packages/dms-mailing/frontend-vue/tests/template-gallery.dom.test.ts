@@ -456,6 +456,29 @@ describe('TemplateGallery loading', () => {
 		loaded.unmount()
 	})
 
+	it('says the tab is empty when the template count cannot be read', async () => {
+		api.respond(({ url }) => {
+			if (url === LIST_URL) return Promise.reject(new Error('500'))
+			return url === OVERVIEW_URL ? { items: [] } : { categories: [] }
+		})
+		const view = mount(
+			TemplateGallery,
+			{
+				context: context({
+					items: [],
+					query: { filter_status: 'is:archived' },
+				}),
+			},
+			globals,
+		)
+		await flush()
+		expect(view.host.querySelector('[data-gallery-skeleton]')).toBeNull()
+		expect(
+			view.host.querySelector('[data-stub="DmsEmptyState"]'),
+		).not.toBeNull()
+		view.unmount()
+	})
+
 	it('opens the editor on a missing locale chip', async () => {
 		const view = mount(
 			TemplateGallery,

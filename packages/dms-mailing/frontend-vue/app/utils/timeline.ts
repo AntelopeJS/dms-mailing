@@ -68,6 +68,7 @@ const TERMINAL_STATUSES: SendStatus[] = [
 	'spam',
 	'failed',
 	'unsubscribed',
+	'clicked',
 	SUPPRESSED_STATUS,
 ]
 

@@ -10,7 +10,7 @@ tags: [email, templates, transactional, webhook, dms-module]
 
 Templates edited in the dashboard, sent by slug from code, logged with provider events.
 Pages under `/modules/mailing` (owner-only): Overview, Templates, editor (`templates/:id`), Sends,
-Settings, Suppression list. User docs: `docs/` of this package, published at
+Settings, Suppression list. User docs:
 https://dms.antelopejs.com/docs/modules/mailing (sending from code: `extending`; the webhook format: `webhooks`).
 
 ## When to reach for it
@@ -23,9 +23,7 @@ https://dms.antelopejs.com/docs/modules/mailing (sending from code: `extending`;
 
 - `ajs project modules add @antelopejs/dms-mailing`, plus a module implementing `@antelopejs/interface-email`
   (`@antelopejs/nodemailer`, `config: { ethereal: true }` in dev).
-- The DMS backend and renderer releases the module runs on are in the README compatibility block and in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`;
-  0.4 is the DMS 0.8 line. Mailing 0.6 implements `@antelopejs/interface-dms-mailing` `>=0.8.0 <0.9.0`, adding declaration and import calls;
-  interface 0.9 adds `DeclareSender`; `SendTemplate` / `RecordEmailEvent` callers do not change.
+- The DMS backend and renderer releases the module runs on are in the README compatibility block and in `engines["@antelopejs/dms-frontend"]` of `frontend-vue/package.json`.
 - The project needs an `@antelopejs/interface-event-store` provider, or it does not start: `ajs project modules add @antelopejs/event-store-database`.
 - Module options: `useHtmlRender` (default `true`, DMS html-render chain; `false` = built-in standalone HTML);
   `locales` (default `[]`): the locales every declared template must carry.

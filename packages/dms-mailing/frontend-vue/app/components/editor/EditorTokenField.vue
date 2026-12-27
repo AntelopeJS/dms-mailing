@@ -107,8 +107,15 @@ function choose(suggestion: PathSuggestion): void {
 }
 
 const handle: TokenFieldHandle = markRaw({
-	insert: (path: string) =>
-		void apply(insertTokenAt(props.modelValue, caret(), path)),
+	insert(path: string): void {
+		const text = props.modelValue
+		const open = tokenQueryAt(text, caret())
+		void apply(
+			open
+				? insertSuggestion(text, open, caret(), path)
+				: insertTokenAt(text, caret(), path),
+		)
+	},
 })
 
 function moveHighlight(step: number): void {
@@ -130,6 +137,8 @@ const MENU_KEYS = new Map<string, () => void>([
 ])
 
 function onKeydown(event: KeyboardEvent): void {
+	const isPublishing = event.key === 'Enter' && (event.metaKey || event.ctrlKey)
+	if (isPublishing) return
 	const action = isOpen.value ? MENU_KEYS.get(event.key) : undefined
 	if (action) {
 		event.preventDefault()

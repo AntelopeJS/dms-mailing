@@ -15,9 +15,9 @@ import {
 import type { ResolvedBlock, ResolvedEmail, ResolvedListRow } from "../types";
 import { evaluateCondition } from "./conditions";
 import { safeUrl } from "./fallback-html";
-import { formatValue, plainText, type ValueFormat } from "./formats";
+import { formatValue, type ValueFormat } from "./formats";
 import { getPath, isPresent } from "./paths";
-import { footerLinkPaths } from "./system-variables";
+import { footerLinkPaths, systemUrlOf } from "./system-variables";
 import { type InterpolationMode, interpolate } from "./tokens";
 
 interface ResolveState {
@@ -57,8 +57,8 @@ function systemUrl(
   path: string,
 ): string {
   if (!footerLinkPaths(block).includes(path)) return "";
-  const value = getPath(state.data, path);
-  return isPresent(value) ? safeUrl(plainText(value)) : "";
+  const value = systemUrlOf(state.data, path);
+  return value ? safeUrl(value) : "";
 }
 
 /** A list cell: a money value or a date in it is written for the locale. */

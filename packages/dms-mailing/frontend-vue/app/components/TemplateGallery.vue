@@ -139,7 +139,11 @@ const STATE_RULES: StateRule[] = [
 	['loading', () => !hasNoItems.value && !areCardsReady.value],
 	[
 		'loading',
-		() => hasNoItems.value && !narrowed.value && templateCount.value === null,
+		() =>
+			hasNoItems.value &&
+			!narrowed.value &&
+			templateCount.value === null &&
+			!total.error.value,
 	],
 	[
 		'first_run',

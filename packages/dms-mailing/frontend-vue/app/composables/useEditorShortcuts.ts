@@ -6,8 +6,9 @@ import type { EditorShortcut } from '../utils/shortcuts'
 import { isTypingTarget, matchShortcut } from '../utils/shortcuts'
 import { TEMPLATES_PATH } from '../utils/pages'
 
-const OPEN_DIALOG_SELECTOR =
-	'[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
+const OPEN_OVERLAY_SELECTOR = ['dialog', 'alertdialog', 'listbox', 'menu']
+	.map((role) => `[role="${role}"][data-state="open"]`)
+	.join(', ')
 
 type ShortcutHandlers = Record<EditorShortcut, () => void>
 
@@ -36,7 +37,8 @@ function handlersFor(
 
 /**
  * The editor's keyboard (ML-08): ⌘S, ⌘↵, T, /, ⌫, ⌘D, ⌘Z, Esc. Nothing fires
- * while a dialog is open or the session is locked, and single keys leave text fields alone.
+ * while a dialog, a select or a menu is open or the session is locked, and
+ * single keys leave text fields alone.
  */
 export function useEditorShortcuts(
 	editor: EditorState,
@@ -46,7 +48,7 @@ export function useEditorShortcuts(
 	const handlers = handlersFor(editor, actions)
 	function onKeydown(event: KeyboardEvent): void {
 		if (event.defaultPrevented || session.state.isLocked) return
-		if (document.querySelector(OPEN_DIALOG_SELECTOR)) return
+		if (document.querySelector(OPEN_OVERLAY_SELECTOR)) return
 		const shortcut = matchShortcut(event, isTypingTarget(event.target))
 		if (!shortcut) return
 		event.preventDefault()

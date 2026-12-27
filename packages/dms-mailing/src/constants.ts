@@ -32,6 +32,10 @@ export const HTTP_NOT_FOUND = 404;
 export const HTTP_CONFLICT = 409;
 export const HTTP_UNPROCESSABLE = 422;
 
+/** What the log keeps of a send one of whose addresses is not one address. */
+export const UNUSABLE_ADDRESS_ERROR =
+  "The recipient, a cc or the reply-to is not one e-mail address";
+
 export const LOCALE_LIST_SEPARATOR = ",";
 
 /** The status of a template taken out of use. */

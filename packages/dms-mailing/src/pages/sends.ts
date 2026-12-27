@@ -32,6 +32,7 @@ const TEMPLATES_PAGE = "/modules/mailing/templates";
 const SUPPRESSIONS_PAGE = "/modules/mailing/suppressions";
 const FIRST_SEND_SNIPPET = [
   'await SendTemplate("order-confirmed", {',
+  "  tenantId,",
   '  to: "margaux@northwind.co",',
   "  variables: { order },",
   "});",

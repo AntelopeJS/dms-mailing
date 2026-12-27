@@ -21,7 +21,7 @@ import type {
   SendStatus,
 } from "@antelopejs/interface-dms-mailing";
 import { procedureOrigin } from "../automation/automation-interface";
-import { mailboxesOf } from "../mailboxes";
+import { recipientAddress } from "../mailboxes";
 import { publishSendUpdated } from "../realtime";
 import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
@@ -317,15 +317,6 @@ async function acceptEmailActivity(
 }
 
 /**
- * The address an event on the send says something of. A send can hold a whole
- * `Name <address>` text: that is its address, unless it names several.
- */
-function reportedAddress(send: MailingSend): string {
-  const mailboxes = mailboxesOf(send.recipientEmail);
-  return mailboxes.length === 1 ? mailboxes[0].email : send.recipientEmail;
-}
-
-/**
  * Takes `email` out of the entry an event just wrote when the send's
  * recipient was erased since the event read it. An erasure that comes later
  * finds the entry itself: it reads the list after the sends.
@@ -359,7 +350,7 @@ async function suppressAfterEvent(
   });
   if (!reason) return;
   const origin = causeOf(send);
-  const email = reportedAddress(send);
+  const email = recipientAddress(send.recipientEmail);
   try {
     await suppressAddress(
       tenantId,

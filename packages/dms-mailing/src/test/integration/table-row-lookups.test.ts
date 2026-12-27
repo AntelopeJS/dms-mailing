@@ -51,6 +51,7 @@ describe("[integration] what a table looks up for each row of a page", () => {
       { recipientEmail: listed.toLowerCase(), stage: "problem" },
       { recipientEmail: listed, stage: "delivered" },
       { recipientEmail: listedBefore, stage: "problem" },
+      { recipientEmail: `Full Text <${listed}>`, stage: "problem" },
     ] as const;
     await GetModel(SendModel, DEFAULT_TENANT_ID)
       .table.insert(
@@ -69,7 +70,10 @@ describe("[integration] what a table looks up for each row of a page", () => {
       [`${STAMP}-2`]: true,
       [`${STAMP}-3`]: false,
       [`${STAMP}-4`]: true,
+      [`${STAMP}-5`]: true,
     });
+    const detail = await api.get(`/api/mailing/sends/${STAMP}-5`);
+    expect(detail.data.suppression).to.include({ reason: "manual" });
   });
 
   it("names each template's own author and tells which archived ones were sent", async () => {

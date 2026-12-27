@@ -29,6 +29,11 @@ describe('describeProblem', () => {
 		['552 Quota exceeded', 'mailbox_full'],
 		['554 5.7.1 Message rejected as spam', 'rejected_spam'],
 		['421 Try again later', 'rejected'],
+		['550 5.7.1 Message rejected as spam', 'rejected_spam'],
+		['550-5.7.26 The sender is unauthenticated', 'rejected_spam'],
+		['550 5.2.2 Mailbox full', 'mailbox_full'],
+		['550 5.1.1 <spam@stark.com>: user unknown', 'address_missing'],
+		['550 Requested action not taken', 'address_missing'],
 	])('reads the bounce "%s" as %s', (error, kind) => {
 		expect(describeProblem(send({ error }))?.kind).toBe(kind)
 	})

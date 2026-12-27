@@ -86,8 +86,8 @@ await SendTemplate("order-confirmed", {
 
 The module also needs:
 
-- A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.25.0 or later.
-- The `@antelopejs/dms-frontend` renderer 0.11.19 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
+- A DMS backend in a release that implements the `@antelopejs/interface-dms` range in the table above: `@antelopejs/dms` 0.33.0 or later.
+- The `@antelopejs/dms-frontend` renderer 0.15.0 or later, in the range of `engines["@antelopejs/dms-frontend"]` in `frontend-vue/package.json`. The `ajs dms` CLI refuses to build the module with a renderer outside that range.
 - A database module that enforces unique indexes, such as `@antelopejs/mongodb` or `@antelopejs/postgres`.
 - An event store, which is an `@antelopejs/interface-event-store` implementation such as `@antelopejs/event-store-database`. The project does not start without one. Upgrading from 0.15? See the [upgrade notes](https://github.com/AntelopeJS/dms-mailing/blob/main/packages/dms-mailing/CHANGELOG.md#v0160).
 - An e-mail provider, which is an `@antelopejs/interface-email` implementation such as `@antelopejs/nodemailer`.

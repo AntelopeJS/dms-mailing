@@ -65,6 +65,23 @@ describe("[unit] engine/formats", () => {
     expect(formatValue({ a: 1 })).to.equal("[object Object]");
   });
 
+  it("writes the amounts and dates of a list as it writes one of them", () => {
+    const noon = new Date(Date.UTC(2026, 10, 14, 12));
+    expect(formatValue([TOTAL, noon], "", valueFormatOf("en"))).to.equal(
+      "€9,874.20,November 14, 2026",
+    );
+  });
+
+  it("leaves a day that does not exist as the caller wrote it", () => {
+    const format = valueFormatOf("en", DATE_VARIABLES);
+    for (const day of ["2026-02-30", "2026-02-30T10:00:00Z"])
+      expect(formatValue(day, "quote.validUntil", format)).to.equal(day);
+  });
+
+  it("reads a locale spelled with an underscore", () => {
+    expect(valueFormatOf("fr_FR").locale).to.equal("fr-FR");
+  });
+
   it("falls back to English for a locale the runtime cannot format", () => {
     expect(valueFormatOf("not a locale").locale).to.equal("en");
   });

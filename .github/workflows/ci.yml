@@ -54,6 +54,8 @@ jobs:
   # adds Windows. The e2e suite runs its @smoke
   # journeys on a pull request and every journey, in shards, in the merge
   # queue, nightly, on a manual run and on a pull request labelled ci:full.
+  # e2e/test-weights.json holds the seconds per journey that balance the shards;
+  # weights.mjs of the @antelopejs/dms e2e kit writes it.
   select:
     runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
     timeout-minutes: 5
@@ -70,9 +72,11 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           TIER: ${{ steps.pick.outputs.tier }}
+          NIGHTLY: ${{ inputs.nightly == true }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
         run: |
           tier="$TIER"
+          if [[ "$EVENT" == workflow_dispatch && "$NIGHTLY" == true ]]; then tier=nightly; fi
 
           e2e=none
           shards='[1]'
@@ -81,7 +85,7 @@ jobs:
               e2e=smoke
             else
               e2e=all
-              shards='[1, 2, 3]'
+              shards='[1, 2, 3, 4, 5]'
             fi
           fi
 
@@ -182,7 +186,7 @@ jobs:
       - if: env.E2E == 'smoke'
         run: pnpm e2e --grep @smoke
       - if: env.E2E == 'all'
-        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob
+        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: e2e/blob-report
       # The suite's two entry files against the declarations @antelopejs/dms/e2e publishes.

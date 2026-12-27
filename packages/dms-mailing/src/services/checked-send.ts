@@ -1,5 +1,6 @@
 import type { EmailAddress } from "@antelopejs/interface-email";
 import type { SendTemplateResult } from "@antelopejs/interface-dms-mailing";
+import { UNUSABLE_ADDRESS_ERROR } from "../constants";
 import type { ResolvedEmail } from "../types";
 import { type MailingSuppression, normalizeAddress } from "../db";
 import {
@@ -30,10 +31,6 @@ const INVALID_RECIPIENT_ERROR = "$dms_mailing.errors.invalid_recipient";
 
 /** Why nothing was sent to a recipient, as the log and the dialogs say it. */
 const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
-
-/** What the log keeps of a send one of whose addresses is not one address. */
-const UNUSABLE_ADDRESS_ERROR =
-  "The recipient, a cc or the reply-to is not one e-mail address";
 
 const NO_LATENCY = null;
 
