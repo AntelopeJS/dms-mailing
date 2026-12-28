@@ -382,7 +382,6 @@ interface TemplateSender {
 
 export interface TemplateContentResponse {
 	template: TemplateRow & {
-		json_variables?: string
 		draftUpdatedAt?: string
 		draftUpdatedBy?: string
 		publishedBy?: string

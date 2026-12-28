@@ -95,7 +95,10 @@ import {
   testDataSchema,
   variablesSchema,
 } from "../validation/templates.schema";
-import type { TemplateContentResponse } from "./template-content";
+import {
+  type TemplateContentResponse,
+  templateInAnswer,
+} from "./template-content";
 
 const STARTER_NOT_FOUND = "$dms_mailing.errors.starter_not_found";
 const INVALID_CONTENT = "$dms_mailing.errors.invalid_content";
@@ -249,7 +252,9 @@ export class TemplatesController extends Controller(
       ? parseContent(template)
       : null;
     return {
-      template: await withAuthorNames(template.localize(this.locale, ["name"])),
+      template: templateInAnswer(
+        await withAuthorNames(template.localize(this.locale, ["name"])),
+      ),
       content,
       publishedContent,
       hasDraft: hasDraft(template),
