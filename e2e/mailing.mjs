@@ -188,7 +188,7 @@ export async function raw(ctx, label, request) {
   /** @type {Record<string, string>} */
   const headers = { ...request.headers };
   if (request.as) headers.authorization = `Bearer ${(await tokenOf(ctx, request.as)) ?? ""}`;
-  const shown = Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, /auth|cookie/i.test(name) ? "<session>" : value]));
+  const shown = Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, /auth|cookie|secret/i.test(name) ? "<hidden>" : value]));
   writeFileSync(join(folder, "request.json"), `${JSON.stringify({ method, url, headers: shown, bodyBytes: request.body?.byteLength ?? 0 }, null, 2)}\n`);
   const response = await fetch(url, { method, headers, redirect: "manual", body: request.body });
   const bytes = Buffer.from(await response.arrayBuffer());

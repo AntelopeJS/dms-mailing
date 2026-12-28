@@ -1,7 +1,10 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { SendModel, SuppressionModel } from "../../db";
-import { pseudonymiseDeletedUser } from "../../hooks/user-deletion";
+import {
+  pseudonymiseDeletedUser,
+  pseudonymOf,
+} from "../../hooks/user-deletion";
 import { newTenant, seedSend } from "../helpers/automation";
 
 const DAY_MS = 86_400_000;
@@ -30,7 +33,9 @@ describe("[integration] an account erasure run again after its address was reuse
       deletedAt,
     });
     const sends = GetModel(SendModel, tenantId);
-    expect((await sends.get(older))?.recipientEmail).to.not.equal(email);
+    expect((await sends.get(older))?.recipientEmail).to.equal(
+      pseudonymOf("first-owner"),
+    );
     expect((await sends.get(newer))?.recipientEmail).to.equal(email);
     expect((await sends.get(copied))?.json_cc).to.contain(email);
     expect((await suppressions.getAll()).map((row) => row.email)).to.deep.equal(
