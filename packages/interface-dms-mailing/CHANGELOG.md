@@ -1,6 +1,23 @@
 # Changelog
 
 
+## v0.12.1
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.12.0...interface-v0.12.1)
+
+### 🩹 Fixes
+
+- Follow required variables, refuse a stale category list ([#387](https://github.com/AntelopeJS/dms-mailing/pull/387))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/interface-api to v0.4.2 ([#390](https://github.com/AntelopeJS/dms-mailing/pull/390))
+- **deps:** Update non-major dependencies ([#391](https://github.com/AntelopeJS/dms-mailing/pull/391))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.12.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/interface-v0.11.12...interface-v0.12.0)
