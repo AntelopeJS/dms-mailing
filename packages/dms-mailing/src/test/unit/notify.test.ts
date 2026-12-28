@@ -52,6 +52,14 @@ describe("[unit] services/notify", () => {
     expect(crossesThreshold({ sends: 40, problems: 3 })).to.equal(true);
   });
 
+  it("alerts from 5% itself, not from a rate that rounds up to it", () => {
+    expect(crossesThreshold({ sends: 60, problems: 3 })).to.equal(true);
+    expect(crossesThreshold({ sends: 61, problems: 3 })).to.equal(false);
+    expect(crossesThreshold({ sends: 66, problems: 3 })).to.equal(false);
+    expect(crossesThreshold({ sends: 1000, problems: 49 })).to.equal(false);
+    expect(crossesThreshold({ sends: 1000, problems: 50 })).to.equal(true);
+  });
+
   it("aggregates the problems and opens the send that tipped them", () => {
     const notification = problemsNotification(INPUT, {
       sends: 20,

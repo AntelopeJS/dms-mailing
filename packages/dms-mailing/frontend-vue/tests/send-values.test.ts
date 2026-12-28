@@ -156,3 +156,28 @@ describe('send log link', () => {
 		).toEqual({ path: '/modules/mailing/sends', query: {} })
 	})
 })
+
+describe('real send values named like object members', () => {
+	it('sends a value whatever its variable is called, and never writes a prototype', () => {
+		const named = sendFields(
+			['site.constructor', 'prototype.ref', '__proto__.leaked'].map((path) => ({
+				path,
+				type: 'string' as const,
+				required: true,
+			})),
+			[],
+			{},
+		)
+		const sent = buildSendData(named, {
+			'site.constructor': 'Acme Build',
+			'prototype.ref': 'P-1',
+			'__proto__.leaked': 'x',
+		})
+		expect(JSON.parse(JSON.stringify(sent))).toEqual({
+			site: { constructor: 'Acme Build' },
+			prototype: { ref: 'P-1' },
+		})
+		expect(Object.getPrototypeOf(sent)).toBe(Object.prototype)
+		expect('leaked' in {}).toBe(false)
+	})
+})

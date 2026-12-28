@@ -211,6 +211,19 @@ describe("[integration] suppression list kept by hand", () => {
     expect(sent.status).to.not.equal("suppressed");
   });
 
+  it("takes an address of 254 characters and refuses a longer one, as the automation nodes do", async () => {
+    const { api } = await client();
+    const domain = "@example.test";
+    const longest = `${"a".repeat(254 - domain.length)}${domain}`;
+    const refused = await api.post(SUPPRESSIONS, { email: `a${longest}` });
+    expect(refused.status).to.equal(HTTP_BAD_REQUEST);
+    expect(refused.data.issues[0].path).to.deep.equal(["email"]);
+    const added = await api.post(SUPPRESSIONS, { email: longest });
+    expect(added.status, JSON.stringify(added.data)).to.equal(HTTP_OK);
+    const entry = checkedRow(await entryOf(api, longest));
+    await api.delete(`${SUPPRESSIONS}/${entry._id}`);
+  });
+
   it("filters the list on one address, as the send drawer links to it", async () => {
     const { api } = await client();
     const emails = ["filter-a@example.test", "filter-b@example.test"];

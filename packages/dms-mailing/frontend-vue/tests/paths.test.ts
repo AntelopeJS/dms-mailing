@@ -136,6 +136,12 @@ describe('readPath', () => {
 		expect(isPresent(readPath(data, 'order.note'))).toBe(false)
 		expect(isPresent(readPath(data, 'order.total'))).toBe(true)
 	})
+
+	it('reads a key the data owns, whatever it is called', () => {
+		const site = { constructor: 'Acme Build', prototype: { ref: 'P-1' } }
+		expect(readPath({ site }, 'site.constructor')).toBe('Acme Build')
+		expect(readPath({ site }, 'site.prototype.ref')).toBe('P-1')
+	})
 })
 
 describe('pathBreakSegments', () => {
