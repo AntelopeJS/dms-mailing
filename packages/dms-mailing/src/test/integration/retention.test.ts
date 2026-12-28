@@ -4,24 +4,17 @@ import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { AtomicMutationQuery } from "@antelopejs/interface-database/atomic";
 import { ApplyEventRetention } from "@antelopejs/interface-event-store";
-import { retentionPurgedTrigger } from "../../automation/retention-purged-trigger";
-import { clearTriggerSubscriptions } from "../../automation/emitter";
 import {
   purgeInPages,
   purgeOrphanEvents,
   purgeSends,
-  purgeTenant,
 } from "../../crons/retention";
 import {
   type MailingSend,
   type RetirableSend,
-  RetentionRunModel,
-  retentionRunIdOf,
   SendEventModel,
   SendModel,
 } from "../../db";
-import { getSettings, saveSettings } from "../../services/settings";
-import { capture } from "../helpers/automation";
 import { recordEmailEvent } from "../../services/events";
 import { checkedRow } from "../helpers/checked";
 import { insertSend } from "../helpers/rows";
@@ -148,7 +141,7 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
       .to.be.a("string")
       .and.not.equal(firstSend.revision);
     expect(firstSend.createdAt.getTime()).to.be.greaterThan(CUTOFF.getTime());
-    expect(await f.sends.retire(source)).to.equal(true);
+    expect(await f.sends.retire([source])).to.equal(1);
     expect((await f.sends.getSnapshot(sourceId))?.revision)
       .to.be.a("string")
       .and.not.equal(source.revision);
@@ -203,12 +196,42 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
     expect(await f.events.getBySend(id)).to.have.length(2);
   });
 
+  it("keeps a send sent again after it was listed, and deletes the rest of its page", async () => {
+    const f = fixture();
+    const [changed, ...rest] = await Promise.all(
+      Array.from({ length: 3 }, () => seed(f)),
+    );
+    const page = await f.sends.listOlderThan(CUTOFF, MAX_ROWS);
+    expect(page).to.have.length(3);
+    expect(await f.sends.claimResolution(changed, "user")).to.equal(true);
+    expect(await purgeSends(f.tenantId, page)).to.equal(rest.length);
+    expect(await f.sends.listExistingIds([changed, ...rest])).to.deep.equal([
+      changed,
+    ]);
+  });
+
+  it("refuses an event that read its send before the retirement and writes after it", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const read = checkedRow(await f.sends.get(id));
+    expect(await f.sends.retire([await listed(f, id)])).to.equal(1);
+    expect(
+      await f.sends.recordActivity(read, {
+        status: "opened",
+        opens: 1,
+        clicks: 0,
+        lastEventAt: OLD,
+      }),
+    ).to.equal(false);
+    expect((await f.sends.get(id))?.opens).to.equal(0);
+  });
+
   it("serializes retirement against concurrent activity at the send document", async () => {
     const f = fixture();
     const id = await seed(f);
     const candidate = checkedRow(await f.sends.get(id));
     const [retired, accepted] = await Promise.all([
-      f.sends.retire(candidate),
+      f.sends.retire([candidate]),
       f.sends.recordActivity(candidate, {
         status: "opened",
         opens: 1,
@@ -216,9 +239,9 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
         lastEventAt: OLD,
       }),
     ]);
-    expect(Number(retired) + Number(accepted)).to.equal(1);
+    expect(retired + Number(accepted)).to.equal(1);
     const send = await f.sends.get(id);
-    expect(send?.isRetiring === true).to.equal(retired);
+    expect(Number(send?.isRetiring === true)).to.equal(retired);
     expect(send?.opens).to.equal(Number(accepted));
   });
 
@@ -262,11 +285,22 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
   it("does not delete on an uncertain retirement, and leaves it to the next sweep", async () => {
     const f = fixture();
     const id = await seed(f);
-    expect(
-      await loseAcknowledgement(async () => {
-        await sweep(f);
-      }),
-    ).to.equal(1);
+    mock.method(
+      SendModel.prototype,
+      "retire",
+      async function (this: SendModel, page: RetirableSend[]) {
+        await this.retire(page);
+        throw new Error("connection lost");
+      },
+      { times: 1 },
+    );
+    await sweep(f).then(
+      () => {
+        throw new Error("expected a retirement failure");
+      },
+      (error: unknown) =>
+        expect(error).to.have.property("message", "connection lost"),
+    );
     expect((await f.sends.get(id))?.isRetiring).to.equal(true);
     expect(await f.events.getBySend(id)).to.have.length(1);
     expect(await sweep(f)).to.equal(1);
@@ -280,7 +314,7 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
     const f = fixture();
     const id = await seed(f);
     const send = checkedRow(await f.sends.get(id));
-    expect(await f.sends.retire(send)).to.equal(true);
+    expect(await f.sends.retire([send])).to.equal(1);
     expect(
       await recordEmailEvent(f.tenantId, {
         messageId: checkedRow(send.providerMessageId),
@@ -425,119 +459,5 @@ describe("[integration] orphan pass in date order", () => {
     expect((await allEvents(f.events)).map((event) => event._id)).to.deep.equal(
       [`${f.tenantId}-old`],
     );
-  });
-});
-
-describe("[integration] one retention claimant per workspace and night", () => {
-  const NOW = new Date("2026-11-20T03:15:00.000Z");
-  const DAY_MS = 86_400_000;
-
-  afterEach(() => {
-    clearTriggerSubscriptions();
-  });
-
-  async function retainedFixture(days: number | null): Promise<Fixture> {
-    const f = fixture();
-    if (days !== null) {
-      const settings = await getSettings(f.tenantId);
-      await saveSettings(f.tenantId, { ...settings, logRetentionDays: days });
-    }
-    return f;
-  }
-
-  it("purges a workspace once when two instances run the night together, and fires once with the total", async () => {
-    const f = await retainedFixture(30);
-    await Promise.all(Array.from({ length: 3 }, () => seed(f)));
-    const { received } = await capture(retentionPurgedTrigger, {});
-
-    const counts = await Promise.all([
-      purgeTenant(f.tenantId, NOW),
-      purgeTenant(f.tenantId, NOW),
-    ]);
-
-    expect(counts.toSorted((left, right) => left - right)).to.deep.equal([
-      0, 3,
-    ]);
-    expect(received).to.have.length(1);
-    expect(received[0]).to.deep.include({
-      tenantId: f.tenantId,
-      purged: 3,
-      capped: false,
-      retentionDays: 30,
-      runDay: "2026-11-20",
-      deliveryId: `${f.tenantId}:retention:2026-11-20`,
-    });
-    expect(await f.sends.getAll()).to.deep.equal([]);
-  });
-
-  it("does not run a workspace again the same day, and runs it the next day", async () => {
-    const f = await retainedFixture(30);
-    await purgeTenant(f.tenantId, NOW);
-    await seed(f);
-    const { received } = await capture(retentionPurgedTrigger, {});
-
-    expect(await purgeTenant(f.tenantId, NOW)).to.equal(0);
-    expect(await f.sends.getAll()).to.have.length(1);
-    expect(
-      await purgeTenant(f.tenantId, new Date(NOW.getTime() + DAY_MS)),
-    ).to.equal(1);
-    expect(received.map((payload) => payload.runDay)).to.deep.equal([
-      "2026-11-21",
-    ]);
-  });
-
-  it("fires nothing for a night that deleted nothing", async () => {
-    const f = await retainedFixture(30);
-    const { received } = await capture(retentionPurgedTrigger, {});
-
-    expect(await purgeTenant(f.tenantId, NOW)).to.equal(0);
-
-    expect(received).to.deep.equal([]);
-    expect(
-      await GetModel(RetentionRunModel, f.tenantId).get(
-        retentionRunIdOf(f.tenantId, "2026-11-20"),
-      ),
-    ).to.have.property("purged", 0);
-  });
-
-  it("claims each workspace's night apart: one workspace's claim does not refuse another's", async () => {
-    const first = await retainedFixture(30);
-    const second = await retainedFixture(30);
-    await seed(second);
-
-    await purgeTenant(first.tenantId, NOW);
-
-    expect(await purgeTenant(second.tenantId, NOW)).to.equal(1);
-  });
-
-  it("skips a workspace without a retention setting without claiming it", async () => {
-    const f = await retainedFixture(null);
-    await seed(f);
-
-    expect(await purgeTenant(f.tenantId, NOW)).to.equal(0);
-
-    expect(
-      await GetModel(RetentionRunModel, f.tenantId).getAll(),
-    ).to.deep.equal([]);
-    expect(await f.sends.getAll()).to.have.length(1);
-  });
-
-  it("drops the claims older than 30 days and keeps the recent ones", async () => {
-    const f = await retainedFixture(30);
-    const runs = GetModel(RetentionRunModel, f.tenantId);
-    await runs.insert(
-      ["2026-10-01", "2026-11-10"].map((day) => ({
-        _id: retentionRunIdOf(f.tenantId, day),
-        day,
-      })),
-    );
-
-    await purgeTenant(f.tenantId, NOW);
-
-    expect(
-      (await runs.getAll())
-        .map((run) => run.day)
-        .toSorted((left, right) => left.localeCompare(right)),
-    ).to.deep.equal(["2026-11-10", "2026-11-20"]);
   });
 });

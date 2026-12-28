@@ -1,7 +1,6 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { retentionPurgedChannel } from "../automation/retention-purged-trigger";
-import { mapInChunks } from "../chunks";
 import {
   type RetirableSend,
   RetentionRunModel,
@@ -39,8 +38,6 @@ export const RETENTION_LIMITS: RetentionLimits = {
   maxRows: 20_000,
 };
 
-/** How many sends of a page are retired at the same time. */
-const RETIRED_AT_ONCE = 10;
 const DAY_MS = 86_400_000;
 const RETENTION_SCHEDULE = "15 3 * * *";
 const MIN_RETENTION_DAYS = 1;
@@ -82,11 +79,10 @@ export async function purgeSends(
   tenantId: string,
   page: RetirableSend[],
 ): Promise<number> {
+  if (!page.length) return NO_ROWS;
   const sends = GetModel(SendModel, tenantId);
-  const retired = await mapInChunks(page, RETIRED_AT_ONCE, async (send) =>
-    (await sends.retire(send)) ? [send._id] : [],
-  );
-  return sends.deleteRetired(retired.flat());
+  await sends.retire(page);
+  return sends.deleteRetired(page.map((send) => send._id));
 }
 
 function tenantPass(

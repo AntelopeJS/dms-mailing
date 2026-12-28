@@ -80,19 +80,19 @@ Tell a product bug from a modeling error by replaying the path against the code.
 
 The `fold` configuration checks the order of distinct events. Two events, each of any of the nine webhook event types, are each delivered once, in any order and interleaving, to a send that starts `queued`, `sent`, `delivered`, `failed` or `bounced`. No request fails and retention does not run. TLC explores 52,245 states.
 
-The `race` configuration checks duplicates and retention. One event of any type is delivered up to twice. The two requests interleave freely, and either can stop at any step and answer 500. Up to two retention runs can stop at any step too, and the send's last activity can age past the retention limit between runs. TLC explores 798,966 states.
+The `race` configuration checks duplicates and retention. One event of any type is delivered up to twice. The two requests interleave freely, and either can stop at any step and answer 500. Up to two retention runs can stop at any step too, and the send's last activity can age past the retention limit between runs. TLC explores 1,030,995 states.
 
-The `import` configuration checks one run of an import, with the send written first or last as `send-import.ts` has it, against one webhook delivery of the imported event, a crash of any request, and up to two retention runs. The imported send is old, so retention may retire it. TLC explores 80,786 states. `import-retry` lets the caller run the import a second time after a failed or finished run and checks `ImportedTimelineComplete`: 478,107 states.
+The `import` configuration checks one run of an import, with the send written first or last as `send-import.ts` has it, against one webhook delivery of the imported event, a crash of any request, and up to two retention runs. The imported send is old, so retention may retire it. TLC explores 100,626 states. `import-retry` lets the caller run the import a second time after a failed or finished run and checks `ImportedTimelineComplete`: 571,979 states.
 
 Assumptions, each a fact of the code at the sync commit:
 
-- Each call is one atomic step: a read, an insert, an append, a `deleteBySends` purge, and an `atomicMutation` that compares `revision`.
+- Each call is one atomic step: a read, an insert, an append, a `deleteBySends` purge, and an `atomicMutation` that compares `revision`. The page updates and deletes of `retire` and `deleteRetired` are atomic for each send, and the model has one send.
 - `deleteRetired` deletes a send only while it is retiring, and compares no `revision`: nothing clears `isRetiring`, and a retiring send accepts no event.
 - An appended event is readable at once. An event store may take a few seconds. A delivery that misses the row for that reason goes on to `acceptEmailActivity`, as one that reads before the append does, and the orphan pass that misses a row finds it the next night.
 - `taken` holds every event the send counted. The code keeps the last `RECENT_EVENTS_KEPT` in `json_recent_events`, so an event delivered again after that many others, and before the event store shows it, is outside the model.
 - `append` keeps one row for an `_id` and a date. `storedIdentityOf` gives an event the same ones on each delivery, so a webhook event has one row whatever the number of requests. An event with neither an id nor a date is outside the model.
 - `expired` holds the rows dated before the retention limit. An imported event is expired when it is written, because the import is old, and every row of a send is once its activity has aged. So is the row a request still in flight writes after that for an event the send counted, because an event is dated no later than the activity that counted it. The event store may drop them at any moment.
-- Every write to a send goes through `atomicMutation` and sets a new `revision` (`data/sends-table.ts` is read-only), so an equal `revision` means an unchanged row.
+- Every write to a send goes through `atomicMutation` or `retire`, and sets a new `revision` (`data/sends-table.ts` is read-only), so an equal `revision` means an unchanged row. The sends one `retire` closes share their new `revision`, which no send still open to events holds.
 - A provider's retry carries the same identity (`eventId`, or the same type, `at` and details), so `isRepeatedEvent` finds its stored row: a dated event under its `storedIdentityOf` id or its date, an undated one anywhere in the history. The model compares events by identity, not by fields.
 - Events carry distinct provider times. Without `at`, the arrival time is the event's time, so the two orders cannot differ.
 - One tenant and one send, so retention's page loops read one page.
@@ -126,10 +126,9 @@ Left out:
 | `PublishEmailEvent` | `recordMatchedEvent`: `suppressAfterEvent`, then `publishEmailEvent` unless the event is a repeat; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is the running step's, else parsed from the send's `json_origin` (a corrupt one reads as no origin), and handed to the trigger and the suppression emit, no database call |
 | `WebhookRequestFails` | any of the calls above throwing, so the route answers 500 |
 | `RetentionStarts` | `crons/retention.ts` `purgeTenant` once its `RetentionRunModel.claim` of the tenant's night landed, `purgeInPages` |
-| `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire`; the page carries each send's `revision` and `isRetiring`, and `retire` makes no call for a send that is retiring already |
-| `RetireMutates` | `retire`: `atomicMutation` setting `isRetiring` on the listed `revision` |
-| `RetireRereads` | `retire`: `get` after a lost mutation |
-| `DeleteRetired` | `sends.model.ts` `deleteRetired`: one delete of the page's sends that are retiring |
+| `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire`; the page carries each send's `revision`, and holds the sends that are retiring already too |
+| `RetireMutates` | `sends.model.ts` `retire`: one update of the page, which sets `isRetiring` and a new `revision` on each send whose `revision` is one the page listed |
+| `DeleteRetired` | `sends.model.ts` `deleteRetired`: one delete of the page's sends that are retiring, whichever run retired them |
 | `PurgeOrphanEventsLists` | `retention.ts` `purgeOrphanEvents`: a page of `events.stream.export`, by date from the run's limit |
 | `PurgeOrphanEventsReadsSend` | `purgeOrphanEvents`: `sends.listExistingIds` |
 | `PurgeOrphanEventsDeletes` | `purgeOrphanEvents`: `deleteBySends` |

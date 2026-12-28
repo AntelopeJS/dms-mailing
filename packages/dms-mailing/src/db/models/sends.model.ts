@@ -4,7 +4,7 @@ import {
   type AtomicMutationOutcome,
   IsDuplicateKeyError,
   type Stream,
-  type ValueProxy,
+  ValueProxy,
 } from "@antelopejs/interface-database";
 import { UNUSABLE_ADDRESS_ERROR } from "../../constants";
 import { isResolvedStage, RESOLVED_STAGE, stageOf } from "../../types";
@@ -77,7 +77,7 @@ export type SendFailure = Pick<
   (typeof SEND_FAILURE_FIELDS)[number]
 >;
 
-const RETIRABLE_SEND_FIELDS = ["_id", "revision", "isRetiring"] as const;
+const RETIRABLE_SEND_FIELDS = ["_id", "revision"] as const;
 
 /** A send the retention may retire, as it was when it was read as inactive. */
 export type RetirableSend = Pick<
@@ -384,22 +384,16 @@ export class SendModel extends BasicDataModel(
   }
 
   /**
-   * Atomically closes a send to new events, unless it changed since it was
-   * listed as inactive; retirement is irreversible.
+   * Closes sends to new events in one write, except those that changed since
+   * they were listed as inactive; retirement is irreversible.
    */
-  async retire(send: RetirableSend): Promise<boolean> {
-    if (send.isRetiring) return true;
-    const outcome = await this.table
-      .atomicMutation(send._id, {
-        type: "update",
-        revisionField: "revision",
-        expectedRevision: send.revision,
-        nextRevision: randomUUID(),
-        patch: { isRetiring: true },
-      })
+  retire(sends: RetirableSend[]): Promise<number> {
+    const listed = ValueProxy.constant(sends.map((send) => send.revision));
+    return this.table
+      .getAll(sends.map((send) => send._id))
+      .filter((row) => listed.includes(row.key("revision")))
+      .update({ isRetiring: true, revision: randomUUID() })
       .run();
-    if (wasApplied(outcome)) return true;
-    return (await this.get(send._id))?.isRetiring === true;
   }
 
   /** Returns the number of retired sends actually deleted, including overlapping sweeps. */
