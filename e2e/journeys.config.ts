@@ -32,6 +32,14 @@ export default {
       "-p",
       "e2e/playground/tsconfig.build.json",
     ],
+    [
+      "e2e/playground-deps/node_modules/.bin/ajs",
+      "project",
+      "build",
+      "--project",
+      "e2e/playground",
+      "--modules-only",
+    ],
   ],
   smoke: "smoke",
 } satisfies JourneysConfig;
