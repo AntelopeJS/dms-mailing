@@ -4,6 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expect } from "chai";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { ApplyEventRetention } from "@antelopejs/interface-event-store";
+import { GetClient } from "@antelopejs/interface-mongodb";
 import { emailEventTrigger } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { clearErasedDetails } from "../../crons/retention";
@@ -13,11 +14,14 @@ import {
   pseudonymOf,
 } from "../../hooks/user-deletion";
 import { RANK, recordEmailEvent } from "../../services/events";
+import { sendDetail } from "../../services/send-detail";
 import { getSettings, saveSettings } from "../../services/settings";
 import { findSuppression } from "../../services/suppressions";
+import { SHARED_MODULE_SOURCES } from "../antelope-modules";
 import { checkedRow } from "../helpers/checked";
 import { insertSend, sendRow } from "../helpers/rows";
 import { storedEvents } from "../helpers/send-events";
+import { MONGO_DATABASE, testDatabase } from "../helpers/test-database";
 
 const DAY_MS = 86_400_000;
 const LATER_MS = 20;
@@ -77,6 +81,43 @@ describe("[integration] event retention of each workspace", () => {
     await saveSettings(long.tenantId, { ...settings, logRetentionDays: 10 });
     await ApplyEventRetention();
     expect(await agesOf(long)).to.deep.equal(['{"age":5}']);
+  });
+});
+
+describe("[integration] opening one send", () => {
+  const OTHER_EVENTS = 300;
+  const MAX_DOCUMENTS_READ = 5;
+  const PROFILE_OFF = 0;
+  const PROFILE_ALL = 2;
+
+  it("reads that send's events, not the workspace's whole history", async function () {
+    if (testDatabase.source !== SHARED_MODULE_SOURCES.mongodb) this.skip();
+    const f = fixture();
+    const id = await seed(f);
+    const others = Array.from({ length: OTHER_EVENTS }, () => randomUUID());
+    await f.events.stream.append(
+      [id, ...others].map((sendId) => ({
+        sendId,
+        type: "opened" as const,
+        at: new Date(),
+        json_details: "{}",
+      })),
+    );
+    const database = (await GetClient()).db(MONGO_DATABASE);
+    await database.command({ profile: PROFILE_ALL });
+    const detail = await sendDetail(f.tenantId, id).finally(() =>
+      database.command({ profile: PROFILE_OFF }),
+    );
+    const reads = await database
+      .collection<{ ns: string; docsExamined: number }>("system.profile")
+      .find({ ns: /mailing_send_events$/ })
+      .toArray();
+    await database.dropCollection("system.profile");
+
+    expect(detail?.events.map((event) => event.sendId)).to.deep.equal([id]);
+    expect(reads).to.not.deep.equal([]);
+    const documents = reads.reduce((sum, read) => sum + read.docsExamined, 0);
+    expect(documents).to.be.at.most(MAX_DOCUMENTS_READ);
   });
 });
 
