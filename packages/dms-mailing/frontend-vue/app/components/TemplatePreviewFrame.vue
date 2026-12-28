@@ -151,7 +151,9 @@ async function load(): Promise<void> {
 	}
 }
 
-const reload = useDebounceFn(load, DEBOUNCE_MS)
+const reload = useDebounceFn(load, () =>
+	props.lazy && !fetchedHtml.value ? 0 : DEBOUNCE_MS,
+)
 
 /**
  * The content's full height, the body's bottom margin included: its
