@@ -176,14 +176,18 @@ jobs:
             ~/.cache/dms-e2e/frontend
           key: e2e-frontend-v2-${{ github.sha }}
           restore-keys: e2e-frontend-v2-
-      - name: Install Chromium and its system packages
+      - name: Build the playground while Chromium and its system packages install
         run: |
-          if timeout 240 pnpm exec playwright install --with-deps --only-shell chromium; then
-            exit 0
-          fi
-          echo "::warning::Chromium's system packages did not install: installing the browser alone"
-          pnpm exec playwright install --only-shell chromium
-      - run: pnpm e2e:build
+          install_chromium() {
+            if timeout 240 pnpm exec playwright install --with-deps --only-shell chromium; then
+              return
+            fi
+            echo "::warning::Chromium's system packages did not install: installing the browser alone"
+            pnpm exec playwright install --only-shell chromium
+          }
+          install_chromium &
+          pnpm e2e:build
+          wait "$!"
       - if: env.E2E == 'smoke'
         run: pnpm e2e --grep @smoke
       - if: env.E2E == 'all'
