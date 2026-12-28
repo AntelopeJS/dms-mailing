@@ -57,8 +57,8 @@ export const journeys = [
       const frozen = await pageText(tab);
       await ctx.verify("Pause holds the whole page", [
         check("Pause is pressed", paused, "Pause"),
-        check("hold5 is not in the log", !frozen.includes("hold5@h.test"), (await listedAmong(tab, all)).join()),
-        check("the strip counts 1 new send", /1 new send(?!s)/.test(frozen), frozen.slice(0, 200)),
+        check("neither hold5 nor hold6 is in the log", !/hold[56]@h\.test/.test(frozen), (await listedAmong(tab, all)).join()),
+        check("the strip counts the 2 waiting sends", /2 new sends/.test(frozen), frozen.slice(0, 200)),
       ]);
       await tab.goto("/modules/mailing/overview");
       await wait(tab, 3000);
