@@ -12,11 +12,8 @@ export class WebhookStatusModel extends BasicDataModel(
 ) {
   /** Writes the tenant's row, creating it on the first call. */
   async record(tenantId: string, patch: WebhookStatusPatch): Promise<void> {
-    if (await this.update(tenantId, patch)) return;
-    try {
-      await this.insert({ ...patch, _id: tenantId });
-    } catch {
-      await this.update(tenantId, patch);
-    }
+    await this.table
+      .insert({ ...patch, _id: tenantId }, { conflict: "update" })
+      .run();
   }
 }
