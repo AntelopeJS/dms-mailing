@@ -141,7 +141,7 @@ describe("[integration] replay-safe Mongo retention sweeps", () => {
       .to.be.a("string")
       .and.not.equal(firstSend.revision);
     expect(firstSend.createdAt.getTime()).to.be.greaterThan(CUTOFF.getTime());
-    expect(await f.sends.retire(source)).to.equal(true);
+    expect(await f.sends.retire([source])).to.equal(1);
     expect((await f.sends.getSnapshot(sourceId))?.revision)
       .to.be.a("string")
       .and.not.equal(source.revision);
@@ -196,12 +196,42 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
     expect(await f.events.getBySend(id)).to.have.length(2);
   });
 
+  it("keeps a send sent again after it was listed, and deletes the rest of its page", async () => {
+    const f = fixture();
+    const [changed, ...rest] = await Promise.all(
+      Array.from({ length: 3 }, () => seed(f)),
+    );
+    const page = await f.sends.listOlderThan(CUTOFF, MAX_ROWS);
+    expect(page).to.have.length(3);
+    expect(await f.sends.claimResolution(changed, "user")).to.equal(true);
+    expect(await purgeSends(f.tenantId, page)).to.equal(rest.length);
+    expect(await f.sends.listExistingIds([changed, ...rest])).to.deep.equal([
+      changed,
+    ]);
+  });
+
+  it("refuses an event that read its send before the retirement and writes after it", async () => {
+    const f = fixture();
+    const id = await seed(f);
+    const read = checkedRow(await f.sends.get(id));
+    expect(await f.sends.retire([await listed(f, id)])).to.equal(1);
+    expect(
+      await f.sends.recordActivity(read, {
+        status: "opened",
+        opens: 1,
+        clicks: 0,
+        lastEventAt: OLD,
+      }),
+    ).to.equal(false);
+    expect((await f.sends.get(id))?.opens).to.equal(0);
+  });
+
   it("serializes retirement against concurrent activity at the send document", async () => {
     const f = fixture();
     const id = await seed(f);
     const candidate = checkedRow(await f.sends.get(id));
     const [retired, accepted] = await Promise.all([
-      f.sends.retire(candidate),
+      f.sends.retire([candidate]),
       f.sends.recordActivity(candidate, {
         status: "opened",
         opens: 1,
@@ -209,9 +239,9 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
         lastEventAt: OLD,
       }),
     ]);
-    expect(Number(retired) + Number(accepted)).to.equal(1);
+    expect(retired + Number(accepted)).to.equal(1);
     const send = await f.sends.get(id);
-    expect(send?.isRetiring === true).to.equal(retired);
+    expect(Number(send?.isRetiring === true)).to.equal(retired);
     expect(send?.opens).to.equal(Number(accepted));
   });
 
@@ -255,11 +285,22 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
   it("does not delete on an uncertain retirement, and leaves it to the next sweep", async () => {
     const f = fixture();
     const id = await seed(f);
-    expect(
-      await loseAcknowledgement(async () => {
-        await sweep(f);
-      }),
-    ).to.equal(1);
+    mock.method(
+      SendModel.prototype,
+      "retire",
+      async function (this: SendModel, page: RetirableSend[]) {
+        await this.retire(page);
+        throw new Error("connection lost");
+      },
+      { times: 1 },
+    );
+    await sweep(f).then(
+      () => {
+        throw new Error("expected a retirement failure");
+      },
+      (error: unknown) =>
+        expect(error).to.have.property("message", "connection lost"),
+    );
     expect((await f.sends.get(id))?.isRetiring).to.equal(true);
     expect(await f.events.getBySend(id)).to.have.length(1);
     expect(await sweep(f)).to.equal(1);
@@ -273,7 +314,7 @@ describe("[integration] replay-safe Mongo retention with uncertain writes", () =
     const f = fixture();
     const id = await seed(f);
     const send = checkedRow(await f.sends.get(id));
-    expect(await f.sends.retire(send)).to.equal(true);
+    expect(await f.sends.retire([send])).to.equal(1);
     expect(
       await recordEmailEvent(f.tenantId, {
         messageId: checkedRow(send.providerMessageId),
