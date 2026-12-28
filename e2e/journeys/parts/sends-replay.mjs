@@ -1,5 +1,6 @@
 import { guarded } from "../../guard.mjs";
 import { check, mailing, pick, text } from "../../mailing.mjs";
+import { settledMail } from "./api-kit.mjs";
 import { D, O } from "./sends-kit.mjs";
 import { ago, declareTemplates, importSends, sendOf, testOf } from "./ui-kit.mjs";
 
@@ -83,18 +84,20 @@ export const journeys = guarded([
     entryPoint: "POST /api/mailing/sends/:id/replay",
     async run(/** @type {Ctx} */ ctx) {
       await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
-      const [failed] = await importSends(ctx, "a failure", [sendOf("f1", "order", "later@one.test", ago(0, 2), [FAILURE])]);
+      const [failed, other] = await importSends(ctx, "two failures", [sendOf("f1", "order", "later@one.test", ago(0, 2), [FAILURE]), sendOf("f2", "order", "last@one.test", ago(0, 2), [FAILURE])]);
       const added = await mailing(ctx, "suppress the address", "POST", "/suppressions", { body: { email: "later@one.test" } });
       const answer = await mailing(ctx, "send again", "POST", `/sends/${String(failed)}/replay`, { body: {} });
       const original = await stored(ctx, String(failed));
       const copy = await stored(ctx, text(answer.body, "sendId"));
-      const mailed = await ctx.mail((message) => message.to.some((address) => address.includes("later@one.test")), 3000);
+      const last = await mailing(ctx, "send the other failure again, last", "POST", `/sends/${String(other)}/replay`, { body: {} });
+      const { messages } = await settledMail(ctx, "last@one.test");
+      const reached = (/** @type {string} */ recipient) => messages.some((message) => message.to.some((address) => address.includes(recipient)));
       await ctx.verify("nothing leaves", [
         check("the address is suppressed", added.status === 200, added.body),
         check("the answer is suppressed with a warning", answer.status === 200 && pick(answer.body, "status") === "suppressed" && text(answer.body, "warning") !== "", answer.body),
         check("the original stays a problem, not linked to a replay", original.stage === "problem" && original.replayedBy === "", original),
         check("the logged attempt points back and is suppressed", copy.replayOf === String(failed) && copy.status === "suppressed", copy),
-        check("no e-mail reached the sink", mailed.match === undefined, mailed.messages.map((message) => message.to)),
+        check("the e-mail sent last reached the sink, and none reached the suppressed address", last.status === 200 && reached("last@one.test") && !reached("later@one.test"), messages.map((message) => message.to)),
       ]);
     },
   },

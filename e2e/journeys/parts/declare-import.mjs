@@ -1,5 +1,5 @@
 import { calling, check, list, mailing, pick, text } from "../../mailing.mjs";
-import { declareLive, importSends, sendDetail, suppressionRows } from "./api-kit.mjs";
+import { declareLive, importSends, postEvent, secretOf, sendDetail, suppressionRows } from "./api-kit.mjs";
 import { putSettings } from "./settings-basics.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
@@ -176,14 +176,16 @@ export const importJourneys = [
     async run(ctx) {
       const template = await declareLive(ctx, "import-alarm");
       const recent = { $date: new Date(Date.now() - 10 * MINUTE).toISOString() };
-      const sends = Array.from({ length: 10 }, (_, index) => ({ importId: `al-${index}`, templateSlug: template.slug, to: { email: ctx.email(`al${index}`) }, sentAt: recent, events: index < 5 ? [{ type: "bounced", at: recent, details: { bounceType: "hard" } }] : [] }));
+      const sends = Array.from({ length: 10 }, (_, index) => ({ importId: `al-${index}`, templateSlug: template.slug, to: { email: ctx.email(`al${index}`) }, sentAt: recent, providerMessageId: `al-${index}`, events: index < 5 ? [{ type: "bounced", at: recent, details: { bounceType: "hard" } }] : [] }));
       const done = await importSends(ctx, "import ten recent sends, five of them bounced", sends);
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await postEvent(ctx, "a sixth bounce, through the webhook", { secret: await secretOf(ctx), body: { messageId: "al-5", type: "bounced" } });
       const inbox = await ctx.api("read the owner's bell", { method: "GET", path: "/dms/pages/settings/user/notifications/inbox", as: "admin" });
-      await ctx.verify("no mailing notification, no suppression", [
+      const imported = (await suppressionRows(ctx)).filter((row) => text(row, "email") !== ctx.email("al5"));
+      const raised = list(inbox.body, "results").filter((row) => text(row, "title").startsWith("$dms_mailing."));
+      await ctx.verify("no notification from the import, one from the webhook, no suppression from the import", [
         check("ten sends imported", pick(done.result, "imported") === 10, done.result),
-        check("the bell holds no mailing notification", list(inbox.body, "results").every((row) => !text(row, "title").startsWith("$dms_mailing.")), inbox.body),
-        check("the five hard bounces suppressed nobody", (await suppressionRows(ctx)).length === 0, "listed"),
+        check("the hour's one notification was raised by the sixth bounce, not by the five imported ones", raised.length === 1 && pick(raised[0], "params", "count") === 6, inbox.body),
+        check("the five hard bounces suppressed nobody", imported.length === 0, imported),
       ]);
     },
   },
