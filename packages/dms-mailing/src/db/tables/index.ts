@@ -1,3 +1,4 @@
+export * from "./deleted-workspaces.table";
 export * from "./retention-runs.table";
 export * from "./sends.table";
 export * from "./settings.table";

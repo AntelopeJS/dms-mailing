@@ -1,4 +1,5 @@
 export * from "./address-text";
+export * from "./deleted-workspaces.model";
 export * from "./pseudonym";
 export * from "./retention-runs.model";
 export * from "./send-events.model";

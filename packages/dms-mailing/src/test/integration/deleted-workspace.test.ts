@@ -1,12 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
 import { GetModel } from "@antelopejs/interface-database-decorators";
+import { ExecuteHooks, Hook } from "@antelopejs/interface-dms/hooks";
+import { runTenantLifecycleOperation } from "@antelopejs/interface-dms/tenant-lifecycle";
 import { expect } from "chai";
-import { SendEventModel, SendModel, SuppressionModel } from "../../db";
+import {
+  DeletedWorkspaceModel,
+  SendEventModel,
+  SendModel,
+  SuppressionModel,
+} from "../../db";
 import { purgeTenantMailingData } from "../../hooks/tenant-deletion";
 import { sendUnlessSuppressed } from "../../services/checked-send";
 import { recordEmailEvent } from "../../services/events";
 import { importSends } from "../../services/send-import";
+import { UNRECORDED_SEND_ID } from "../../services/send-record";
 import { suppressAddress } from "../../services/suppressions";
 import { declaration, mailing } from "../helpers/declarations";
 import { insertSend, sendRow } from "../helpers/rows";
@@ -101,6 +109,23 @@ const WRITERS = {
   },
 } satisfies Record<string, (tenantId: string) => Promise<void>>;
 
+/** How many sends, events and suppression entries the workspace holds. */
+const rowsOf = (tenantId: string): Promise<number[]> =>
+  Promise.all([
+    GetModel(SendModel, tenantId).table.count().run(),
+    new SendEventModel(tenantId).stream.count(),
+    GetModel(SuppressionModel, tenantId).table.count().run(),
+  ]);
+
+/** Sends an e-mail, then stops another address: one row of each kind. */
+async function sendAndSuppress(tenantId: string): Promise<string> {
+  await declareTemplate(tenantId);
+  const to = "kept@example.test";
+  const sent = await sendUnlessSuppressed(SLUG, { tenantId, to, variables });
+  await suppressAddress(tenantId, { email: EMAIL, reason: "manual" });
+  return sent.sendId;
+}
+
 describe("[integration] a workspace deleted during a write", () => {
   afterEach(() => mock.restoreAll());
 
@@ -108,12 +133,37 @@ describe("[integration] a workspace deleted during a write", () => {
     it(`keeps nothing of ${writer}`, async () => {
       const tenantId = randomUUID();
       await write(tenantId);
-      const left = await Promise.all([
-        GetModel(SendModel, tenantId).table.count().run(),
-        new SendEventModel(tenantId).stream.count(),
-        GetModel(SuppressionModel, tenantId).table.count().run(),
-      ]);
-      expect(left).to.deep.equal([0, 0, 0]);
+      expect(await rowsOf(tenantId)).to.deep.equal([0, 0, 0]);
     });
   }
+
+  it("keeps what is written once the deletion was refused", async () => {
+    const tenantId = randomUUID();
+    await runTenantLifecycleOperation(tenantId, async () => {
+      const [deletion] = await Promise.allSettled([
+        purgeTenantMailingData(tenantId),
+      ]);
+      expect(deletion.status).to.equal("rejected");
+      await sendAndSuppress(tenantId);
+    });
+    expect(await rowsOf(tenantId)).to.deep.equal([1, 1, 1]);
+  });
+
+  it("keeps what is written in a workspace created again under its id", async () => {
+    const tenantId = randomUUID();
+    await purgeTenantMailingData(tenantId);
+    await ExecuteHooks(Hook.TENANT_BEING_PROVISIONED, { tenantId, extras: {} });
+    await sendAndSuppress(tenantId);
+    expect(await rowsOf(tenantId)).to.deep.equal([1, 1, 1]);
+  });
+
+  it("reports a stored send as usual when the check fails", async () => {
+    const tenantId = randomUUID();
+    mock.method(DeletedWorkspaceModel.prototype, "get", () =>
+      Promise.reject(new Error("database down")),
+    );
+    const sendId = await sendAndSuppress(tenantId);
+    expect(sendId).to.not.equal(UNRECORDED_SEND_ID);
+    expect(await rowsOf(tenantId)).to.deep.equal([1, 1, 1]);
+  });
 });

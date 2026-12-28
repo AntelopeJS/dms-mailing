@@ -17,7 +17,7 @@ import {
   SuppressionModel,
 } from "../db";
 import type { SuppressionReason, SuppressionSummary } from "../types";
-import { isWorkspaceDeleted } from "./deleted-workspace";
+import { removeIfWorkspaceDeleted } from "./deleted-workspace";
 
 /** What the event of a send says about its address. */
 export interface SuppressingEvent {
@@ -125,16 +125,16 @@ export async function suppressAddressAndRead(
   const model = GetModel(SuppressionModel, tenantId);
   const added = await model.add(tenantId, entry);
   const row = await model.findByEmail(tenantId, entry.email);
-  if (added && row && (await isWorkspaceDeleted(tenantId))) {
-    await model.remove(tenantId, row);
-    return { added: false, row: undefined };
-  }
-  if (added && row)
-    announce(addressSuppressedChannel.id, () => {
-      const payload = suppressedPayload(tenantId, row);
-      if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
-      else addressSuppressedChannel.emitOriginated(payload);
-    });
+  if (!added || !row) return { added, row };
+  if (
+    await removeIfWorkspaceDeleted(tenantId, () => model.remove(tenantId, row))
+  )
+    return { added, row: undefined };
+  announce(addressSuppressedChannel.id, () => {
+    const payload = suppressedPayload(tenantId, row);
+    if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
+    else addressSuppressedChannel.emitOriginated(payload);
+  });
   return { added, row };
 }
 

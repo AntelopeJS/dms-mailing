@@ -1,22 +1,40 @@
+import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { observeTenantLifecycle } from "@antelopejs/interface-dms/tenant-lifecycle";
-import { SendEventModel, SendModel } from "../db";
+import { DeletedWorkspaceModel, SendEventModel, SendModel } from "../db";
 
 /**
- * Whether what a writer just stored outlives its workspace. A deletion closes
- * the workspace before it deletes anything: it takes what was stored before
- * the closure, and the writer removes what it stored after.
+ * Removes what a writer just stored when its workspace was deleted meanwhile.
+ * A deletion marks the workspace before it deletes anything: it takes the rows
+ * stored before the mark, and their writer removes those stored after.
+ *
+ * The write itself succeeded, so a check that fails is logged and the rows stay.
+ * @returns Whether the rows were removed
  */
-export async function isWorkspaceDeleted(tenantId: string): Promise<boolean> {
-  return (await observeTenantLifecycle(tenantId)).closed;
+export async function removeIfWorkspaceDeleted(
+  tenantId: string,
+  remove: () => Promise<number | void>,
+): Promise<boolean> {
+  try {
+    if (!(await GetModel(DeletedWorkspaceModel, tenantId).get(tenantId)))
+      return false;
+    await remove();
+    return true;
+  } catch (error) {
+    Logging.Error(
+      `[dms-mailing] Could not check whether workspace ${tenantId} was deleted:`,
+      error,
+    );
+    return false;
+  }
 }
 
-/** Removes the sends just written, and their events, when their workspace was deleted. */
+/** {@link removeIfWorkspaceDeleted} for sends and their events. */
 export async function removeSendsIfWorkspaceDeleted(
   tenantId: string,
   sendIds: string[],
 ): Promise<void> {
-  if (!(await isWorkspaceDeleted(tenantId))) return;
-  await GetModel(SendModel, tenantId).table.getAll(sendIds).delete().run();
-  await new SendEventModel(tenantId).deleteBySends(sendIds);
+  await removeIfWorkspaceDeleted(tenantId, async () => {
+    await GetModel(SendModel, tenantId).table.getAll(sendIds).delete().run();
+    await new SendEventModel(tenantId).deleteBySends(sendIds);
+  });
 }
