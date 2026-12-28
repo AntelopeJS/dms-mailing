@@ -126,22 +126,6 @@ export class SendEventModel {
     }
   }
 
-  /** Which send each event is of, read on by `_id` from `after`, only what is dated from `since` when it is given. */
-  async listAfter(
-    after: string,
-    size: number,
-    since?: Date,
-  ): Promise<Pick<MailingSendEvent, "_id" | "sendId">[]> {
-    const { events } = await this.stream.read({
-      from: since,
-      filter: [{ field: "_id", op: "gt", value: after }],
-      sort: { field: "_id", direction: "asc" },
-      limit: size,
-      fields: ["sendId"],
-    });
-    return events;
-  }
-
   /** Drops the whole history of the sends. */
   async deleteBySends(sendIds: string[]): Promise<void> {
     for (const ids of chunksOf(sendIds, MAX_SENDS_PER_CALL)) {

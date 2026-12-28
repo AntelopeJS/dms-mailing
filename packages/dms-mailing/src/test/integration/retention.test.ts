@@ -373,6 +373,61 @@ describe("[integration] replay-safe Mongo retention cleanup failures and orphans
   });
 });
 
+describe("[integration] orphan pass in date order", () => {
+  const NEXT_DAY = new Date("2021-01-02T00:00:00Z");
+  const DAY_AFTER = new Date("2021-01-03T00:00:00Z");
+
+  async function appendOrphans(
+    f: Fixture,
+    dates: Record<string, Date>,
+  ): Promise<void> {
+    await f.events.stream.append(
+      Object.entries(dates).map(([name, at]) => ({
+        _id: `${f.tenantId}-${name}`,
+        sendId: randomUUID(),
+        type: "opened" as const,
+        at,
+        json_details: "{}",
+      })),
+    );
+  }
+
+  it("drops the orphans that share one date across pages", async () => {
+    const f = fixture();
+    const active = await seed(f, { createdAt: new Date() });
+    await appendOrphans(f, { a: CUTOFF, b: CUTOFF, c: CUTOFF, d: CUTOFF });
+
+    await purgeOrphanEvents(f.tenantId, PAGE_SIZE);
+
+    expect(
+      (await allEvents(f.events)).map((event) => event.sendId),
+    ).to.deep.equal([active]);
+  });
+
+  it("drops the orphans whose ids sort before those of the pages read", async () => {
+    const f = fixture();
+    const active = await seed(f, { createdAt: new Date() });
+    await appendOrphans(f, { c: CUTOFF, b: NEXT_DAY, a: DAY_AFTER });
+
+    await purgeOrphanEvents(f.tenantId, PAGE_SIZE);
+
+    expect(
+      (await allEvents(f.events)).map((event) => event.sendId),
+    ).to.deep.equal([active]);
+  });
+
+  it("leaves the orphans dated before since to the event store", async () => {
+    const f = fixture();
+    await appendOrphans(f, { old: OLD, late: CUTOFF, later: NEXT_DAY });
+
+    await purgeOrphanEvents(f.tenantId, PAGE_SIZE, CUTOFF);
+
+    expect((await allEvents(f.events)).map((event) => event._id)).to.deep.equal(
+      [`${f.tenantId}-old`],
+    );
+  });
+});
+
 describe("[integration] one retention claimant per workspace and night", () => {
   const NOW = new Date("2026-11-20T03:15:00.000Z");
   const DAY_MS = 86_400_000;
