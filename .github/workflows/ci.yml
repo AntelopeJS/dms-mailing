@@ -37,7 +37,7 @@ jobs:
         packages/interface-dms-mailing/README.md
       docs-typescript-project: packages/dms-mailing/docs/tsconfig.json
       renovate-sync: false
-      test-job: true
+      single-job: false
       module-locks: true
       windows-merge-queue: true
       nightly: ${{ inputs.nightly == true }}
@@ -46,6 +46,7 @@ jobs:
           {"skill": "formal-dms-mailing", "paths": ["packages/dms-mailing/src/crons/retention.ts", "packages/dms-mailing/src/db/models/send-events.model.ts", "packages/dms-mailing/src/db/models/sends.model.ts", "packages/dms-mailing/src/db/streams/send-events.stream.ts", "packages/dms-mailing/src/services/events.ts", "packages/dms-mailing/src/services/send-import.ts", "packages/dms-mailing/src/types/sends.ts"]},
           {"skill": "formal-template-slugs"}
         ]
+      test-job: true
     permissions:
       contents: read
 
@@ -167,7 +168,7 @@ jobs:
           path: |
             ~/.cache/mongodb-binaries
             ~/.cache/ms-playwright
-            e2e/playground/.antelope/cache
+            e2e/playground-deps/.antelope/cache
           key: e2e-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'e2e/playground-deps/pnpm-lock.yaml', 'e2e/playground/antelope.config.ts') }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
