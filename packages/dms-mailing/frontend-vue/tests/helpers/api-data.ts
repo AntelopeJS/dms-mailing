@@ -125,11 +125,11 @@ export function stubApiData(): ApiDataStub {
 	return stub
 }
 
-/** The DMS's regional formatter, in the zone the tests run in. */
-export function stubRegionalFormat(): void {
+/** The DMS's regional formatter, for a reader in `timeZone`: the tests' own by default. */
+export function stubRegionalFormat(timeZone?: string): void {
 	vi.stubGlobal('useRegionalFormat', () => ({
 		dateTimeFormat: (options: Intl.DateTimeFormatOptions) =>
-			new Intl.DateTimeFormat('en', options),
+			new Intl.DateTimeFormat('en', { ...options, timeZone }),
 	}))
 }
 
