@@ -1,15 +1,9 @@
-import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
-import type { SendSummary } from "../../db";
-import { summaryRow } from "../helpers/rows";
-import { tallySends } from "../helpers/tallies";
 import {
   crossesThreshold,
   type ProblemNotificationInput,
-  problemRate,
   problemsIdempotencyKey,
   problemsNotification,
-  problemWindowOf,
   shouldNotify,
 } from "../../services/notify";
 
@@ -22,28 +16,12 @@ const INPUT: ProblemNotificationInput = {
 
 const AT = new Date("2026-10-11T14:20:00.000Z");
 
-const summary = (status: SendStatus, isTest = false): SendSummary =>
-  summaryRow({ status, isTest });
-
 describe("[unit] services/notify", () => {
   it("only weighs the problems of real sends", () => {
     expect(shouldNotify(INPUT)).to.equal(true);
     expect(shouldNotify({ ...INPUT, type: "spam" })).to.equal(true);
     expect(shouldNotify({ ...INPUT, type: "opened" })).to.equal(false);
     expect(shouldNotify({ ...INPUT, isTest: true })).to.equal(false);
-  });
-
-  it("counts a template's hour without its tests", () => {
-    const window = problemWindowOf(
-      tallySends([
-        summary("bounced"),
-        summary("failed"),
-        summary("delivered"),
-        summary("bounced", true),
-      ]),
-    );
-    expect(window).to.deep.equal({ sends: 3, problems: 2 });
-    expect(problemRate(window)).to.equal(67);
   });
 
   it("alerts past a count and a share of the hour's sends", () => {

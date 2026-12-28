@@ -1,5 +1,6 @@
 import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import { Logging } from "@antelopejs/interface-core/logging";
+import type { Stream } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { TenantMemberModel } from "@antelopejs/interface-dms/db";
 import {
@@ -7,9 +8,8 @@ import {
   Notification,
 } from "@antelopejs/interface-dms/notifications";
 import type { NotificationData } from "@antelopejs/interface-dms/notifications/types";
-import { SendModel, type SendTally } from "../db";
+import { type MailingSend, SendModel } from "../db";
 import { PROBLEM_STATUSES } from "../types";
-import { countOf } from "./metrics";
 
 /** The problem event that may tip a template over the alert threshold. */
 export interface ProblemNotificationInput {
@@ -50,29 +50,24 @@ export function shouldNotify(input: ProblemNotificationInput): boolean {
   return PROBLEM_STATUSES.includes(input.type) && !input.isTest;
 }
 
-function exactProblemRate(window: ProblemWindow): number {
-  return window.sends ? (window.problems * PERCENT) / window.sends : 0;
+/** The problem rate as the notification prints it, in whole percent. */
+function problemRate(window: ProblemWindow): number {
+  return window.sends
+    ? Math.round((window.problems * PERCENT) / window.sends)
+    : 0;
 }
 
-/** The problem rate as the notification prints it, in whole percent. */
-export function problemRate(window: ProblemWindow): number {
-  return Math.round(exactProblemRate(window));
+/** The most sends in which `problems` still make the alert's share. */
+function mostSendsAlerting(problems: number): number {
+  return Math.floor((problems * PERCENT) / ALERT_MIN_RATE);
 }
 
 /** Whether a template's last hour went wrong often enough to tell its owners. */
 export function crossesThreshold(window: ProblemWindow): boolean {
   return (
     window.problems >= ALERT_MIN_PROBLEMS &&
-    exactProblemRate(window) >= ALERT_MIN_RATE
+    window.sends <= mostSendsAlerting(window.problems)
   );
-}
-
-export function problemWindowOf(sends: SendTally[]): ProblemWindow {
-  const real = sends.filter((send) => !send.isTest);
-  return {
-    sends: countOf(real),
-    problems: countOf(real, (send) => PROBLEM_STATUSES.includes(send.status)),
-  };
 }
 
 /** The tabs of the send log a link may open. */
@@ -138,17 +133,33 @@ async function tenantOwnerIds(tenantId: string): Promise<string[]> {
   return owners.map((owner) => owner.userId);
 }
 
-async function lastHourOf(
+/**
+ * The template's last hour when it crosses the threshold, else `undefined`.
+ * Its sends are counted to one past the most that alert, so a window that
+ * crosses holds all of them.
+ */
+async function alertingHourOf(
   tenantId: string,
   templateSlug: string,
   now: Date,
-): Promise<ProblemWindow> {
+): Promise<ProblemWindow | undefined> {
   const from = new Date(now.getTime() - ALERT_WINDOW_MS);
-  const sends = await GetModel(SendModel, tenantId).tally(
-    { from, templateSlug, isTestLeftOut: false },
-    { by: "none" },
-  );
-  return problemWindowOf(sends);
+  const { table } = GetModel(SendModel, tenantId);
+  const inHour = (rows: Stream<MailingSend>) =>
+    rows
+      .filter((row) => row.key("createdAt").ge(from))
+      .filter((row) => row.key("isTest").ne(true));
+  const problems = await inHour(table.getAll(PROBLEM_STATUSES, "status"))
+    .filter((row) => row.key("templateSlug").eq(templateSlug))
+    .count()
+    .run();
+  if (problems < ALERT_MIN_PROBLEMS) return undefined;
+  const sends = await inHour(table.getAll(templateSlug, "templateSlug"))
+    .slice(0, mostSendsAlerting(problems) + 1)
+    .count()
+    .run();
+  const window = { sends, problems };
+  return crossesThreshold(window) ? window : undefined;
 }
 
 async function sendProblemsNotification(
@@ -156,8 +167,8 @@ async function sendProblemsNotification(
   input: ProblemNotificationInput,
   now: Date,
 ): Promise<void> {
-  const window = await lastHourOf(tenantId, input.templateSlug, now);
-  if (!crossesThreshold(window)) return;
+  const window = await alertingHourOf(tenantId, input.templateSlug, now);
+  if (!window) return;
   const userIds = await tenantOwnerIds(tenantId);
   if (userIds.length === 0) return;
   const data = problemsNotification(input, window);
