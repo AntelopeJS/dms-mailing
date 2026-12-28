@@ -75,6 +75,7 @@ function detail(
 interface ReviewItem {
 	id: string
 	value?: string
+	loading?: boolean
 }
 
 interface ReviewListProps {
@@ -90,7 +91,7 @@ const KeyValueListStub = defineComponent(
 				(props.items ?? []).map((item) =>
 					h(
 						'dd',
-						{ 'data-id': item.id },
+						{ 'data-id': item.id, 'aria-busy': item.loading || undefined },
 						slots.value?.({ item, formatted: item.value ?? '' }),
 					),
 				),
@@ -377,6 +378,82 @@ describe('RealSendModal on a slow or failed read', () => {
 				?.textContent?.trim(),
 		).toBe('Salut')
 		view.unmount()
+	})
+})
+
+interface NamedBody {
+	data: { customer: { firstName: string } }
+}
+
+describe('RealSendModal subject preview', () => {
+	const SUBJECT_DELAY_MS = 300
+	const SLOW_MS = 400
+
+	let view: ReturnType<typeof mount>
+
+	const slowly = () => new Promise((resolve) => setTimeout(resolve, SLOW_MS))
+	const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms).then(flush)
+
+	const open = async () => {
+		view = mount(RealSendModal, { templateId: 't1' }, globals)
+		await wait(SUBJECT_DELAY_MS)
+	}
+
+	const subject = () => {
+		const row = query(view.host, '[data-id="subject"]', HTMLElement)
+		return row.hasAttribute('aria-busy') ? 'loading' : row.textContent.trim()
+	}
+
+	beforeEach(() => {
+		vi.useFakeTimers()
+		api.preview.mockClear()
+		api.templateContent.mockResolvedValue(detail('live'))
+	})
+
+	afterEach(() => {
+		view.unmount()
+		vi.useRealTimers()
+	})
+
+	it('asks for one preview when it opens', async () => {
+		await open()
+		expect(api.preview).toHaveBeenCalledTimes(1)
+		expect(subject()).toBe('20% off every chair')
+	})
+
+	it('asks again for the values before the last ones, still being answered', async () => {
+		const asked: string[] = []
+		api.preview.mockImplementation(async (_id: string, body: NamedBody) => {
+			const { firstName } = body.data.customer
+			asked.push(firstName)
+			if (firstName === 'Zoe') await slowly()
+			return { subject: `For ${firstName}` }
+		})
+		await open()
+		const field = pathInput(view.host, 'customer.firstName')
+		await typeInto(field, 'Zoe')
+		await wait(SUBJECT_DELAY_MS)
+		await typeInto(field, 'Margaux')
+		await wait(SUBJECT_DELAY_MS + SLOW_MS)
+		expect(asked).toEqual(['Margaux', 'Zoe', 'Margaux'])
+		expect(subject()).toBe('For Margaux')
+	})
+
+	it('asks again after a preview that fails at once', async () => {
+		api.preview.mockRejectedValueOnce(new Error('500'))
+		await open()
+		expect(api.preview).toHaveBeenCalledTimes(2)
+		expect(subject()).toBe('20% off every chair')
+	})
+
+	it('asks again after a first preview that fails late', async () => {
+		api.preview.mockImplementationOnce(() =>
+			slowly().then(() => Promise.reject(new Error('500'))),
+		)
+		await open()
+		await wait(SLOW_MS)
+		expect(api.preview).toHaveBeenCalledTimes(2)
+		expect(subject()).toBe('20% off every chair')
 	})
 })
 

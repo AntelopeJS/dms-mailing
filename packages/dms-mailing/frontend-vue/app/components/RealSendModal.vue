@@ -133,6 +133,8 @@ const absentLocales = computed(() =>
 )
 
 const startSubject = latestRequest()
+let askedSubject = ''
+let isAskedAgain = false
 
 /**
  * The subject as the recipient reads it: resolved with the values of this
@@ -140,6 +142,10 @@ const startSubject = latestRequest()
  */
 async function loadSubject(): Promise<void> {
 	if (!isLive.value || !locale.value) return
+	const asked = JSON.stringify([locale.value, sendData.value])
+	isAskedAgain = asked === askedSubject
+	if (isAskedAgain) return
+	askedSubject = asked
 	const isLatest = startSubject()
 	isSubjectLoading.value = true
 	try {
@@ -150,7 +156,11 @@ async function loadSubject(): Promise<void> {
 		})
 		if (isLatest()) subject.value = interpolateText(preview.subject, {}, 'send')
 	} catch {
-		if (isLatest()) subject.value = ''
+		if (isLatest()) {
+			subject.value = ''
+			askedSubject = ''
+			if (isAskedAgain) void loadSubject()
+		}
 	} finally {
 		if (isLatest()) isSubjectLoading.value = false
 	}
