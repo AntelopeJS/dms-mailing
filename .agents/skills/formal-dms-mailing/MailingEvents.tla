@@ -13,7 +13,7 @@ WebhookRow(d) == <<EventOf(d), 1>>
 Stopped == {"idle", "answered", "failed"}
 InFlight == {"readHistory", "readSend", "recordActivity", "checkSend", "append", "publish"}
 ImportSteps == {"idle", "readStored", "writeSend", "checkSend", "writeEvents", "report"}
-RetentionSteps == {"idle", "listOlderThan", "retireMutates", "retireRereads", "deleteRetired",
+RetentionSteps == {"idle", "listOlderThan", "retireMutates", "deleteRetired",
                    "orphansList", "orphansReadSend", "orphansDelete"}
 CounterFields == {Counters[t] : t \in DOMAIN Counters}
 
@@ -182,30 +182,24 @@ RetentionStarts ==
 
 ListOlderThan ==
   /\ rpc = "listOlderThan"
-  /\ IF send.exists /\ ~send.retiring /\ Retirable
+  /\ IF send.exists /\ (send.retiring \/ Retirable)
      THEN /\ rpc' = "retireMutates"
           /\ rRevision' = send.revision
           /\ rActivity' = activities
-     ELSE /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetired" ELSE "orphansList"
+     ELSE /\ rpc' = "orphansList"
           /\ UNCHANGED <<rRevision, rActivity>>
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, cleanStart, lastRunClean>>
 
 RetireMutates ==
   /\ rpc = "retireMutates"
+  /\ rpc' = "deleteRetired"
   /\ IF send.exists /\ send.revision = rRevision
      THEN /\ send' = [send EXCEPT !.retiring = TRUE, !.revision = nextRevision]
           /\ nextRevision' = nextRevision + 1
           /\ retiredOverActivity' = (retiredOverActivity \/ activities # rActivity)
-          /\ rpc' = "deleteRetired"
-     ELSE /\ rpc' = "retireRereads"
-          /\ UNCHANGED <<send, nextRevision, retiredOverActivity>>
+     ELSE UNCHANGED <<send, nextRevision, retiredOverActivity>>
   /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, rows, emitted, accepted, activities, acceptedWhileRetiring,
                  runs, rRevision, rActivity, cleanStart, lastRunClean>>
-
-RetireRereads ==
-  /\ rpc = "retireRereads"
-  /\ rpc' = IF send.exists /\ send.retiring THEN "deleteRetired" ELSE "orphansList"
-  /\ UNCHANGED <<fixedVars, importVars, agingVars, deliveryVars, storeVars, ghostVars, runs, rRevision, rActivity, cleanStart, lastRunClean>>
 
 DeleteRetired ==
   /\ rpc = "deleteRetired"
@@ -330,7 +324,6 @@ Next ==
   \/ RetentionStarts
   \/ ListOlderThan
   \/ RetireMutates
-  \/ RetireRereads
   \/ DeleteRetired
   \/ PurgeOrphanEventsLists
   \/ PurgeOrphanEventsReadsSend
