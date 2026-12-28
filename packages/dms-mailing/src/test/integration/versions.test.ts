@@ -12,6 +12,8 @@ const overviewBodySchema = z.object({
 });
 
 const HTTP_OK = 200;
+const HTTP_CONFLICT = 409;
+const HTTP_NOT_FOUND = 404;
 const HTTP_UNPROCESSABLE = 422;
 const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
@@ -102,12 +104,20 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
     expect(after.data.content.locales.en.subject).to.equal("Kept");
   });
 
-  it("republishes a restored template as the version it had", async () => {
+  it("only allows the lifecycle moves that make sense", async () => {
     const api = await client();
     const id = await createTemplate(api, "lifecycle");
+    const unpublishDraft = await api.post(`${TEMPLATES}/${id}/unpublish`, {});
+    expect(unpublishDraft.status).to.equal(HTTP_CONFLICT);
+    const restoreDraft = await api.post(`${TEMPLATES}/${id}/restore`, {});
+    expect(restoreDraft.status).to.equal(HTTP_CONFLICT);
+
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("Hello"));
     await api.post(`${TEMPLATES}/${id}/publish`, {});
-    await api.post(`${TEMPLATES}/${id}/archive`, {});
+    const archived = await api.post(`${TEMPLATES}/${id}/archive`, {});
+    expect(archived.data.status).to.equal("archived");
+    const publishArchived = await api.post(`${TEMPLATES}/${id}/publish`, {});
+    expect(publishArchived.status).to.equal(HTTP_CONFLICT);
     const restored = await api.post(`${TEMPLATES}/${id}/restore`, {});
     expect(restored.data.status).to.equal("draft");
 
@@ -127,8 +137,12 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
 });
 
 describe("[integration] template starters and figures", () => {
-  it("creates a template from a starter with its test data and one logo", async () => {
+  it("creates a template from a starter with its variables and test data", async () => {
     const api = await client();
+    const starters = await api.get(`${TEMPLATES}/starters`);
+    expect(
+      starters.data.starters.map((starter: { id: string }) => starter.id),
+    ).to.include("password-reset");
     const created = await api.post(`${TABLE}/new`, {
       slug: "starter-reset",
       name: "Password reset",
@@ -136,6 +150,11 @@ describe("[integration] template starters and figures", () => {
     });
     expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
     const content = await api.get(`${TEMPLATES}/${created.data._id}/content`);
+    expect(content.data.template.status).to.equal("draft");
+    expect(
+      Object.keys(parsedBody(content, localesBodySchema).content.locales),
+    ).to.have.members(["en", "fr"]);
+    expect(content.data.variables.length).to.be.greaterThan(0);
     expect(content.data.testData.reset.url).to.be.a("string");
     const logos = z.object({ blocks: z.array(z.object({ type: z.string() })) });
     for (const locale of Object.values(
@@ -146,6 +165,13 @@ describe("[integration] template starters and figures", () => {
         "a starter saved without its format marker reads back with a second logo",
       ).to.have.lengthOf(1);
     }
+
+    const unknown = await api.post(`${TABLE}/new`, {
+      slug: "starter-unknown",
+      name: "Unknown",
+      starterId: "nope",
+    });
+    expect(unknown.status).to.equal(HTTP_NOT_FOUND);
   });
 
   it("previews a starter in the locale asked for, its amounts written for it", async () => {

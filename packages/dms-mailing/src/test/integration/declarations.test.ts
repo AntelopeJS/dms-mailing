@@ -289,6 +289,29 @@ describe("[integration] template declarations racing, kept and refused", () => {
     const result = await DeclareTemplate(declaration(slug));
     expect(result).to.include({ outcome: "kept", version: 0 });
   });
+
+  it("refuses what the dashboard refuses, with the field at fault", async () => {
+    const { DeclareTemplate } = await mailing();
+    const refusals: [Partial<TemplateDeclaration>, string][] = [
+      [{ slug: "Not A Slug" }, "invalid_template"],
+      [{ category: "unknown-category" }, "unknown_category"],
+      [{ content: contentWith("  ") }, "empty_subject"],
+      [{ content: { locales: {} } }, "nothing_to_publish"],
+    ];
+    for (const [overrides, code] of refusals) {
+      const error = await DeclareTemplate(
+        declaration(`declared-refused-${stamp}`, overrides),
+      ).then(
+        () => undefined,
+        (reason: unknown) => reason,
+      );
+      expect(error, JSON.stringify(overrides)).to.have.property("code", code);
+    }
+    const invalid = await DeclareTemplate(
+      declaration(`declared-refused-${stamp}`, { slug: "Bad Slug" }),
+    ).catch((reason: unknown) => reason);
+    expect(invalid).to.have.property("message").that.matches(/slug/);
+  });
 });
 
 describe("[integration] template declarations content checks", () => {

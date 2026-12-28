@@ -119,10 +119,11 @@ describe("[unit] validation categoriesSchema", () => {
     expect(parse("")).to.equal(false);
   });
 
-  it("refuses a duplicate id, a free id or an unknown icon", () => {
+  it("refuses a duplicate id, a blank label, a free id or an unknown icon", () => {
     expect(
       parse([category({}), category({ label: { en: "Other" } })]),
     ).to.equal(false);
+    expect(parse([category({ label: { en: "   " } })])).to.equal(false);
     expect(parse([category({ id: "qa st/<b>" })])).to.equal(false);
     expect(parse([category({ icon: "not-an-icon" })])).to.equal(false);
   });

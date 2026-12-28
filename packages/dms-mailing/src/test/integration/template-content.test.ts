@@ -10,6 +10,7 @@ const localesBodySchema = z.object({
 
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
+const HTTP_UNPROCESSABLE = 422;
 const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 
@@ -84,6 +85,13 @@ describe("[integration] template draft revisions", () => {
       revision: checkedNumber.parse(first.data.revision),
     });
     expect(published.status, JSON.stringify(published.data)).to.equal(HTTP_OK);
+  });
+
+  it("reads the workspace policy for missing variables", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "content-policy");
+    const content = await api.get(`${TEMPLATES}/${id}/content`);
+    expect(content.data.blockOnMissingVariables).to.be.a("boolean");
   });
 
   it("answers the template by name, without its stored JSON or modifier data", async () => {
@@ -162,6 +170,14 @@ describe("[integration] template publish guards", () => {
     expect(
       Object.keys(parsedBody(content, localesBodySchema).content.locales),
     ).to.deep.equal(["en"]);
+  });
+
+  it("refuses to publish a locale without a subject", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "content-no-subject");
+    const refused = await api.post(`${TEMPLATES}/${id}/publish`, {});
+    expect(refused.status).to.equal(HTTP_UNPROCESSABLE);
+    expect(JSON.stringify(refused.data)).to.contain("empty_subject");
   });
 });
 
