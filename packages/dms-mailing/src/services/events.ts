@@ -370,16 +370,18 @@ async function suppressAfterEvent(
 
 /**
  * Records a provider event against its send.
- * @returns Whether this delivery is the one that counted and announced it
+ * @returns Whether this delivery is the one that counted and announced it,
+ * `undefined` when no send has its message id
  * @throws What the event store refused the event with, once it is announced
  */
-export async function recordEmailEvent(
+export async function recordMatchedEvent(
   tenantId: string,
   event: EmailEvent,
-): Promise<boolean> {
+): Promise<boolean | undefined> {
   const sends = GetModel(SendModel, tenantId);
   const found = await sends.getByProviderMessageId(event.messageId);
-  if (!found || (await isRepeatedEvent(tenantId, found, event))) return false;
+  if (!found) return undefined;
+  if (await isRepeatedEvent(tenantId, found, event)) return false;
   const activity = await acceptEmailActivity(sends, found, event);
   if (!activity) return false;
   const { send, isAlreadyCounted } = activity;
@@ -411,6 +413,18 @@ export async function recordEmailEvent(
     );
   if (stored.status === "rejected") throw stored.reason;
   return !isAlreadyCounted;
+}
+
+/**
+ * Records a provider event against its send.
+ * @returns Whether this delivery is the one that counted and announced it
+ * @throws What the event store refused the event with, once it is announced
+ */
+export async function recordEmailEvent(
+  tenantId: string,
+  event: EmailEvent,
+): Promise<boolean> {
+  return (await recordMatchedEvent(tenantId, event)) ?? false;
 }
 
 /**

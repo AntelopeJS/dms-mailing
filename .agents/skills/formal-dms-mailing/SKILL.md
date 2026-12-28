@@ -115,15 +115,15 @@ Left out:
 
 | Action in `MailingEvents.tla` | Code |
 | --- | --- |
-| `RecordEmailEventReadsSend` | `services/events.ts` `recordEmailEvent`: `getByProviderMessageId`; an event without a send stops here |
+| `RecordEmailEventReadsSend` | `services/events.ts` `recordMatchedEvent`, which `recordEmailEvent` and the route call: `getByProviderMessageId`; an event without a send stops here |
 | `IsRepeatedEventReadsHistory` | `isRepeatedEvent`: `SendEventModel.listStoredAs` for a dated event, `getBySend` for an undated one, then the row's id or `isSameEvent`; `AcceptStep` is the first round of `acceptEmailActivity` on the send read before it |
 | `AcceptStep` | `acceptEmailActivity`: `takesEvents` (its `isRetiring` half), `recentEventsOf`; an event the send already counted skips `recordActivity` |
 | `AcceptEmailActivityRereadsSend` | `acceptEmailActivity`: `getByProviderMessageId` after a lost mutation, then `AcceptStep` |
 | `RecordActivity` | `acceptEmailActivity` attempt loop, `activityOf`, `applyEvent`, `overridesStatus`; `db/models/sends.model.ts` `recordActivity`: `atomicMutation` on `revision`, which also writes `json_recent_events` |
 | `InsertForActiveSendChecksSend` | `db/models/send-events.model.ts` `insertForActiveSends`: `SendModel.listForEvents`, `takesEvents` |
 | `InsertForActiveSendAppends` | `insertForActiveSends`: `append` under `storedIdentityOf` (`services/events.ts`) |
-| `InsertForActiveSendFails` | `recordEmailEvent`: `insertForActiveSend` rejecting; the request goes on to `publishEmailEvent`, then answers 500 |
-| `PublishEmailEvent` | `recordEmailEvent`: `suppressAfterEvent`, then `publishEmailEvent` unless the event is a repeat; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is the running step's, else parsed from the send's `json_origin` (a corrupt one reads as no origin), and handed to the trigger and the suppression emit, no database call |
+| `InsertForActiveSendFails` | `recordMatchedEvent`: `insertForActiveSend` rejecting; the request goes on to `publishEmailEvent`, then answers 500 |
+| `PublishEmailEvent` | `recordMatchedEvent`: `suppressAfterEvent`, then `publishEmailEvent` unless the event is a repeat; the trigger payload's `isTest`, `at`, `source` and `deliveryId` (`eventDeliveryId`) are computed, and the origin is the running step's, else parsed from the send's `json_origin` (a corrupt one reads as no origin), and handed to the trigger and the suppression emit, no database call |
 | `WebhookRequestFails` | any of the calls above throwing, so the route answers 500 |
 | `RetentionStarts` | `crons/retention.ts` `purgeTenant` once its `RetentionRunModel.claim` of the tenant's night landed, `purgeInPages` |
 | `ListOlderThan` | `sends.model.ts` `listOlderThan`, `canRetire`; the page carries each send's `revision` and `isRetiring`, and `retire` makes no call for a send that is retiring already |
