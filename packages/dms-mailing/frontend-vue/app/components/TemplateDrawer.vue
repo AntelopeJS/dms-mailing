@@ -113,6 +113,7 @@ const readPerformance = useTemplatePerformanceRead(templateId)
 const detail = ref<TemplateContentResponse | null>(null)
 const performance = ref<TemplatePerformance | null>(null)
 const loading = ref(true)
+const isPerformanceLoading = ref(true)
 const tab = ref<DrawerTab>('preview')
 const locale = ref('')
 const subject = ref('')
@@ -132,16 +133,21 @@ const previewScale = computed(() =>
 		: PREVIEW_FALLBACK_SCALE,
 )
 
+let performanceRead = Promise.resolve()
+
+async function loadPerformance(): Promise<void> {
+	isPerformanceLoading.value = true
+	performance.value = await readPerformance().catch(() => null)
+	isPerformanceLoading.value = false
+}
+
 async function load(): Promise<void> {
 	if (!templateId.value) return
+	performanceRead = performanceRead.then(loadPerformance)
 	loading.value = true
 	try {
-		const [content, stats] = await Promise.all([
-			readContent(),
-			readPerformance().catch(() => null),
-		])
+		const content = await readContent()
 		detail.value = content
-		performance.value = stats
 		locale.value ||= content.fallbackLocale
 	} catch (error) {
 		errorPresenter.presentError(error, { fallbackKey: 'error.500.description' })
@@ -657,7 +663,7 @@ function onResolved(preview: PreviewResponse): void {
 			<div v-show="tab === 'performance'" class="flex flex-col gap-4 py-4">
 				<TemplateDrawerPerformance
 					:stats="stats"
-					:loading="loading"
+					:loading="isPerformanceLoading"
 					:has-sends="hasSends"
 					:performance="performance"
 					:open-send-log="openSendLog"
