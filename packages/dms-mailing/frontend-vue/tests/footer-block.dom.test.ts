@@ -27,6 +27,8 @@ const onCanvas = (block: FooterBlock, data: TokenData = null) =>
 		},
 	})
 
+const PENDING_LINK_CLASS = 'text-dimmed/70'
+
 let mounted: Mounted | null = null
 
 const render = (block: FooterBlock, data: TokenData = null): HTMLElement => {
@@ -56,7 +58,7 @@ describe('Footer block on the canvas', () => {
 			'Unsubscribe',
 			'Preferences',
 		])
-		expect(links[0]?.className).toContain('text-dimmed/70')
+		expect(links[0]?.className).toContain(PENDING_LINK_CLASS)
 		expect(links[0]?.getAttribute('title')).toBe(
 			'dms_mailing.editor.footer.url_at_send path=unsubscribeUrl',
 		)
@@ -71,7 +73,7 @@ describe('Footer block on the canvas', () => {
 		})
 		const links = [...host.querySelectorAll('span.underline')]
 		expect(links).toHaveLength(1)
-		expect(links[0]?.className).not.toContain('text-gray-300')
+		expect(links[0]?.className).not.toContain(PENDING_LINK_CLASS)
 		expect(host.textContent).not.toContain('url_at_send_hint')
 	})
 

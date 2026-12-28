@@ -53,6 +53,7 @@ export const journeys = [
       await ctx.verify("the canvas and the e-mail carry no logo", [
         check("the canvas draws no image", opened.sources.length === 0, opened.sources),
         check("the test send is accepted", opened.status === 200, opened.body),
+        check("the e-mail arrived with the paragraph", opened.html.includes("Hello"), opened.html || "no HTML part"),
         check("its HTML draws no image and not the e-mail PNG", !opened.html.includes("<img") && !opened.html.includes(EMAIL_LOGO), opened.html.match(/<img[^>]*>/)?.[0] ?? "no img"),
       ]);
     },
