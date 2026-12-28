@@ -374,6 +374,66 @@ describe('TemplateDrawer details', () => {
 	})
 })
 
+describe('TemplateDrawer figures', () => {
+	const figures = (source: string) => ({
+		sends: 5,
+		openRate: 60,
+		sources: [{ source, count: 5 }],
+		fallbacks: [],
+	})
+	let answers: Array<(answer: ReturnType<typeof figures>) => void> = []
+	const figuresLoading = (host: HTMLElement) =>
+		query(host, 'dmsstatgroup', HTMLElement).getAttribute('loading')
+	const firstSource = (host: HTMLElement) =>
+		host.querySelector('dmslistrow')?.getAttribute('title')
+
+	beforeEach(() => {
+		answers = []
+		api.performance.mockImplementation(
+			() => new Promise((resolve) => answers.push(resolve)),
+		)
+	})
+
+	it('shows the content at once, and the figures on their way as loading, not as none', async () => {
+		api.templateContent.mockResolvedValue(detail(row('live')))
+		const view = mount(TemplateDrawer, { rowData: row('live') }, globals)
+		await flush()
+		expect(view.host.textContent).toContain('v12')
+		expect(figuresLoading(view.host)).toBe('true')
+		expect(view.host.textContent).not.toContain('drawer.no_sources')
+		answers[0]?.(figures('checkout'))
+		await flush()
+		expect(figuresLoading(view.host)).toBe('false')
+		expect(firstSource(view.host)).toBe('checkout')
+		view.unmount()
+	})
+
+	it('reads the figures again after a change made while they are on their way', async () => {
+		api.templateContent.mockResolvedValue(detail(row('live')))
+		const view = mount(TemplateDrawer, { rowData: row('live') }, globals)
+		await flush()
+		selectMenuItem(0)
+		await flush()
+		answers[0]?.(figures('before'))
+		await flush()
+		expect(figuresLoading(view.host)).toBe('true')
+		answers[1]?.(figures('after'))
+		await flush()
+		expect(firstSource(view.host)).toBe('after')
+		view.unmount()
+	})
+
+	it('ends the wait silently when the figures cannot be read', async () => {
+		api.templateContent.mockReturnValue(new Promise(() => {}))
+		api.performance.mockRejectedValue(new Error('no figures'))
+		const view = mount(TemplateDrawer, { rowData: row('live') }, globals)
+		await flush()
+		expect(figuresLoading(view.host)).toBe('false')
+		expect(stubs.toasts).toEqual([])
+		view.unmount()
+	})
+})
+
 describe('DuplicateModal', () => {
 	it('prefills a free copy name and slug, then opens the copy', async () => {
 		api.listTemplates.mockResolvedValue({
