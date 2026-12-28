@@ -3,6 +3,7 @@ import { expect } from "chai";
 import { z } from "zod";
 import { getSettings } from "../../services/settings";
 import { readWebhookStatus } from "../../services/webhook-status";
+import { seedSend } from "../helpers/automation";
 import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
@@ -181,6 +182,28 @@ describe("[integration] webhook refusals over the secret", () => {
       provider: "real",
       reason: "invalid_event",
     });
+  });
+});
+
+describe("[integration] webhook status of a send that takes no more events", () => {
+  it("answers the event as not recorded, and shows it as matched", async () => {
+    const tenantId = randomUUID();
+    const messageId = randomUUID();
+    const { webhookSecret } = await getSettings(tenantId);
+    await seedSend(tenantId, {
+      providerMessageId: messageId,
+      isRetiring: true,
+    });
+
+    const answer = await createClient().post(
+      `/api/mailing/events/p/${tenantId}`,
+      { messageId, type: "opened" },
+      { headers: { [SECRET_HEADER]: webhookSecret } },
+    );
+
+    expect(answer.data).to.deep.equal({ recorded: false });
+    const { lastReceived } = await readWebhookStatus(tenantId);
+    expect(lastReceived?.isMatched).to.equal(true);
   });
 });
 

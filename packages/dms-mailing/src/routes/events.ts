@@ -7,10 +7,9 @@ import {
 } from "@antelopejs/interface-api";
 import { z } from "zod";
 import { API_BASE_PATH, HTTP_BAD_REQUEST, HTTP_FORBIDDEN } from "../constants";
-import { recordEmailEvent } from "../services/events";
+import { recordMatchedEvent } from "../services/events";
 import { findSettings } from "../services/settings";
 import {
-  hasSendForMessage,
   isWebhookTestEvent,
   noteWebhookReceived,
   noteWebhookRefused,
@@ -115,24 +114,22 @@ export class MailingEventsController extends Controller(
     event: ParsedEvent,
   ): Promise<WebhookResponse> {
     const isTest = isWebhookTestEvent(event.messageId);
-    const recorded =
-      !isTest &&
-      (await recordEmailEvent(tenantId, {
-        provider,
-        messageId: event.messageId,
-        type: event.type,
-        at: event.at ?? undefined,
-        details: event.details,
-      }));
-    const isMatched =
-      recorded ||
-      (!isTest && (await hasSendForMessage(tenantId, event.messageId)));
+    const outcome = isTest
+      ? undefined
+      : await recordMatchedEvent(tenantId, {
+          provider,
+          messageId: event.messageId,
+          type: event.type,
+          at: event.at ?? undefined,
+          details: event.details,
+        });
     await noteWebhookReceived(tenantId, {
       provider,
       type: event.type,
-      isMatched,
+      isMatched: outcome !== undefined,
       isTest,
     });
+    const recorded = outcome ?? false;
     return isTest ? { recorded, test: true } : { recorded };
   }
 }
