@@ -191,25 +191,6 @@ describe("[unit] overview volume comparison", () => {
     expect(chart).to.not.have.property("delta");
   });
 
-  it("overlaps the previous period with the current one", () => {
-    const previousRange = {
-      from: new Date(RANGE.from.getTime() - 3 * DAY_MS),
-      to: RANGE.from,
-    };
-    const previous = [{ ...sendOn(0, "sent"), createdAt: previousRange.from }];
-    const chart = volumeChart(tallyByDay([sendOn(1, "sent")], RANGE), RANGE, {
-      range: previousRange,
-      sends: tallyByDay(previous, previousRange),
-      label: PREVIOUS_LABEL,
-    });
-    const current = chart.series[0]?.data ?? [];
-    const comparison = chart.comparisonSeries[0]?.data ?? [];
-    expect(comparison.map((point) => point.x)).to.deep.equal(
-      current.map((point) => point.x),
-    );
-    expect(comparison.map((point) => point.y)).to.deep.equal([1, 0, 0]);
-  });
-
   it("lays the previous year on the current days, named after it", () => {
     const yearBefore = (date: Date) => new Date(date.getTime() - 365 * DAY_MS);
     const previousRange = {

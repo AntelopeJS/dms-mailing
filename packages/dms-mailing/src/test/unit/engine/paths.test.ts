@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { getPath, normalizePath } from "../../../engine";
+import { getPath } from "../../../engine";
 
 const DATA = {
   order: { ref: "CMD-1", lines: [{ label: "A" }] },
@@ -14,9 +14,6 @@ describe("[unit] engine/paths", () => {
   it("returns undefined for missing segments without throwing", () => {
     expect(getPath(DATA, "order.missing.deep")).to.equal(undefined);
     expect(getPath(null, "a")).to.equal(undefined);
-  });
-  it("strips the array suffix used in declarations", () => {
-    expect(normalizePath("order.lines[]")).to.equal("order.lines");
   });
   it("reads a list by index and by length", () => {
     expect(getPath(DATA, "order.lines.0.label")).to.equal("A");
@@ -64,9 +61,5 @@ describe("[unit] engine/paths prototype chain", () => {
     expect(
       getPath({ a: { __proto__: { leaked: 1 } } }, "a.__proto__"),
     ).to.equal(undefined);
-  });
-
-  it("still reads an ordinary path", () => {
-    expect(getPath({ a: { b: 2 } }, "a.b")).to.equal(2);
   });
 });

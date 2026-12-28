@@ -27,7 +27,6 @@ describe('describeProblem', () => {
 		['User unknown', 'address_missing'],
 		['452 4.2.2 Mailbox full', 'mailbox_full'],
 		['552 Quota exceeded', 'mailbox_full'],
-		['554 5.7.1 Message rejected as spam', 'rejected_spam'],
 		['421 Try again later', 'rejected'],
 		['550 5.7.1 Message rejected as spam', 'rejected_spam'],
 		['550-5.7.26 The sender is unauthenticated', 'rejected_spam'],

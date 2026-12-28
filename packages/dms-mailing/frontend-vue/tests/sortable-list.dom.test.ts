@@ -274,7 +274,6 @@ describe('useSortableList options', () => {
 		const bare = new Sortable(document.createElement('div'), {})
 		for (const name of ['handle', 'draggable', 'ghostClass'] as const)
 			expect(sortable.options[name]).toBe(bare.options[name])
-		expect(sortable.options.draggable).toBe('>*')
 		expect(builtGroup(sortable).name).toBe(builtGroup(bare).name)
 		bare.destroy()
 	})

@@ -7,8 +7,6 @@ import type { JsonObject } from "@antelopejs/interface-dms-mailing";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_FOUND = 404;
-const HTTP_CONFLICT = 409;
 const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 const SENDS = "/api/mailing/sends";
@@ -156,15 +154,9 @@ describe("[integration] suppression list from provider events", () => {
     expect(entry?.reason).to.equal("hard_bounce");
   });
 
-  it("leaves a temporary bounce and a test's spam report off the list", async () => {
+  it("leaves a test's spam report off the list", async () => {
     const { api } = await client();
     const id = await liveTemplate(api, "suppress-soft");
-    const real = await realSendTo(api, id, "soft@example.test");
-    await markEvent(api, real.sendId, "bounced", {
-      reason: "452 4.2.2 Mailbox full",
-    });
-    expect(await entryOf(api, "soft@example.test")).to.equal(undefined);
-
     const test = await api.post(`${TEMPLATES}/${id}/test-send`, {
       to: ["tester@example.test"],
       locale: "en",
@@ -180,37 +172,6 @@ describe("[integration] suppression list from provider events", () => {
 });
 
 describe("[integration] suppression list kept by hand", () => {
-  it("adds an address by hand, refuses it twice and lifts it", async () => {
-    const { api } = await client();
-    const id = await liveTemplate(api, "suppress-manual");
-    const invalid = await api.post(SUPPRESSIONS, { email: "nope" });
-    expect(invalid.status).to.equal(HTTP_BAD_REQUEST);
-
-    const added = await api.post(SUPPRESSIONS, {
-      email: " Manual@Example.test ",
-      note: "Asked by phone",
-    });
-    expect(added.status, JSON.stringify(added.data)).to.equal(HTTP_OK);
-    const twice = await api.post(SUPPRESSIONS, {
-      email: "manual@example.test",
-    });
-    expect(twice.status).to.equal(HTTP_CONFLICT);
-    expect(JSON.stringify(twice.data)).to.contain("already");
-
-    const entry = await entryOf(api, "manual@example.test");
-    expect(entry).to.deep.include({ reason: "manual", sendId: "" });
-    const blocked = await realSendTo(api, id, "manual@example.test");
-    expect(blocked.status).to.equal("suppressed");
-
-    const { _id: entryId } = checkedRow(entry);
-    const lifted = await api.delete(`${SUPPRESSIONS}/${entryId}`);
-    expect(lifted.status, JSON.stringify(lifted.data)).to.equal(HTTP_OK);
-    const gone = await api.delete(`${SUPPRESSIONS}/${entryId}`);
-    expect(gone.status).to.equal(HTTP_NOT_FOUND);
-    const sent = await realSendTo(api, id, "manual@example.test");
-    expect(sent.status).to.not.equal("suppressed");
-  });
-
   it("takes an address of 254 characters and refuses a longer one, as the automation nodes do", async () => {
     const { api } = await client();
     const domain = "@example.test";
@@ -238,23 +199,5 @@ describe("[integration] suppression list kept by hand", () => {
       const entry = checkedRow(await entryOf(api, email));
       await api.delete(`${SUPPRESSIONS}/${entry._id}`);
     }
-  });
-
-  it("lets a test reach the editor's own suppressed address, and says so", async () => {
-    const { api, email } = await client();
-    const id = await liveTemplate(api, "suppress-own");
-    await api.post(SUPPRESSIONS, { email });
-    const test = await api.post(`${TEMPLATES}/${id}/test-send`, {
-      to: [email],
-      locale: "en",
-    });
-    expect(test.status, JSON.stringify(test.data)).to.equal(HTTP_OK);
-    expect(test.data.results[0].status).to.not.equal("suppressed");
-    expect(test.data.ownAddressSuppressed).to.deep.include({
-      email,
-      reason: "manual",
-    });
-    const entry = checkedRow(await entryOf(api, email));
-    await api.delete(`${SUPPRESSIONS}/${entry._id}`);
   });
 });

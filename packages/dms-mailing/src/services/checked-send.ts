@@ -35,7 +35,7 @@ const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
 const NO_LATENCY = null;
 
 /** The error a suppressed recipient's send keeps: an i18n key per reason. */
-export function suppressedError(row: MailingSuppression): string {
+function suppressedError(row: MailingSuppression): string {
   return `${SUPPRESSED_ERROR_PREFIX}${row.reason}`;
 }
 

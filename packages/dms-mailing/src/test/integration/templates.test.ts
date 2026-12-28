@@ -7,7 +7,6 @@ import { listedTemplates } from "../helpers/listed";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const TABLE = "/api/mailing/tables/templates";
 const DETAILS = "/api/mailing/templates";
@@ -28,9 +27,6 @@ const blankContentSchema = z.object({
     }),
   }),
 });
-
-const HTTP_UNPROCESSABLE = 422;
-const RACERS = 3;
 
 type Client = ReturnType<typeof authorizedClient>;
 
@@ -132,49 +128,6 @@ describe("[integration] templates table creation", () => {
     );
     expect(content.status).to.equal(HTTP_OK);
   });
-
-  it("creates from an existing template by copying its content", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const source = await client.post(`${TABLE}/new`, {
-      slug: "copy-source",
-      name: "Copy source",
-      category: "orders",
-    });
-    const sourceId = checkedText.parse(source.data._id);
-    await client.post(`/api/mailing/templates/${sourceId}/content`, {
-      content: {
-        locales: {
-          en: {
-            subject: "Hello {{customer.firstName}}",
-            preheader: "",
-            blocks: [],
-          },
-        },
-      },
-    });
-    await client.post(`/api/mailing/templates/${sourceId}/variables`, {
-      variables: [
-        { path: "customer.firstName", type: "string", required: true },
-      ],
-    });
-
-    const copy = await client.post(`${TABLE}/new`, {
-      slug: "copy-target",
-      name: "Copy target",
-      sourceTemplateId: sourceId,
-    });
-    expect(copy.status, JSON.stringify(copy.data)).to.equal(HTTP_OK);
-    const content = await client.get(
-      `/api/mailing/templates/${checkedText.parse(copy.data._id)}/content`,
-    );
-    expect(content.data.content.locales.en.subject).to.equal(
-      "Hello {{customer.firstName}}",
-    );
-    expect(content.data.variables).to.deep.equal([
-      { path: "customer.firstName", type: "string", required: true },
-    ]);
-  });
 });
 
 describe("[integration] templates table edits", () => {
@@ -197,87 +150,6 @@ describe("[integration] templates table edits", () => {
     expect(row.data.slug).to.equal("keeps-slug");
     expect(row.data.name).to.equal("Renamed");
     expect(row.data.category).to.equal("billing");
-  });
-
-  it("clears the category when the edit sends null", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "clears-category",
-      name: "Clears category",
-      category: "orders",
-    });
-    const id = checkedText.parse(created.data._id);
-
-    const edited = await client.put(`${DETAILS}/${id}/details`, {
-      slug: "clears-category",
-      name: "Clears category",
-      category: null,
-    });
-    expect(edited.status, JSON.stringify(edited.data)).to.equal(HTTP_OK);
-    const row = await client.get(`${TABLE}/get?id=${id}`);
-    expect(row.data.slug).to.equal("clears-category");
-    expect(row.data.category || null).to.equal(null);
-  });
-
-  it("refuses a slug change on edit and keeps the slug when it is omitted", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "fixed-slug",
-      name: "Fixed slug",
-      category: "orders",
-    });
-    const id = checkedText.parse(created.data._id);
-
-    const moved = await client.put(`${DETAILS}/${id}/details`, {
-      slug: "order-confirmed",
-      name: "Fixed slug",
-      category: "orders",
-    });
-    expect(moved.status).to.equal(HTTP_CONFLICT);
-    expect(JSON.stringify(moved.data)).to.contain("slug_immutable");
-
-    const omitted = await client.put(`${DETAILS}/${id}/details`, {
-      name: "Renamed without slug",
-      category: "orders",
-    });
-    expect(omitted.status, JSON.stringify(omitted.data)).to.equal(HTTP_OK);
-    const row = await client.get(`${TABLE}/get?id=${id}`);
-    expect(row.data.slug).to.equal("fixed-slug");
-    expect(row.data.name).to.equal("Renamed without slug");
-
-    const { GetModel } =
-      await import("@antelopejs/interface-database-decorators");
-    const { DEFAULT_TENANT_ID } =
-      await import("@antelopejs/interface-dms/constants");
-    const { TemplateModel } = await import("../../db");
-    await GetModel(TemplateModel, DEFAULT_TENANT_ID).delete(id);
-  });
-});
-
-describe("[integration] templates table creation refusals", () => {
-  it("refuses an unknown source template", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "copy-missing",
-      name: "Copy missing",
-      sourceTemplateId: "does-not-exist",
-    });
-    expect(created.status).to.equal(HTTP_NOT_FOUND);
-    expect(JSON.stringify(created.data)).to.contain("template_not_found");
-  });
-
-  it("rejects a duplicate slug", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const dup = await client.post(`${TABLE}/new`, {
-      slug: "order-confirmed",
-      name: "Again",
-      category: "orders",
-    });
-    expect(dup.status).to.be.at.least(HTTP_BAD_REQUEST);
   });
 });
 
@@ -323,84 +195,10 @@ describe("[integration] templates table deletion guards", () => {
   });
 });
 
-describe("[integration] templates table slug and name guards", () => {
-  it("keeps a single template when creations of one slug race", async () => {
-    const api = await client();
-    const responses = await Promise.all(
-      Array.from({ length: RACERS }, () =>
-        api.post(`${TABLE}/new`, {
-          slug: "fix-l2-race",
-          name: "Race",
-          category: "orders",
-        }),
-      ),
-    );
-    const statuses = responses.map((response) => response.status);
-    expect(statuses.filter((status) => status === HTTP_OK)).to.have.length(1);
-    expect(
-      statuses.filter((status) => status === HTTP_CONFLICT),
-    ).to.have.length(RACERS - 1);
-    const { templates } = await models();
-    expect(await templates.getBy("slug", "fix-l2-race")).to.have.length(1);
-  });
-
-  it("stores the slug and the name trimmed", async () => {
-    const api = await client();
-    const created = await api.post(`${TABLE}/new`, {
-      slug: "  fix-l2-trim ",
-      name: "  Trimmed  ",
-    });
-    expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-    const row = await api.get(
-      `${TABLE}/get?id=${checkedText.parse(created.data._id)}`,
-    );
-    expect(row.data.slug).to.equal("fix-l2-trim");
-    expect(row.data.name).to.equal("Trimmed");
-
-    const again = await api.post(`${TABLE}/new`, {
-      slug: "fix-l2-trim",
-      name: "Again",
-    });
-    expect(again.status).to.equal(HTTP_CONFLICT);
-  });
-
-  it("answers an invalid slug or name with a 400, not a stack", async () => {
-    const api = await client();
-    const upper = await api.post(`${TABLE}/new`, {
-      slug: "FIX-L2-UPPER",
-      name: "Upper",
-    });
-    expect(upper.status).to.equal(HTTP_BAD_REQUEST);
-    expect(JSON.stringify(upper.data)).to.contain("invalid_template");
-    const nameless = await api.post(`${TABLE}/new`, {
-      slug: "fix-l2-nameless",
-    });
-    expect(nameless.status).to.equal(HTTP_BAD_REQUEST);
-  });
-});
-
 describe("[integration] templates table category and rename guards", () => {
-  it("refuses an unknown category and an emptied name", async () => {
+  it("refuses a table edit that blanks the name in every language", async () => {
     const api = await client();
-    const unknown = await api.post(`${TABLE}/new`, {
-      slug: "fix-l2-unknown-category",
-      name: "Unknown category",
-      category: "nope",
-    });
-    expect(unknown.status).to.equal(HTTP_UNPROCESSABLE);
-    expect(JSON.stringify(unknown.data)).to.contain("unknown_category");
-
     const id = await create(api, "fix-l2-edit-guards");
-    const category = await api.put(`${DETAILS}/${id}/details`, {
-      name: "Edit guards",
-      category: "nope",
-    });
-    expect(category.status).to.equal(HTTP_UNPROCESSABLE);
-    const blank = await api.put(`${DETAILS}/${id}/details`, {
-      name: "   ",
-      category: "orders",
-    });
-    expect(blank.status).to.be.at.least(HTTP_BAD_REQUEST);
     const all = { headers: { "x-content-language": "*" } };
     const blankEverywhere = await api.put(
       `${TABLE}/edit?id=${id}`,

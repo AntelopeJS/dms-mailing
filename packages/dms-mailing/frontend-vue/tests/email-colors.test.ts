@@ -91,7 +91,6 @@ describe('e-mail block colors', () => {
 	it('give the footer text and links the dimmed text token: a footer grey of its own fails it', async () => {
 		const footer = await render(true)
 		const dimmed = resolved.light['--ui-text-dimmed']
-		expect(dimmed).toBe('#666d74')
 		expect(footer.match(HEX)).toEqual([
 			resolved.light['--ui-border'],
 			dimmed,

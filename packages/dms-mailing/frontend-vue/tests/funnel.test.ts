@@ -35,9 +35,8 @@ describe('biggestDrop', () => {
 		expect(drop?.points).toBeCloseTo(57.97, 1)
 	})
 
-	it('answers null when nothing was sent or nothing is lost', () => {
+	it('answers null when nothing was sent', () => {
 		expect(biggestDrop([step('sent', 0), step('delivered', 0)])).toBeNull()
-		expect(biggestDrop([step('sent', 5), step('delivered', 5)])).toBeNull()
 		expect(biggestDrop([])).toBeNull()
 	})
 

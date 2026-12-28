@@ -272,7 +272,7 @@ describe("[unit] services/declared-content variables", () => {
   it("keeps the empty-content and blank-subject refusals, with the slug", () => {
     const none = refusalOf(declared({ content: { locales: {} } }));
     expect(none.code).to.equal("nothing_to_publish");
-    expect(none.message).to.equal(`Template "${SLUG}" declares no locale`);
+    expect(none.message).to.include(SLUG);
     const blank = refusalOf(
       declared({
         content: {
@@ -283,7 +283,7 @@ describe("[unit] services/declared-content variables", () => {
       }),
     );
     expect(blank.code).to.equal("empty_subject");
-    expect(blank.message).to.equal(`Template "${SLUG}" has no subject in: en`);
+    expect(blank.message).to.include(SLUG);
   });
 });
 

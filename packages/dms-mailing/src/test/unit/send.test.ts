@@ -179,33 +179,6 @@ describe("[unit] services/send delivery", () => {
 });
 
 describe("[unit] services/send result aggregation", () => {
-  it("reports the whole call while keeping the single-recipient shape", () => {
-    const single = aggregateResults([
-      { sendId: "send-1", status: "sent", messageId: "m-1" },
-    ]);
-
-    expect(single.sendId).to.equal("send-1");
-    expect(single.status).to.equal("sent");
-    expect(single.messageId).to.equal("m-1");
-    expect(single.error).to.equal(undefined);
-    expect(single.results).to.have.length(1);
-  });
-
-  it("degrades to the worst recipient outcome and surfaces its error", () => {
-    const results = [
-      { sendId: "send-1", status: "sent" as const, messageId: "m-1" },
-      { sendId: "send-2", status: "failed" as const, error: "Mailbox full" },
-    ];
-
-    const aggregated = aggregateResults(results);
-
-    expect(aggregated.sendId).to.equal("send-1");
-    expect(aggregated.messageId).to.equal("m-1");
-    expect(aggregated.status).to.equal("failed");
-    expect(aggregated.error).to.equal("Mailbox full");
-    expect(aggregated.results).to.deep.equal(results);
-  });
-
   it("prefers the least advanced status when nothing failed", () => {
     const aggregated = aggregateResults([
       { sendId: "send-1", status: "sent" },

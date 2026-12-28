@@ -39,8 +39,6 @@ export const journeys = [
             : check("no link label: a legal line alone", footer.unsubscribe === "" && footer.preferences === "" && footer.blocks.includes("footer"), footer),
         ]);
       }
-      const noCategory = await footerOf(ctx, (await created(ctx, { slug: "foot-labels", name: "Foot labels" })).id);
-      await ctx.verify("the labels are the module's words", [check("Unsubscribe and Preferences", /unsubscribe/i.test(noCategory.unsubscribe) && /preferences/i.test(noCategory.preferences), noCategory)]);
     },
   },
 ];

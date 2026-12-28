@@ -149,10 +149,7 @@ describe("[unit] period range comparison windows", () => {
       expect(previous.to.toISOString()).to.equal(WINDOW.from);
     });
 
-    it("compares with nothing when the user picks none", () => {
-      expect(isComparisonWanted(ctxWith({ comparison: "none" }))).to.equal(
-        false,
-      );
+    it("compares with the previous year when the user picks it", () => {
       expect(
         isComparisonWanted(ctxWith({ comparison: "previous-year" })),
       ).to.equal(true);

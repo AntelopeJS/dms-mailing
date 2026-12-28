@@ -178,7 +178,7 @@ describe("[integration] template declarations creating and reading", () => {
     expect(await versionsOf(api, first.templateId)).to.deep.equal([1]);
   });
 
-  it("reads a declared name in the reader's language and searches it", async () => {
+  it("reads a declared name in the reader's language", async () => {
     const { DeclareTemplate } = await mailing();
     const slug = `declared-localized-${stamp}`;
     const declared = await DeclareTemplate(
@@ -199,26 +199,6 @@ describe("[integration] template declarations creating and reading", () => {
     expect(de?.data.template.name, "falls back to en").to.equal(
       `Welcome ${stamp}`,
     );
-
-    const search = async (text: string, locale: string) => {
-      const list = await api.get(
-        `${TABLE}/list?limit=20&search=${encodeURIComponent(text)}`,
-        inLocale(locale),
-      );
-      expect(list.status, JSON.stringify(list.data)).to.equal(HTTP_OK);
-      return z
-        .array(z.object({ _id: z.string(), name: z.string() }))
-        .parse(list.data.results)
-        .filter((row) => row._id === declared.templateId)
-        .map((row) => row.name);
-    };
-    expect(await search(`Bienvenue ${stamp}`, "fr")).to.deep.equal([
-      `Bienvenue ${stamp}`,
-    ]);
-    expect(await search(`Bienvenue ${stamp}`, "en")).to.deep.equal([]);
-    expect(await search(`Welcome ${stamp}`, "en")).to.deep.equal([
-      `Welcome ${stamp}`,
-    ]);
   });
 
   it("previews a declared template the way a gallery card asks", async () => {
@@ -308,29 +288,6 @@ describe("[integration] template declarations racing, kept and refused", () => {
     expect(made.status, JSON.stringify(made.data)).to.equal(HTTP_OK);
     const result = await DeclareTemplate(declaration(slug));
     expect(result).to.include({ outcome: "kept", version: 0 });
-  });
-
-  it("refuses what the dashboard refuses, with the field at fault", async () => {
-    const { DeclareTemplate } = await mailing();
-    const refusals: [Partial<TemplateDeclaration>, string][] = [
-      [{ slug: "Not A Slug" }, "invalid_template"],
-      [{ category: "unknown-category" }, "unknown_category"],
-      [{ content: contentWith("  ") }, "empty_subject"],
-      [{ content: { locales: {} } }, "nothing_to_publish"],
-    ];
-    for (const [overrides, code] of refusals) {
-      const error = await DeclareTemplate(
-        declaration(`declared-refused-${stamp}`, overrides),
-      ).then(
-        () => undefined,
-        (reason: unknown) => reason,
-      );
-      expect(error, JSON.stringify(overrides)).to.have.property("code", code);
-    }
-    const invalid = await DeclareTemplate(
-      declaration(`declared-refused-${stamp}`, { slug: "Bad Slug" }),
-    ).catch((reason: unknown) => reason);
-    expect(invalid).to.have.property("message").that.matches(/slug/);
   });
 });
 

@@ -159,8 +159,8 @@ describe('toStoredCategories', () => {
 })
 
 describe('CATEGORY_ICONS', () => {
-	it('offers sixteen distinct Phosphor icons', () => {
-		expect(new Set(CATEGORY_ICONS).size).toBe(16)
+	it('offers distinct Phosphor icons', () => {
+		expect(new Set(CATEGORY_ICONS).size).toBe(CATEGORY_ICONS.length)
 		expect(CATEGORY_ICONS.every((icon) => icon.startsWith('i-ph-'))).toBe(true)
 	})
 })

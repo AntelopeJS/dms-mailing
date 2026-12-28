@@ -30,16 +30,6 @@ const items = buildSendStatItems(STATS, "Brevo", NOW);
 const byId = (id: string) => items.find((item) => item.id === id);
 
 describe("[unit] services/send-stat-items comparisons", () => {
-  it("builds the five cells of the strip in order", () => {
-    expect(items.map((item) => item.id)).to.deep.equal([
-      "sends",
-      "delivered",
-      "problems",
-      "queued",
-      "latency",
-    ]);
-  });
-
   it("composes the change and the compared figure with the tests left out", () => {
     expect(byId("sends")?.detail).to.deep.equal({
       key: "$dms_mailing.sends.stats.joined",

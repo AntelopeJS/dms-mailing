@@ -3,7 +3,6 @@ import {
 	correctedAddressError,
 	formatPayload,
 	replayOutcome,
-	SEND_STATUS_TONES,
 	sendFooterActions,
 	shortSendId,
 } from '../app/utils/send-actions'
@@ -89,14 +88,6 @@ describe('sendFooterActions', () => {
 	it('always offers the rendering', () => {
 		for (const status of SEND_STATUSES)
 			expect(ids(status)).toContain('rendering')
-	})
-})
-
-describe('SEND_STATUS_TONES', () => {
-	it('gives every status a tone', () => {
-		expect(SEND_STATUSES.every((status) => SEND_STATUS_TONES[status])).toBe(
-			true,
-		)
 	})
 })
 

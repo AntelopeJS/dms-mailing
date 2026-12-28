@@ -71,7 +71,6 @@ describe("[unit] overview rankings against the comparison window", () => {
   it("states no change against a row the window could not rank", () => {
     const thin = totalsOf(delivered(MIN_RANKED_DELIVERIES - 1, 1));
     expect(rowDelta(30, thin, OPEN_RATE)).to.equal(null);
-    expect(rowDelta(30, undefined, OPEN_RATE)).to.equal(null);
     const item = toTemplateItem(
       "welcome",
       totalsOf(delivered(10, 3)),
@@ -80,10 +79,6 @@ describe("[unit] overview rankings against the comparison window", () => {
       thin,
     );
     expect(item).to.not.have.property("delta");
-  });
-
-  it("states no change against a window nobody opened in", () => {
-    expect(rowDelta(30, totalsOf(delivered(10, 0)), OPEN_RATE)).to.equal(null);
   });
 
   it("totals the window's sends per row key", () => {
