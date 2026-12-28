@@ -381,7 +381,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
         this.templates.table.getAll("live", "status").count().run(),
         findSettings(this.tenantId),
         this.sends.table
-          .filter((row) => row.key("isTest").eq(true))
+          .getAll(true, "isTest")
           .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
           .pluck("_id")
           .run(),

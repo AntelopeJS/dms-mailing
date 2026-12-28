@@ -168,12 +168,15 @@ export const journeys = guarded([
       const published = await facts();
       await calling(ctx, "declare the sender", "sender", [{ tenantId: TENANT, email: "hello@one.test" }]);
       const withSender = await facts();
+      await importSends(ctx, "a real send", [sendOf("real", "one", "a@one.test", ago(1))]);
+      const withRealSend = await facts();
       const id = String(pick(draft.body, "_id"));
       const test = await mailing(ctx, "send a test", "POST", `/templates/${id}/test-send`, { body: { to: [ctx.email("tester")] } });
       const afterTest = await facts();
       await ctx.verify("each step turns done when its fact holds", [
         check("two live templates", published.liveTemplateCount === 2, published),
         check("the sender is set", withSender.isSenderSet === true, withSender),
+        check("a real send is not a test send", withRealSend.hasTestSend === false, withRealSend),
         check("the test send is accepted", test.status === 200, test.body),
         check("a test send is found", afterTest.hasTestSend === true, afterTest),
       ]);
