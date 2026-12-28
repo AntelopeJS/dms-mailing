@@ -23,7 +23,7 @@ import {
   withoutAddress,
 } from "./address-text";
 import { literalPattern } from "./literal-pattern";
-import { isPseudonym, PSEUDONYM_DOMAIN } from "./pseudonym";
+import { isPseudonym, PSEUDONYM_PATTERN, PSEUDONYM_RANGE } from "./pseudonym";
 import {
   type DatedLatencyTally,
   dayOf,
@@ -212,11 +212,8 @@ export class SendModel extends BasicDataModel(
   /** The sends whose recipient was erased. */
   async listErasedIds(): Promise<string[]> {
     const sends = await this.table
-      .filter((row) =>
-        row
-          .key("recipientEmail")
-          .match(`@${literalPattern(PSEUDONYM_DOMAIN)}$`),
-      )
+      .between("recipientEmail", ...PSEUDONYM_RANGE)
+      .filter((row) => row.key("recipientEmail").match(PSEUDONYM_PATTERN))
       .pluck("_id")
       .run();
     return sends.map((send) => send._id);
