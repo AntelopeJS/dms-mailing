@@ -12,7 +12,7 @@ import {
   SendEventModel,
   SendModel,
 } from "../db";
-import { publishSendCreated } from "../realtime";
+import { publishSendsCreated } from "../realtime";
 import { stageOf } from "../types";
 import { addressOf, nameOf } from "./addresses";
 import { attachmentsLog } from "./attachments";
@@ -89,7 +89,10 @@ export async function recordSends(
 ): Promise<void> {
   await GetModel(SendModel, tenantId).insertSends(inputs.map(sendRow));
   await new SendEventModel(tenantId).stream.append(inputs.map(firstEvent));
-  for (const { sendId } of inputs) publishSendCreated(tenantId, sendId);
+  publishSendsCreated(
+    tenantId,
+    inputs.map(({ sendId }) => sendId),
+  );
 }
 
 /**

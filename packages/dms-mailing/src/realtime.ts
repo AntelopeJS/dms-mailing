@@ -32,31 +32,32 @@ export function registerRealtimeTopics(): void {
 }
 
 /**
- * A send of `tenantId` was created or changed: the sends table and the
+ * Sends of `tenantId` were created or changed: the sends table and the
  * Overview / Sends figures of that tenant read again (AntelopeJS/dms#353
- * scopes the message to it; another workspace hears nothing).
+ * scopes the message to it; another workspace hears nothing). One message
+ * per topic names every send in `payload.ids`.
  */
 function publishSendChange(
   type: string,
   tenantId: string,
-  sendId: string,
+  sendIds: string[],
 ): void {
-  const options = { payload: { ids: [sendId] }, tenantId };
+  const options = { payload: { ids: sendIds }, tenantId };
   void Promise.all([
     PublishMessage(SENDS_ROW_TOPIC, type, options),
     PublishMessage(MAILING_SENDS_TOPIC, type, options),
   ]).catch((error: unknown) => {
     Logging.Error(
-      `[dms-mailing] Failed to publish "${type}" for send "${sendId}":`,
+      `[dms-mailing] Failed to publish "${type}" for sends ${sendIds.join(", ")}:`,
       error,
     );
   });
 }
 
-export function publishSendCreated(tenantId: string, sendId: string): void {
-  publishSendChange(SEND_CREATED_TYPE, tenantId, sendId);
+export function publishSendsCreated(tenantId: string, sendIds: string[]): void {
+  publishSendChange(SEND_CREATED_TYPE, tenantId, sendIds);
 }
 
 export function publishSendUpdated(tenantId: string, sendId: string): void {
-  publishSendChange(SEND_UPDATED_TYPE, tenantId, sendId);
+  publishSendChange(SEND_UPDATED_TYPE, tenantId, [sendId]);
 }

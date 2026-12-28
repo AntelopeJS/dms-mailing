@@ -136,7 +136,8 @@ export async function declareMailingContent(tenantId: string) {
   `preferencesUrl` in `variables`; a link without URL is dropped.
 - A missing locale falls back to the workspace's fallback locale (logged as `DE asked`).
 - The template slug is fixed at creation: code depends on it.
-- `mailing.send` permission gates every route that reaches recipients; writes publish on realtime topic `mailing:sends`.
+- `mailing.send` permission gates every route that reaches recipients; writes publish on realtime topic `mailing:sends`,
+  one message per written batch (up to 500 sends) with every send id in `payload.ids`.
 - Overview and Sends are live pages (`live: { maxRate: 5, rememberKey: "mailing" }`) with the DMS `PageToolbar`
   (provider pill, Direct / Pause, period) under their `header` static; the send log `liveHold`s its rows.
   The period offers a comparison menu (`previous-period` default, `previous-year`, `none`); routes read
