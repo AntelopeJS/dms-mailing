@@ -115,15 +115,17 @@ export function problemsNotification(
 }
 
 /**
- * One notification per template and clock hour, however many problems follow:
- * the DMS keeps the first delivery under a key and ignores the later ones.
+ * One notification per workspace, template and clock hour, however many
+ * problems follow: the DMS keeps the first delivery a user gets under a key,
+ * whatever the workspace, and ignores the later ones.
  */
 export function problemsIdempotencyKey(
+  tenantId: string,
   input: ProblemNotificationInput,
   at: Date,
 ): string {
   const hour = Math.floor(at.getTime() / ALERT_WINDOW_MS);
-  return [IDEMPOTENCY_KEY_PREFIX, input.templateSlug, hour].join(
+  return [IDEMPOTENCY_KEY_PREFIX, tenantId, input.templateSlug, hour].join(
     IDEMPOTENCY_KEY_SEPARATOR,
   );
 }
@@ -166,7 +168,7 @@ async function sendProblemsNotification(
     .build();
   await notification.toUsersIdempotently(
     userIds,
-    problemsIdempotencyKey(input, now),
+    problemsIdempotencyKey(tenantId, input, now),
   );
 }
 

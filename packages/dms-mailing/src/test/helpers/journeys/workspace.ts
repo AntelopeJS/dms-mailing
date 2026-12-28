@@ -27,6 +27,13 @@ const TABLES = [
 /** The DMS table of bell notifications, which no interface exposes a model of. */
 const NOTIFICATIONS_TABLE = "user_notifications";
 
+/** The bell notifications of every user, as the DMS stores them. */
+export function notificationsTable() {
+  const core = Schema.list().get(CORE_SCHEMA_NAME);
+  if (core === undefined) throw new Error(`no ${CORE_SCHEMA_NAME} schema`);
+  return core.instance().table(NOTIFICATIONS_TABLE);
+}
+
 /**
  * Brings the default tenant back to a workspace that never opened Mailing:
  * no template, version, send, event, suppression, settings or webhook status,
@@ -37,7 +44,5 @@ export async function resetWorkspace(): Promise<void> {
     ...TABLES.map((table) => table().delete().run()),
     new SendEventModel(DEFAULT_TENANT_ID).deleteAll(),
   ]);
-  const core = Schema.list().get(CORE_SCHEMA_NAME);
-  if (core === undefined) throw new Error(`no ${CORE_SCHEMA_NAME} schema`);
-  await core.instance().table(NOTIFICATIONS_TABLE).delete().run();
+  await notificationsTable().delete().run();
 }

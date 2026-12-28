@@ -70,17 +70,22 @@ describe("[unit] services/notify", () => {
     });
   });
 
-  it("keys one notification per template and clock hour", () => {
-    const key = problemsIdempotencyKey(INPUT, AT);
-    expect(key).to.match(/^mailing:problems:welcome:\d+$/);
-    expect(problemsIdempotencyKey({ ...INPUT, sendId: "other" }, AT)).to.equal(
-      key,
-    );
+  it("keys one notification per workspace, template and clock hour", () => {
+    const key = problemsIdempotencyKey("acme", INPUT, AT);
+    expect(key).to.match(/^mailing:problems:acme:welcome:\d+$/);
     expect(
-      problemsIdempotencyKey({ ...INPUT, templateSlug: "invoice" }, AT),
+      problemsIdempotencyKey("acme", { ...INPUT, sendId: "other" }, AT),
+    ).to.equal(key);
+    expect(problemsIdempotencyKey("globex", INPUT, AT)).to.not.equal(key);
+    expect(
+      problemsIdempotencyKey("acme", { ...INPUT, templateSlug: "invoice" }, AT),
     ).to.not.equal(key);
     expect(
-      problemsIdempotencyKey(INPUT, new Date("2026-10-11T15:01:00.000Z")),
+      problemsIdempotencyKey(
+        "acme",
+        INPUT,
+        new Date("2026-10-11T15:01:00.000Z"),
+      ),
     ).to.not.equal(key);
   });
 });
