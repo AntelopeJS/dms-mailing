@@ -50,17 +50,20 @@ export function shouldNotify(input: ProblemNotificationInput): boolean {
   return PROBLEM_STATUSES.includes(input.type) && !input.isTest;
 }
 
+function exactProblemRate(window: ProblemWindow): number {
+  return window.sends ? (window.problems * PERCENT) / window.sends : 0;
+}
+
+/** The problem rate as the notification prints it, in whole percent. */
 export function problemRate(window: ProblemWindow): number {
-  return window.sends
-    ? Math.round((window.problems * PERCENT) / window.sends)
-    : 0;
+  return Math.round(exactProblemRate(window));
 }
 
 /** Whether a template's last hour went wrong often enough to tell its owners. */
 export function crossesThreshold(window: ProblemWindow): boolean {
   return (
     window.problems >= ALERT_MIN_PROBLEMS &&
-    problemRate(window) >= ALERT_MIN_RATE
+    exactProblemRate(window) >= ALERT_MIN_RATE
   );
 }
 

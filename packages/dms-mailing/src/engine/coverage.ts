@@ -39,7 +39,9 @@ const isUserPath = (path: string): boolean =>
 
 /** Every path the content references, the system ones included. */
 export function collectReferencedPaths(content: LocaleContent): string[] {
-  const paths = new Set<string>(textTokens(content.subject, content.preheader));
+  const paths = new Set<string>(
+    textTokens(content.subject, content.preheader).map(normalizePath),
+  );
   walkBlocks(content.blocks, (block) => {
     for (const path of COLLECTORS[block.type](block)) {
       paths.add(normalizePath(path));

@@ -30,7 +30,8 @@ export interface SendField {
 export type SendValues = Record<string, JsonValue | undefined>
 
 const PATH_SEPARATOR = '.'
-const RESERVED_SEGMENTS = ['__proto__', 'constructor', 'prototype']
+/** Writing this key replaces the object's prototype instead of adding a value. */
+const PROTOTYPE_KEY = '__proto__'
 
 const KIND_BY_TYPE: Partial<Record<VariableType, SendValueKind>> = {
 	boolean: 'boolean',
@@ -148,7 +149,7 @@ export function missingRequiredPaths(
 
 function setPath(target: JsonObject, path: string, value: JsonValue): void {
 	const segments = path.split(PATH_SEPARATOR)
-	if (segments.some((segment) => RESERVED_SEGMENTS.includes(segment))) return
+	if (segments.includes(PROTOTYPE_KEY)) return
 	const last = segments.at(-1) ?? path
 	const parent = segments.slice(0, -1).reduce(childObject, target)
 	parent[last] = value
