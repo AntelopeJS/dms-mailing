@@ -251,7 +251,7 @@ jobs:
   # only when select picked none of its journeys. A draft pull request fails it,
   # so merge-when-green cannot merge on the draft run.
   ubuntu:
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [select, ci, backend-tests, backend-tests-windows, e2e, e2e-report]
     runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
     timeout-minutes: 5
