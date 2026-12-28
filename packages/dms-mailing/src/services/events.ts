@@ -14,6 +14,7 @@ import {
   SendModel,
   SuppressionModel,
   takesEvents,
+  quotesAddress,
 } from "../db";
 import type {
   EmailEvent,
@@ -25,6 +26,7 @@ import { recipientAddress } from "../mailboxes";
 import { keyedQueue } from "../keyed-queue";
 import { publishSendUpdated } from "../realtime";
 import { notifyProblems } from "./notify";
+import { removeSendsIfWorkspaceDeleted } from "./deleted-workspace";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
 import { isText } from "../validation/guards";
 import { isJsonObject } from "../validation/json";
@@ -409,12 +411,13 @@ export async function recordMatchedEvent(
   if (!activity) return activity === null ? false : undefined;
   const { send, isAlreadyCounted } = activity;
   const at = event.at ?? new Date();
+  const details = JSON.stringify(event.details ?? {});
   const [stored] = await Promise.allSettled([
     new SendEventModel(tenantId).insertForActiveSend({
       ...storedIdentityOf(send, event),
       sendId: send._id,
       type: event.type,
-      json_details: JSON.stringify(event.details ?? {}),
+      json_details: details,
     }),
   ]);
   if (stored.status === "fulfilled" && !stored.value) return false;
@@ -434,6 +437,8 @@ export async function recordMatchedEvent(
       },
       send,
     );
+  if (quotesAddress(details, recipientAddress(send.recipientEmail)))
+    await removeSendsIfWorkspaceDeleted(tenantId, [send._id]);
   if (stored.status === "rejected") throw stored.reason;
   return !isAlreadyCounted;
 }

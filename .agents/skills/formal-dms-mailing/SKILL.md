@@ -108,6 +108,7 @@ Left out:
 - The send's `error`, `stage`, `lastEventAt`, `isSoftBounce` and `provider` fields.
 - `send-record.ts`, `send.ts` (`aggregateResults` and `OUTCOME_SEVERITY`) and replays (`claimResolution`, `markReplayed`).
 - The suppression list's contents, and several sends or tenants.
+- The deletion of a workspace: `removeSendsIfWorkspaceDeleted`, which `recordMatchedEvent` and `importSends` call after their writes, removes rows only once the workspace is marked deleted.
 - An import of more than one event, and several sends in one call. The model has one imported event, which is the webhook's event 1, with the folded status and counter it gives, and one send.
 - `templatesOf`, `getSettings` and `refreshTemplateAttention` of `importSends`.
 - At-least-once delivery of the trigger. No rule checks it. A request that stops between `recordActivity` and `publishEmailEvent`, or whose `atomicMutation` applied but answered `unknown`, leaves the event's id on the send, so the retry is answered as a repeat and the trigger never fires. An event store that refuses the event does not lose it: the request publishes, then answers 500.

@@ -17,6 +17,7 @@ import {
   SuppressionModel,
 } from "../db";
 import type { SuppressionReason, SuppressionSummary } from "../types";
+import { removeIfWorkspaceDeleted } from "./deleted-workspace";
 
 /** What the event of a send says about its address. */
 export interface SuppressingEvent {
@@ -114,7 +115,7 @@ export interface SuppressionCause {
  * Puts an address on the tenant's suppression list and reads its entry back;
  * an address already on it keeps its first reason. A new entry fires
  * `mailing.address-suppressed`, caused by `cause` when given, else by the run
- * of the calling step.
+ * of the calling step. A workspace deleted meanwhile keeps no entry.
  */
 export async function suppressAddressAndRead(
   tenantId: string,
@@ -124,12 +125,16 @@ export async function suppressAddressAndRead(
   const model = GetModel(SuppressionModel, tenantId);
   const added = await model.add(tenantId, entry);
   const row = await model.findByEmail(tenantId, entry.email);
-  if (added && row)
-    announce(addressSuppressedChannel.id, () => {
-      const payload = suppressedPayload(tenantId, row);
-      if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
-      else addressSuppressedChannel.emitOriginated(payload);
-    });
+  if (!added || !row) return { added, row };
+  if (
+    await removeIfWorkspaceDeleted(tenantId, () => model.remove(tenantId, row))
+  )
+    return { added, row: undefined };
+  announce(addressSuppressedChannel.id, () => {
+    const payload = suppressedPayload(tenantId, row);
+    if (cause) addressSuppressedChannel.emitCausedBy(payload, cause.origin);
+    else addressSuppressedChannel.emitOriginated(payload);
+  });
   return { added, row };
 }
 
