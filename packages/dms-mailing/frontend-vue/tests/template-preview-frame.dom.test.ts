@@ -19,9 +19,45 @@ const placeholder = (host: HTMLElement) =>
 const fallback = (host: HTMLElement) =>
 	host.querySelector('[data-preview-fallback]')
 
-async function settle(): Promise<void> {
-	await vi.advanceTimersByTimeAsync(DEBOUNCE_WAIT_MS)
+async function pass(ms: number): Promise<void> {
+	await vi.advanceTimersByTimeAsync(ms)
 	await flush()
+}
+
+const settle = () => pass(DEBOUNCE_WAIT_MS)
+
+type SeenReport = (entries: { isIntersecting: boolean }[]) => void
+
+/** Stands in for the browser's observer; the result scrolls the frame into view. */
+function stubScrollIntoView(): () => Promise<void> {
+	const reports: SeenReport[] = []
+	vi.stubGlobal(
+		'IntersectionObserver',
+		class {
+			observe = vi.fn()
+			disconnect = vi.fn()
+			constructor(report: SeenReport) {
+				reports.push(report)
+			}
+		},
+	)
+	return async () => {
+		await flush()
+		reports.forEach((report) => report([{ isIntersecting: true }]))
+		await flush()
+	}
+}
+
+/** Answers every preview; the result fills with the locale of each request. */
+function recordAskedLocales(): string[] {
+	const locales: string[] = []
+	api.preview.mockImplementation(
+		(_id: string, { locale }: { locale: string }) => {
+			locales.push(locale)
+			return { html: '<p>Hello</p>' }
+		},
+	)
+	return locales
 }
 
 beforeEach(() => {
@@ -109,6 +145,76 @@ describe('TemplatePreviewFrame', () => {
 		const box = elementAs(view.host.firstElementChild, HTMLElement)
 		expect(box.style.width).toBe('240px')
 		expect(box.style.height).toBe('192px')
+		view.unmount()
+	})
+})
+
+describe('TemplatePreviewFrame requests', () => {
+	it('asks for a lazy thumbnail once, as soon as it is seen', async () => {
+		api.preview.mockResolvedValue({ html: '<p>Hello</p>' })
+		const scrollIntoView = stubScrollIntoView()
+		const view = mount(TemplatePreviewFrame, {
+			templateId: 't1',
+			width: 600,
+			lazy: true,
+		})
+		await settle()
+		expect(api.preview).not.toHaveBeenCalled()
+		await scrollIntoView()
+		expect(api.preview).toHaveBeenCalledTimes(1)
+		await settle()
+		expect(api.preview).toHaveBeenCalledTimes(1)
+		view.unmount()
+	})
+
+	it('asks once for a lazy thumbnail that changed just before it is seen', async () => {
+		const askedLocales = recordAskedLocales()
+		const scrollIntoView = stubScrollIntoView()
+		const props = reactive({
+			templateId: 't1',
+			width: 600,
+			lazy: true,
+			locale: 'en',
+		})
+		const view = mount(() => h(TemplatePreviewFrame, props), {})
+		await settle()
+		props.locale = 'fr'
+		await pass(100)
+		await scrollIntoView()
+		await settle()
+		expect(askedLocales).toEqual(['fr'])
+		view.unmount()
+	})
+
+	it('asks once more, for the last value, when a drawn lazy thumbnail changes quickly', async () => {
+		const askedLocales = recordAskedLocales()
+		const scrollIntoView = stubScrollIntoView()
+		const props = reactive({
+			templateId: 't1',
+			width: 600,
+			lazy: true,
+			locale: 'en',
+		})
+		const view = mount(() => h(TemplatePreviewFrame, props), {})
+		await scrollIntoView()
+		await settle()
+		for (const locale of ['fr', 'de', 'nl']) {
+			props.locale = locale
+			await pass(50)
+		}
+		await settle()
+		expect(askedLocales).toEqual(['en', 'nl'])
+		view.unmount()
+	})
+
+	it('asks once, with its locale, when the locale of a frame that is not lazy arrives late', async () => {
+		const askedLocales = recordAskedLocales()
+		const props = reactive({ templateId: 't1', width: 600, locale: '' })
+		const view = mount(() => h(TemplatePreviewFrame, props), {})
+		await pass(40)
+		props.locale = 'fr'
+		await settle()
+		expect(askedLocales).toEqual(['fr'])
 		view.unmount()
 	})
 })
