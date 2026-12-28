@@ -15,7 +15,7 @@ import {
 	useTemplatePerformanceRead,
 } from '../composables/useMailingReads'
 import { useTemplateDrawer } from '../composables/useTemplateDrawer'
-import { formatCardDate } from '../utils/gallery'
+import { CARD_DATE_FORMAT, formatCardDate } from '../utils/gallery'
 import { localeCoverage } from '../utils/locales'
 import { sendSnippet } from '../utils/send-snippet'
 import { validateName } from '../utils/slug'
@@ -89,6 +89,7 @@ const toast = useToast()
 const errorPresenter = useApiErrorPresenter()
 const { confirm } = useConfirm()
 const { t, locale: uiLocale } = useI18n()
+const { dateTimeFormat } = useRegionalFormat()
 const { uniqueLocales } = useUniqueLocales()
 const overlays = useTemplateDrawer()
 
@@ -253,8 +254,12 @@ const editedLine = computed(() => {
 	const at = row?.draftUpdatedAt || template.value?.updatedAt
 	const by = row?.draftUpdatedBy || template.value?.updatedBy || ''
 	return t('dms_mailing.templates.drawer.edited', {
-		date: formatCardDate(at, new Date(), uiLocale.value, (date) =>
-			t('dms_mailing.common.on_date', { date }),
+		date: formatCardDate(
+			at,
+			new Date(),
+			uiLocale.value,
+			dateTimeFormat(CARD_DATE_FORMAT),
+			(date) => t('dms_mailing.common.on_date', { date }),
 		),
 		name: by,
 	})

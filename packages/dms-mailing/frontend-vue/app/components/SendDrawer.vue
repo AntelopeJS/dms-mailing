@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { MessageParams } from '../types/component'
 import { TEMPLATES_PATH } from '../utils/pages'
-import { useClipboard } from '@vueuse/core'
 import { useMailingApi } from '../composables/useMailingApi'
 import { useProviderRead, useSendRead } from '../composables/useMailingReads'
 import { useReplayToast } from '../composables/useReplayToast'
@@ -33,6 +32,7 @@ import {
 	type TimelineItem,
 	type TimelineTracking,
 } from '../utils/timeline'
+import { copyToClipboard } from '../utils/clipboard'
 import { resolveRegistered } from '../utils/components'
 import type { SendDetailResponse, SendRow } from '../types/mailing'
 
@@ -89,7 +89,7 @@ const reportReplay = useReplayToast()
 const { confirm } = useConfirm()
 const { open: openModal } = useModal()
 const { t, locale } = useI18n()
-const { copy } = useClipboard()
+const { dateTimeFormat } = useRegionalFormat()
 
 const KeyValueList = resolveRegistered('DmsKeyValueList')
 const RenderingModal = resolveRegistered(RENDERING_MODAL)
@@ -110,7 +110,7 @@ const key = (path: string, params: MessageParams = {}): string =>
 	t(`${KEY_PREFIX}${path}`, params)
 
 const dateOf = (iso: string, format: Intl.DateTimeFormatOptions): string =>
-	new Date(iso).toLocaleString(locale.value, format)
+	dateTimeFormat(format).format(new Date(iso))
 
 const problem = computed(() =>
 	send.value
@@ -291,8 +291,11 @@ function settle(): void {
 }
 
 async function copyText(value: string, messageKey: string): Promise<void> {
-	await copy(value)
-	toast.add({ color: 'success', title: key(messageKey) })
+	const isCopied = await copyToClipboard(value)
+	toast.add({
+		color: isCopied ? 'success' : 'error',
+		title: key(isCopied ? messageKey : 'copy_failed'),
+	})
 }
 
 function openRendering(): void {

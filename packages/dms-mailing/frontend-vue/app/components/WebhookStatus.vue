@@ -64,7 +64,6 @@ function lineTime(line: WebhookStatusLine): string {
 				line.at,
 				new Date(),
 				locale.value,
-				undefined,
 				dateTimeFormat(CARD_DATE_FORMAT),
 			)
 		: ''

@@ -97,39 +97,48 @@ describe('table query helpers', () => {
 	})
 })
 
+const dayIn = (locale: string) =>
+	new Intl.DateTimeFormat(locale, CARD_DATE_FORMAT)
+
 describe('formatCardDate', () => {
 	const now = new Date('2026-10-07T12:00:00Z')
 
 	it('reads recent edits as relative time', () => {
-		expect(formatCardDate('2026-10-07T10:00:00Z', now, 'en')).toBe('2 hr. ago')
-		expect(formatCardDate('2026-10-07T11:55:00Z', now, 'en')).toBe('5 min. ago')
-		expect(formatCardDate('2026-10-07T10:00:00Z', now, 'fr')).toMatch(
-			/^il y a 2\sh$/,
+		expect(formatCardDate('2026-10-07T10:00:00Z', now, 'en', dayIn('en'))).toBe(
+			'2 hr. ago',
 		)
+		expect(formatCardDate('2026-10-07T11:55:00Z', now, 'en', dayIn('en'))).toBe(
+			'5 min. ago',
+		)
+		expect(
+			formatCardDate('2026-10-07T10:00:00Z', now, 'fr', dayIn('fr')),
+		).toMatch(/^il y a 2\sh$/)
 	})
 
 	it('reads older ones as a short date', () => {
-		expect(formatCardDate('2026-09-27T09:00:00Z', now, 'en')).toBe('Sep 27')
+		expect(formatCardDate('2026-09-27T09:00:00Z', now, 'en', dayIn('en'))).toBe(
+			'Sep 27',
+		)
 	})
 
 	it("writes the date with the formatter given: a server writes the reader's day", () => {
 		const late = '2026-09-27T02:00:00Z'
 		const inZone = (timeZone: string) =>
 			new Intl.DateTimeFormat('en', { ...CARD_DATE_FORMAT, timeZone })
-		expect(
-			formatCardDate(late, now, 'en', undefined, inZone('Europe/Paris')),
-		).toBe('Sep 27')
-		expect(
-			formatCardDate(late, now, 'en', undefined, inZone('America/New_York')),
-		).toBe('Sep 26')
+		expect(formatCardDate(late, now, 'en', inZone('Europe/Paris'))).toBe(
+			'Sep 27',
+		)
+		expect(formatCardDate(late, now, 'en', inZone('America/New_York'))).toBe(
+			'Sep 26',
+		)
 		expect(
 			formatCardSince(late, now, 'en', inZone('America/New_York')),
 		).toEqual({ kind: 'date', text: 'Sep 26' })
 	})
 
 	it('answers nothing for an unreadable date', () => {
-		expect(formatCardDate('', now, 'en')).toBe('')
-		expect(formatCardDate('nope', now, 'en')).toBe('')
+		expect(formatCardDate('', now, 'en', dayIn('en'))).toBe('')
+		expect(formatCardDate('nope', now, 'en', dayIn('en'))).toBe('')
 	})
 })
 
@@ -154,13 +163,13 @@ describe('formatCardDate with words around the date', () => {
 	const now = new Date('2026-10-07T12:00:00Z')
 	const onDate = (date: string) => `le ${date}`
 	it('dresses an absolute date only', () => {
-		expect(formatCardDate('2026-09-27T09:00:00Z', now, 'en', onDate)).toBe(
-			'le Sep 27',
-		)
-		expect(formatCardDate('2026-10-07T11:55:00Z', now, 'en', onDate)).toBe(
-			'5 min. ago',
-		)
-		expect(formatCardDate('', now, 'en', onDate)).toBe('')
+		expect(
+			formatCardDate('2026-09-27T09:00:00Z', now, 'en', dayIn('en'), onDate),
+		).toBe('le Sep 27')
+		expect(
+			formatCardDate('2026-10-07T11:55:00Z', now, 'en', dayIn('en'), onDate),
+		).toBe('5 min. ago')
+		expect(formatCardDate('', now, 'en', dayIn('en'), onDate)).toBe('')
 	})
 })
 
@@ -168,29 +177,37 @@ describe('formatCardSince', () => {
 	const now = new Date('2026-10-07T12:00:00Z')
 
 	it('reads a recent start as a duration, without "ago"', () => {
-		expect(formatCardSince('2026-10-07T11:00:00Z', now, 'en')).toEqual({
+		expect(
+			formatCardSince('2026-10-07T11:00:00Z', now, 'en', dayIn('en')),
+		).toEqual({
 			kind: 'duration',
 			text: '1 hr',
 		})
 		expect(
-			formatCardSince('2026-10-07T11:55:00Z', now, 'fr')?.text.replace(
-				/\s/g,
-				' ',
-			),
+			formatCardSince(
+				'2026-10-07T11:55:00Z',
+				now,
+				'fr',
+				dayIn('fr'),
+			)?.text.replace(/\s/g, ' '),
 		).toBe('5 min')
 		expect(
-			formatCardSince('2026-10-07T11:00:00Z', now, 'fr')?.text.replace(
-				/\s/g,
-				' ',
-			),
+			formatCardSince(
+				'2026-10-07T11:00:00Z',
+				now,
+				'fr',
+				dayIn('fr'),
+			)?.text.replace(/\s/g, ' '),
 		).toBe('1 h')
 	})
 
 	it('reads an older start as a date', () => {
-		expect(formatCardSince('2026-09-27T10:00:00Z', now, 'en')).toEqual({
+		expect(
+			formatCardSince('2026-09-27T10:00:00Z', now, 'en', dayIn('en')),
+		).toEqual({
 			kind: 'date',
 			text: 'Sep 27',
 		})
-		expect(formatCardSince('bad', now, 'en')).toBe(null)
+		expect(formatCardSince('bad', now, 'en', dayIn('en'))).toBe(null)
 	})
 })

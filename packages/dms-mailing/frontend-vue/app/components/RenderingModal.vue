@@ -48,7 +48,8 @@ const FRAME_WIDTHS: Record<RenderingView, string> = {
 	html: '100%',
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTimeFormat } = useRegionalFormat()
 const errorPresenter = useApiErrorPresenter()
 
 const view = ref<RenderingView>('desktop')
@@ -84,7 +85,7 @@ const meta = computed(() => {
 		? key('version', { version: value.version })
 		: key('draft_version')
 	const date = send.value
-		? new Date(send.value.createdAt).toLocaleString(locale.value, DATE_FORMAT)
+		? dateTimeFormat(DATE_FORMAT).format(new Date(send.value.createdAt))
 		: ''
 	return [date, value.locale.toUpperCase(), version].filter(Boolean).join(' · ')
 })

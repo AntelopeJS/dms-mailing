@@ -3,11 +3,7 @@ import { defineComponent, h } from 'vue'
 import ProviderPill from '../app/components/ProviderPill.vue'
 import WebhookStatus from '../app/components/WebhookStatus.vue'
 import type { WebhookStatus as Status } from '../app/utils/webhook-status'
-import {
-	stubApiData,
-	stubRegionalFormat,
-	type ApiDataStub,
-} from './helpers/api-data'
+import { stubApiData, type ApiDataStub } from './helpers/api-data'
 import { mailingWrites, stubAuthFetch } from './helpers/auth-fetch'
 import { ButtonStub } from './helpers/button-stub'
 import { flush, mount, slotStub, stubNuxtGlobals } from './helpers/nuxt-globals'
@@ -40,7 +36,6 @@ let api$: ApiDataStub
 
 beforeEach(() => {
 	stubNuxtGlobals()
-	stubRegionalFormat()
 	vi.stubGlobal('resolveComponent', (name: string) => slotStub(name))
 	api$ = stubApiData()
 	api.webhookTest.mockReset()

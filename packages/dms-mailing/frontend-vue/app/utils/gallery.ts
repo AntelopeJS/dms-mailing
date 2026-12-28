@@ -171,17 +171,15 @@ export const CARD_DATE_FORMAT: Intl.DateTimeFormatOptions = {
  * it ("Edited {date}") reads right in both cases. Empty for an unreadable date.
  * `dateFormat` writes the absolute one: a component passes the DMS's regional
  * one (`useRegionalFormat().dateTimeFormat(CARD_DATE_FORMAT)`), whose day is
- * the reader's, on a server render too.
+ * the reader's, on a server render too. It has no default, which would write
+ * the browser's day.
  */
 export function formatCardDate(
 	date: string | null | undefined,
 	now: Date,
 	locale: string,
+	dateFormat: Intl.DateTimeFormat,
 	onDate: OnDate = bareDate,
-	dateFormat: Intl.DateTimeFormat = new Intl.DateTimeFormat(
-		locale,
-		CARD_DATE_FORMAT,
-	),
 ): string {
 	const time = date ? new Date(date).getTime() : Number.NaN
 	if (Number.isNaN(time)) return ''
@@ -213,7 +211,7 @@ export function formatCardSince(
 	date: string | null | undefined,
 	now: Date,
 	locale: string,
-	dateFormat?: Intl.DateTimeFormat,
+	dateFormat: Intl.DateTimeFormat,
 ): CardSince | null {
 	const time = date ? new Date(date).getTime() : Number.NaN
 	if (Number.isNaN(time)) return null
@@ -221,7 +219,7 @@ export function formatCardSince(
 	if (elapsed >= HOURS_PER_DAY * MS_PER_HOUR)
 		return {
 			kind: 'date',
-			text: formatCardDate(date, now, locale, undefined, dateFormat),
+			text: formatCardDate(date, now, locale, dateFormat),
 		}
 	const isHours = elapsed >= MS_PER_HOUR
 	const amount = Math.max(

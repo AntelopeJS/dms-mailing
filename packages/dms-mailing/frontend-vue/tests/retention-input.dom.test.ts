@@ -7,11 +7,7 @@ import {
 	stubNuxtGlobals,
 	type NuxtStubs,
 } from './helpers/nuxt-globals'
-import {
-	stubApiData,
-	stubRegionalFormat,
-	type ApiDataStub,
-} from './helpers/api-data'
+import { stubApiData, type ApiDataStub } from './helpers/api-data'
 import type { RetentionPreview } from '../app/types/mailing'
 import { query } from './helpers/narrow'
 
@@ -88,7 +84,6 @@ describe('RetentionInput', () => {
 		vi.useFakeTimers()
 		stubs = stubNuxtGlobals()
 		vi.stubGlobal('computed', computed)
-		stubRegionalFormat()
 		api = stubApiData()
 		api.respond(({ query }) => {
 			const days = Number(query.days)

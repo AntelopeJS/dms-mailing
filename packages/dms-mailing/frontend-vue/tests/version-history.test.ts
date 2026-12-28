@@ -33,9 +33,11 @@ describe('version history', () => {
 	})
 
 	it('dates a version to the minute, on a 24-hour clock', () => {
-		const text = formatVersionDate('2026-10-07T15:04:00Z', 'en-GB')
+		const inBritain = (options: Intl.DateTimeFormatOptions) =>
+			new Intl.DateTimeFormat('en-GB', options)
+		const text = formatVersionDate('2026-10-07T15:04:00Z', inBritain)
 		expect(text).toMatch(/2026/)
 		expect(text).not.toMatch(/PM|AM/i)
-		expect(formatVersionDate('not a date', 'en-GB')).toBe('')
+		expect(formatVersionDate('not a date', inBritain)).toBe('')
 	})
 })

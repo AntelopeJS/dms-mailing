@@ -535,6 +535,7 @@
 				"link_copied": "Lien copié",
 				"address_copied": "Adresse copiée",
 				"json_copied": "Données copiées",
+				"copy_failed": "Votre navigateur a refusé la copie",
 				"test": "Test",
 				"version": "v{version}",
 				"draft_version": "brouillon",
