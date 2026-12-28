@@ -32,7 +32,7 @@ export class SendEventModel {
 
   /** Every event of a send, oldest first. */
   getBySend(sendId: string): Promise<MailingSendEvent[]> {
-    return this.listBySends([sendId]);
+    return this.listMatching([{ field: "sendId", op: "eq", value: sendId }]);
   }
 
   /** The events of a send stored under `id`, or dated `at`. */

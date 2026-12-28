@@ -5,6 +5,9 @@ import { SHARED_MODULE_SOURCES } from "../antelope-modules";
 const MONGO_BINARY_VERSION = "8.0.8";
 const POSTGRES_IMAGE = "postgres:18-alpine";
 
+/** Where a run on MongoDB stores its data, for a test that reads the server's own figures. */
+export const MONGO_DATABASE = "dms-mailing-test";
+
 /** A database server a test run started for itself. */
 export interface StartedDatabase {
   /** What its module needs to reach it. */
@@ -21,7 +24,7 @@ const DATABASES = {
         binary: { version: MONGO_BINARY_VERSION },
       });
       return {
-        config: { url: server.getUri(), database: "dms-mailing-test" },
+        config: { url: server.getUri(), database: MONGO_DATABASE },
         async stop() {
           await server.stop();
         },
