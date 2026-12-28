@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { expect } from "chai";
 import { z } from "zod";
 import { getSettings } from "../../services/settings";
-import { readWebhookStatus } from "../../services/webhook-status";
+import {
+  noteWebhookReceived,
+  noteWebhookRefused,
+  readWebhookStatus,
+} from "../../services/webhook-status";
 import { seedSend } from "../helpers/automation";
 import { authorizedClient, createClient, eventsPath } from "../helpers/http";
 import { ensureOwnerSession } from "../helpers/owner";
@@ -182,6 +186,27 @@ describe("[integration] webhook refusals over the secret", () => {
       provider: "real",
       reason: "invalid_event",
     });
+  });
+});
+
+describe("[integration] webhook status of a refusal and a reception", () => {
+  it("keeps the last refusal when an event is accepted, and the last event when one is refused", async () => {
+    const tenantId = randomUUID();
+    await noteWebhookRefused(tenantId, "p", "bad_secret");
+    await noteWebhookReceived(tenantId, {
+      provider: "p",
+      type: "opened",
+      isMatched: true,
+      isTest: false,
+    });
+    const accepted = await readWebhookStatus(tenantId);
+    expect(accepted.lastRefused?.reason).to.equal("bad_secret");
+    expect(accepted.lastReceived?.type).to.equal("opened");
+
+    await noteWebhookRefused(tenantId, "p", "invalid_event");
+    const refused = await readWebhookStatus(tenantId);
+    expect(refused.lastReceived).to.deep.equal(accepted.lastReceived);
+    expect(refused.lastRefused?.reason).to.equal("invalid_event");
   });
 });
 
