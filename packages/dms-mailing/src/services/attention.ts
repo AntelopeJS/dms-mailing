@@ -38,7 +38,19 @@ const PROVIDER_SETTINGS = `${SETTINGS_SECTION}provider`;
 const STALE_DRAFT_DAYS = 7;
 const DAY_MS = 86_400_000;
 
-const isStaleDraft = (template: MailingTemplate, now: number): boolean =>
+/**
+ * The template fields the attention rules read. `publishedAt` comes back
+ * missing, `null` or `undefined` depending on the database: test it for truth.
+ */
+export type AttentionTemplate = Pick<
+  MailingTemplate,
+  "slug" | "status" | "locales" | "publishedAt" | "updatedAt"
+>;
+
+/** An attention template with its name, localized for the reader. */
+type NamedAttentionTemplate = AttentionTemplate & Pick<MailingTemplate, "name">;
+
+const isStaleDraft = (template: AttentionTemplate, now: number): boolean =>
   template.status === "draft" &&
   !template.publishedAt &&
   now - new Date(template.updatedAt).getTime() > STALE_DRAFT_DAYS * DAY_MS;
@@ -64,7 +76,7 @@ function problemsItem(sends: SendTally[]): AttentionItem[] {
   ];
 }
 
-function staleDraftsItem(templates: MailingTemplate[]): AttentionItem[] {
+function staleDraftsItem(templates: AttentionTemplate[]): AttentionItem[] {
   const stale = templates.filter((template) =>
     isStaleDraft(template, Date.now()),
   );
@@ -84,7 +96,7 @@ function staleDraftsItem(templates: MailingTemplate[]): AttentionItem[] {
   ];
 }
 
-const publishedBy = (template: MailingTemplate, end: Date): boolean =>
+const publishedBy = (template: AttentionTemplate, end: Date): boolean =>
   !template.publishedAt ||
   new Date(template.publishedAt).getTime() <= end.getTime();
 
@@ -123,7 +135,7 @@ function unusedLiveItem(window: AttentionWindow): AttentionItem[] {
  * `excludedCount` the test sends the business audience drops.
  */
 export interface AttentionWindow {
-  templates: MailingTemplate[];
+  templates: NamedAttentionTemplate[];
   sends: SendTally[];
   excludedCount: number;
   /** When the window closes. */
@@ -218,7 +230,9 @@ const LIST_SEPARATOR = ", ";
 const MORE_NAMES_KEY = "$dms_mailing.attention.more_names";
 
 /** The first names, and how many others there are ("A, B and 2 more"). */
-function namesOf(templates: MailingTemplate[]): ComposedTextParam {
+function namesOf(
+  templates: Pick<MailingTemplate, "name">[],
+): ComposedTextParam {
   const names = templates
     .slice(0, MAX_LISTED_NAMES)
     .map((template) => template.name)
@@ -261,14 +275,14 @@ function problemDetails(problems: SendTally[]): ComposedText[] {
     }));
 }
 
-const localeCodes = (template: MailingTemplate): string[] =>
+const localeCodes = (template: AttentionTemplate): string[] =>
   template.locales.split(LOCALE_LIST_SEPARATOR).filter(Boolean);
 
 /**
  * The locales any live template carries: they stand for the workspace's
  * languages, since the server holds no list of its own.
  */
-export function knownLocalesOf(templates: MailingTemplate[]): Set<string> {
+export function knownLocalesOf(templates: AttentionTemplate[]): Set<string> {
   return new Set(
     templates
       .filter((template) => template.status === "live")
@@ -278,7 +292,7 @@ export function knownLocalesOf(templates: MailingTemplate[]): Set<string> {
 
 /** A live template missing one of the `known` locales. */
 function isMissingLocale(
-  template: MailingTemplate,
+  template: AttentionTemplate,
   known: Set<string>,
 ): boolean {
   if (template.status !== "live") return false;
@@ -287,14 +301,16 @@ function isMissingLocale(
 }
 
 /** Live templates missing a locale the workspace writes in elsewhere. */
-export function missingLocaleTemplates(
-  templates: MailingTemplate[],
-): MailingTemplate[] {
+export function missingLocaleTemplates<T extends AttentionTemplate>(
+  templates: T[],
+): T[] {
   const known = knownLocalesOf(templates);
   return templates.filter((template) => isMissingLocale(template, known));
 }
 
-function missingLocalesItem(templates: MailingTemplate[]): AttentionItem[] {
+function missingLocalesItem(
+  templates: NamedAttentionTemplate[],
+): AttentionItem[] {
   const missing = missingLocaleTemplates(templates);
   if (!missing.length) return [];
   return [
@@ -366,7 +382,7 @@ export interface TemplateAttentionContext {
 }
 
 type TemplateAttentionRule = (
-  template: MailingTemplate,
+  template: AttentionTemplate,
   context: TemplateAttentionContext,
 ) => boolean;
 
@@ -392,7 +408,7 @@ const TEMPLATE_ATTENTION_RULES = new Map<
  * window, a live template missing a locale the others carry.
  */
 export function templateAttentionReasons(
-  template: MailingTemplate,
+  template: AttentionTemplate,
   context: TemplateAttentionContext,
 ): TemplateAttentionReason[] {
   return [...TEMPLATE_ATTENTION_RULES]

@@ -7,6 +7,7 @@ import {
 } from "../db";
 import type { TemplateAttentionReason } from "../types";
 import {
+  type AttentionTemplate,
   knownLocalesOf,
   type TemplateAttentionContext,
   templateAttentionReasons,
@@ -88,7 +89,7 @@ function attentionFields(
 
 async function attentionContext(
   tenantId: string,
-  templates: MailingTemplate[],
+  templates: AttentionTemplate[],
 ): Promise<TemplateAttentionContext> {
   const now = Date.now();
   const slugs = await GetModel(SendModel, tenantId).listSentSlugs(
@@ -111,7 +112,17 @@ export async function refreshTemplateAttention(
   tenantId: string,
 ): Promise<void> {
   const model = GetModel(TemplateModel, tenantId);
-  const templates = await model.getAll();
+  const templates = await model.table
+    .pluck(
+      "_id",
+      "slug",
+      "status",
+      "locales",
+      "publishedAt",
+      "updatedAt",
+      "attention",
+    )
+    .run();
   const context = await attentionContext(tenantId, templates);
   const changed = templates
     .map((template) => ({

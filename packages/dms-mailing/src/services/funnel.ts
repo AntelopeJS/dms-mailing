@@ -115,7 +115,7 @@ export function readFunnelKind(raw: string | null): FunnelKind {
  */
 export function filterByKind(
   sends: SendTally[],
-  templates: MailingTemplate[],
+  templates: Pick<MailingTemplate, "slug" | "category">[],
   kind: FunnelKind,
 ): SendTally[] {
   const categories = new Map(

@@ -6,6 +6,8 @@ import {
   type RequestContext,
 } from "@antelopejs/interface-api";
 import { assert } from "@antelopejs/interface-api-util";
+import type { Table } from "@antelopejs/interface-database";
+import type { StoredRow } from "@antelopejs/interface-database-decorators";
 import { AuthUserWithPermission } from "@antelopejs/interface-dms/guards";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
@@ -124,6 +126,19 @@ const TOP_METRICS = new Map<string, TopMetric>([
 ]);
 const DEFAULT_TOP_METRIC = OPEN_RATE_METRIC;
 
+/** The template fields the Overview's figures read, the name localized. */
+type OverviewTemplate = Pick<
+  MailingTemplate,
+  | "_id"
+  | "slug"
+  | "category"
+  | "status"
+  | "locales"
+  | "publishedAt"
+  | "updatedAt"
+  | "name"
+>;
+
 /** The sends of the window the figures are compared with. */
 export interface ComparedWindow {
   range: DateRange;
@@ -161,9 +176,24 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
    * The tenant's templates, their names in the reader's language, the one
    * edited longest ago first: the order the attention items name them in.
    */
-  private async namedTemplates(): Promise<MailingTemplate[]> {
+  private async namedTemplates(): Promise<OverviewTemplate[]> {
     const locale = localeOfRequest(this.ctx);
-    const rows = await this.templates.table.orderBy("updatedAt", "asc").run();
+    const stored: Table<
+      MailingTemplate & Pick<StoredRow<MailingTemplate>, "_internal">
+    > = this.templates.table;
+    const rows = await stored
+      .orderBy("updatedAt", "asc")
+      .pluck(
+        "_id",
+        "slug",
+        "category",
+        "status",
+        "locales",
+        "publishedAt",
+        "updatedAt",
+        "_internal",
+      )
+      .run();
     return rows.flatMap(
       (row) =>
         TemplateModel.fromDatabase(row)?.localize(locale, ["name"]) ?? [],
@@ -526,7 +556,7 @@ export function toDomainItem(
 export function toTemplateItem(
   slug: string,
   totals: Totals,
-  templates: MailingTemplate[],
+  templates: Pick<MailingTemplate, "_id" | "slug" | "name">[],
   metric: TopMetric,
   previous?: Totals,
 ): TopListItem | null {
