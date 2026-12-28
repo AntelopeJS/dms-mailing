@@ -126,6 +126,10 @@ describe("[integration] events of an erased recipient", () => {
     const f = fixture();
     const id = await seed(f);
     const other = await seed(f);
+    const foreign = await insertSend(
+      f.sends,
+      sendRow({ recipientEmail: "anon-42@pseudonymised.invalid" }),
+    );
     const personal = JSON.stringify({ userAgent: "Mozilla/5.0" });
     const event = { type: "opened" as const, json_details: personal };
     const messageId = checkedRow((await f.sends.get(id))?.providerMessageId);
@@ -152,6 +156,7 @@ describe("[integration] events of an erased recipient", () => {
     await f.events.stream.append([
       { ...event, at, sendId: id },
       { ...event, at, sendId: other },
+      { ...event, at, sendId: foreign },
     ]);
     await clearErasedDetails(f.tenantId);
 
@@ -159,6 +164,7 @@ describe("[integration] events of an erased recipient", () => {
       (await storedEvents(f.events, sendId, 1)).map((row) => row.json_details);
     expect(await detailsOf(id)).to.deep.equal(["{}"]);
     expect(await detailsOf(other)).to.deep.equal([personal]);
+    expect(await detailsOf(foreign)).to.deep.equal([personal]);
   });
 });
 

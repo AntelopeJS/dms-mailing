@@ -9,6 +9,8 @@ import {
 import { MODULE_ID } from "../constants";
 import {
   PSEUDONYM_DOMAIN,
+  PSEUDONYM_LENGTH,
+  PSEUDONYM_PREFIX,
   SendEventModel,
   SendModel,
   SuppressionModel,
@@ -16,15 +18,13 @@ import {
   TemplateVersionModel,
 } from "../db";
 
-const PSEUDONYM_LENGTH = 16;
-
 /** The address standing in for a deleted user: stable per user, never deliverable. */
 export function pseudonymOf(userId: string): string {
   const digest = createHash("sha256")
     .update(userId)
     .digest("hex")
     .slice(0, PSEUDONYM_LENGTH);
-  return `deleted-${digest}@${PSEUDONYM_DOMAIN}`;
+  return `${PSEUDONYM_PREFIX}${digest}@${PSEUDONYM_DOMAIN}`;
 }
 
 /** The deleted user, and the address that stands in for them. */
