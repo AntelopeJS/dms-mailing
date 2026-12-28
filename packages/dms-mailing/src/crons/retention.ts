@@ -111,15 +111,16 @@ export async function purgeOrphanEvents(
 ): Promise<void> {
   const sends = GetModel(SendModel, tenantId);
   const events = new SendEventModel(tenantId);
-  let after = "";
-  for (;;) {
-    const page = await events.listAfter(after, pageSize, since);
+  const pages = events.stream.export({
+    from: since,
+    fields: ["sendId"],
+    pageSize,
+  });
+  for await (const page of pages) {
     const orphaned = new Set(page.map((event) => event.sendId));
     for (const sendId of await sends.listExistingIds([...orphaned]))
       orphaned.delete(sendId);
     await events.deleteBySends([...orphaned]);
-    if (page.length < pageSize) return;
-    after = page[page.length - 1]._id;
   }
 }
 

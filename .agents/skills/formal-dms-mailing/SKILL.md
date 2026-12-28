@@ -130,7 +130,7 @@ Left out:
 | `RetireMutates` | `retire`: `atomicMutation` setting `isRetiring` on the listed `revision` |
 | `RetireRereads` | `retire`: `get` after a lost mutation |
 | `DeleteRetired` | `sends.model.ts` `deleteRetired`: one delete of the page's sends that are retiring |
-| `PurgeOrphanEventsLists` | `retention.ts` `purgeOrphanEvents`: `listAfter` from the run's limit |
+| `PurgeOrphanEventsLists` | `retention.ts` `purgeOrphanEvents`: a page of `events.stream.export`, by date from the run's limit |
 | `PurgeOrphanEventsReadsSend` | `purgeOrphanEvents`: `sends.listExistingIds` |
 | `PurgeOrphanEventsDeletes` | `purgeOrphanEvents`: `deleteBySends` |
 | `EventStoreAppliesRetention` | the event store applying `sendEventRetention` (`db/streams/send-events.stream.ts`) |
