@@ -114,6 +114,7 @@ export class MailingSend extends Table {
   @Field("boolean")
   declare isRetiring?: boolean;
 
+  @Index()
   @Field("boolean")
   declare isTest: boolean;
 
