@@ -7,11 +7,11 @@ import type {
 } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
-  type MailingTemplate,
   type NewSend,
   type NewSendEvent,
   SendEventModel,
   SendModel,
+  type TemplateForImport,
   TemplateModel,
 } from "../db";
 import { chunksOf } from "../chunks";
@@ -37,6 +37,7 @@ const IMPORT_SOURCE = "import";
 
 const ID_LENGTH = 32;
 const SENDS_PER_BATCH = 500;
+const SLUGS_PER_READ = 500;
 /** What an imported send without any event is taken to have reached. */
 const DEFAULT_EVENT: SendEventType = "sent";
 const START: SendCounters = { status: "queued", opens: 0, clicks: 0 };
@@ -115,7 +116,7 @@ function foldEvents(
 function sendRow(
   id: string,
   send: ParsedImportedSend,
-  template: MailingTemplate,
+  template: TemplateForImport,
   locale: string,
   activity: FoldedActivity,
 ): NewSend {
@@ -157,14 +158,15 @@ const missingTemplate = (slug: string): DeclarationError =>
 async function templatesOf(
   tenantId: string,
   sends: ParsedImportedSend[],
-): Promise<Map<string, MailingTemplate>> {
+): Promise<Map<string, TemplateForImport>> {
   const model = GetModel(TemplateModel, tenantId);
   const slugs = [...new Set(sends.map((send) => send.templateSlug))];
-  const templates = new Map<string, MailingTemplate>();
-  for (const slug of slugs) {
-    const template = await model.getBySlug(slug);
-    if (!template) throw missingTemplate(slug);
-    templates.set(slug, template);
+  const templates = new Map<string, TemplateForImport>();
+  for (const named of chunksOf(slugs, SLUGS_PER_READ)) {
+    for (const template of await model.listForImport(named))
+      templates.set(template.slug, template);
+    const missing = named.find((slug) => !templates.has(slug));
+    if (missing) throw missingTemplate(missing);
   }
   return templates;
 }
@@ -177,7 +179,7 @@ interface ImportEntry {
 function importEntry(
   tenantId: string,
   send: ParsedImportedSend,
-  template: MailingTemplate,
+  template: TemplateForImport,
   fallbackLocale: string,
 ): ImportEntry {
   const id = importedSendIdOf(tenantId, send.importId);
