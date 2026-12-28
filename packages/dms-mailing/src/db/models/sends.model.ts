@@ -13,6 +13,7 @@ import {
   storedAddressesSchema,
 } from "../../validation/stored.schema";
 import { batchedRead } from "../../batched-read";
+import { sharedRead } from "../../shared-read";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
 import {
   type ErasedAddress,
@@ -292,6 +293,14 @@ export class SendModel extends BasicDataModel(
       ...counts,
     }));
   }
+
+  /**
+   * The same tally, read once for the requests of this tenant that ask for it
+   * together. Waits for them a few milliseconds.
+   */
+  readonly sharedTally = sharedRead((scope: SendScope, group: TallyGroup) =>
+    this.tally(scope, group),
+  );
 
   private leftForProvider(scope: SendScope): Stream<MailingSend> {
     return this.inScope(scope).filter((row) =>
