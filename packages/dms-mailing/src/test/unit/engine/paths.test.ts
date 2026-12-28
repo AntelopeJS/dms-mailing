@@ -32,6 +32,9 @@ describe("[unit] engine/paths", () => {
   it("reads a key a record owns, whatever it is called", () => {
     expect(getPath({ valueOf: 3, toString: "t" }, "valueOf")).to.equal(3);
     expect(getPath({ valueOf: 3, toString: "t" }, "toString")).to.equal("t");
+    const site = { constructor: "Acme Build", prototype: { ref: "P-1" } };
+    expect(getPath({ site }, "site.constructor")).to.equal("Acme Build");
+    expect(getPath({ site }, "site.prototype.ref")).to.equal("P-1");
   });
 });
 
@@ -53,7 +56,7 @@ describe("[unit] engine/paths inherited members", () => {
   });
 });
 
-describe("[unit] engine/paths reserved keys", () => {
+describe("[unit] engine/paths prototype chain", () => {
   it("refuses to walk the prototype chain", () => {
     expect(getPath({ a: 1 }, "constructor")).to.equal(undefined);
     expect(getPath({ a: 1 }, "__proto__")).to.equal(undefined);

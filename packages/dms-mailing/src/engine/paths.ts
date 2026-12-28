@@ -16,13 +16,6 @@ export function normalizePath(path: string): string {
     : trimmed;
 }
 
-/**
- * Segments that would leave the data and walk the prototype chain. A path is
- * authored rather than recipient-supplied, but `{{constructor}}` still resolved
- * to the Object constructor and stringified its source into the e-mail.
- */
-const RESERVED_SEGMENTS = ["__proto__", "constructor", "prototype"];
-
 /** Whether a path can step into `value`: a record or a money value, not a list or a `Date`. */
 export function isRecord(
   value: TemplateVariableValue | undefined,
@@ -30,6 +23,7 @@ export function isRecord(
   return isObject(value) && !Array.isArray(value) && !(value instanceof Date);
 }
 
+/** What `record` holds under `key` itself: `constructor` is missing unless the data has it. */
 function readKey(record: TemplateVariables, key: string) {
   return Object.hasOwn(record, key) ? record[key] : undefined;
 }
@@ -38,7 +32,6 @@ function readSegment(
   current: TemplateVariableValue | undefined,
   segment: string,
 ): TemplateVariableValue | undefined {
-  if (RESERVED_SEGMENTS.includes(segment)) return undefined;
   if (Array.isArray(current)) {
     if (segment === ARRAY_LENGTH) return current.length;
     return ARRAY_INDEX.test(segment) ? current[Number(segment)] : undefined;

@@ -9,7 +9,6 @@ const PATH_SEPARATOR = '.'
 const ARRAY_SUFFIX = '[]'
 const ARRAY_LENGTH = 'length'
 const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/
-const RESERVED_SEGMENTS = ['__proto__', 'constructor', 'prototype']
 
 export const UNSUBSCRIBE_URL_PATH = 'unsubscribeUrl'
 export const PREFERENCES_URL_PATH = 'preferencesUrl'
@@ -130,7 +129,6 @@ function readSegment(
 	current: JsonValue | undefined,
 	segment: string,
 ): JsonValue | undefined {
-	if (RESERVED_SEGMENTS.includes(segment)) return undefined
 	if (Array.isArray(current)) {
 		if (segment === ARRAY_LENGTH) return current.length
 		return ARRAY_INDEX.test(segment) ? current[Number(segment)] : undefined

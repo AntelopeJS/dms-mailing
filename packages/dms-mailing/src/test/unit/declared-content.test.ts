@@ -230,6 +230,23 @@ describe("[unit] services/declared-content variables", () => {
     ).not.to.throw();
   });
 
+  it("reads a list token of a subject or a preheader as it reads a paragraph's", () => {
+    const variables = [
+      { path: "order.lines[]", type: "array" as const, required: true },
+    ];
+    const subject = locale("Your {{order.lines[]}}");
+    const preheader = locale("Hello", { preheader: "Your {{order.lines[]}}" });
+    for (const en of [subject, preheader]) {
+      const content = { locales: { en } };
+      expect(() =>
+        assertDeclaredContent(declared({ content, variables }), []),
+      ).not.to.throw();
+      expect(
+        refusalOf(declared({ content, variables: [] })).message,
+      ).to.include("order.lines");
+    }
+  });
+
   it("lets the system paths through without a declaration", () => {
     const content = {
       locales: {

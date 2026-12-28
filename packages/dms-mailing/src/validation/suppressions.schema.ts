@@ -11,7 +11,7 @@ export const suppressionAddressSchema = addressSchema.max(MAX_ADDRESS_LENGTH);
 
 /** An address put on the list by hand, from the dashboard. */
 export const manualSuppressionSchema = z.object({
-  email: addressSchema,
+  email: suppressionAddressSchema,
   note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
 });
 
