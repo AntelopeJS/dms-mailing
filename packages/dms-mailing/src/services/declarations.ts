@@ -13,6 +13,7 @@ import {
   TemplateVersionModel,
 } from "../db";
 import { getConfig } from "../config";
+import { keyedQueue } from "../keyed-queue";
 import type { TemplateCategory } from "../types";
 import {
   categoryDeclarationSchema,
@@ -126,26 +127,12 @@ export async function declareTemplate(
   return resultOf(winner, "kept");
 }
 
-/** Category declarations of one tenant run one after the other. */
-const categoryQueues = new Map<string, Promise<unknown>>();
-
 /**
- * Runs `task` after the tenant's previous category declaration: each one
+ * Runs the category declarations of a tenant one after the other: each one
  * rewrites the whole category list, and a project declaring several at once
  * must not lose any to a concurrent write.
  */
-function inTenantQueue<T>(
-  tenantId: string,
-  task: () => Promise<T>,
-): Promise<T> {
-  const previous = categoryQueues.get(tenantId) ?? Promise.resolve();
-  const next = previous.then(task, task);
-  categoryQueues.set(
-    tenantId,
-    next.catch(() => undefined),
-  );
-  return next;
-}
+const inTenantQueue = keyedQueue();
 
 async function applyCategory(
   declaration: ParsedCategoryDeclaration,
