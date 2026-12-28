@@ -174,7 +174,10 @@ export interface PublishedMoment {
 	time: string
 }
 
-type DateFormatOf = (options: Intl.DateTimeFormatOptions) => Intl.DateTimeFormat
+/** Gives a format's writer: `useRegionalFormat().dateTimeFormat`, in the reader's time zone. */
+export type DateFormatOf = (
+	options: Intl.DateTimeFormatOptions,
+) => Intl.DateTimeFormat
 
 export function publishedMoment(
 	iso: string | null | undefined,

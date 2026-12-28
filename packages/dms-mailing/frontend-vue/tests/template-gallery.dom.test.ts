@@ -10,11 +10,7 @@ import {
 	type NuxtStubs,
 } from './helpers/nuxt-globals'
 
-import {
-	stubApiData,
-	stubRegionalFormat,
-	type ApiDataStub,
-} from './helpers/api-data'
+import { stubApiData, type ApiDataStub } from './helpers/api-data'
 import { stubAuthFetch, type AuthFetchStub } from './helpers/auth-fetch'
 import { elementWithAttribute } from './helpers/dom'
 import { elementAs, expectDefined, query, queryAll } from './helpers/narrow'
@@ -123,7 +119,6 @@ const readsOf = (url: string) => api.reads.filter((read) => read.url === url)
 
 beforeEach(() => {
 	stubs = stubNuxtGlobals()
-	stubRegionalFormat()
 	writes = stubAuthFetch()
 	routeQuery = {}
 	templateTotal = 3

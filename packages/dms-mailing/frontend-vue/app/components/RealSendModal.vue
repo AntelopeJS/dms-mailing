@@ -7,7 +7,7 @@ import { useMailingApi } from '../composables/useMailingApi'
 import { useTemplateContentRead } from '../composables/useMailingReads'
 import type { SendResult } from '../composables/useMailingApi'
 import { useTemplateDrawer } from '../composables/useTemplateDrawer'
-import { firstName, formatCardDate } from '../utils/gallery'
+import { CARD_DATE_FORMAT, firstName, formatCardDate } from '../utils/gallery'
 import { jsonText, ownValue } from '../utils/guards'
 import type { JsonValue } from '../utils/guards'
 import { latestRequest } from '../utils/latest'
@@ -57,8 +57,15 @@ const api = useMailingApi()
 const toast = useToast()
 const errorPresenter = useApiErrorPresenter()
 const { t, locale: uiLocale } = useI18n()
-const onDate = (date: string): string =>
-	t('dms_mailing.common.on_date', { date })
+const { dateTimeFormat } = useRegionalFormat()
+const cardDate = (date: string | null | undefined): string =>
+	formatCardDate(
+		date,
+		new Date(),
+		uiLocale.value,
+		dateTimeFormat(CARD_DATE_FORMAT),
+		(day) => t('dms_mailing.common.on_date', { date: day }),
+	)
 const { uniqueLocales } = useUniqueLocales()
 const overlays = useTemplateDrawer()
 
@@ -190,14 +197,7 @@ const missingRequiredText = computed(() =>
 		: '',
 )
 
-const publishedOn = computed(() =>
-	formatCardDate(
-		template.value?.publishedAt,
-		new Date(),
-		uiLocale.value,
-		onDate,
-	),
-)
+const publishedOn = computed(() => cardDate(template.value?.publishedAt))
 
 const canSend = computed(
 	() =>
@@ -228,7 +228,7 @@ const checks = computed<ReadinessCheck[]>(() => {
 			state: 'warn',
 			label: t('dms_mailing.real_send.check_status', {
 				status: t(`dms_mailing.templates.status.${row.status}`),
-				date: formatCardDate(row.updatedAt, new Date(), uiLocale.value, onDate),
+				date: cardDate(row.updatedAt),
 				name: firstName(row.updatedBy) || row.updatedBy,
 			}),
 		},

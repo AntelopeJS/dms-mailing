@@ -187,3 +187,80 @@ describe('send drawer footer', () => {
 		})
 	})
 })
+
+/**
+ * A browser's copy while a drawer traps the focus: nothing is selected, so the
+ * clipboard gets only what a `copy` listener writes. The command's own answer
+ * misleads: WebKit says false after a copy that worked, and true comes back
+ * when nothing was copied.
+ */
+function stubBrowserCopy(isAllowed: boolean) {
+	const clipboard = { text: '' }
+	Object.defineProperty(document, 'execCommand', {
+		configurable: true,
+		value: () => {
+			if (!isAllowed) return true
+			const event = new Event('copy', { bubbles: true, cancelable: true })
+			Object.defineProperty(event, 'clipboardData', {
+				value: {
+					setData: (_type: string, text: string) => {
+						clipboard.text = text
+					},
+				},
+			})
+			document.body.dispatchEvent(event)
+			return false
+		},
+	})
+	return clipboard
+}
+
+describe('send drawer copies without the clipboard API, as over plain http', () => {
+	const ownCopy = Object.getOwnPropertyDescriptor(document, 'execCommand')
+
+	async function clickCopyJson(): Promise<NuxtStubs> {
+		const stubs = stubNuxtGlobals()
+		stubAuthFetch()
+		stubApiData().respond(
+			mailingReads({ send: () => ({ send: SEND, events: [] }) }),
+		)
+		const host = await render()
+		query(
+			host,
+			'[label="dms_mailing.sends.drawer.copy_json"]',
+			HTMLElement,
+		).click()
+		await flush()
+		return stubs
+	}
+
+	beforeEach(() => {
+		vi.stubGlobal('navigator', {})
+	})
+
+	afterEach(() => {
+		if (ownCopy) Object.defineProperty(document, 'execCommand', ownCopy)
+		else Reflect.deleteProperty(document, 'execCommand')
+		vi.unstubAllGlobals()
+		document.body.innerHTML = ''
+	})
+
+	it('puts the data sent in the clipboard, and says so', async () => {
+		const clipboard = stubBrowserCopy(true)
+		const stubs = await clickCopyJson()
+		expect(clipboard.text).toBe(
+			JSON.stringify({ customer: { name: 'Marc' } }, null, 2),
+		)
+		expect(stubs.toasts.at(-1)?.title).toBe(
+			'dms_mailing.sends.drawer.json_copied',
+		)
+	})
+
+	it('says the copy failed when the browser refuses it', async () => {
+		stubBrowserCopy(false)
+		const stubs = await clickCopyJson()
+		expect(stubs.toasts.map((toast) => toast.title)).toEqual([
+			'dms_mailing.sends.drawer.copy_failed',
+		])
+	})
+})

@@ -1,6 +1,7 @@
 import type { TemplateStatus, TemplateVersionSummary } from '../types/mailing'
 import { describeChanges, NO_SOURCES } from './changes'
 import type { ChangeTranslator } from './changes'
+import type { DateFormatOf } from './lifecycle'
 
 /** What a version's preview resolves with, from its footer buttons. */
 export type VersionPreviewChoice = 'restore' | 'close'
@@ -45,9 +46,12 @@ export function isLiveVersion(
 	return status === 'live' && version === current
 }
 
-/** When a version was published, to the minute, in the reader's locale. */
-export function formatVersionDate(date: string, locale: string): string {
+/** When a version was published, to the minute, in the reader's time zone. */
+export function formatVersionDate(
+	date: string,
+	dateFormatOf: DateFormatOf,
+): string {
 	const time = new Date(date)
 	if (Number.isNaN(time.getTime())) return ''
-	return new Intl.DateTimeFormat(locale, VERSION_DATE_FORMAT).format(time)
+	return dateFormatOf(VERSION_DATE_FORMAT).format(time)
 }

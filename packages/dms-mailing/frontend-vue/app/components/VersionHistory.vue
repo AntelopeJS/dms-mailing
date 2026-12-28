@@ -33,7 +33,8 @@ const props = withDefaults(defineProps<VersionHistoryProps>(), {
 const modal = useModal()
 const errorPresenter = useApiErrorPresenter()
 const { confirm } = useConfirm()
-const { t, locale: uiLocale } = useI18n()
+const { t } = useI18n()
+const { dateTimeFormat } = useRegionalFormat()
 const previewComponent = resolveRegistered(PREVIEW_COMPONENT)
 
 const readVersions = useTemplateVersionsRead(() => props.templateId)
@@ -68,7 +69,7 @@ const rows = computed(() =>
 			),
 			isCurrent: version.version === props.currentVersion,
 			meta: [
-				formatVersionDate(version.publishedAt, uiLocale.value),
+				formatVersionDate(version.publishedAt, dateTimeFormat),
 				version.publishedBy,
 			].filter(Boolean),
 			summary: summary.more
@@ -102,7 +103,7 @@ async function preview(version: TemplateVersionSummary): Promise<void> {
 	const choice = await modal.open<VersionPreviewChoice>({
 		title: t(`${KEY}.preview_title`, { version: version.version }),
 		description: [
-			formatVersionDate(version.publishedAt, uiLocale.value),
+			formatVersionDate(version.publishedAt, dateTimeFormat),
 			version.publishedBy,
 		]
 			.filter(Boolean)

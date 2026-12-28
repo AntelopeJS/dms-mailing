@@ -11,6 +11,7 @@ import {
 	watch,
 	type Component,
 } from 'vue'
+import { stubRegionalFormat } from './api-data'
 import { CheckboxStub } from './checkbox-stub'
 import { InputStub } from './input-stub'
 import { expectDefined } from './narrow'
@@ -111,6 +112,7 @@ export function stubNuxtGlobals(email = 'camille@acme.com'): NuxtStubs {
 		te: () => false,
 		locale: ref('en'),
 	}))
+	stubRegionalFormat()
 	vi.stubGlobal('useTranslation', () => ({
 		processApiMessage: (message: string) => message,
 		processI18n: (message: string) => message,

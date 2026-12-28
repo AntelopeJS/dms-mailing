@@ -96,8 +96,8 @@ const footerDate = computed(() =>
 		footer.value.at,
 		new Date(),
 		locale.value,
-		(date) => t('dms_mailing.common.on_date', { date }),
 		dateTimeFormat(CARD_DATE_FORMAT),
+		(date) => t('dms_mailing.common.on_date', { date }),
 	),
 )
 
