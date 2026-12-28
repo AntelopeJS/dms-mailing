@@ -39,7 +39,7 @@ In development, send to a throwaway Ethereal inbox:
 ```ts fragment
 // antelope.config.ts
 nodemailer: {
-  source: { type: "package", package: "@antelopejs/nodemailer", version: "~0.1.1" },
+  source: { type: "package", package: "@antelopejs/nodemailer", version: "~0.2.0" },
   config: { ethereal: true },
 },
 ```

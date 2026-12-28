@@ -1,5 +1,78 @@
 # Changelog
 
+## v0.18.0
+
+[compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.17.0...v0.18.0)
+
+### 🚀 Enhancements
+
+- Move to dms 0.34, with the corrections of the review ([#419](https://github.com/AntelopeJS/dms-mailing/pull/419))
+
+### 🔥 Performance
+
+- **settings:** Read only the ids and categories a category save compares ([#388](https://github.com/AntelopeJS/dms-mailing/pull/388))
+- **notifications:** Declare the notification template only when it is missing ([#389](https://github.com/AntelopeJS/dms-mailing/pull/389))
+- **events:** Read only the send fields an event needs ([#392](https://github.com/AntelopeJS/dms-mailing/pull/392))
+- **templates:** Read only the template fields the Overview and attention use ([#393](https://github.com/AntelopeJS/dms-mailing/pull/393))
+- **versions:** Read one version row, and the history without its content ([#394](https://github.com/AntelopeJS/dms-mailing/pull/394))
+- **metrics:** Share identical tallies between the Overview's cards ([#395](https://github.com/AntelopeJS/dms-mailing/pull/395))
+- **webhook:** Look the send of an event up once ([#398](https://github.com/AntelopeJS/dms-mailing/pull/398))
+- **import:** Read the templates of an import together ([#399](https://github.com/AntelopeJS/dms-mailing/pull/399))
+- **drawer:** Show a template's preview without waiting for its figures ([#400](https://github.com/AntelopeJS/dms-mailing/pull/400))
+- **notify:** Count only the sends that can decide an alert ([#406](https://github.com/AntelopeJS/dms-mailing/pull/406))
+- **sends:** Read one send's events through their index ([#411](https://github.com/AntelopeJS/dms-mailing/pull/411))
+- **gallery:** Draw a thumbnail as soon as it is seen ([#407](https://github.com/AntelopeJS/dms-mailing/pull/407))
+- **overview:** Find a test send through an index ([#408](https://github.com/AntelopeJS/dms-mailing/pull/408))
+- **realtime:** Publish one created message per written batch of sends ([#397](https://github.com/AntelopeJS/dms-mailing/pull/397))
+- **templates:** Answer the editor's template without its stored JSON strings ([#396](https://github.com/AntelopeJS/dms-mailing/pull/396))
+- **send:** Preview the subject of a real send once ([#403](https://github.com/AntelopeJS/dms-mailing/pull/403))
+- **retention:** Read a workspace's events by date in the nightly orphan pass ([#410](https://github.com/AntelopeJS/dms-mailing/pull/410))
+- **webhook:** Write the status row with one upsert ([#412](https://github.com/AntelopeJS/dms-mailing/pull/412))
+- **retention:** Retire a page of expired sends in one update ([#413](https://github.com/AntelopeJS/dms-mailing/pull/413))
+- **retention:** Find the erased sends through the address index ([#414](https://github.com/AntelopeJS/dms-mailing/pull/414))
+
+### 🩹 Fixes
+
+- Correct the sends, figures and editor writes that went wrong ([#385](https://github.com/AntelopeJS/dms-mailing/pull/385))
+- Stop losing drafts, settings and log rows (held for review) ([#386](https://github.com/AntelopeJS/dms-mailing/pull/386))
+- Follow required variables, refuse a stale category list ([#387](https://github.com/AntelopeJS/dms-mailing/pull/387))
+- **notify:** Alert an owner of two workspaces for each of them ([#401](https://github.com/AntelopeJS/dms-mailing/pull/401))
+- Hold the alert, address and variable rules the docs state ([#402](https://github.com/AntelopeJS/dms-mailing/pull/402))
+- Write dates in the reader's time zone, and copy over plain http ([#404](https://github.com/AntelopeJS/dms-mailing/pull/404))
+- **webhook:** Refuse no event of a message whose events arrive together ([#415](https://github.com/AntelopeJS/dms-mailing/pull/415))
+- **render:** Log an outage of the DMS renderer once, and its end ([#416](https://github.com/AntelopeJS/dms-mailing/pull/416))
+- **deletion:** Keep nothing that is written while a workspace is deleted ([#418](https://github.com/AntelopeJS/dms-mailing/pull/418))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#382](https://github.com/AntelopeJS/dms-mailing/pull/382))
+- **deps:** Update the AntelopeJS module locks ([#409](https://github.com/AntelopeJS/dms-mailing/pull/409))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/core to v1.27.1 ([#377](https://github.com/AntelopeJS/dms-mailing/pull/377))
+- **deps:** Update dependency @antelopejs/interface-api to v0.4.2 ([#390](https://github.com/AntelopeJS/dms-mailing/pull/390))
+- **deps:** Update non-major dependencies ([#391](https://github.com/AntelopeJS/dms-mailing/pull/391))
+
+### ✅ Tests
+
+- Fail when the behaviour breaks, and keep the webhook secret out of request evidence ([#405](https://github.com/AntelopeJS/dms-mailing/pull/405))
+- Purge the junk tests and the waits that slowed CI ([#417](https://github.com/AntelopeJS/dms-mailing/pull/417))
+
+#### ⚠️ Breaking Changes
+
+- Move to dms 0.34, with the corrections of the review ([#419](https://github.com/AntelopeJS/dms-mailing/pull/419))
+
+  - **Update this module together with `@antelopejs/dms` 0.34**,
+  `@antelopejs/interface-dms` 0.24 and `@antelopejs/core` 1.27.2.
+  - **`mailing:sends` carries one message per written batch of up to 500
+  sends** (#397). A module that reads only `payload.ids[0]` misses sends:
+  read every ID of `payload.ids`.
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.17.0
 
 [compare changes](https://github.com/AntelopeJS/dms-mailing/compare/v0.16.0...v0.17.0)
