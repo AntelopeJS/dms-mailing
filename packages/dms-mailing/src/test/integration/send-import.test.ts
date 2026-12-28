@@ -20,13 +20,14 @@ async function mailing() {
   return import("@antelopejs/interface-dms-mailing");
 }
 
-async function models() {
+async function models(workspace = tenantId) {
   const { GetModel } =
     await import("@antelopejs/interface-database-decorators");
-  const { SendEventModel, SendModel } = await import("../../db");
+  const { SendEventModel, SendModel, TemplateModel } = await import("../../db");
   return {
-    sends: GetModel(SendModel, tenantId),
-    events: new SendEventModel(tenantId),
+    sends: GetModel(SendModel, workspace),
+    events: new SendEventModel(workspace),
+    templates: GetModel(TemplateModel, workspace),
   };
 }
 
@@ -250,6 +251,62 @@ describe("[integration] send import batches", () => {
     const rows = await sends.listByIds(result.sendIds);
     expect(rows).to.have.length(500);
     expect(rows.filter(({ source }) => source === "other")).to.have.length(1);
+  });
+});
+
+describe("[integration] send import templates", () => {
+  before(declareTemplate);
+
+  const sendsNaming = (slugs: string[]): ImportedSend[] =>
+    slugs.map((templateSlug, index) => ({
+      importId: `naming-${slugs.join("+")}-${index}`,
+      templateSlug,
+      to: `naming-${index}@example.test`,
+      sentAt,
+    }));
+
+  it("gives each send the template it names, a draft included", async () => {
+    const { ImportSends } = await mailing();
+    const { sends, templates } = await models();
+    const drafted = "zz-drafted";
+    const [draftId] = await templates.insertFields({
+      slug: drafted,
+      status: "draft",
+      publishedVersion: 0,
+    });
+    const published = await templates.getBySlug(SLUG);
+    const { sendIds } = await ImportSends({
+      tenantId,
+      sends: sendsNaming([drafted, SLUG, drafted]),
+    });
+    const rows = await Promise.all(sendIds.map((id) => sends.get(id)));
+    expect(
+      rows.map((row) => [
+        row?.templateId,
+        row?.templateSlug,
+        row?.templateVersion,
+      ]),
+    ).to.deep.equal([
+      [draftId, drafted, 0],
+      [published?._id, SLUG, 1],
+      [draftId, drafted, 0],
+    ]);
+  });
+
+  it("names the first slug the workspace lacks, even one another workspace has, and writes nothing", async () => {
+    const { ImportSends } = await mailing();
+    const { sends } = await models();
+    const elsewhere = "zz-elsewhere";
+    const { templates: others } = await models(`${tenantId}-other`);
+    await others.insertFields({ slug: elsewhere, publishedVersion: 1 });
+    const stored = await sends.getAll();
+    const error = await ImportSends({
+      tenantId,
+      sends: sendsNaming([SLUG, elsewhere, "aa-absent"]),
+    }).catch((reason: unknown) => reason);
+    expect(error).to.include({ code: "template_not_found" });
+    expect(error).to.have.property("message").that.includes(`"${elsewhere}"`);
+    expect(await sends.getAll()).to.have.length(stored.length);
   });
 });
 

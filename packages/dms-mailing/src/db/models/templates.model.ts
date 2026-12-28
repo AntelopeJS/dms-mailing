@@ -14,6 +14,14 @@ const AUTHOR_FIELDS = ["updatedBy", "draftUpdatedBy", "publishedBy"] as const;
 /** How often a draft write reads the template again when another field moved. */
 const DRAFT_WRITE_ATTEMPTS = 5;
 
+const TEMPLATE_FOR_IMPORT_FIELDS = ["_id", "slug", "publishedVersion"] as const;
+
+/** A template as the import of its past sends reads it. */
+export type TemplateForImport = Pick<
+  MailingTemplate,
+  (typeof TEMPLATE_FOR_IMPORT_FIELDS)[number]
+>;
+
 /** The attention fields of a template, as the refresh writes them. */
 export type TemplateAttentionFields = Pick<
   MailingTemplate,
@@ -222,6 +230,14 @@ export class TemplateModel extends BasicDataModel(
   async getBySlug(slug: string): Promise<MailingTemplate | undefined> {
     const [template] = await this.getBy("slug", slug);
     return template;
+  }
+
+  /** The templates holding `slugs`, in no set order, without their content. */
+  listForImport(slugs: string[]): Promise<TemplateForImport[]> {
+    return this.table
+      .getAll(slugs, "slug")
+      .pluck(...TEMPLATE_FOR_IMPORT_FIELDS)
+      .run();
   }
 
   /** The templates the attention refresh flagged with a reason. */
