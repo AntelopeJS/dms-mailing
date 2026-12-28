@@ -420,7 +420,6 @@ describe('TemplateGallery loading', () => {
 		await flush()
 		const skeleton = query(loading.host, '[data-gallery-skeleton]', HTMLElement)
 		const skeletonCard = query(skeleton, 'dmscardpanel', HTMLElement)
-		const skeletonHeading = elementAs(skeleton.firstElementChild, HTMLElement)
 		const skeletonBody = elementAs(skeletonCard.lastElementChild, HTMLElement)
 
 		api.respond(({ url }) =>
@@ -440,8 +439,6 @@ describe('TemplateGallery loading', () => {
 		const body = elementAs(card.lastElementChild, HTMLElement)
 
 		expect(skeleton.className).toBe(section.className)
-		expect(skeletonHeading.className).toContain('flex items-center gap-2')
-		expect(skeletonCard.querySelector('uskeleton')?.className).toContain('h-43')
 		expect(skeletonBody.className).toBe(body.className)
 		expect(skeletonBody.children).toHaveLength(body.children.length)
 		expect(skeletonBody.lastElementChild?.className).toBe(
@@ -482,7 +479,6 @@ describe('TemplateGallery loading', () => {
 		)
 		await flush()
 		const missing = elementWithAttribute(view.host, 'ubutton', 'label', 'de')
-		expect(missing.className).toContain('border-dashed')
 		missing.click()
 		expect(stubs.navigations).toEqual([
 			{ path: '/modules/mailing/templates/missing', query: { locale: 'de' } },

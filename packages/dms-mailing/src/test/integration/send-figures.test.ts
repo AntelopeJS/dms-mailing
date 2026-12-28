@@ -129,7 +129,7 @@ const templateFiguresSchema = z.array(
 
 type TemplateFigures = z.infer<typeof templateFiguresSchema>;
 
-/** The per-template figures of the fixture templates, dates as offsets. */
+/** The figures of the fixture templates by id, dates as offsets. */
 function templateFigures(
   items: TemplateFigures,
   ids: Set<string>,
@@ -137,6 +137,7 @@ function templateFigures(
 ) {
   return items
     .filter((item) => ids.has(item.id))
+    .toSorted((left, right) => left.id.localeCompare(right.id))
     .map((item) => ({
       ...item,
       lastSentAt:

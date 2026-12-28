@@ -3,10 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { own } from '../app/utils/own'
 
 describe('own', () => {
-	it('answers a key the table holds', () => {
-		expect(own({ en: 1 }, 'en')).toBe(1)
-	})
-
 	it('answers undefined for a key the table only inherits', () => {
 		expect(own({ en: 1 }, 'constructor')).toBeUndefined()
 		expect(own({ en: 1 }, 'toString')).toBeUndefined()

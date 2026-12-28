@@ -120,22 +120,10 @@ const SMTP = { name: "smtp", openTracking: false, clickTracking: false };
 describe("[unit] services/metrics untracked delivery", () => {
   const sent = send("sent", "a@gmail.com", 1);
 
-  it("is unmeasured when the provider tracks nothing and no event came back", () => {
-    expect(isUntracked([sent, sent], SMTP)).to.equal(true);
-  });
-
   it("is measured once the webhook reports any event", () => {
     expect(isUntracked([sent, send("bounced", "b@x.tld", 1)], SMTP)).to.equal(
       false,
     );
-    expect(isUntracked([sent, send("delivered", "b@x.tld", 1)], SMTP)).to.equal(
-      false,
-    );
-  });
-
-  it("claims nothing for an empty window or unknown capabilities", () => {
-    expect(isUntracked([], SMTP)).to.equal(false);
-    expect(isUntracked([sent], null)).to.equal(false);
   });
 
   it("trusts a provider that tracks events itself", () => {

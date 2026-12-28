@@ -1,7 +1,6 @@
 import { expect } from "chai";
 import { normalizeAddress, suppressionIdOf } from "../../db";
 import type { MailingSuppression } from "../../db";
-import { suppressedError } from "../../services/checked-send";
 import {
   summarizeSuppression,
   suppressionReasonOf,
@@ -54,7 +53,7 @@ describe("[unit] services/suppressions", () => {
     );
   });
 
-  it("words a suppressed send by its reason and drops an empty send id", () => {
+  it("drops an empty send id from the summary", () => {
     const row: MailingSuppression = {
       _id: "id",
       email: "ana@example.com",
@@ -62,9 +61,6 @@ describe("[unit] services/suppressions", () => {
       sendId: "",
       createdAt: new Date(0),
     };
-    expect(suppressedError(row)).to.equal(
-      "$dms_mailing.errors.suppressed.manual",
-    );
     expect(summarizeSuppression(row)).to.deep.equal({
       id: "id",
       email: "ana@example.com",

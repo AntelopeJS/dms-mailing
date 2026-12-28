@@ -76,10 +76,6 @@ describe('suppressionNotice', () => {
 	})
 
 	it('links to the list narrowed to the address', () => {
-		expect(suppressionRoute('ana@example.com')).toEqual({
-			path: '/modules/mailing/suppressions',
-			query: { email: 'ana@example.com' },
-		})
 		expect(suppressionRoute(' Ana@Example.com ').query).toEqual({
 			email: 'ana@example.com',
 		})

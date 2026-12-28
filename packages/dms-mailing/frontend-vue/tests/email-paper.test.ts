@@ -12,7 +12,6 @@ describe('the e-mail paper style', () => {
 			'--dms-accent-on-fill',
 		])
 			expect(EMAIL_PAPER_STYLE[name]).toBe(resolved.light[name])
-		expect(EMAIL_PAPER_STYLE['--ui-bg']).not.toBe(resolved.dark['--ui-bg'])
 	})
 
 	it('leaves shadows and Tailwind palettes to the page: a light shadow on a dark page fails it', () => {

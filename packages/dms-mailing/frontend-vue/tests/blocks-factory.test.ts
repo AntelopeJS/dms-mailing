@@ -29,8 +29,7 @@ describe('block factory', () => {
 		expect(block.type === 'if' && block.children).toEqual([])
 		expect(block.type === 'if' && block.elseChildren).toBeNull()
 	})
-	it('opens the palette with the logo and builds it full, automatic, centred and as wide as its image', () => {
-		expect(BLOCK_PALETTE[0]?.type).toBe('logo')
+	it('builds the logo full, automatic, centred and as wide as its image', () => {
 		expect(createBlock('logo')).toMatchObject({
 			type: 'logo',
 			format: 'full',

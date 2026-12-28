@@ -32,12 +32,7 @@ export const notify = {
     for (const name of names) await declareLive(ctx, name);
     const fire = (/** @type {string} */ id, /** @type {string} */ type) => postEvent(ctx, `${id} ${type}`, { secret, body: { messageId: id, type } });
     const inbox = async () => list((await ctx.api("read the owner's bell", { method: "GET", path: INBOX, as: "admin" })).body, "results");
-    const SETTLE_MS = 2500;
-    const settle = () => new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-    const forSlug = async (/** @type {string} */ slug) => {
-      await settle();
-      return (await inbox()).filter((row) => text(pick(row, "params"), "slug") === slug);
-    };
+    const forSlug = async (/** @type {string} */ slug) => (await inbox()).filter((row) => text(pick(row, "params"), "slug") === slug);
 
     await bulk(ctx, "rate", { prefix: "rate", count: 100, minutesAgo: 10 });
     for (let index = 0; index < 4; index += 1) await fire(`rate${index}`, "bounced");
@@ -71,7 +66,11 @@ export const notify = {
     await fire("types5", "spam");
     await fire("types6", "failed");
     await fire("types7", "bounced");
-    await ctx.verify("spam, failed and bounced together are three problems", [check("one for types", (await forSlug("types")).length === 1, await inbox())]);
+    const types = await forSlug("types");
+    await ctx.verify("spam, failed and bounced together are three problems", [
+      check("one for types", types.length === 1, types.length),
+      check("it was raised by the third problem, not by an unsubscription or an open: 3 at 30%", pick(types[0], "params", "count") === 3 && pick(types[0], "params", "rate") === 30, pick(types[0], "params")),
+    ]);
 
     await bulk(ctx, "tests", { prefix: "tests", count: 10, minutesAgo: 10, isTest: true });
     await bulk(ctx, "tests", { prefix: "treal", count: 10, minutesAgo: 10 });
@@ -97,7 +96,6 @@ export const notify = {
     ]);
 
     const crossed = Math.floor(Date.now() / (60 * MINUTE)) !== startHour;
-    await settle();
     const all = await inbox();
     await ctx.verify("exactly one notification for each of the four templates that crossed the threshold", [
       check("four notifications (the hour did not change mid-journey)", crossed ? all.length >= 4 : all.length === 4, all.map((row) => pick(row, "params", "slug"))),

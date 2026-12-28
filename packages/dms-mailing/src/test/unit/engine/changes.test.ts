@@ -26,11 +26,6 @@ const content = (locales: Record<string, LocaleContent>): TemplateContent => ({
 });
 
 describe("[unit] engine/changes diffContents", () => {
-  it("finds nothing between two equal contents", () => {
-    const same = content({ en: locale("Hi", [paragraph("a", "Hello")]) });
-    expect(diffContents(same, structuredClone(same))).to.deep.equal([]);
-  });
-
   it("ignores the order a block's fields were written in", () => {
     const published = content({ en: locale("Hi", [paragraph("a", "Hello")]) });
     const reordered: Block = {

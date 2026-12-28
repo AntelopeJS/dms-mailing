@@ -12,7 +12,7 @@ import { failureReport, judge, type JudgedJourney } from "./judge";
 import { applyJourneyEnvironment } from "./switches";
 import { resetWorkspace } from "./workspace";
 
-const DEFAULT_TIMEOUT_MS = 60_000;
+const JOURNEY_TIMEOUT_MS = 60_000;
 const RESET_TIMEOUT_MS = 30_000;
 const RUN_ID_BYTES = 4;
 const WORKSPACE_MARKER = "e2e/journeys.config.ts";
@@ -120,20 +120,10 @@ function loadApiJourneys(feature: string): Journey[] {
  * known failure that now passes, and what ended it early.
  *
  * @param feature The feature module under `e2e/journeys`
- * @param timeouts The timeout of a journey slower than a minute, by id
  */
-export function describeJourneys(
-  feature: string,
-  timeouts: Readonly<Record<string, number>> = {},
-): void {
+export function describeJourneys(feature: string): void {
   const journeys = loadApiJourneys(feature);
-  const ids = new Set(journeys.map((journey) => journey.id));
-  const strays = Object.keys(timeouts).filter((id) => !ids.has(id));
-  if (journeys.length === 0 || strays.length > 0) {
-    throw new Error(
-      `${feature}: ${journeys.length} API journeys, timeouts for unknown journeys: ${strays.join(", ")}`,
-    );
-  }
+  if (journeys.length === 0) throw new Error(`${feature}: no API journey`);
   if (!cleanupRegistered) {
     cleanupRegistered = true;
     after(function () {
@@ -149,11 +139,7 @@ export function describeJourneys(
       it(journey.id, async () => {
         const judged = await runJourney(feature, journey);
         expect(judged.status, failureReport(judged)).to.equal("PASS");
-      }).timeout(
-        Object.hasOwn(timeouts, journey.id)
-          ? timeouts[journey.id]
-          : DEFAULT_TIMEOUT_MS,
-      );
+      }).timeout(JOURNEY_TIMEOUT_MS);
     }
   });
 }

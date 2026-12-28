@@ -37,7 +37,7 @@ jobs:
         packages/interface-dms-mailing/README.md
       docs-typescript-project: packages/dms-mailing/docs/tsconfig.json
       renovate-sync: false
-      test-job: true
+      single-job: false
       module-locks: true
       windows-merge-queue: true
       nightly: ${{ inputs.nightly == true }}
@@ -46,6 +46,7 @@ jobs:
           {"skill": "formal-dms-mailing", "paths": ["packages/dms-mailing/src/crons/retention.ts", "packages/dms-mailing/src/db/models/send-events.model.ts", "packages/dms-mailing/src/db/models/sends.model.ts", "packages/dms-mailing/src/db/streams/send-events.stream.ts", "packages/dms-mailing/src/services/events.ts", "packages/dms-mailing/src/services/send-import.ts", "packages/dms-mailing/src/types/sends.ts"]},
           {"skill": "formal-template-slugs"}
         ]
+      test-job: true
     permissions:
       contents: read
 
@@ -167,7 +168,7 @@ jobs:
           path: |
             ~/.cache/mongodb-binaries
             ~/.cache/ms-playwright
-            e2e/playground/.antelope/cache
+            e2e/playground-deps/.antelope/cache
           key: e2e-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'e2e/playground-deps/pnpm-lock.yaml', 'e2e/playground/antelope.config.ts') }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -175,14 +176,18 @@ jobs:
             ~/.cache/dms-e2e/frontend
           key: e2e-frontend-v2-${{ github.sha }}
           restore-keys: e2e-frontend-v2-
-      - name: Install Chromium and its system packages
+      - name: Build the playground while Chromium and its system packages install
         run: |
-          if timeout 240 pnpm exec playwright install --with-deps --only-shell chromium; then
-            exit 0
-          fi
-          echo "::warning::Chromium's system packages did not install: installing the browser alone"
-          pnpm exec playwright install --only-shell chromium
-      - run: pnpm e2e:build
+          install_chromium() {
+            if timeout 240 pnpm exec playwright install --with-deps --only-shell chromium; then
+              return
+            fi
+            echo "::warning::Chromium's system packages did not install: installing the browser alone"
+            pnpm exec playwright install --only-shell chromium
+          }
+          install_chromium &
+          pnpm e2e:build
+          wait "$!"
       - if: env.E2E == 'smoke'
         run: pnpm e2e --grep @smoke
       - if: env.E2E == 'all'
@@ -246,7 +251,7 @@ jobs:
   # only when select picked none of its journeys. A draft pull request fails it,
   # so merge-when-green cannot merge on the draft run.
   ubuntu:
-    if: always()
+    if: ${{ !cancelled() }}
     needs: [select, ci, backend-tests, backend-tests-windows, e2e, e2e-report]
     runs-on: ${{ vars.RUNNER_CI || (github.event.repository.visibility == 'public' && 'ubuntu-latest' || vars.RUNNER_CI_PRIVATE || 'blacksmith-2vcpu-ubuntu-2404') }}
     timeout-minutes: 5

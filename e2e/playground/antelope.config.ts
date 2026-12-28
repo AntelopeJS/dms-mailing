@@ -25,10 +25,13 @@ function mailingConfig(): { useHtmlRender?: boolean } {
 /**
  * The repository's playground with the ports, origins, secrets and mail
  * the e2e kit sets for a run, a fixture module (`app`) and the module under
- * test built from the checkout.
+ * test built from the checkout. Each run works in a copy of this folder that
+ * links to its siblings, so `cacheFolder` is one folder for every run:
+ * `pnpm e2e:build` installs the npm modules there once.
  */
 export default defineConfig({
   name: "dms-mailing-playground",
+  cacheFolder: "../playground-deps/.antelope/cache",
   modules: {
     app: {
       source: { type: "local", path: "." },

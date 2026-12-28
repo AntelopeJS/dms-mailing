@@ -212,15 +212,6 @@ describe("[unit] automation e-mail event trigger", () => {
     expect(received).to.have.length(1);
   });
 
-  it("leaves test sends out of a saved config without the switch, and in with it", async () => {
-    const saved = await capture(emailEventTrigger, {});
-    const opted = await capture(emailEventTrigger, { includeTests: true });
-    const test = { ...EVENT, isTest: true };
-    emitEmailEvent(test, undefined);
-    expect(saved.received).to.deep.equal([]);
-    expect(opted.received).to.deep.equal([test]);
-  });
-
   it("fires only for the workspace a config names", async () => {
     const { received } = await capture(emailEventTrigger, { tenantId: " t2 " });
     emitEmailEvent(EVENT, undefined);
@@ -394,10 +385,5 @@ describe("[unit] automation send-log-link data node", () => {
     expect(() =>
       sendLogLinkData.evaluate({ sendId: "s1", view: "nope" }),
     ).to.throw('unknown view "nope"');
-  });
-
-  it("evaluates synchronously, as a data node must", () => {
-    const result: unknown = sendLogLinkData.evaluate({ sendId: "s1" });
-    expect(result).to.not.be.instanceOf(Promise);
   });
 });

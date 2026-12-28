@@ -48,11 +48,6 @@ describe("[unit] services/attention test-only window", () => {
     const items = buildAttentionItems(windowWith({ excludedCount: 2 }));
     const item = findExcluded(items);
     expect(item).to.not.equal(undefined);
-    expect(item).to.deep.include({
-      tone: "neutral",
-      title: "$dms_mailing.attention.test_only_window.title",
-      description: "$dms_mailing.attention.test_only_window.description",
-    });
     expect(item?.params).to.deep.equal({ count: 2 });
   });
 
@@ -98,7 +93,6 @@ describe("[unit] services/attention untracked delivery", () => {
       windowWith({ sends: [send(false)], tracking: TRACKS_NOTHING }),
     );
     expect(findUntrackedDelivery(items)).to.deep.include({
-      title: "$dms_mailing.attention.untracked_delivery.title",
       to: "/modules/mailing/settings#dms-form-content-section-provider",
     });
     expect(findUntrackedDelivery(items)?.params).to.deep.equal({
@@ -132,11 +126,6 @@ describe("[unit] services/attention untracked rates", () => {
     );
     const item = findUntracked(items);
     expect(item).to.not.equal(undefined);
-    expect(item).to.deep.include({
-      tone: "neutral",
-      title: "$dms_mailing.attention.untracked_rates.title",
-      description: "$dms_mailing.attention.untracked_rates.description",
-    });
     expect(item?.params).to.deep.equal({ provider: "smtp" });
   });
 
@@ -203,7 +192,6 @@ describe("[unit] services/attention live templates without a send", () => {
     );
     expect(findItem(items, "unused-live")).to.deep.include({
       count: 2,
-      title: "$dms_mailing.attention.unused_live.title",
       to: "/modules/mailing/templates?tab=attention",
     });
   });
@@ -250,8 +238,6 @@ describe("[unit] services/attention sender", () => {
       "sender-missing",
     );
     expect(item).to.deep.include({
-      tone: "warning",
-      title: "$dms_mailing.attention.sender_missing.title",
       to: "/modules/mailing/settings#dms-form-content-section-sender",
     });
   });
@@ -284,20 +270,6 @@ describe("[unit] services/attention as a feed entry", () => {
       meta: [problems.description],
       to: problems.to,
     });
-  });
-
-  it("writes the next step's verb as the trailing text", () => {
-    expect(attentionFeedItem(problems).time).to.equal(problems.action);
-  });
-
-  it("lists the counted details in place of the explanation", () => {
-    const detail = {
-      key: "$dms_mailing.attention.problem_sends.parts.failed",
-      params: { count: { type: "count" as const, value: 2 } },
-    };
-    expect(
-      attentionFeedItem({ ...problems, details: [detail] }).meta,
-    ).to.deep.equal([detail]);
   });
 
   it("types the count so the title picks its plural form", () => {

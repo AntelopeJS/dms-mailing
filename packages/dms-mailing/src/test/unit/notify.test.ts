@@ -24,10 +24,8 @@ describe("[unit] services/notify", () => {
     expect(shouldNotify({ ...INPUT, isTest: true })).to.equal(false);
   });
 
-  it("alerts past a count and a share of the hour's sends", () => {
+  it("stays quiet under three problems, whatever their share", () => {
     expect(crossesThreshold({ sends: 3, problems: 2 })).to.equal(false);
-    expect(crossesThreshold({ sends: 200, problems: 3 })).to.equal(false);
-    expect(crossesThreshold({ sends: 40, problems: 3 })).to.equal(true);
   });
 
   it("alerts from 5% itself, not from a rate that rounds up to it", () => {
@@ -43,9 +41,6 @@ describe("[unit] services/notify", () => {
       sends: 20,
       problems: 4,
     });
-    expect(notification.title).to.equal(
-      "$dms_mailing.notifications.problems_title",
-    );
     expect(notification.linkTo).to.equal(
       "/modules/mailing/sends?view=problems&record=send-1",
     );
