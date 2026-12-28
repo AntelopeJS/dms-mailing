@@ -69,18 +69,18 @@ await SendTemplate("order-confirmed", {
 
 | Package                                     | Supported | Tested with |
 | ------------------------------------------- | --------- | ----------- |
-| `@antelopejs/dms-design`                    | `~0.1.1`  | `0.1.1`     |
-| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.2`     |
-| `@antelopejs/interface-api-util`            | `~0.4.0`  | `0.4.1`     |
-| `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.6`     |
-| `@antelopejs/interface-data-api`            | `~0.9.2`  | `0.9.3`     |
-| `@antelopejs/interface-database`            | `~0.4.6`  | `0.4.8`     |
-| `@antelopejs/interface-database-decorators` | `~0.6.0`  | `0.6.1`     |
-| `@antelopejs/interface-dms`                 | `~0.23.0` | `0.23.0`    |
-| `@antelopejs/interface-dms-automation`      | `~0.7.5`  | `0.7.5`     |
+| `@antelopejs/dms-design`                    | `~0.2.0`  | `0.2.0`     |
+| `@antelopejs/interface-api`                 | `~0.5.0`  | `0.5.0`     |
+| `@antelopejs/interface-api-util`            | `~0.5.1`  | `0.5.1`     |
+| `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.7`     |
+| `@antelopejs/interface-data-api`            | `~0.10.0` | `0.10.0`    |
+| `@antelopejs/interface-database`            | `~0.5.0`  | `0.5.0`     |
+| `@antelopejs/interface-database-decorators` | `~0.7.0`  | `0.7.0`     |
+| `@antelopejs/interface-dms`                 | `~0.24.0` | `0.24.0`    |
+| `@antelopejs/interface-dms-automation`      | `~0.8.0`  | `0.8.0`     |
 | `@antelopejs/interface-dms-mailing`         | `~0.12.1` | `0.12.1`    |
 | `@antelopejs/interface-email`               | `~0.2.0`  | `0.2.4`     |
-| `@antelopejs/interface-event-store`         | `~0.1.0`  | `0.1.1`     |
+| `@antelopejs/interface-event-store`         | `~0.1.0`  | `0.1.2`     |
 
 <!-- antelopejs-docs-compat:end -->
 
