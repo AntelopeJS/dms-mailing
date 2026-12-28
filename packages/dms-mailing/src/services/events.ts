@@ -22,6 +22,7 @@ import type {
 } from "@antelopejs/interface-dms-mailing";
 import { procedureOrigin } from "../automation/automation-interface";
 import { recipientAddress } from "../mailboxes";
+import { keyedQueue } from "../keyed-queue";
 import { publishSendUpdated } from "../realtime";
 import { notifyProblems } from "./notify";
 import { suppressAddress, suppressionReasonOf } from "./suppressions";
@@ -61,7 +62,12 @@ const COUNTERS: Partial<Record<SendEventType, CounterKey>> = nullProto({
   clicked: "clicks",
 });
 
-const MAX_ACTIVITY_ATTEMPTS = 5;
+/**
+ * How often an event tries to count while other writers of its send come
+ * first. {@link inMessageQueue} leaves only those of other backends, and each
+ * lost try is a write of theirs that landed.
+ */
+const MAX_ACTIVITY_ATTEMPTS = 100;
 
 const RECENT_EVENTS_KEPT = 20;
 
@@ -369,6 +375,24 @@ async function suppressAfterEvent(
 }
 
 /**
+ * Counts the events of one message one after the other: each rewrites the
+ * send, so events that arrive together would make each other start again.
+ */
+const inMessageQueue = keyedQueue();
+
+/** `undefined` when no send has the event's message id, `null` when it counts for nothing. */
+async function countEvent(
+  tenantId: string,
+  event: EmailEvent,
+): Promise<AcceptedActivity | null | undefined> {
+  const sends = GetModel(SendModel, tenantId);
+  const found = await sends.getByProviderMessageId(event.messageId);
+  if (!found) return undefined;
+  if (await isRepeatedEvent(tenantId, found, event)) return null;
+  return (await acceptEmailActivity(sends, found, event)) ?? null;
+}
+
+/**
  * Records a provider event against its send.
  * @returns Whether this delivery is the one that counted and announced it,
  * `undefined` when no send has its message id
@@ -378,12 +402,11 @@ export async function recordMatchedEvent(
   tenantId: string,
   event: EmailEvent,
 ): Promise<boolean | undefined> {
-  const sends = GetModel(SendModel, tenantId);
-  const found = await sends.getByProviderMessageId(event.messageId);
-  if (!found) return undefined;
-  if (await isRepeatedEvent(tenantId, found, event)) return false;
-  const activity = await acceptEmailActivity(sends, found, event);
-  if (!activity) return false;
+  const activity = await inMessageQueue(
+    JSON.stringify([tenantId, event.messageId]),
+    () => countEvent(tenantId, event),
+  );
+  if (!activity) return activity === null ? false : undefined;
   const { send, isAlreadyCounted } = activity;
   const at = event.at ?? new Date();
   const [stored] = await Promise.allSettled([

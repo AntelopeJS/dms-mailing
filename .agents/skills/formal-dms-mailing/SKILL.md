@@ -96,6 +96,7 @@ Assumptions, each a fact of the code at the sync commit:
 - A provider's retry carries the same identity (`eventId`, or the same type, `at` and details), so `isRepeatedEvent` finds its stored row: a dated event under its `storedIdentityOf` id or its date, an undated one anywhere in the history. The model compares events by identity, not by fields.
 - Events carry distinct provider times. Without `at`, the arrival time is the event's time, so the two orders cannot differ.
 - One tenant and one send, so retention's page loops read one page.
+- `recordMatchedEvent` runs the `countEvent` of one message one after the other in a process, up to the counted activity. The model lets the requests interleave freely, as requests of two processes do, so it over-approximates the code.
 - `recent` stands for `lastActivityAt` being after the run's limit. It ages only between runs, because a run fixes its limit when it starts and lasts far less than `logRetentionDays`.
 - `suppressAfterEvent`, its `forgetIfErased` read included, and `publishEmailEvent` are one step that counts the trigger.
 - Up to two retention runs overlap. The claim of `purgeTenant` lets one run a night per tenant start, so two overlapping runs over-approximate the code: a rule that holds with them holds with the claim. The claim's insert, `finish` and `dropBefore` touch only `mailing_retention_runs`, which no rule reads.
@@ -115,7 +116,7 @@ Left out:
 
 | Action in `MailingEvents.tla` | Code |
 | --- | --- |
-| `RecordEmailEventReadsSend` | `services/events.ts` `recordMatchedEvent`, which `recordEmailEvent` and the route call: `getByProviderMessageId`; an event without a send stops here |
+| `RecordEmailEventReadsSend` | `services/events.ts` `countEvent`, which `recordMatchedEvent` runs in the message's queue, for `recordEmailEvent` and the route: `getByProviderMessageId`; an event without a send stops here |
 | `IsRepeatedEventReadsHistory` | `isRepeatedEvent`: `SendEventModel.listStoredAs` for a dated event, `getBySend` for an undated one, then the row's id or `isSameEvent`; `AcceptStep` is the first round of `acceptEmailActivity` on the send read before it |
 | `AcceptStep` | `acceptEmailActivity`: `takesEvents` (its `isRetiring` half), `recentEventsOf`; an event the send already counted skips `recordActivity` |
 | `AcceptEmailActivityRereadsSend` | `acceptEmailActivity`: `getByProviderMessageId` after a lost mutation, then `AcceptStep` |

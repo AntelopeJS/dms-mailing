@@ -24,6 +24,7 @@ const OLD = new Date("2020-01-01T00:00:00Z");
 const CUTOFF = new Date("2021-01-01T00:00:00Z");
 const PAGE_SIZE = 2;
 const MAX_ROWS = 10;
+const AT_ONCE = 40;
 
 interface Fixture {
   tenantId: string;
@@ -245,12 +246,12 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
     expect(send?.opens).to.equal(Number(accepted));
   });
 
-  it("retries known conflicts and counts both concurrent opened webhooks", async () => {
+  it("retries known conflicts and counts every one of many opened webhooks at once", async () => {
     const f = fixture();
     const id = await seed(f);
     const send = checkedRow(await f.sends.get(id));
     const accepted = await Promise.all(
-      Array.from({ length: 2 }, () =>
+      Array.from({ length: AT_ONCE }, () =>
         recordEmailEvent(f.tenantId, {
           messageId: checkedRow(send.providerMessageId),
           provider: "fixture",
@@ -258,9 +259,9 @@ describe("[integration] replay-safe Mongo retention against webhook activity", (
         }),
       ),
     );
-    expect(accepted).to.deep.equal([true, true]);
-    expect((await f.sends.get(id))?.opens).to.equal(2);
-    expect(await f.events.getBySend(id)).to.have.length(3);
+    expect(accepted).to.deep.equal(accepted.map(() => true));
+    expect((await f.sends.get(id))?.opens).to.equal(AT_ONCE);
+    expect(await f.events.getBySend(id)).to.have.length(AT_ONCE + 1);
     expect(await sweep(f)).to.equal(0);
   });
 });
