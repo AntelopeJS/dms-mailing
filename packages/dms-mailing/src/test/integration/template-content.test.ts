@@ -93,6 +93,34 @@ describe("[integration] template draft revisions", () => {
     const content = await api.get(`${TEMPLATES}/${id}/content`);
     expect(content.data.blockOnMissingVariables).to.be.a("boolean");
   });
+
+  it("answers the template by name, without its stored JSON or modifier data", async () => {
+    const api = await client();
+    const id = await createTemplate(api, "content-plain-template");
+    const saved = await api.post(
+      `${TEMPLATES}/${id}/content`,
+      withSubject("V1", await revisionOf(api, id)),
+    );
+    await api.post(`${TEMPLATES}/${id}/publish`, {
+      revision: checkedNumber.parse(saved.data.revision),
+    });
+    await api.post(
+      `${TEMPLATES}/${id}/content`,
+      withSubject("V2 draft", await revisionOf(api, id)),
+    );
+
+    const read = await api.get(`${TEMPLATES}/${id}/content`);
+    expect(read.data.template.name).to.equal("content-plain-template");
+    expect(read.data.template).to.not.have.any.keys([
+      "_internal",
+      "json_content",
+      "json_draft",
+      "json_variables",
+      "json_variables_draft",
+      "json_test_data",
+      "json_published_version",
+    ]);
+  });
 });
 
 describe("[integration] template publish guards", () => {

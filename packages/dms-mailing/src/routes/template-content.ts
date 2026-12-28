@@ -1,3 +1,7 @@
+import {
+  type PlainRow,
+  toPlainData,
+} from "@antelopejs/interface-database-decorators";
 import type { MailingTemplate } from "../db";
 import type { TemplateChange } from "../engine";
 import type { CategoryInLocale } from "../types";
@@ -13,9 +17,36 @@ export interface TemplateSender {
   replyTo: string;
 }
 
+/** Stored JSON strings of a template, which the answer carries parsed. */
+type RawJsonField =
+  | "json_content"
+  | "json_draft"
+  | "json_variables"
+  | "json_variables_draft"
+  | "json_test_data"
+  | "json_published_version";
+
+/** A template as the editor reads it: no stored JSON string, no `_internal`. */
+export type TemplateInAnswer = Omit<PlainRow<MailingTemplate>, RawJsonField> &
+  Partial<Record<RawJsonField, never>>;
+
+/** A plain copy of `template` without its stored JSON strings. */
+export function templateInAnswer(template: MailingTemplate): TemplateInAnswer {
+  const {
+    json_content: _content,
+    json_draft: _draft,
+    json_variables: _variables,
+    json_variables_draft: _variablesDraft,
+    json_test_data: _testData,
+    json_published_version: _publishedVersion,
+    ...answer
+  } = toPlainData(template);
+  return answer;
+}
+
 export interface TemplateContentResponse {
   /** The template, its name in the reader's language. */
-  template: MailingTemplate;
+  template: TemplateInAnswer;
   /** The content the editor works on: the draft, else the published one. */
   content: TemplateContent;
   /** What customers receive; `null` when the template was never published. */
