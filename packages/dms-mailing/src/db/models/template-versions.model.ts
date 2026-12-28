@@ -72,10 +72,15 @@ export class TemplateVersionModel extends BasicDataModel(
    * template's publication before the version rows: any later publication
    * must have materialized the version that read names.
    */
-  async listForTemplate(templateId: string): Promise<MailingTemplateVersion[]> {
+  async listForTemplate(
+    templateId: string,
+  ): Promise<Omit<MailingTemplateVersion, "json_content">[]> {
     const template = await new TemplateModel(this.database).get(templateId);
     if (!template) return [];
-    const rows = await this.getBy("templateId", templateId);
+    const rows = await this.table
+      .getAll(templateId, "templateId")
+      .without("json_content")
+      .run();
     const current = committedVersionOf(template);
     const history = rows.filter(
       (row) => row.version <= template.publishedVersion,
@@ -85,11 +90,24 @@ export class TemplateVersionModel extends BasicDataModel(
     return history.sort((left, right) => right.version - left.version);
   }
 
+  /**
+   * One published version of `template`, which the caller must have read
+   * before this call, as {@link TemplateVersionModel.listForTemplate} does.
+   */
   async getVersion(
-    templateId: string,
+    template: Pick<
+      MailingTemplate,
+      "_id" | "publishedVersion" | "json_published_version"
+    >,
     version: number,
   ): Promise<MailingTemplateVersion | undefined> {
-    const rows = await this.listForTemplate(templateId);
-    return rows.find((row) => row.version === version);
+    if (version > template.publishedVersion) return undefined;
+    const [row] = await this.table
+      .getAll(template._id, "templateId")
+      .filter((stored) => stored.key("version").eq(version))
+      .run();
+    if (row) return TemplateVersionModel.fromDatabase(row);
+    const current = committedVersionOf(template);
+    return current?.version === version ? current : undefined;
   }
 }

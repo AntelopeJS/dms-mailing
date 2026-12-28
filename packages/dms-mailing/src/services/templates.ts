@@ -335,14 +335,14 @@ export async function discardDraft(
 
 /** What a published version changed from the one before. */
 export function parseVersionChanges(
-  row: MailingTemplateVersion,
+  row: Pick<MailingTemplateVersion, "json_changes">,
 ): TemplateChange[] {
   return parseStored(row.json_changes, storedChangesSchema, "version changes");
 }
 
 /** The declarations a published version shipped with. */
 export function parseVersionVariables(
-  row: MailingTemplateVersion,
+  row: Pick<MailingTemplateVersion, "json_variables">,
 ): VariableDefinition[] {
   return parseStored(
     row.json_variables,
@@ -478,7 +478,7 @@ export async function snapshotOfVersion(
 ): Promise<TemplateDraft> {
   if (!version) return workingSnapshot(template);
   const row = await GetModel(TemplateVersionModel, tenantId).getVersion(
-    template._id,
+    template,
     version,
   );
   if (!row) throw new HTTPResult(HTTP_NOT_FOUND, VERSION_NOT_FOUND);

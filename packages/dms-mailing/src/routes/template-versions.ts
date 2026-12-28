@@ -104,7 +104,7 @@ export class TemplateVersionsController extends Controller(
     );
     const template = await requireTemplate(this.templates, id);
     assertCurrentDraft(template, revision);
-    const row = await this.versions.getVersion(id, number);
+    const row = await this.versions.getVersion(template, number);
     assert(row, HTTP_NOT_FOUND, VERSION_NOT_FOUND);
     const next = await restoreVersionAsDraft(
       getRequestTenantId(this.ctx),
