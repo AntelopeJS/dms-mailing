@@ -5,6 +5,7 @@ import {
   RegisterHook,
   UnregisterHook,
 } from "@antelopejs/interface-dms/hooks";
+import { closeTenantLifecycleAdmission } from "@antelopejs/interface-dms/tenant-lifecycle";
 import { MODULE_ID } from "../constants";
 import {
   RetentionRunModel,
@@ -32,10 +33,14 @@ const PURGES: ReadonlyArray<(tenantId: string) => Promise<number | void>> = [
 /**
  * Deletes every mailing row of a deleted workspace. A repeated deletion finds
  * nothing left, so the handler needs no operation id.
+ *
+ * It closes the workspace first: this handler can run before the DMS's own,
+ * and a writer in progress reads the closure to know its rows must go.
  */
 export const purgeTenantMailingData: HookHandler<Hook.TENANT_DELETED> = async (
   tenantId,
 ) => {
+  await closeTenantLifecycleAdmission(tenantId);
   for (const purge of PURGES) await purge(tenantId);
 };
 

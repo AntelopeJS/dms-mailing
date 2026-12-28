@@ -21,6 +21,7 @@ import {
   sendImportSchema,
 } from "../validation/declarations.schema";
 import { DeclarationError, parseDeclared } from "./declaration-error";
+import { removeSendsIfWorkspaceDeleted } from "./deleted-workspace";
 import {
   applyEvent,
   errorAfter,
@@ -241,6 +242,7 @@ export async function importSends(
     await new SendEventModel(tenantId).insertForActiveSends(
       entries.flatMap(({ events }) => events),
     );
+    await removeSendsIfWorkspaceDeleted(tenantId, ids);
   }
   if (result.imported) await refreshTemplateAttention(tenantId);
   return result;

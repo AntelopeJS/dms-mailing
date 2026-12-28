@@ -16,6 +16,7 @@ import { publishSendsCreated } from "../realtime";
 import { stageOf } from "../types";
 import { addressOf, nameOf } from "./addresses";
 import { attachmentsLog } from "./attachments";
+import { removeSendsIfWorkspaceDeleted } from "./deleted-workspace";
 import type { DeliveredMessage, PreparedSend } from "./send";
 
 export interface SendRecordInput extends DeliveredMessage {
@@ -89,10 +90,9 @@ export async function recordSends(
 ): Promise<void> {
   await GetModel(SendModel, tenantId).insertSends(inputs.map(sendRow));
   await new SendEventModel(tenantId).stream.append(inputs.map(firstEvent));
-  publishSendsCreated(
-    tenantId,
-    inputs.map(({ sendId }) => sendId),
-  );
+  const sendIds = inputs.map(({ sendId }) => sendId);
+  await removeSendsIfWorkspaceDeleted(tenantId, sendIds);
+  publishSendsCreated(tenantId, sendIds);
 }
 
 /**
