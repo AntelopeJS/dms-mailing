@@ -1,6 +1,7 @@
 import type { EmailAddress } from "@antelopejs/interface-email";
 import { headerName, isSingleAddress, mailboxesOf } from "../mailboxes";
 import { isText } from "../validation/guards";
+import type { PreparedSend } from "./send";
 
 export const addressOf = (to: EmailAddress): string =>
   isText(to) ? to : to.email;
@@ -30,6 +31,15 @@ export function replyToOf(
   const addresses = toRecipients(replyTo);
   return addresses.length > 1 ? addresses : addresses[0];
 }
+
+/** The reply-to an e-mail carries: the call's own, else the workspace's. */
+export const carriedReplyTo = ({
+  replyTo,
+  settings,
+}: Pick<PreparedSend, "replyTo" | "settings">):
+  | EmailAddress
+  | EmailAddress[]
+  | undefined => replyTo ?? (settings.replyTo || undefined);
 
 /** Whether a send may leave with `to` as a recipient, a copy or a reply-to. */
 export const isDeliverable = (to: EmailAddress): boolean =>

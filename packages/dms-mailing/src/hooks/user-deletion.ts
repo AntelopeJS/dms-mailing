@@ -48,7 +48,7 @@ type ErasureStep = (tenantId: string, user: ErasedUser) => Promise<void>;
 /**
  * Sends keep their row for history: those addressed to the user lose what
  * identifies them and their events' details; those addressed to someone else
- * lose the user as a resolver and as a copied address. The details go before
+ * lose the user as a resolver, a copied address and a reply-to. The details go before
  * the address that finds them, so an interrupted run can be run again.
  */
 const eraseFromSends: ErasureStep = async (tenantId, user) => {
@@ -61,7 +61,7 @@ const eraseFromSends: ErasureStep = async (tenantId, user) => {
   for (const sendId of own) await sends.pseudonymise(sendId, user);
   const erased = await sends.listToRecipient(user.replacement);
   await events.clearDetailsBySends(erased.map(({ _id }) => _id));
-  const naming = (await sends.listCopyingOrResolvedBy(user.userId, user.email))
+  const naming = (await sends.listNamingUser(user.userId, user.email))
     .filter(
       (send) => send.resolvedBy === user.userId || isFromBefore(user, send),
     )

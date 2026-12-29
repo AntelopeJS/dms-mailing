@@ -47,6 +47,8 @@ export type NewSend = Omit<
 const MAX_MUTATION_ATTEMPTS = 5;
 const EMPTY_JSON_OBJECT = "{}";
 const EMPTY_JSON_LIST = "[]";
+/** The fields that list the addresses an e-mail carried besides its recipient. */
+const ADDRESS_LISTS = ["json_cc", "json_reply_to"] as const;
 /** How the errors the module words itself start; they name nobody. */
 const TRANSLATED_ERROR = "$dms_mailing.";
 
@@ -484,8 +486,10 @@ export class SendModel extends BasicDataModel(
           recipientName: "",
           json_variables: EMPTY_JSON_OBJECT,
         };
+        if (send.json_date_paths) patch.json_date_paths = EMPTY_JSON_LIST;
         if (!others.length) {
           patch.json_cc = EMPTY_JSON_LIST;
+          if (send.json_reply_to) patch.json_reply_to = EMPTY_JSON_LIST;
           if (send.json_attachments) patch.json_attachments = EMPTY_JSON_LIST;
           if (send.resolvedBy) patch.resolvedBy = user.replacement;
         }
@@ -514,30 +518,28 @@ export class SendModel extends BasicDataModel(
   }
 
   /**
-   * The sends that copied `email` or were resolved by `userId`, whatever the
-   * address they were sent to. The database picks the candidates, a copy
-   * list that only contains the address included.
+   * The sends that copied `email`, took it as a reply-to or were resolved by
+   * `userId`, whatever the address they were sent to. The database picks the
+   * candidates, a list that only contains the address included.
    */
-  listCopyingOrResolvedBy(
-    userId: string,
-    email: string,
-  ): Promise<MailingSend[]> {
-    const copied = literalPattern(email);
+  listNamingUser(userId: string, email: string): Promise<MailingSend[]> {
+    const quoted = literalPattern(email);
     return this.table
       .filter((row) =>
         row
           .key("resolvedBy")
           .default("")
           .eq(userId)
-          .or(row.key("json_cc").default("").downcase().match(copied)),
+          .or(row.key("json_cc").default("").downcase().match(quoted))
+          .or(row.key("json_reply_to").default("").downcase().match(quoted)),
       )
       .run();
   }
 
   /**
    * Takes a user out of a send addressed to someone else: `replacement`
-   * stands where the user resolved it, the address leaves the copy list, and
-   * a provider error that quotes it goes. `false` when the send is gone or
+   * stands where the user resolved it, the address leaves the copies and the
+   * reply-to, and a provider error that quotes it goes. `false` when the send is gone or
    * names the user no more.
    */
   removeUserFrom(
@@ -550,11 +552,14 @@ export class SendModel extends BasicDataModel(
         const patch: SendPatch = {};
         if (send.resolvedBy === user.userId)
           patch.resolvedBy = user.replacement;
-        const copied = send.json_cc
-          ? parseStored(send.json_cc, storedAddressesSchema, "a copy list")
-          : [];
-        const kept = withoutAddress(copied, user.email);
-        if (kept.join() !== copied.join()) patch.json_cc = JSON.stringify(kept);
+        for (const field of ADDRESS_LISTS) {
+          const listed = send[field]
+            ? parseStored(send[field], storedAddressesSchema, "an address list")
+            : [];
+          const kept = withoutAddress(listed, user.email);
+          if (kept.join() !== listed.join())
+            patch[field] = JSON.stringify(kept);
+        }
         if (send.error && quotesAddress(send.error, user.email))
           patch.error = "";
         return Object.keys(patch).length ? patch : null;

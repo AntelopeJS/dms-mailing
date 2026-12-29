@@ -17,7 +17,6 @@ import type { User } from "@antelopejs/interface-dms/auth/db";
 import type {
   SendTemplateResult,
   SendStatus,
-  JsonObject,
 } from "@antelopejs/interface-dms-mailing";
 import type {
   BannerContent,
@@ -60,6 +59,7 @@ import {
   sendStatsFor,
 } from "../services/send-stats";
 import { buildSendStatItems } from "../services/send-stat-items";
+import { sentVariablesOf } from "../services/stored-dates";
 import { assertSendPermission } from "../services/permissions";
 import { getSettings } from "../services/settings";
 import { findSuppression, suppressedSendIds } from "../services/suppressions";
@@ -72,7 +72,6 @@ import {
   snapshotOfVersion,
 } from "../services/templates";
 import type { SuppressionSummary, TemplateStatus } from "../types";
-import { parseJsonObject } from "../validation/json";
 import {
   parseStored,
   storedAddressesSchema,
@@ -397,7 +396,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
     assert(localeContent, HTTP_UNPROCESSABLE, INVALID_CONTENT);
     const email = resolveEmail(
       localeContent,
-      variablesOf(send),
+      sentVariablesOf(send),
       SEND_MODE,
       valueFormatOf(locale, variables),
     );
@@ -526,8 +525,9 @@ export class SendsController extends Controller(API_BASE_PATH) {
         tenantId: this.tenantId,
         to: to ?? send.recipientEmail,
         cc: copiesOf(send),
+        replyTo: ownReplyToOf(send),
         locale: send.requestedLocale || send.locale,
-        variables: variablesOf(send),
+        variables: sentVariablesOf(send),
         content,
         version: content ? version : undefined,
         isTest: send.isTest,
@@ -574,9 +574,15 @@ const copiesOf = ({ json_cc }: MailingSend): string[] | undefined =>
     ? parseStored(json_cc, storedAddressesSchema, "a copy list")
     : undefined;
 
-function variablesOf(send: MailingSend): JsonObject {
-  return parseJsonObject(send.json_variables || "{}");
-}
+/** The reply-to the call gave; the workspace's current one stands in for its own. */
+const ownReplyToOf = (send: MailingSend): string | undefined =>
+  send.hasOwnReplyTo && send.json_reply_to
+    ? parseStored(
+        send.json_reply_to,
+        storedAddressesSchema,
+        "a reply-to list",
+      ).join(", ")
+    : undefined;
 
 function summarize(template: MailingTemplate): SendTemplateSummary {
   return {

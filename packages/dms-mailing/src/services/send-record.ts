@@ -14,10 +14,11 @@ import {
 } from "../db";
 import { publishSendsCreated } from "../realtime";
 import { stageOf } from "../types";
-import { addressOf, nameOf } from "./addresses";
+import { addressOf, carriedReplyTo, nameOf, toRecipients } from "./addresses";
 import { attachmentsLog } from "./attachments";
 import { removeSendsIfWorkspaceDeleted } from "./deleted-workspace";
 import type { DeliveredMessage, PreparedSend } from "./send";
+import { storedVariablesOf } from "./stored-dates";
 
 export interface SendRecordInput extends DeliveredMessage {
   sendId: string;
@@ -44,6 +45,7 @@ const RECORDED_AT_ONCE = 50;
 
 function sendRow(input: SendRecordInput): NewSend {
   const { sendId, at, prepared, to, params, status, outcome } = input;
+  const replyTo = carriedReplyTo(prepared);
   return {
     _id: sendId,
     createdAt: at,
@@ -62,9 +64,12 @@ function sendRow(input: SendRecordInput): NewSend {
     error: outcome.error,
     source: params.source,
     json_origin: procedureOriginJson(),
-    json_variables: JSON.stringify(params.variables ?? {}),
+    ...storedVariablesOf(params.variables),
     json_attachments: attachmentsLog(prepared.attachments),
     json_cc: prepared.cc && JSON.stringify(prepared.cc.map(addressOf)),
+    json_reply_to:
+      replyTo && JSON.stringify(toRecipients(replyTo).map(addressOf)),
+    hasOwnReplyTo: prepared.replyTo ? true : undefined,
     opens: 0,
     clicks: 0,
     isTest: Boolean(params.isTest),

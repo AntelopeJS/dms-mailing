@@ -52,7 +52,7 @@ import {
   workingSnapshot,
 } from "./templates";
 import { recordAll } from "./send-record";
-import { replyToOf, toRecipients } from "./addresses";
+import { carriedReplyTo, replyToOf, toRecipients } from "./addresses";
 
 export interface PreparedSend {
   content: TemplateContent;
@@ -295,7 +295,7 @@ export function messageFor(
     from: settings.senderEmail
       ? { email: settings.senderEmail, name: settings.senderName || undefined }
       : undefined,
-    replyTo: prepared.replyTo ?? (settings.replyTo || undefined),
+    replyTo: carriedReplyTo(prepared),
     cc: prepared.cc,
     tags: [MODULE_ID, prepared.slug],
     metadata: {
