@@ -7,6 +7,7 @@ import {
   type TemplateNeedingAttention,
   templatesNeedingAttention,
 } from "../services/template-attention";
+import { TEMPLATE_ATTENTION_REASONS } from "../types";
 import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
@@ -27,20 +28,15 @@ export type ListAttentionOutput = {
 const LIST_ATTENTION_ACTION_ID = "mailing.list-attention";
 const texts = nodeTexts("actions", LIST_ATTENTION_ACTION_ID);
 
-const ATTENTION_REASONS = [
-  "stale_draft",
-  "never_sent",
-  "missing_locale",
-] as const;
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 
 const listAttentionInputSchema = z.object({
-  reasons: z.array(z.enum(ATTENTION_REASONS)).default([]),
+  reasons: z.array(z.enum(TEMPLATE_ATTENTION_REASONS)).default([]),
   limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
 });
 
-const REASON: JsonSchema = { ...STRING, enum: [...ATTENTION_REASONS] };
+const REASON: JsonSchema = { ...STRING, enum: [...TEMPLATE_ATTENTION_REASONS] };
 
 export const listAttentionAction: ActionType<
   ListAttentionInput,

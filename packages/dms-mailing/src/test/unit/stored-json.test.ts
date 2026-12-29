@@ -16,9 +16,9 @@ import {
   workingContent,
   workingVariables,
 } from "../../services/templates";
+import { serializeContent } from "../../validation/stored-content.schema";
 import {
   parseStored,
-  serializeContent,
   storedOriginSchema,
 } from "../../validation/stored.schema";
 import { templateRow } from "../helpers/rows";

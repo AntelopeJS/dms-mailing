@@ -5,7 +5,7 @@ import type { TemplateAttentionReason, TemplateStatus } from "../types";
 import { localeCodes } from "./attention";
 import { readSettings } from "./settings";
 import { storedAttentionReasons } from "./template-attention";
-import { hasDraft, parseVariables, publishedVersionOf } from "./templates";
+import { hasDraft, parseVariables } from "./templates";
 
 /** What a procedure reads of a template before sending it. */
 export interface TemplateSummary {
@@ -39,7 +39,7 @@ export async function templateSummaryOf(
     name: TemplateModel.nameIn(template, nameLocale),
     category: template.category ?? "",
     status: template.status,
-    publishedVersion: publishedVersionOf(template),
+    publishedVersion: template.publishedVersion,
     publishedAt: template.publishedAt,
     hasDraft: hasDraft(template),
     locales: localeCodes(template),

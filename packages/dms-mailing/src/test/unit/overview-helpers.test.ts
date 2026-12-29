@@ -21,8 +21,9 @@ import {
   funnelSteps,
   readFunnelKind,
 } from "../../services/funnel";
-import type { Totals } from "../../services/metrics";
 import {
+  deliveredSends,
+  OPEN_RATE_METRIC,
   tallyByDay,
   tallyByTemplate,
   tallySends,
@@ -256,19 +257,10 @@ describe("[unit] overview funnel", () => {
 });
 
 describe("[unit] overview rankings", () => {
-  const delivered = (count: number, opened: number): MailingSend[] =>
-    Array.from({ length: count }, (_, index) =>
-      sendOn(0, index < opened ? "opened" : "delivered", {
-        opens: index < opened ? 1 : 0,
-      }),
-    );
-  const openRate = {
-    extract: (totals: Totals) => totals.openRate,
-    minDeliveries: MIN_RANKED_DELIVERIES,
-  };
-
   it("does not rank a domain on too few deliveries", () => {
-    expect(toDomainItem("gmail.com", totalsOf(delivered(2, 1)))).to.equal(null);
+    expect(toDomainItem("gmail.com", totalsOf(deliveredSends(2, 1)))).to.equal(
+      null,
+    );
     expect(toDomainItem("gmail.com", totalsOf([sendOn(0, "sent")]))).to.equal(
       null,
     );
@@ -277,7 +269,7 @@ describe("[unit] overview rankings", () => {
   it("gives a ranked row its volume", () => {
     const item = toDomainItem(
       "gmail.com",
-      totalsOf(delivered(MIN_RANKED_DELIVERIES, 1)),
+      totalsOf(deliveredSends(MIN_RANKED_DELIVERIES, 1)),
     );
     expect(item).to.deep.include({ value: 20 });
     expect(item?.description).to.deep.equal({
@@ -290,18 +282,23 @@ describe("[unit] overview rankings", () => {
     const templates = [template("welcome", "en")];
     const items = ranked(
       [
-        toTemplateItem("small", totalsOf(delivered(2, 2)), templates, openRate),
+        toTemplateItem(
+          "small",
+          totalsOf(deliveredSends(2, 2)),
+          templates,
+          OPEN_RATE_METRIC,
+        ),
         toTemplateItem(
           "welcome",
-          totalsOf(delivered(MIN_RANKED_DELIVERIES, 2)),
+          totalsOf(deliveredSends(MIN_RANKED_DELIVERIES, 2)),
           templates,
-          openRate,
+          OPEN_RATE_METRIC,
         ),
         toTemplateItem(
           "other",
-          totalsOf(delivered(MIN_RANKED_DELIVERIES, 4)),
+          totalsOf(deliveredSends(MIN_RANKED_DELIVERIES, 4)),
           templates,
-          openRate,
+          OPEN_RATE_METRIC,
         ),
       ],
       10,

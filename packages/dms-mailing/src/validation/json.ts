@@ -42,12 +42,7 @@ function isJsonValue(value: unknown): value is JsonValue {
 
 /** Whether `value` is wholly JSON data and an object: neither `null` nor an array. */
 export function isJsonObject(value: unknown): value is JsonObject {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    isJsonValue(value)
-  );
+  return isObject(value) && !Array.isArray(value) && isJsonValue(value);
 }
 
 /** `text` parsed as JSON; a `SyntaxError` when it is not. */

@@ -38,7 +38,6 @@ import {
   templateStatusChangedChannel,
   templateStatusChangedTrigger,
 } from "../../automation/template-status-changed-trigger";
-import { problemsLink } from "../../services/notify";
 import { asStep, capture, stepCtx } from "../helpers/automation";
 
 const EVENT: EmailEventPayload = {
@@ -377,7 +376,7 @@ describe("[unit] automation send-log-link data node", () => {
     });
     expect(
       sendLogLinkData.evaluate({ sendId: "s1", view: "problems" }).link,
-    ).to.equal(problemsLink("s1"));
+    ).to.equal("/modules/mailing/sends?view=problems&record=s1");
   });
 
   it("encodes the id and refuses an unknown tab", () => {

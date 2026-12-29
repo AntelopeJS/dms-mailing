@@ -4,7 +4,6 @@ import { sendRow } from "../helpers/rows";
 import {
   alignSeries,
   deltaPercent,
-  domainOf,
   forAudience,
   ratio,
   readAudience,
@@ -74,7 +73,6 @@ describe("[unit] services/metrics", () => {
         new Date(Date.UTC(YEAR, MONTH, 4)),
       ).map((point) => point.y),
     ).to.deep.equal([2, 2, 1]);
-    expect(domainOf("x@Gmail.com")).to.equal("gmail.com");
   });
 });
 

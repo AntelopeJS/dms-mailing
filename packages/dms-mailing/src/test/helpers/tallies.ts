@@ -1,5 +1,6 @@
 import { DAY_MS } from "../../constants";
 import type { MailingSend, SendTally, SendTraits, TallyKey } from "../../db";
+import { MIN_RANKED_DELIVERIES, type TopMetric } from "../../routes/metrics";
 import { isResolvedStage } from "../../types";
 import {
   aggregate,
@@ -14,6 +15,7 @@ import {
   type TotalsExtractor,
 } from "../../services/metrics";
 import type { SendWindow } from "../../services/send-stats";
+import { sendRow } from "./rows";
 
 /** The tallies of sends read in memory, the way the database counts them. */
 export function tallySends(
@@ -87,3 +89,22 @@ export const valuesOf = (
   range: DateRange,
   extract: TotalsExtractor,
 ): number[] => dailyValues(tallyByDay(sends, range), range, extract);
+
+/** `count` deliveries of which `opened` were opened. */
+export const deliveredSends = (count: number, opened: number): MailingSend[] =>
+  Array.from({ length: count }, (_, index) =>
+    sendRow({
+      status: index < opened ? "opened" : "delivered",
+      templateSlug: "welcome",
+      recipientEmail: "a@gmail.com",
+      createdAt: new Date("2026-09-01T00:00:00.000Z"),
+      opens: index < opened ? 1 : 0,
+      clicks: 0,
+      latencyMs: 0,
+    }),
+  );
+
+export const OPEN_RATE_METRIC: TopMetric = {
+  extract: (totals) => totals.openRate,
+  minDeliveries: MIN_RANKED_DELIVERIES,
+};

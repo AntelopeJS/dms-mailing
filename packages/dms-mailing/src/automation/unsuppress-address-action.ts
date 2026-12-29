@@ -143,7 +143,7 @@ export const unsuppressAddressAction: ActionType<
       },
       reason: {
         ...STRING,
-        enum: SUPPRESSION_REASONS,
+        enum: [...SUPPRESSION_REASONS],
         description: texts.output("reason"),
       },
       refused: {

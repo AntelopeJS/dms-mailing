@@ -63,7 +63,6 @@ import { findSuppression, suppressedSendIds } from "../services/suppressions";
 import {
   localeContentOf,
   pickLocale,
-  publishedVersionOf,
   requireTemplate,
   snapshotOfVersion,
 } from "../services/templates";
@@ -579,6 +578,6 @@ function summarize(template: MailingTemplate): SendTemplateSummary {
     id: template._id,
     name: template.name,
     status: template.status,
-    publishedVersion: publishedVersionOf(template),
+    publishedVersion: template.publishedVersion,
   };
 }

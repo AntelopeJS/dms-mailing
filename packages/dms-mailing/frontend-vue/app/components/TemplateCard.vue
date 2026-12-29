@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRate } from '../utils/funnel'
 import {
 	CARD_DATE_FORMAT,
 	formatCardDate,
@@ -29,9 +30,6 @@ interface TemplateCardProps {
 
 const PREVIEW_WIDTH = 600
 const PREVIEW_SCALE = 0.4
-const NO_VALUE = '—'
-const OPEN_RATE_DIGITS = 1
-const PERCENT = 100
 
 const STATUS_TONES: Record<TemplateStatus, string> = {
 	live: 'success',
@@ -111,12 +109,7 @@ const sendsLabel = computed(() =>
 )
 
 const openRateLabel = computed(() =>
-	footer.value.openRate === null
-		? NO_VALUE
-		: new Intl.NumberFormat(locale.value, {
-				style: 'percent',
-				maximumFractionDigits: OPEN_RATE_DIGITS,
-			}).format(footer.value.openRate / PERCENT),
+	formatRate(footer.value.openRate, locale.value),
 )
 
 /** "live for 1 hr" within a day, "live since Sep 27" after. */

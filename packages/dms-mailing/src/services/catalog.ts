@@ -9,12 +9,8 @@ const PACKAGE_JSON_PATH = path.join(__dirname, "../../package.json");
 
 /** The module's published version, as the catalog tile and the sidebar show it. */
 export function moduleVersion(): string | undefined {
-  try {
-    const manifest = parseJsonObject(readFileSync(PACKAGE_JSON_PATH, "utf8"));
-    return isText(manifest.version) ? manifest.version : undefined;
-  } catch {
-    return undefined;
-  }
+  const manifest = parseJsonObject(readFileSync(PACKAGE_JSON_PATH, "utf8"));
+  return isText(manifest.version) ? manifest.version : undefined;
 }
 
 /** No provider answering means no e-mail can leave: the owner must look. */

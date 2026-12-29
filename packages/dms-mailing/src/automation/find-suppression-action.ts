@@ -64,7 +64,7 @@ export const findSuppressionAction: ActionType<
       },
       reason: {
         ...STRING,
-        enum: SUPPRESSION_REASONS,
+        enum: [...SUPPRESSION_REASONS],
         description: texts.output("reason"),
       },
       detail: { ...STRING, description: texts.output("detail") },

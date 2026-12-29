@@ -32,10 +32,12 @@ import type {
 } from "@antelopejs/interface-dms-mailing";
 import { parseJsonObject } from "../validation/json";
 import {
-  parseStored,
   serializeContent,
-  storedChangesSchema,
   storedContentSchema,
+} from "../validation/stored-content.schema";
+import {
+  parseStored,
+  storedChangesSchema,
   storedVariablesSchema,
 } from "../validation/stored.schema";
 
@@ -110,13 +112,8 @@ export function workingContent(template: MailingTemplate): TemplateContent {
   );
 }
 
-/** The version customers receive; 0 for a template never published. */
-export function publishedVersionOf(template: MailingTemplate): number {
-  return template.publishedVersion;
-}
-
 export function isPublished(template: MailingTemplate): boolean {
-  return publishedVersionOf(template) > NEVER_PUBLISHED;
+  return template.publishedVersion > NEVER_PUBLISHED;
 }
 
 /**
@@ -195,10 +192,7 @@ function changesOf(
 /** What the draft would change for customers and for callers. */
 export function pendingChanges(template: MailingTemplate): TemplateChange[] {
   if (!hasDraft(template)) return [];
-  return changesOf(template, {
-    content: workingContent(template),
-    variables: workingVariables(template),
-  });
+  return changesOf(template, workingSnapshot(template));
 }
 
 export function parseTestData(template: MailingTemplate): JsonObject {
@@ -392,19 +386,18 @@ export interface AppliedPublish extends PublishOutcome {
 }
 
 /**
- * Publishes a snapshot in one conditional write, including declaration
- * metadata when supplied. A losing writer never inserts speculative history.
- * The latest version is recoverable from the template after a failed history
- * insert; before replacing it we must materialize the previous version.
+ * Publishes a snapshot in one conditional write. A losing writer never inserts
+ * speculative history. The latest version is recoverable from the template
+ * after a failed history insert; before replacing it we must materialize the
+ * previous version.
  */
 export async function publishSnapshot(
   tenantId: string,
   template: RevisedTemplate,
   draft: TemplateDraft,
   author: Author,
-  metadata: TemplateFields = {},
 ): Promise<AppliedPublish | undefined> {
-  const previous = publishedVersionOf(template);
+  const previous = template.publishedVersion;
   const changes = changesOf(template, draft);
   const isUnchanged = previous > NEVER_PUBLISHED && changes.length === 0;
   const version = isUnchanged ? previous : previous + 1;
@@ -431,7 +424,6 @@ export async function publishSnapshot(
         }),
       };
   const patch: TemplateFields = {
-    ...metadata,
     ...shipped,
     ...history,
     json_draft: "",
@@ -500,18 +492,11 @@ export function parseVersionContent(
  * published, so customers receive nothing from it yet.
  */
 export function contentFieldsOf(source: MailingTemplate): TemplateFields {
-  const content = workingContent(source);
   return {
-    json_content: "",
-    json_draft: serializeContent(content),
-    isDraftPending: true,
+    ...blankFields(workingContent(source)),
     json_variables: JSON.stringify(workingVariables(source)),
     json_variables_draft: "",
     json_test_data: source.json_test_data,
-    locales: localesOf(content),
-    publishedVersion: NEVER_PUBLISHED,
-    draftRevision: FIRST_DRAFT_REVISION,
-    ...NO_ATTENTION,
   };
 }
 

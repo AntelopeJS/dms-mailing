@@ -35,6 +35,7 @@ import {
   storedEventIdsSchema,
   storedOriginSchema,
 } from "../validation/stored.schema";
+import { PROBLEM_STATUSES } from "../types";
 import { nullProto } from "../types/null-proto";
 
 export interface SendCounters {
@@ -73,8 +74,6 @@ const MAX_ACTIVITY_ATTEMPTS = 100;
 
 const RECENT_EVENTS_KEPT = 20;
 
-const PROBLEM_EVENTS = new Set<SendStatus>(["bounced", "failed", "spam"]);
-
 /**
  * Statuses a later sign of delivery overrides: a provider failure reported by
  * webhook (`421 4.3.0`) is often a deferral the provider retried.
@@ -99,10 +98,11 @@ function textOf(details: EmailEvent["details"], key: string): string {
  * exist`), kept on the send so the log shows why it failed. Other events
  * leave the stored error alone.
  */
-export function problemReason(event: EmailEvent): string | undefined {
-  if (!PROBLEM_EVENTS.has(event.type)) return undefined;
-  const reason = event.details?.reason;
-  return isText(reason) && reason ? reason : undefined;
+export function problemReason(
+  event: Pick<EmailEvent, "type" | "details">,
+): string | undefined {
+  if (!PROBLEM_STATUSES.includes(event.type)) return undefined;
+  return textOf(event.details, "reason") || undefined;
 }
 
 function overridesStatus(current: SendStatus, next: SendStatus): boolean {
@@ -126,7 +126,7 @@ export function applyEvent(
  * Whether a bounce is temporary (a full mailbox, a greylisting): the
  * provider's `bounceType` when it gives one, else the SMTP answer's class.
  */
-export function isSoftBounce(event: EmailEvent): boolean {
+export function isSoftBounce(event: Pick<EmailEvent, "details">): boolean {
   const bounceType = textOf(event.details, "bounceType");
   if (SOFT_BOUNCE_TYPE.test(bounceType)) return true;
   if (HARD_BOUNCE_TYPE.test(bounceType)) return false;
@@ -138,14 +138,16 @@ export function isSoftBounce(event: EmailEvent): boolean {
  * problem, none once a deferred failure turns out delivered, else unchanged.
  */
 export function errorAfter(
-  event: EmailEvent,
+  event: Pick<EmailEvent, "type" | "details">,
   previous: SendStatus,
   next: SendStatus,
 ): string | undefined {
   const reason = problemReason(event);
   if (reason) return reason;
   const recovered = DEFERRABLE_STATUSES.has(previous) && previous !== next;
-  return recovered && !PROBLEM_EVENTS.has(next) ? CLEARED_ERROR : undefined;
+  return recovered && !PROBLEM_STATUSES.includes(next)
+    ? CLEARED_ERROR
+    : undefined;
 }
 
 /** The newest event of the send, whatever the order events arrive in. */

@@ -164,7 +164,7 @@ export const getSendAction: ActionType<GetSendInput, GetSendOutput> = {
       status: { ...STRING, enum: SEND_STATUSES },
       stage: {
         ...STRING,
-        enum: SEND_STAGES,
+        enum: [...SEND_STAGES],
         description: texts.output("stage"),
       },
       isTest: BOOLEAN,
@@ -186,7 +186,7 @@ export const getSendAction: ActionType<GetSendInput, GetSendOutput> = {
         ...BOOLEAN,
         description: texts.output("suppressed"),
       },
-      suppressionReason: { ...STRING, enum: SUPPRESSION_REASONS },
+      suppressionReason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
       events: {
         type: "array",
         description: texts.output("events"),

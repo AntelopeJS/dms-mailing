@@ -16,11 +16,11 @@ import {
 import {
   CONTENT_FORMAT_VERSION,
   LEGACY_LOGO_BLOCK_ID,
-  parseStored,
   serializeContent,
   storedContentSchema,
   upgradeStoredContent,
-} from "../../validation/stored.schema";
+} from "../../validation/stored-content.schema";
+import { parseStored } from "../../validation/stored.schema";
 import { templateRow } from "../helpers/rows";
 
 const LEGACY_LOGO: LogoBlock = {

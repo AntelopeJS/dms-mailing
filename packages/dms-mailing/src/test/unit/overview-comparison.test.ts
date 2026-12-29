@@ -9,8 +9,12 @@ import {
   totalsBy,
 } from "../../routes/metrics";
 import { comparedSteps, funnelSteps } from "../../services/funnel";
-import type { Totals } from "../../services/metrics";
-import { tallySends, totalsOf } from "../helpers/tallies";
+import {
+  deliveredSends,
+  OPEN_RATE_METRIC,
+  tallySends,
+  totalsOf,
+} from "../helpers/tallies";
 
 const send = (
   status: MailingSend["status"],
@@ -27,17 +31,6 @@ const send = (
     ...extra,
   });
 
-/** `count` deliveries of which `opened` were opened. */
-const delivered = (count: number, opened: number): MailingSend[] =>
-  Array.from({ length: count }, (_, index) =>
-    send(index < opened ? "opened" : "delivered"),
-  );
-
-const OPEN_RATE = {
-  extract: (totals: Totals) => totals.openRate,
-  minDeliveries: MIN_RANKED_DELIVERIES,
-};
-
 const templates = [
   templateRow({ _id: "t1", slug: "welcome", name: "Welcome" }),
 ];
@@ -46,10 +39,10 @@ describe("[unit] overview rankings against the comparison window", () => {
   it("gives a template its change in open rate", () => {
     const item = toTemplateItem(
       "welcome",
-      totalsOf(delivered(10, 6)),
+      totalsOf(deliveredSends(10, 6)),
       templates,
-      OPEN_RATE,
-      totalsOf(delivered(10, 4)),
+      OPEN_RATE_METRIC,
+      totalsOf(deliveredSends(10, 4)),
     );
     expect(item).to.deep.include({ value: 60, delta: 50 });
   });
@@ -57,25 +50,25 @@ describe("[unit] overview rankings against the comparison window", () => {
   it("gives a domain its change in open rate", () => {
     const item = toDomainItem(
       "gmail.com",
-      totalsOf(delivered(10, 3)),
-      totalsOf(delivered(10, 6)),
+      totalsOf(deliveredSends(10, 3)),
+      totalsOf(deliveredSends(10, 6)),
     );
     expect(item).to.deep.include({ value: 30, delta: -50 });
   });
 
   it("states no change with the comparison off", () => {
-    const item = toDomainItem("gmail.com", totalsOf(delivered(10, 3)));
+    const item = toDomainItem("gmail.com", totalsOf(deliveredSends(10, 3)));
     expect(item).to.not.have.property("delta");
   });
 
   it("states no change against a row the window could not rank", () => {
-    const thin = totalsOf(delivered(MIN_RANKED_DELIVERIES - 1, 1));
-    expect(rowDelta(30, thin, OPEN_RATE)).to.equal(null);
+    const thin = totalsOf(deliveredSends(MIN_RANKED_DELIVERIES - 1, 1));
+    expect(rowDelta(30, thin, OPEN_RATE_METRIC)).to.equal(null);
     const item = toTemplateItem(
       "welcome",
-      totalsOf(delivered(10, 3)),
+      totalsOf(deliveredSends(10, 3)),
       templates,
-      OPEN_RATE,
+      OPEN_RATE_METRIC,
       thin,
     );
     expect(item).to.not.have.property("delta");
@@ -85,7 +78,7 @@ describe("[unit] overview rankings against the comparison window", () => {
     const totals = totalsBy(
       tallySends(
         [
-          ...delivered(2, 1),
+          ...deliveredSends(2, 1),
           send("delivered", { recipientEmail: "b@outlook.com" }),
         ],
         (row) => row.recipientEmail.split("@")[1] ?? "",
@@ -99,8 +92,8 @@ describe("[unit] overview rankings against the comparison window", () => {
 describe("[unit] overview funnel against the comparison window", () => {
   it("gives each step its compared count and change", () => {
     const steps = comparedSteps(
-      funnelSteps(totalsOf(delivered(6, 3)), false),
-      funnelSteps(totalsOf(delivered(4, 2)), false),
+      funnelSteps(totalsOf(deliveredSends(6, 3)), false),
+      funnelSteps(totalsOf(deliveredSends(4, 2)), false),
     );
     const sent = steps.find((step) => step.id === "sent");
     expect(sent).to.deep.include({ count: 6, previousCount: 4, delta: 50 });
@@ -110,8 +103,8 @@ describe("[unit] overview funnel against the comparison window", () => {
 
   it("states the compared count but no change from zero", () => {
     const steps = comparedSteps(
-      funnelSteps(totalsOf(delivered(4, 1)), false),
-      funnelSteps(totalsOf(delivered(4, 0)), false),
+      funnelSteps(totalsOf(deliveredSends(4, 1)), false),
+      funnelSteps(totalsOf(deliveredSends(4, 0)), false),
     );
     const opened = steps.find((step) => step.id === "opened");
     expect(opened).to.deep.include({ previousCount: 0 });
@@ -120,7 +113,7 @@ describe("[unit] overview funnel against the comparison window", () => {
 
   it("compares no step either window does not measure", () => {
     const steps = comparedSteps(
-      funnelSteps(totalsOf(delivered(4, 1)), false),
+      funnelSteps(totalsOf(deliveredSends(4, 1)), false),
       funnelSteps(totalsOf([send("sent")]), true),
     );
     const byId = (id: string) => steps.find((step) => step.id === id);

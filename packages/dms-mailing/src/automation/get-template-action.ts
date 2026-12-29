@@ -3,7 +3,11 @@ import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { MAX_LOCALE_LENGTH, MAX_SLUG_LENGTH } from "../constants";
 import { templateSummaryOf } from "../services/template-summary";
-import type { TemplateAttentionReason } from "../types";
+import {
+  TEMPLATE_ATTENTION_REASONS,
+  type TemplateAttentionReason,
+} from "../types";
+import { VARIABLE_TYPES } from "../validation/templates.schema";
 import { isoOrAbsent, parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
@@ -35,17 +39,6 @@ export type GetTemplateOutput = {
 
 const GET_TEMPLATE_ACTION_ID = "mailing.get-template";
 const texts = nodeTexts("actions", GET_TEMPLATE_ACTION_ID);
-
-const VARIABLE_TYPES = [
-  "string",
-  "text",
-  "number",
-  "money",
-  "date",
-  "url",
-  "boolean",
-  "array",
-];
 
 /** A template slug as an action input takes it. */
 export const slugInputSchema = z.string().trim().min(1).max(MAX_SLUG_LENGTH);
@@ -131,7 +124,7 @@ export const getTemplateAction: ActionType<
           type: "object",
           properties: {
             path: STRING,
-            type: { ...STRING, enum: VARIABLE_TYPES },
+            type: { ...STRING, enum: [...VARIABLE_TYPES] },
             required: { type: "boolean" },
           },
         },
@@ -145,7 +138,7 @@ export const getTemplateAction: ActionType<
         type: "array",
         items: {
           ...STRING,
-          enum: ["stale_draft", "never_sent", "missing_locale"],
+          enum: [...TEMPLATE_ATTENTION_REASONS],
         },
         description: texts.output("attention"),
       },

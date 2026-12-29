@@ -1,8 +1,5 @@
 import type { StatGroupItem } from "@antelopejs/interface-dms/base";
-import type {
-  BlockText,
-  ComposedText,
-} from "@antelopejs/interface-dms/base/types";
+import type { ComposedText } from "@antelopejs/interface-dms/base/types";
 import { deltaPercent } from "./metrics";
 import type { SendStats } from "./send-stats";
 
@@ -35,8 +32,7 @@ const percent = (rate: number) => ({
 });
 
 /** A list of texts joined as one line ("▲ 8 % · + 3 tests, not counted"). */
-function joined(parts: ComposedText[], fallback: ComposedText): BlockText {
-  if (!parts.length) return fallback;
+function joined(parts: ComposedText[]): ComposedText {
   return parts.reduce((left, right) => text("joined", { left, right }));
 }
 
@@ -67,15 +63,13 @@ function sendsItem(stats: SendStats): StatGroupItem {
     ? [text("tests_excluded", { count: count(stats.tests) })]
     : [];
   const previous = stats.compared?.sends ?? null;
+  const parts = [...comparedText(stats.sendsDelta, previous), ...tests];
   return {
     id: "sends",
     icon: "i-ph-paper-plane-tilt",
     eyebrow: key("sends"),
     value: stats.sends,
-    detail: joined(
-      [...comparedText(stats.sendsDelta, previous), ...tests],
-      text("no_tests"),
-    ),
+    detail: parts.length ? joined(parts) : text("no_tests"),
   };
 }
 
@@ -111,10 +105,7 @@ function deliveredItem(stats: SendStats, provider: string): StatGroupItem {
       stats.sends && stats.deliverability !== null
         ? text("rate", { rate: percent(stats.deliverability) })
         : EMPTY_FIGURE,
-    detail: joined(
-      [...deliverabilityCompared(stats), deliveredOf],
-      deliveredOf,
-    ),
+    detail: joined([...deliverabilityCompared(stats), deliveredOf]),
   };
 }
 
@@ -134,7 +125,7 @@ function problemsItem(stats: SendStats): StatGroupItem {
     tone: stats.problems ? "error" : undefined,
     eyebrow: key("problems"),
     value: stats.problems,
-    detail: joined([...compared, ...breakdown], text("no_problems")),
+    detail: joined([...compared, ...breakdown]),
     to: stats.problems ? PROBLEMS_PAGE : undefined,
   };
 }
@@ -184,7 +175,7 @@ function latencyItem(stats: SendStats, provider: string): StatGroupItem {
       stats.latencyMedian === null
         ? EMPTY_FIGURE
         : latencyText(stats.latencyMedian),
-    detail: joined([...latencyCompared(stats), call], call),
+    detail: joined([...latencyCompared(stats), call]),
   };
 }
 
