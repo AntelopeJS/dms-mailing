@@ -4,8 +4,10 @@ import type {
 	TemplateStatus,
 	VariableDefinition,
 } from '../types/mailing'
+import { oneOf } from './guards'
 import type { JsonObject, JsonValue } from './guards'
-import { normalizePath, readPath } from './paths'
+import { undeclaredPaths } from './editor-checks'
+import { readPath } from './paths'
 
 const MS_PER_DAY = 86_400_000
 
@@ -17,10 +19,7 @@ const ATTENTION_REASONS = [
 
 export type AttentionReason = (typeof ATTENTION_REASONS)[number]
 
-const KNOWN_REASONS = new Set<string>(ATTENTION_REASONS)
-
-const isAttentionReason = (reason: string): reason is AttentionReason =>
-	KNOWN_REASONS.has(reason)
+const isAttentionReason = oneOf(ATTENTION_REASONS)
 
 /** How the row's `attention` field separates its reasons. */
 const REASON_SEPARATOR = ','
@@ -106,14 +105,38 @@ export function variablesCovered(
 	detected: string[],
 	testData: JsonObject,
 ): boolean {
-	const declaredPaths = new Set(
-		declared.map((entry) => normalizePath(entry.path)),
-	)
-	const everyUsedDeclared = detected.every((path) =>
-		declaredPaths.has(normalizePath(path)),
-	)
+	const everyUsedDeclared = undeclaredPaths(detected, declared).length === 0
 	const everyRequiredFilled = declared
 		.filter((entry) => entry.required)
 		.every((entry) => isFilled(readPath(testData, entry.path)))
 	return everyUsedDeclared && everyRequiredFilled
+}
+
+const TEMPLATE_STATUS_TONES: Record<TemplateStatus, string> = {
+	live: 'success',
+	draft: 'neutral',
+	archived: 'warning',
+}
+const DRAFT_CHANGES_TONE = 'info'
+
+export interface TemplateStatusPill {
+	tone: string
+	labelKey: string
+}
+
+/** Status pill tone and i18n key shared by the gallery card and the drawer. */
+export function templateStatusPill(
+	template: Pick<TemplateRow, 'status' | 'isDraftPending'> | null | undefined,
+): TemplateStatusPill {
+	const status = template?.status ?? 'draft'
+	if (status === 'live' && template?.isDraftPending) {
+		return {
+			tone: DRAFT_CHANGES_TONE,
+			labelKey: 'dms_mailing.templates.card.draft_changes',
+		}
+	}
+	return {
+		tone: TEMPLATE_STATUS_TONES[status],
+		labelKey: `dms_mailing.templates.status.${status}`,
+	}
 }

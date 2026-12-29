@@ -6,9 +6,14 @@ import { z } from "zod";
 import { MAX_LOCALE_LENGTH, MAX_SLUG_LENGTH } from "../constants";
 import { renderTemplate } from "../services/render-template";
 import { jsonObjectSchema } from "../validation/json.schema";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
+import {
+  BOOLEAN,
+  COUNT,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { localeInputSchema, slugInputSchema } from "./get-template-action";
-import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type RenderTemplateInput = {
@@ -69,67 +74,39 @@ export const renderTemplateAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      slug: {
-        ...STRING,
-        maxLength: MAX_SLUG_LENGTH,
-        description: texts.hint("slug"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        slug: { ...STRING, maxLength: MAX_SLUG_LENGTH },
+        locale: { ...STRING, maxLength: MAX_LOCALE_LENGTH },
+        variables: { type: "object" },
+        version: { ...STRING, default: "published" },
+        includeHtml: { ...BOOLEAN, default: true },
       },
-      locale: {
-        ...STRING,
-        maxLength: MAX_LOCALE_LENGTH,
-        description: texts.hint("locale"),
-      },
-      variables: {
-        type: "object",
-        description: texts.hint("variables"),
-      },
-      version: {
-        ...STRING,
-        default: "published",
-        description: texts.hint("version"),
-      },
-      includeHtml: {
-        type: "boolean",
-        default: true,
-        description: texts.hint("includeHtml"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      subject: { ...STRING, description: texts.output("subject") },
-      preheader: { ...STRING, description: texts.output("preheader") },
-      html: {
-        ...STRING,
-        description: texts.output("html"),
+    properties: titledProperties(
+      {
+        subject: STRING,
+        preheader: STRING,
+        html: STRING,
+        text: STRING,
+        locale: STRING,
+        version: COUNT,
+        missing: { type: "array", items: STRING },
       },
-      text: { ...STRING, description: texts.output("text") },
-      locale: { ...STRING, description: texts.output("locale") },
-      version: {
-        type: "number",
-        minimum: 0,
-        description: texts.output("version"),
-      },
-      missing: {
-        type: "array",
-        items: STRING,
-        description: texts.output("missing"),
-      },
-    }),
+      texts.output,
+    ),
   },
   async execute(input) {
-    const parsed = parseInput(
+    const { parsed, tenantId } = await parseActionInput(
       RENDER_TEMPLATE_ACTION_ID,
       renderInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      RENDER_TEMPLATE_ACTION_ID,
-      input.tenantId,
     );
     const { html, ...rendered } = await renderTemplate(tenantId, parsed.slug, {
       locale: parsed.locale,

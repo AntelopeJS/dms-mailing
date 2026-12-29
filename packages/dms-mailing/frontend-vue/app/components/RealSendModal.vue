@@ -8,10 +8,12 @@ import { useTemplateContentRead } from '../composables/useMailingReads'
 import type { SendResult } from '../composables/useMailingApi'
 import { useTemplateDrawer } from '../composables/useTemplateDrawer'
 import { CARD_DATE_FORMAT, firstName, formatCardDate } from '../utils/gallery'
-import { jsonText, ownValue } from '../utils/guards'
+import { jsonText } from '../utils/guards'
 import type { JsonValue } from '../utils/guards'
 import { latestRequest } from '../utils/latest'
 import { localeChipClass, missingLocales } from '../utils/locales'
+import { closeModal } from '../utils/modal'
+import { own } from '../utils/own'
 import { isSendableRecipients, localeOptions } from '../utils/recipients'
 import { sendLogRoute } from '../utils/send-link'
 import {
@@ -279,15 +281,11 @@ function setValue(path: string, value: JsonValue | undefined): void {
 }
 
 function valueText(path: string): string {
-	return jsonText(ownValue(values.value, path) ?? '')
+	return jsonText(own(values.value, path) ?? '')
 }
 
 function close(sent: boolean): void {
-	if (sent && props.onSuccessCallback) {
-		props.onSuccessCallback()
-		return
-	}
-	emit('success', sent)
+	closeModal(sent, props.onSuccessCallback, (done) => emit('success', done))
 }
 
 function sendTestInstead(): void {

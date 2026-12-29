@@ -5,6 +5,7 @@ import { useMailingApi } from '../composables/useMailingApi'
 import { useTemplateContentRead } from '../composables/useMailingReads'
 import type { SendResult, TestSendInput } from '../composables/useMailingApi'
 import { sendLogRoute } from '../utils/send-link'
+import { closeModal } from '../utils/modal'
 import { reasonKey, type SuppressionSummary } from '../utils/suppression'
 import { isSendableRecipients, localeOptions } from '../utils/recipients'
 import type { JsonObject } from '../utils/guards'
@@ -181,11 +182,7 @@ function warnOwnSuppression(entry: SuppressionSummary | undefined): void {
 }
 
 function close(sent: boolean): void {
-	if (sent && props.onSuccessCallback) {
-		props.onSuccessCallback()
-		return
-	}
-	emit('success', sent)
+	closeModal(sent, props.onSuccessCallback, (done) => emit('success', done))
 }
 
 async function submit(): Promise<void> {

@@ -8,8 +8,7 @@ import { isSingleAddress } from "../mailboxes";
 import { suppressionsOf } from "../services/suppressions";
 import { SUPPRESSION_REASONS, type SuppressionReason } from "../types";
 import { MAX_ADDRESS_LENGTH } from "../validation/suppressions.schema";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { resolveTenant } from "./tenant";
+import { COUNT, parseActionInput, STRING, TENANT_INPUT } from "./action-input";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type CheckSuppressionsInput = { tenantId?: string; emails: string[] };
@@ -63,57 +62,50 @@ export const checkSuppressionsAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      emails: {
-        type: "array",
-        items: { ...STRING, maxLength: MAX_ADDRESS_LENGTH },
-        minItems: 1,
-        maxItems: MAX_CHECKED_ADDRESSES,
-        description: texts.hint("emails"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        emails: {
+          type: "array",
+          items: { ...STRING, maxLength: MAX_ADDRESS_LENGTH },
+          minItems: 1,
+          maxItems: MAX_CHECKED_ADDRESSES,
+        },
       },
-    }),
+      texts.hint,
+    ),
     required: ["emails"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      allowed: {
-        ...STRINGS,
-        description: texts.output("allowed"),
-      },
-      suppressed: {
-        type: "array",
-        description: texts.output("suppressed"),
-        items: {
-          type: "object",
-          properties: {
-            email: STRING,
-            reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
-            suppressedAt: STRING,
+    properties: titledProperties(
+      {
+        allowed: STRINGS,
+        suppressed: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              email: STRING,
+              reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
+              suppressedAt: STRING,
+            },
           },
         },
+        invalid: STRINGS,
+        suppressedCount: COUNT,
       },
-      invalid: {
-        ...STRINGS,
-        description: texts.output("invalid"),
-      },
-      suppressedCount: {
-        type: "number",
-        minimum: 0,
-        description: texts.output("suppressedCount"),
-      },
-    }),
+      texts.output,
+    ),
   },
   async execute(input) {
-    const { emails } = parseInput(
+    const {
+      parsed: { emails },
+      tenantId,
+    } = await parseActionInput(
       CHECK_SUPPRESSIONS_ACTION_ID,
       checkInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      CHECK_SUPPRESSIONS_ACTION_ID,
-      input.tenantId,
     );
     const distinct = distinctAddresses(emails);
     const invalid = distinct.filter((email) => !isSingleAddress(email.trim()));

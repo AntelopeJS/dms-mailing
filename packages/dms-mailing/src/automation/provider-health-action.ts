@@ -4,7 +4,7 @@ import {
   providerHealthOf,
 } from "../services/provider-banner";
 import { readCapabilities } from "../services/provider";
-import { BOOLEAN, COUNT, TENANT_INPUT } from "./action-input";
+import { BOOLEAN, COUNT, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -43,41 +43,24 @@ export const providerHealthAction: ActionType<
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      providerName: {
-        type: "string",
-        description: texts.output("providerName"),
+    properties: titledProperties(
+      {
+        providerName: STRING,
+        reachable: BOOLEAN,
+        failing: BOOLEAN,
+        healthy: BOOLEAN,
+        recentFailures: COUNT,
+        transportFailures: COUNT,
+        suppressedFailures: COUNT,
+        recentSends: COUNT,
+        since: STRING,
+        openTracking: BOOLEAN,
+        clickTracking: BOOLEAN,
+        batch: BOOLEAN,
       },
-      reachable: {
-        ...BOOLEAN,
-        description: texts.output("reachable"),
-      },
-      failing: {
-        ...BOOLEAN,
-        description: texts.output("failing"),
-      },
-      healthy: {
-        ...BOOLEAN,
-        description: texts.output("healthy"),
-      },
-      recentFailures: {
-        ...COUNT,
-        description: texts.output("recentFailures"),
-      },
-      transportFailures: {
-        ...COUNT,
-        description: texts.output("transportFailures"),
-      },
-      suppressedFailures: {
-        ...COUNT,
-        description: texts.output("suppressedFailures"),
-      },
-      recentSends: { ...COUNT, description: texts.output("recentSends") },
-      since: { type: "string", description: texts.output("since") },
-      openTracking: BOOLEAN,
-      clickTracking: BOOLEAN,
-      batch: BOOLEAN,
-    }),
+      texts.output,
+      ["openTracking", "clickTracking", "batch"],
+    ),
   },
   async execute(input) {
     const tenantId = await resolveTenant(

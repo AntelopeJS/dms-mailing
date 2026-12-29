@@ -1,5 +1,6 @@
-import { childObject, isJsonObject, ownValue } from './guards'
+import { childObject, isJsonObject } from './guards'
 import type { JsonObject, JsonValue } from './guards'
+import { own } from './own'
 import { ARRAY_SUFFIX, listRoot, PATH_SEPARATOR, readPath } from './paths'
 import type { VariableType } from '../types/mailing'
 
@@ -46,7 +47,7 @@ function setPath(tree: JsonObject, path: string, value: JsonValue): void {
 	const keys = path.split(PATH_SEPARATOR)
 	const leaf = keys.at(-1) ?? path
 	const parent = keys.slice(0, -1).reduce(childObject, tree)
-	if (!isJsonObject(ownValue(parent, leaf))) parent[leaf] = value
+	if (!isJsonObject(own(parent, leaf))) parent[leaf] = value
 }
 
 /** The variables a send passes, as one object of example values. */

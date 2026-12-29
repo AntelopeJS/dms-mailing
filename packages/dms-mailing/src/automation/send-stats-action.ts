@@ -1,17 +1,17 @@
 import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
-import { DAY_MS } from "../constants";
 import type { DateRange } from "../services/metrics";
 import { type SendStats, sendStatsFor } from "../services/send-stats";
-import { boundedWindow, previousWindow } from "../services/window";
+import { previousWindow, requestedWindow } from "../services/window";
 import {
+  BOOLEAN,
   COUNT,
+  NUMBER,
   optionalDate,
-  parseInput,
+  parseActionInput,
   STRING,
   TENANT_INPUT,
 } from "./action-input";
-import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type SendStatsInput = {
@@ -50,27 +50,11 @@ export type SendStatsOutput = {
 const SEND_STATS_ACTION_ID = "mailing.send-stats";
 const texts = nodeTexts("actions", SEND_STATS_ACTION_ID);
 
-const DEFAULT_WINDOW_DAYS = 30;
-
 const sendStatsInputSchema = z.object({
   from: optionalDate,
   to: optionalDate,
   compare: z.boolean().default(false),
 });
-
-/**
- * The window a procedure asks for, by the send log's rules: 30 days to now
- * by default, reversed bounds swapped, at most 400 days.
- */
-export function requestedWindow(
-  from: Date | undefined,
-  to: Date | undefined,
-  defaultDays: number,
-): DateRange {
-  const end = to ?? new Date();
-  const start = from ?? new Date(end.getTime() - defaultDays * DAY_MS);
-  return boundedWindow(start, end);
-}
 
 const orAbsent = <T>(value: T | null): T | undefined => value ?? undefined;
 
@@ -111,80 +95,59 @@ export const sendStatsAction: ActionType<SendStatsInput, SendStatsOutput> = {
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      from: {
-        ...STRING,
-        format: "date-time",
-        description: texts.hint("from"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        from: { ...STRING, format: "date-time" },
+        to: { ...STRING, format: "date-time" },
+        compare: { ...BOOLEAN, default: false },
       },
-      to: {
-        ...STRING,
-        format: "date-time",
-        description: texts.hint("to"),
-      },
-      compare: {
-        type: "boolean",
-        default: false,
-        description: texts.hint("compare"),
-      },
-    }),
+      texts.hint,
+    ),
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      from: { ...STRING, description: texts.output("from") },
-      to: { ...STRING, description: texts.output("to") },
-      sends: { ...COUNT, description: texts.output("sends") },
-      tests: { ...COUNT, description: texts.output("tests") },
-      delivered: { ...COUNT, description: texts.output("delivered") },
-      deliverability: {
-        type: "number",
-        minimum: 0,
-        maximum: 100,
-        description: texts.output("deliverability"),
-      },
-      isDeliveryUntracked: {
-        type: "boolean",
-        description: texts.output("isDeliveryUntracked"),
-      },
-      problems: {
-        ...COUNT,
-        description: texts.output("problems"),
-      },
-      bounced: COUNT,
-      failed: COUNT,
-      spam: COUNT,
-      queued: COUNT,
-      oldestQueuedAt: {
-        ...STRING,
-        description: texts.output("oldestQueuedAt"),
-      },
-      latencyMedian: { ...COUNT, description: texts.output("latencyMedian") },
-      sendsDelta: {
-        type: "number",
-        description: texts.output("sendsDelta"),
-      },
-      previous: {
-        type: "object",
-        description: texts.output("previous"),
-        properties: {
-          sends: COUNT,
-          deliverability: { type: "number" },
-          problems: COUNT,
-          latencyMedian: COUNT,
+    properties: titledProperties(
+      {
+        from: STRING,
+        to: STRING,
+        sends: COUNT,
+        tests: COUNT,
+        delivered: COUNT,
+        deliverability: { ...NUMBER, minimum: 0, maximum: 100 },
+        isDeliveryUntracked: BOOLEAN,
+        problems: COUNT,
+        bounced: COUNT,
+        failed: COUNT,
+        spam: COUNT,
+        queued: COUNT,
+        oldestQueuedAt: STRING,
+        latencyMedian: COUNT,
+        sendsDelta: NUMBER,
+        previous: {
+          type: "object",
+          properties: {
+            sends: COUNT,
+            deliverability: NUMBER,
+            problems: COUNT,
+            latencyMedian: COUNT,
+          },
         },
       },
-    }),
+      texts.output,
+      ["bounced", "failed", "spam", "queued"],
+    ),
   },
   async execute(input) {
-    const { from, to, compare } = parseInput(
+    const {
+      parsed: { from, to, compare },
+      tenantId,
+    } = await parseActionInput(
       SEND_STATS_ACTION_ID,
       sendStatsInputSchema,
       input,
     );
-    const tenantId = await resolveTenant(SEND_STATS_ACTION_ID, input.tenantId);
-    const range = requestedWindow(from, to, DEFAULT_WINDOW_DAYS);
+    const range = requestedWindow(from, to);
     const stats = await sendStatsFor(
       tenantId,
       range,

@@ -70,7 +70,6 @@ function lineTime(line: WebhookStatusLine): string {
 }
 
 async function sendTest(): Promise<void> {
-	if (isTesting.value) return
 	isTesting.value = true
 	try {
 		const result = await api.webhookTest()

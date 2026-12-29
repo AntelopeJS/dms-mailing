@@ -3,38 +3,23 @@ import type { MessageParams } from '../types/component'
 import { useSendHtmlRead, useSendRead } from '../composables/useMailingReads'
 import type { SendHtmlResponse, SendRow } from '../types/mailing'
 import { EMAIL_PAPER_STYLE } from '../utils/email-paper'
+import { SEND_DATE_FORMAT } from '../utils/send-actions'
 
 const RENDERING_VIEWS = ['desktop', 'mobile', 'html'] as const
 
 type RenderingView = (typeof RENDERING_VIEWS)[number]
-
-/** The rendering as the API answers it now: a draft test is approximate. */
-interface SendRendering extends SendHtmlResponse {
-	approximate?: boolean
-}
 
 interface RenderingModalProps {
 	rowData?: SendRow
 	sendId?: string
 }
 
-const props = withDefaults(defineProps<RenderingModalProps>(), {
-	rowData: undefined,
-	sendId: undefined,
-})
+const props = defineProps<RenderingModalProps>()
 
 const KEY_PREFIX = 'dms_mailing.rendering.'
 const FRAME_HEIGHT_PX = 560
 const MOBILE_WIDTH_PX = 375
 const FRAME_SANDBOX = 'allow-popups allow-popups-to-escape-sandbox'
-const DATE_FORMAT: Intl.DateTimeFormatOptions = {
-	month: 'short',
-	day: 'numeric',
-	hour: '2-digit',
-	minute: '2-digit',
-	second: '2-digit',
-	hourCycle: 'h23',
-}
 
 const VIEW_ICONS: Record<RenderingView, string> = {
 	desktop: 'i-ph-desktop',
@@ -53,7 +38,7 @@ const { dateTimeFormat } = useRegionalFormat()
 const errorPresenter = useApiErrorPresenter()
 
 const view = ref<RenderingView>('desktop')
-const rendering = ref<SendRendering | null>(null)
+const rendering = ref<SendHtmlResponse | null>(null)
 const send = ref<SendRow | null>(props.rowData ?? null)
 const loading = ref(false)
 const failed = ref(false)
@@ -85,7 +70,7 @@ const meta = computed(() => {
 		? key('version', { version: value.version })
 		: key('draft_version')
 	const date = send.value
-		? dateTimeFormat(DATE_FORMAT).format(new Date(send.value.createdAt))
+		? dateTimeFormat(SEND_DATE_FORMAT).format(new Date(send.value.createdAt))
 		: ''
 	return [date, value.locale.toUpperCase(), version].filter(Boolean).join(' · ')
 })

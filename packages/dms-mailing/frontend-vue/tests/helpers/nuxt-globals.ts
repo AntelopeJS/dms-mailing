@@ -243,9 +243,8 @@ export async function typeInto(
 	input: HTMLInputElement,
 	value: string,
 ): Promise<void> {
-	const field = input
-	field.value = value
-	field.dispatchEvent(new Event('input'))
-	field.dispatchEvent(new Event('change'))
+	input.value = value
+	input.dispatchEvent(new Event('input'))
+	input.dispatchEvent(new Event('change'))
 	await flush()
 }

@@ -27,48 +27,13 @@ import {
 	createEditorState,
 	type EditorState,
 } from '../app/composables/useTemplateEditor'
-import type {
-	Block,
-	TemplateContent,
-	TemplateContentResponse,
-} from '../app/types/mailing'
+import type { Block } from '../app/types/mailing'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
+import { DRAFT_CONTENT, DRAFT_TEMPLATE } from './helpers/editor-host'
 import { query } from './helpers/narrow'
 import { stubNuxtGlobals } from './helpers/nuxt-globals'
 import { callHandler, dragEvent, pair } from './helpers/sortable-drag'
-
-/**
- * The content every editor of the suite is built on.
- */
-const CONTENT: TemplateContent = {
-	locales: { en: { subject: 'Hi', preheader: '', blocks: [] } },
-}
-
-const LOADED: TemplateContentResponse = {
-	template: {
-		_id: 't1',
-		slug: 'welcome',
-		name: 'Welcome',
-		status: 'draft',
-		updatedAt: '2026-10-01T10:00:00Z',
-		updatedBy: 'camille',
-		attention: '',
-	},
-	content: CONTENT,
-	publishedContent: null,
-	hasDraft: true,
-	version: 0,
-	revision: 1,
-	changes: [],
-	variables: [],
-	detectedVariables: [],
-	testData: {},
-	fallbackLocale: 'en',
-	blockOnMissingVariables: false,
-	categories: [],
-	sender: { name: '', email: '', replyTo: '' },
-}
 
 /** A block renderer the DMS registers globally, still loading. */
 const pending = () =>
@@ -84,12 +49,12 @@ function inEditor(
 ): Component {
 	return defineComponent({
 		setup() {
-			const editor = createEditorState(CONTENT, 'en', ['en'])
+			const editor = createEditorState(DRAFT_CONTENT, 'en', ['en'])
 			onEditor(editor)
 			const api = useMailingApi()
 			const reads = useEditorReads('t1')
 			const deps = { editor, api, reads, templateId: 't1', onError: () => {} }
-			const session = useEditorSession({ ...deps, loaded: LOADED })
+			const session = useEditorSession({ ...deps, loaded: DRAFT_TEMPLATE })
 			const actions = useEditorActions({
 				...deps,
 				session,

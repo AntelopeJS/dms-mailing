@@ -16,12 +16,9 @@ interface Props {
 const props = defineProps<Props>()
 
 const KEY = 'dms_mailing.editor.inspector'
-const LOGIC_TYPE = 'if'
 
 const { t } = useI18n()
 const { editor } = useEditorContext()
-
-const isLogic = computed(() => props.block.type === LOGIC_TYPE)
 
 const position = computed(() => {
 	const found = blockPosition(editor.current?.blocks ?? [], props.block.id)
@@ -42,7 +39,7 @@ const position = computed(() => {
 		<div class="flex items-center gap-2.5">
 			<DmsIconWell
 				:icon="BLOCK_ICONS[block.type]"
-				:tone="isLogic ? 'warning' : 'primary'"
+				:tone="block.type === 'if' ? 'warning' : 'primary'"
 				size="sm"
 			/>
 			<div class="min-w-0">

@@ -8,8 +8,14 @@ import {
   type TemplateAttentionReason,
 } from "../types";
 import { VARIABLE_TYPES } from "../validation/templates.schema";
-import { isoOrAbsent, parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { resolveTenant } from "./tenant";
+import {
+  BOOLEAN,
+  COUNT,
+  isoOrAbsent,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -73,86 +79,63 @@ export const getTemplateAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      slug: {
-        ...STRING,
-        maxLength: MAX_SLUG_LENGTH,
-        pattern: "^[a-z0-9][a-z0-9-]*$",
-        description: texts.hint("slug"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        slug: {
+          ...STRING,
+          maxLength: MAX_SLUG_LENGTH,
+          pattern: "^[a-z0-9][a-z0-9-]*$",
+        },
+        locale: { ...STRING, maxLength: MAX_LOCALE_LENGTH },
       },
-      locale: {
-        ...STRING,
-        maxLength: MAX_LOCALE_LENGTH,
-        description: texts.hint("locale"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      found: { type: "boolean", description: texts.output("found") },
-      slug: { ...STRING, description: texts.output("slug") },
-      templateId: STRING,
-      name: STRING,
-      category: { ...STRING, description: texts.output("category") },
-      status: {
-        ...STRING,
-        enum: TEMPLATE_STATUSES,
-        description: texts.output("status"),
-      },
-      publishedVersion: {
-        type: "number",
-        minimum: 0,
-        description: texts.output("publishedVersion"),
-      },
-      publishedAt: { ...STRING, description: texts.output("publishedAt") },
-      hasDraft: {
-        type: "boolean",
-        description: texts.output("hasDraft"),
-      },
-      locales: {
-        type: "array",
-        items: STRING,
-        description: texts.output("locales"),
-      },
-      variables: {
-        type: "array",
-        description: texts.output("variables"),
-        items: {
-          type: "object",
-          properties: {
-            path: STRING,
-            type: { ...STRING, enum: [...VARIABLE_TYPES] },
-            required: { type: "boolean" },
+    properties: titledProperties(
+      {
+        found: BOOLEAN,
+        slug: STRING,
+        templateId: STRING,
+        name: STRING,
+        category: STRING,
+        status: { ...STRING, enum: TEMPLATE_STATUSES },
+        publishedVersion: COUNT,
+        publishedAt: STRING,
+        hasDraft: BOOLEAN,
+        locales: { type: "array", items: STRING },
+        variables: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              path: STRING,
+              type: { ...STRING, enum: [...VARIABLE_TYPES] },
+              required: BOOLEAN,
+            },
           },
         },
-      },
-      requiredVariables: {
-        type: "array",
-        items: STRING,
-        description: texts.output("requiredVariables"),
-      },
-      attention: {
-        type: "array",
-        items: {
-          ...STRING,
-          enum: [...TEMPLATE_ATTENTION_REASONS],
+        requiredVariables: { type: "array", items: STRING },
+        attention: {
+          type: "array",
+          items: { ...STRING, enum: [...TEMPLATE_ATTENTION_REASONS] },
         },
-        description: texts.output("attention"),
       },
-    }),
+      texts.output,
+      ["templateId", "name"],
+    ),
   },
   async execute(input) {
-    const { slug, locale } = parseInput(
+    const {
+      parsed: { slug, locale },
+      tenantId,
+    } = await parseActionInput(
       GET_TEMPLATE_ACTION_ID,
       getTemplateInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      GET_TEMPLATE_ACTION_ID,
-      input.tenantId,
     );
     const summary = await templateSummaryOf(tenantId, slug, locale);
     if (!summary) return { found: false, slug };

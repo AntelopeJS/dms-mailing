@@ -18,8 +18,13 @@ import {
   MAX_ADDRESS_LENGTH,
   MAX_NOTE_LENGTH,
 } from "../validation/suppressions.schema";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { automationActor, resolveTenant } from "./tenant";
+import {
+  BOOLEAN,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
+import { automationActor } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type SuppressAddressInput = {
@@ -52,14 +57,10 @@ const outputOf = (
 });
 
 async function prepareCall(input: SuppressAddressInput) {
-  const entry = parseInput(
+  const { parsed: entry, tenantId } = await parseActionInput(
     SUPPRESS_ADDRESS_ACTION_ID,
     automationSuppressionSchema,
     input,
-  );
-  const tenantId = await resolveTenant(
-    SUPPRESS_ADDRESS_ACTION_ID,
-    input.tenantId,
   );
   return { entry, tenantId };
 }
@@ -113,44 +114,37 @@ export const suppressAddressAction: ActionType<
   icon: "i-ph-prohibit",
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      email: {
-        ...STRING,
-        format: "email",
-        maxLength: MAX_ADDRESS_LENGTH,
-        description: texts.hint("email"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        email: {
+          ...STRING,
+          format: "email",
+          maxLength: MAX_ADDRESS_LENGTH,
+        },
+        reason: {
+          ...STRING,
+          enum: [...AUTOMATION_SUPPRESSION_REASONS],
+          default: "manual",
+        },
+        detail: { ...STRING, maxLength: MAX_NOTE_LENGTH },
       },
-      reason: {
-        ...STRING,
-        enum: [...AUTOMATION_SUPPRESSION_REASONS],
-        default: "manual",
-        description: texts.hint("reason"),
-      },
-      detail: {
-        ...STRING,
-        maxLength: MAX_NOTE_LENGTH,
-        description: texts.hint("detail"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      added: {
-        type: "boolean",
-        description: texts.output("added"),
+    properties: titledProperties(
+      {
+        added: BOOLEAN,
+        suppressionId: STRING,
+        email: STRING,
+        reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
+        createdAt: STRING,
       },
-      suppressionId: { ...STRING, description: texts.output("suppressionId") },
-      email: { ...STRING, description: texts.output("email") },
-      reason: {
-        ...STRING,
-        enum: [...SUPPRESSION_REASONS],
-        description: texts.output("reason"),
-      },
-      createdAt: { ...STRING, description: texts.output("createdAt") },
-    }),
+      texts.output,
+    ),
   },
   execute: suppress,
   dryRun: simulate,

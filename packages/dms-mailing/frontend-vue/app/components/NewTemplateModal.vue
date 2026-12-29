@@ -2,6 +2,7 @@
 import { useTemplateCategories } from '../composables/useTemplateCategories'
 import FormFieldRow from '../build/components/FormFieldRow.vue'
 import FormRows from '../build/components/FormRows.vue'
+import CategoryInput from './CategoryInput.vue'
 import NewTemplateSourceTile from './NewTemplateSourceTile.vue'
 import { useLocalizedDefaults } from '../composables/useLocalizedDefaults'
 import { useMailingApi } from '../composables/useMailingApi'
@@ -15,8 +16,8 @@ import {
 	asReportedError,
 } from '../utils/api-error'
 import type { ReportedError } from '../utils/api-error'
-import { NO_CATEGORY, fromCategoryOption } from '../utils/categories'
 import { groupByCategory, matchesSearch } from '../utils/gallery'
+import { closeModal } from '../utils/modal'
 import { slugify, validateName, validateSlug } from '../utils/slug'
 import { editorRoute } from '../utils/editor-route'
 import type { StarterSummary, TemplateRow } from '../types/mailing'
@@ -84,7 +85,7 @@ const { t } = useI18n()
 const name = ref(props.initialName ?? '')
 const slug = ref(slugify(name.value))
 const isSlugEdited = ref(false)
-const category = ref(NO_CATEGORY)
+const category = ref('')
 const source = ref<SourceChoice>(
 	props.initialStarterId
 		? { kind: 'starter', id: props.initialStarterId }
@@ -152,21 +153,12 @@ const canSubmit = computed(
 	() => !slugIssue.value && !nameIssue.value && !saving.value,
 )
 
-const categoryItems = computed(() => [
-	{ label: t('dms_mailing.templates.uncategorised'), value: NO_CATEGORY },
-	...categories.value.map((entry) => ({
-		label: entry.label,
-		value: entry.id,
-		icon: entry.icon,
-	})),
-])
-
 function isKnownCategory(id: string | null | undefined): id is string {
 	return Boolean(id) && categories.value.some((entry) => entry.id === id)
 }
 
 function adoptCategory(id: string | null | undefined): void {
-	if (category.value === NO_CATEGORY && isKnownCategory(id)) category.value = id
+	if (!category.value && isKnownCategory(id)) category.value = id
 }
 
 function isPicked(choice: SourceChoice): boolean {
@@ -240,20 +232,15 @@ function onSlugInput(value: string): void {
 }
 
 function close(created: boolean): void {
-	if (created && props.onSuccessCallback) {
-		props.onSuccessCallback()
-		return
-	}
-	emit('success', created)
+	closeModal(created, props.onSuccessCallback, (done) => emit('success', done))
 }
 
 function creationInput(): CreateTemplateInput {
-	const chosenCategory = fromCategoryOption(category.value)
 	const base: CreateTemplateInput = {
 		name: name.value.trim(),
 		slug: slug.value,
 	}
-	if (chosenCategory) base.category = chosenCategory
+	if (category.value) base.category = category.value
 	return { ...base, ...SOURCE_FIELDS[source.value.kind](source.value.id) }
 }
 
@@ -350,14 +337,7 @@ async function submit(): Promise<void> {
 
 			<FormFieldRow :label="t('dms_mailing.templates.cols.category')">
 				<template #default="{ id }">
-					<DmsInputSelect
-						:id="id"
-						v-model="category"
-						:items="categoryItems"
-						value-key="value"
-						:deselectable="false"
-						class="w-full"
-					/>
+					<CategoryInput :id="id" v-model="category" />
 				</template>
 			</FormFieldRow>
 

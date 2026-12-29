@@ -12,6 +12,7 @@ import {
 import {
 	type DrawerSend,
 	formatPayload,
+	SEND_DATE_FORMAT,
 	SEND_STATUS_TONES,
 	sendFooterActions,
 	shortSendId,
@@ -65,14 +66,6 @@ const FIX_ADDRESS_MODAL_SIZE = 'md'
 const KEY_PREFIX = 'dms_mailing.sends.drawer.'
 const RESOLVED_STAGE = 'resolved'
 const NO_VALUE = '—'
-const DATE_FORMAT: Intl.DateTimeFormatOptions = {
-	month: 'short',
-	day: 'numeric',
-	hour: '2-digit',
-	minute: '2-digit',
-	second: '2-digit',
-	hourCycle: 'h23',
-}
 const TIME_FORMAT: Intl.DateTimeFormatOptions = {
 	hour: '2-digit',
 	minute: '2-digit',
@@ -128,7 +121,7 @@ const problem = computed(() =>
 const suppression = computed(() =>
 	send.value
 		? suppressionNotice(send.value, detail.value?.suppression, {
-				date: (iso) => dateOf(iso, DATE_FORMAT),
+				date: (iso) => dateOf(iso, SEND_DATE_FORMAT),
 				reason: (reason) => t(reasonKey(reason)),
 			})
 		: null,
@@ -160,7 +153,7 @@ const linkedSends = computed<LinkedSend[]>(() => {
 		links.push({
 			id: row.replayedBy,
 			text: key('replayed_by', {
-				date: row.resolvedAt ? dateOf(row.resolvedAt, DATE_FORMAT) : '',
+				date: row.resolvedAt ? dateOf(row.resolvedAt, SEND_DATE_FORMAT) : '',
 			}),
 		})
 	if (row.replayOf) links.push({ id: row.replayOf, text: key('replay_of') })
@@ -480,7 +473,7 @@ onMounted(() => {
 						{{ send.recipientEmail }}
 					</span>
 					<span class="whitespace-nowrap">
-						· {{ dateOf(send.createdAt, DATE_FORMAT) }}
+						· {{ dateOf(send.createdAt, SEND_DATE_FORMAT) }}
 					</span>
 				</p>
 			</header>

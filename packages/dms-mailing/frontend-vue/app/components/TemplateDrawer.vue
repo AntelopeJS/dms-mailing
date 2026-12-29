@@ -20,6 +20,7 @@ import { localeCoverage } from '../utils/locales'
 import { sendSnippet } from '../utils/send-snippet'
 import { validateName } from '../utils/slug'
 import {
+	templateStatusPill,
 	validTransitions,
 	type LifecycleAction,
 } from '../utils/template-attention'
@@ -37,7 +38,6 @@ import type {
 	TemplateContentResponse,
 	TemplatePerformance,
 	TemplateRow,
-	TemplateStatus,
 	VariableDefinition,
 	VariableType,
 } from '../types/mailing'
@@ -73,13 +73,6 @@ interface LifecycleSpec {
 const PREVIEW_WIDTH = 600
 const PREVIEW_FALLBACK_SCALE = 0.72
 const DEFAULT_VARIABLE_TYPE: VariableType = 'string'
-
-const STATUS_TONES: Record<TemplateStatus, string> = {
-	live: 'success',
-	draft: 'neutral',
-	archived: 'warning',
-}
-const DRAFT_CHANGES_TONE = 'info'
 
 const props = defineProps<TemplateDrawerProps>()
 defineEmits<{ success: [changed?: boolean] }>()
@@ -233,21 +226,9 @@ const tabs = computed(() => [
 	{ label: t('dms_mailing.history.tab'), value: 'history' },
 ])
 
-const hasDraftChanges = computed(
-	() => isLive.value && Boolean(template.value?.isDraftPending),
-)
-
-const statusLabel = computed(() =>
-	hasDraftChanges.value
-		? t('dms_mailing.templates.card.draft_changes')
-		: t(`dms_mailing.templates.status.${template.value?.status ?? 'draft'}`),
-)
-
-const statusTone = computed(() =>
-	hasDraftChanges.value
-		? DRAFT_CHANGES_TONE
-		: STATUS_TONES[template.value?.status ?? 'draft'],
-)
+const statusPill = computed(() => templateStatusPill(template.value))
+const statusLabel = computed(() => t(statusPill.value.labelKey))
+const statusTone = computed(() => statusPill.value.tone)
 
 const editedLine = computed(() => {
 	const row = detail.value?.template

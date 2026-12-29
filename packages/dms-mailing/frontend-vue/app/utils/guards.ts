@@ -1,3 +1,5 @@
+import { own } from './own'
+
 /** A JSON document: what the server stores and `JSON.parse` can answer. */
 export type JsonValue =
 	string | number | boolean | null | JsonValue[] | JsonObject
@@ -68,17 +70,9 @@ export function isJsonObjectValue(value: unknown): value is JsonObject {
 	return isRecord(value) && isJsonValue(value)
 }
 
-/** What `table` holds under `key` itself: an inherited key such as `constructor` answers `undefined`. */
-export function ownValue<V>(
-	table: Record<string, V>,
-	key: string,
-): V | undefined {
-	return Object.hasOwn(table, key) ? table[key] : undefined
-}
-
 /** The object `node` holds under `key`, created where the key is free or holds anything else. */
 export function childObject(node: JsonObject, key: string): JsonObject {
-	const child = ownValue(node, key)
+	const child = own(node, key)
 	if (isJsonObject(child)) return child
 	const created: JsonObject = {}
 	node[key] = created

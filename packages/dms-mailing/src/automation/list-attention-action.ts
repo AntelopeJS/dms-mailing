@@ -8,8 +8,13 @@ import {
   templatesNeedingAttention,
 } from "../services/template-attention";
 import { TEMPLATE_ATTENTION_REASONS } from "../types";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { resolveTenant } from "./tenant";
+import {
+  BOOLEAN,
+  COUNT,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -49,59 +54,51 @@ export const listAttentionAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      reasons: {
-        type: "array",
-        items: REASON,
-        description: texts.hint("reasons"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        reasons: { type: "array", items: REASON },
+        limit: {
+          type: "number",
+          multipleOf: 1,
+          minimum: 1,
+          maximum: MAX_LIMIT,
+          default: DEFAULT_LIMIT,
+        },
       },
-      limit: {
-        type: "number",
-        multipleOf: 1,
-        minimum: 1,
-        maximum: MAX_LIMIT,
-        default: DEFAULT_LIMIT,
-        description: texts.hint("limit"),
-      },
-    }),
+      texts.hint,
+    ),
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      templates: {
-        type: "array",
-        description: texts.output("templates"),
-        items: {
-          type: "object",
-          properties: {
-            templateId: STRING,
-            slug: STRING,
-            status: { ...STRING, enum: TEMPLATE_STATUSES },
-            reasons: { type: "array", items: REASON },
+    properties: titledProperties(
+      {
+        templates: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              templateId: STRING,
+              slug: STRING,
+              status: { ...STRING, enum: TEMPLATE_STATUSES },
+              reasons: { type: "array", items: REASON },
+            },
           },
         },
+        count: COUNT,
+        truncated: BOOLEAN,
       },
-      count: {
-        type: "number",
-        minimum: 0,
-        description: texts.output("count"),
-      },
-      truncated: {
-        type: "boolean",
-        description: texts.output("truncated"),
-      },
-    }),
+      texts.output,
+    ),
   },
   async execute(input) {
-    const { reasons, limit } = parseInput(
+    const {
+      parsed: { reasons, limit },
+      tenantId,
+    } = await parseActionInput(
       LIST_ATTENTION_ACTION_ID,
       listAttentionInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      LIST_ATTENTION_ACTION_ID,
-      input.tenantId,
     );
     const { templates, count } = await templatesNeedingAttention(
       tenantId,

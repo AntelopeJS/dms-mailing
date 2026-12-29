@@ -14,9 +14,9 @@ export interface NodeTexts {
   name: string;
   description: string;
   /** The hint of a setting or an input. */
-  hint(field: string): string;
+  hint: (field: string) => string;
   /** The hint of an output. */
-  output(field: string): string;
+  output: (field: string) => string;
 }
 
 /** The segment of a node id in the locale tree: `mailing.send-template` is `sendTemplate`. */
@@ -40,14 +40,27 @@ export function nodeTexts(kind: NodeKind, id: string): NodeTexts {
 export const sharedHint = (field: string): string =>
   `${AUTOMATION_TEXTS}hints.${field}`;
 
-/** The properties of a schema, each titled by the `$` key of its shared field label. */
+/**
+ * The properties of a schema, each titled by the `$` key of its shared field
+ * label, and given a default description from `describe` unless the property
+ * already carries one or is listed in `undescribed`.
+ */
 export function titledProperties(
   properties: Record<string, JsonSchema>,
+  describe?: (field: string) => string,
+  undescribed: readonly string[] = [],
 ): Record<string, JsonSchema> {
+  const skipped = new Set(undescribed);
   return Object.fromEntries(
-    Object.entries(properties).map(([name, schema]) => [
-      name,
-      { title: `${AUTOMATION_TEXTS}fields.${name}`, ...schema },
-    ]),
+    Object.entries(properties).map(([name, schema]) => {
+      const property: JsonSchema = {
+        title: `${AUTOMATION_TEXTS}fields.${name}`,
+        ...schema,
+      };
+      if (describe && !skipped.has(name) && !schema.description) {
+        property.description = describe(name);
+      }
+      return [name, property];
+    }),
   );
 }

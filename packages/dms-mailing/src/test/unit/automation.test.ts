@@ -27,6 +27,7 @@ import {
 import { sendLogLinkData } from "../../automation/send-log-link-data";
 import { sendStatsAction } from "../../automation/send-stats-action";
 import { sendTemplateAction } from "../../automation/send-template-action";
+import { suppressAddressAction } from "../../automation/suppress-address-action";
 import { templatePerformanceAction } from "../../automation/template-performance-action";
 import {
   type TemplatePublishedPayload,
@@ -38,6 +39,7 @@ import {
   templateStatusChangedChannel,
   templateStatusChangedTrigger,
 } from "../../automation/template-status-changed-trigger";
+import { unsuppressAddressAction } from "../../automation/unsuppress-address-action";
 import { asStep, capture, stepCtx } from "../helpers/automation";
 
 const EVENT: EmailEventPayload = {
@@ -386,5 +388,133 @@ describe("[unit] automation send-log-link data node", () => {
     expect(() =>
       sendLogLinkData.evaluate({ sendId: "s1", view: "nope" }),
     ).to.throw('unknown view "nope"');
+  });
+});
+
+const VALIDATION_CTX = stepCtx("procedure-1");
+const MISSING_TENANT = "missing-tenant";
+
+const INVALID_ACTION_CALLS: Array<[string, () => Promise<void>]> = [
+  [
+    checkSuppressionsAction.id,
+    async () => {
+      await checkSuppressionsAction.execute(
+        { tenantId: MISSING_TENANT, emails: [] },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    findSuppressionAction.id,
+    async () => {
+      await findSuppressionAction.execute(
+        { tenantId: MISSING_TENANT, email: "not-an-email" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    getSendAction.id,
+    async () => {
+      await getSendAction.execute(
+        { tenantId: MISSING_TENANT, sendId: "" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    getTemplateAction.id,
+    async () => {
+      await getTemplateAction.execute(
+        { tenantId: MISSING_TENANT, slug: "" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    listAttentionAction.id,
+    async () => {
+      await listAttentionAction.execute(
+        { tenantId: MISSING_TENANT, limit: 0 },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    renderTemplateAction.id,
+    async () => {
+      await renderTemplateAction.execute(
+        { tenantId: MISSING_TENANT, slug: "" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    sendStatsAction.id,
+    async () => {
+      await sendStatsAction.execute(
+        { tenantId: MISSING_TENANT, from: "not-a-date" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    suppressAddressAction.id,
+    async () => {
+      await suppressAddressAction.execute(
+        { tenantId: MISSING_TENANT, email: "not-an-email" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    suppressAddressAction.id,
+    async () => {
+      await suppressAddressAction.dryRun?.(
+        { tenantId: MISSING_TENANT, email: "not-an-email" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    templatePerformanceAction.id,
+    async () => {
+      await templatePerformanceAction.execute(
+        { tenantId: MISSING_TENANT, slug: "" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    unsuppressAddressAction.id,
+    async () => {
+      await unsuppressAddressAction.execute(
+        { tenantId: MISSING_TENANT, email: "not-an-email" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+  [
+    unsuppressAddressAction.id,
+    async () => {
+      await unsuppressAddressAction.dryRun?.(
+        { tenantId: MISSING_TENANT, email: "not-an-email" },
+        VALIDATION_CTX,
+      );
+    },
+  ],
+];
+
+describe("[unit] automation actions input validation order", () => {
+  it("rejects invalid input before resolving the tenant on every schema-validated action", async () => {
+    for (const [id, run] of INVALID_ACTION_CALLS) {
+      let message = "";
+      try {
+        await run();
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+      expect(message, id).to.contain(`${id}: invalid input`);
+    }
   });
 });

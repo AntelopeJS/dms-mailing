@@ -1,7 +1,7 @@
 import { GetRegisteredHooks, Hook } from "@antelopejs/interface-dms/hooks";
 import { expect } from "chai";
 import { MODULE_ID } from "../../constants";
-import { registerTenantExport } from "../../hooks";
+import { registerHooks, unregisterHooks } from "../../hooks";
 import {
   type ExportPageLoader,
   jsonArrayChunks,
@@ -36,12 +36,19 @@ async function collect(chunks: AsyncGenerator<string>): Promise<string> {
 }
 
 describe("[unit] hooks/tenant-export", () => {
-  it("contributes to the tenant data export under the module id", () => {
-    registerTenantExport();
-    const moduleIds = GetRegisteredHooks(Hook.TENANT_DATA_EXPORT).map(
-      (hook) => hook.moduleId,
-    );
-    expect(moduleIds).to.include(MODULE_ID);
+  it("contributes to the tenant data export under the module id and unregisters cleanly", () => {
+    const count = () =>
+      GetRegisteredHooks(Hook.TENANT_DATA_EXPORT).filter(
+        (hook) => hook.moduleId === MODULE_ID,
+      ).length;
+    const before = count();
+    registerHooks();
+    try {
+      expect(count()).to.equal(before + 1);
+    } finally {
+      unregisterHooks();
+    }
+    expect(count()).to.equal(before);
   });
 
   it("streams a collection as one JSON array read page by page", async () => {

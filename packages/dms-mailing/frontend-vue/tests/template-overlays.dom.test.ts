@@ -127,8 +127,9 @@ describe('useTemplateDrawer', () => {
 		expect(expectDefined(options.navigation).hasNext).toBe(false)
 	})
 
-	it('opens the details of a bare id without navigation', () => {
-		inSetup(useTemplateDrawer).openDetails('x')
+	it('opens the details of a row without navigation when no list is passed', () => {
+		const target = row('x')
+		inSetup(useTemplateDrawer).openDetails(target)
 		expect(drawerCalls[0]?.componentOptions.templateId).toBe('x')
 		expect(drawerCalls[0]?.componentOptions.navigation).toBeUndefined()
 	})

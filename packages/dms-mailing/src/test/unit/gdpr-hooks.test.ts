@@ -1,27 +1,34 @@
 import { GetRegisteredHooks, Hook } from "@antelopejs/interface-dms/hooks";
 import { expect } from "chai";
 import { MODULE_ID } from "../../constants";
-import {
-  pseudonymOf,
-  registerTenantDeletion,
-  registerUserDeletion,
-} from "../../hooks";
+import { pseudonymOf, registerHooks, unregisterHooks } from "../../hooks";
+
+const LIFECYCLE_HOOKS = [
+  Hook.TENANT_DATA_EXPORT,
+  Hook.TENANT_DELETED,
+  Hook.TENANT_BEING_PROVISIONED,
+  Hook.USER_DELETED,
+  Hook.DATABASE_INITIALIZED,
+] as const;
+
+const countModuleHooks = (hook: Hook): number =>
+  GetRegisteredHooks(hook).filter((entry) => entry.moduleId === MODULE_ID)
+    .length;
 
 describe("[unit] hooks/gdpr", () => {
-  it("purges on workspace deletion under the module id", () => {
-    registerTenantDeletion();
-    const moduleIds = GetRegisteredHooks(Hook.TENANT_DELETED).map(
-      (hook) => hook.moduleId,
-    );
-    expect(moduleIds).to.include(MODULE_ID);
-  });
-
-  it("pseudonymises on account deletion under the module id", () => {
-    registerUserDeletion();
-    const moduleIds = GetRegisteredHooks(Hook.USER_DELETED).map(
-      (hook) => hook.moduleId,
-    );
-    expect(moduleIds).to.include(MODULE_ID);
+  it("registers and unregisters every module lifecycle hook under the module id", () => {
+    const before = LIFECYCLE_HOOKS.map((hook) => countModuleHooks(hook));
+    registerHooks();
+    try {
+      for (const [index, hook] of LIFECYCLE_HOOKS.entries()) {
+        expect(countModuleHooks(hook)).to.equal(before[index] + 1);
+      }
+    } finally {
+      unregisterHooks();
+    }
+    for (const [index, hook] of LIFECYCLE_HOOKS.entries()) {
+      expect(countModuleHooks(hook)).to.equal(before[index]);
+    }
   });
 
   it("gives one user one undeliverable address that hides the user", () => {

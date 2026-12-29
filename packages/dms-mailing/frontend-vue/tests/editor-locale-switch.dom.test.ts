@@ -10,47 +10,15 @@ import {
 	createEditorState,
 	type EditorState,
 } from '../app/composables/useTemplateEditor'
-import type {
-	TemplateContent,
-	TemplateContentResponse,
-} from '../app/types/mailing'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
+import { DRAFT_CONTENT, DRAFT_TEMPLATE } from './helpers/editor-host'
 import { expectDefined, queryAll } from './helpers/narrow'
 import { mount, stubNuxtGlobals } from './helpers/nuxt-globals'
 import type { Mounted } from './helpers/nuxt-globals'
 import { SegmentedControlStub } from './helpers/segmented-control-stub'
 
-/** A template written in English only, in a workspace that also speaks French. */
-const CONTENT: TemplateContent = {
-	locales: { en: { subject: 'Hi', preheader: '', blocks: [] } },
-}
 const WORKSPACE_LOCALES = ['en', 'fr']
-
-const LOADED: TemplateContentResponse = {
-	template: {
-		_id: 't1',
-		slug: 'welcome',
-		name: 'Welcome',
-		status: 'draft',
-		updatedAt: '2026-10-01T10:00:00Z',
-		updatedBy: 'camille',
-		attention: '',
-	},
-	content: CONTENT,
-	publishedContent: null,
-	hasDraft: true,
-	version: 0,
-	revision: 1,
-	changes: [],
-	variables: [],
-	detectedVariables: [],
-	testData: {},
-	fallbackLocale: 'en',
-	blockOnMissingVariables: false,
-	categories: [],
-	sender: { name: '', email: '', replyTo: '' },
-}
 
 let mounted: Mounted | null = null
 let editor: EditorState | null = null
@@ -58,7 +26,7 @@ let editor: EditorState | null = null
 /** The locale switch inside an editor built as the workspace builds it. */
 const SwitchInEditor = defineComponent({
 	setup() {
-		const state = createEditorState(CONTENT, 'en', WORKSPACE_LOCALES)
+		const state = createEditorState(DRAFT_CONTENT, 'en', WORKSPACE_LOCALES)
 		editor = state
 		const api = useMailingApi()
 		const reads = useEditorReads('t1')
@@ -69,7 +37,7 @@ const SwitchInEditor = defineComponent({
 			templateId: 't1',
 			onError: () => {},
 		}
-		const session = useEditorSession({ ...deps, loaded: LOADED })
+		const session = useEditorSession({ ...deps, loaded: DRAFT_TEMPLATE })
 		const actions = useEditorActions({
 			...deps,
 			session,

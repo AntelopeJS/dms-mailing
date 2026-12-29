@@ -1,5 +1,6 @@
 import { SUPPRESSION_REASONS } from '../types/mailing'
 import type { SuppressionReason, SuppressionSummary } from '../types/mailing'
+import { oneOf } from './guards'
 import { SUPPRESSIONS_PATH } from './pages'
 
 /** The status of a send nothing was sent for: its address is suppressed. */
@@ -51,10 +52,7 @@ export function reasonKey(reason: SuppressionReason): string {
 /** The prefix of the error a suppressed send keeps, one key per reason. */
 const SUPPRESSED_ERROR_PREFIX = '$dms_mailing.errors.suppressed.'
 
-const KNOWN_REASONS = new Set<string>(SUPPRESSION_REASONS)
-
-const isSuppressionReason = (reason: string): reason is SuppressionReason =>
-	KNOWN_REASONS.has(reason)
+const isSuppressionReason = oneOf(SUPPRESSION_REASONS)
 
 /**
  * The reason a suppressed send's error names ("manual" out of

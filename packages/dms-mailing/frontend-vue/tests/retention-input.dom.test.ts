@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, h, nextTick, reactive, type App } from 'vue'
+import { createApp, h, nextTick, reactive, type App } from 'vue'
 import RetentionInput from '../app/components/RetentionInput.vue'
 import {
 	flush,
@@ -83,7 +83,6 @@ describe('RetentionInput', () => {
 	beforeEach(() => {
 		vi.useFakeTimers()
 		stubs = stubNuxtGlobals()
-		vi.stubGlobal('computed', computed)
 		api = stubApiData()
 		api.respond(({ query }) => {
 			const days = Number(query.days)

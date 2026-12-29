@@ -47,10 +47,12 @@ describe('daysSince', () => {
 })
 
 describe('attentionReasons', () => {
-	it('reads the reasons the server stored on the row', () => {
+	it('reads the reasons the server stored on the row and drops unknown entries', () => {
 		expect(attentionReasons(row())).toEqual([])
 		expect(
-			attentionReasons(row({ attention: 'stale_draft,missing_locale' })),
+			attentionReasons(
+				row({ attention: 'stale_draft,unknown,constructor,missing_locale' }),
+			),
 		).toEqual(['stale_draft', 'missing_locale'])
 	})
 })
@@ -119,5 +121,17 @@ describe('variablesCovered', () => {
 				customer: { firstName: 'Margaux' },
 			}),
 		).toBe(false)
+	})
+
+	it('normalizes array paths when checking declared coverage', () => {
+		const withArray = [
+			...declared,
+			{ path: 'order.items[]', type: 'array' as const, required: false },
+		]
+		expect(
+			variablesCovered(withArray, ['customer.firstName', 'order.items'], {
+				customer: { firstName: 'Margaux' },
+			}),
+		).toBe(true)
 	})
 })

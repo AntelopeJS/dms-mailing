@@ -51,9 +51,6 @@ const MOVE_UP = -1
 const MOVE_DOWN = 1
 const FIELD_NAME = 'categories'
 const MOVE_FIELD_ID = 'moveTo'
-const MOVE_FIELD_TYPE = 'string'
-const MOVE_FIELD_COMPONENT = 'DmsInputSelect'
-const LABEL_PART = 'label'
 const ROW_FIELD_UI = { error: 'mt-1 ps-9 text-xs' }
 
 const { t, locale } = useI18n()
@@ -84,8 +81,7 @@ const key = (path: string, params: MessageParams = {}, plural = 1): string =>
  * place in the list, and only that row shows the error, whatever part of
  * the row it names.
  */
-const labelFieldName = (index: number): string =>
-	`${FIELD_NAME}.${index}.${LABEL_PART}`
+const labelFieldName = (index: number): string => `${FIELD_NAME}.${index}.label`
 
 const rowErrorPattern = (index: number): RegExp =>
 	new RegExp(`^${FIELD_NAME}\\.${index}\\.`)
@@ -170,9 +166,9 @@ function moveField(row: EditableCategory, count: number) {
 	return {
 		id: MOVE_FIELD_ID,
 		label: key('move_to', {}, count),
-		type: MOVE_FIELD_TYPE,
+		type: 'string',
 		component: {
-			componentName: MOVE_FIELD_COMPONENT,
+			componentName: 'DmsInputSelect',
 			options: {
 				items: moveOptions(row),
 				valueKey: 'value',

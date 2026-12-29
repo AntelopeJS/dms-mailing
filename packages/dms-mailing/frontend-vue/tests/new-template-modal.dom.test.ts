@@ -253,4 +253,20 @@ describe('NewTemplateModal submit', () => {
 		expect(onSuccessCallback).toHaveBeenCalled()
 		view.unmount()
 	})
+
+	it('sends no category when left uncategorised', async () => {
+		const view = mount(
+			NewTemplateModal,
+			{ initialName: 'Plain welcome' },
+			globals,
+		)
+		await flush()
+		submitForm(view.host)
+		await flush()
+		expect(api.createTemplate).toHaveBeenCalledWith({
+			name: 'Plain welcome',
+			slug: 'plain-welcome',
+		})
+		view.unmount()
+	})
 })

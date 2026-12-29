@@ -3,10 +3,7 @@ import type { MergedVariable } from '../../utils/variables'
 import type { SystemVariable } from '../../utils/system-variables'
 import { variableTypeLabelKey } from '../../utils/variable-types'
 
-/**
- * The variables tab of a template's drawer: the drawer's own bindings, under
- * the names it gives them.
- */
+/** Variables tab of a template's drawer. */
 interface TemplateDrawerVariablesProps {
 	variables: MergedVariable[]
 	isLive: boolean

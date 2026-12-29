@@ -1,6 +1,6 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import type { TemplateStatus } from "../types";
-import { STRING } from "./action-input";
+import { COUNT, STRING } from "./action-input";
 import { channelTrigger, TriggerChannel } from "./emitter";
 import {
   acceptsSlug,
@@ -8,7 +8,6 @@ import {
   TEMPLATE_STATUSES,
   type TemplateTriggerConfig,
 } from "./template-published-trigger";
-import { nodeTexts } from "./texts";
 
 /** What moves a template from one status to another. */
 export type TemplateAction = "publish" | "unpublish" | "archive" | "restore";
@@ -38,7 +37,6 @@ export interface TemplateStatusChangedConfig extends TemplateTriggerConfig {
 }
 
 const TEMPLATE_STATUS_CHANGED_TRIGGER_ID = "mailing.template-status-changed";
-const texts = nodeTexts("triggers", TEMPLATE_STATUS_CHANGED_TRIGGER_ID);
 
 const accepts = (
   config: Partial<TemplateStatusChangedConfig>,
@@ -60,37 +58,19 @@ export const templateStatusChangedTrigger = channelTrigger(
     icon: "i-ph-arrows-left-right",
     configProperties: {
       slugs: SLUGS_CONFIG_PROPERTY,
-      statuses: {
-        type: "array",
-        items: STATUS,
-        description: texts.hint("statuses"),
-      },
+      statuses: { type: "array", items: STATUS },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: texts.output("tenantId") },
-      templateId: { ...STRING, description: texts.output("templateId") },
-      slug: { ...STRING, description: texts.output("slug") },
-      previousStatus: {
-        ...STATUS,
-        description: texts.output("previousStatus"),
-      },
-      status: { ...STATUS, description: texts.output("status") },
-      action: {
-        type: "string",
-        enum: TEMPLATE_ACTIONS,
-        description: texts.output("action"),
-      },
-      publishedVersion: {
-        type: "number",
-        minimum: 0,
-        description: texts.output("publishedVersion"),
-      },
-      changedBy: { ...STRING, description: texts.output("changedBy") },
-      changedAt: { ...STRING, description: texts.output("changedAt") },
-      deliveryId: {
-        ...STRING,
-        description: texts.output("deliveryId"),
-      },
+      tenantId: STRING,
+      templateId: STRING,
+      slug: STRING,
+      previousStatus: STATUS,
+      status: STATUS,
+      action: { type: "string", enum: TEMPLATE_ACTIONS },
+      publishedVersion: COUNT,
+      changedBy: STRING,
+      changedAt: STRING,
+      deliveryId: STRING,
     },
   },
 );

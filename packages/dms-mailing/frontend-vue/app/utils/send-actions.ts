@@ -210,3 +210,13 @@ export const SEND_STATUS_TONES: Record<SendStatus, SendTone> = {
 	unsubscribed: 'warning',
 	suppressed: 'neutral',
 }
+
+/** Date format shared by the send drawer and the rendering modal. */
+export const SEND_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+	month: 'short',
+	day: 'numeric',
+	hour: '2-digit',
+	minute: '2-digit',
+	second: '2-digit',
+	hourCycle: 'h23',
+}

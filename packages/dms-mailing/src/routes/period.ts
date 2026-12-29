@@ -1,7 +1,10 @@
 import type { RequestContext } from "@antelopejs/interface-api";
-import { DAY_MS } from "../constants";
 import type { DateRange } from "../services/metrics";
-import { boundedWindow, previousWindow } from "../services/window";
+import {
+  boundedWindow,
+  previousWindow,
+  requestedWindow,
+} from "../services/window";
 
 /**
  * Both readers only ever touch the query string, so they ask for that slice
@@ -9,7 +12,6 @@ import { boundedWindow, previousWindow } from "../services/window";
  */
 export type RangeContext = Pick<RequestContext, "url">;
 
-const DEFAULT_WINDOW_DAYS = 30;
 /** The DMS period selector's `comparison` value when the user turned it off. */
 const NO_COMPARISON = "none";
 const PREVIOUS_YEAR = "previous-year";
@@ -35,11 +37,10 @@ function parseDate(raw: string | undefined): Date | undefined {
 }
 
 export function currentRange(ctx: RangeContext): DateRange {
-  const to = parseDate(readQuery(ctx, "to")) ?? new Date();
-  const requested =
-    parseDate(readQuery(ctx, "from")) ??
-    new Date(to.getTime() - DEFAULT_WINDOW_DAYS * DAY_MS);
-  return boundedWindow(requested, to);
+  return requestedWindow(
+    parseDate(readQuery(ctx, "from")),
+    parseDate(readQuery(ctx, "to")),
+  );
 }
 
 /**

@@ -7,8 +7,12 @@ import {
   MAX_ADDRESS_LENGTH,
   suppressionAddressSchema,
 } from "../validation/suppressions.schema";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { resolveTenant } from "./tenant";
+import {
+  BOOLEAN,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type FindSuppressionInput = { tenantId?: string; email: string };
@@ -39,51 +43,42 @@ export const findSuppressionAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      email: {
-        ...STRING,
-        format: "email",
-        maxLength: MAX_ADDRESS_LENGTH,
-        description: texts.hint("email"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        email: {
+          ...STRING,
+          format: "email",
+          maxLength: MAX_ADDRESS_LENGTH,
+        },
       },
-    }),
+      texts.hint,
+    ),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      suppressed: {
-        type: "boolean",
-        description: texts.output("suppressed"),
+    properties: titledProperties(
+      {
+        suppressed: BOOLEAN,
+        suppressionId: STRING,
+        email: STRING,
+        reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
+        detail: STRING,
+        sendId: STRING,
+        createdAt: STRING,
       },
-      suppressionId: { ...STRING, description: texts.output("suppressionId") },
-      email: {
-        ...STRING,
-        description: texts.output("email"),
-      },
-      reason: {
-        ...STRING,
-        enum: [...SUPPRESSION_REASONS],
-        description: texts.output("reason"),
-      },
-      detail: { ...STRING, description: texts.output("detail") },
-      sendId: {
-        ...STRING,
-        description: texts.output("sendId"),
-      },
-      createdAt: { ...STRING, description: texts.output("createdAt") },
-    }),
+      texts.output,
+    ),
   },
   async execute(input) {
-    const { email } = parseInput(
+    const {
+      parsed: { email },
+      tenantId,
+    } = await parseActionInput(
       FIND_SUPPRESSION_ACTION_ID,
       findInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      FIND_SUPPRESSION_ACTION_ID,
-      input.tenantId,
     );
     const row = await suppressionEntryOf(tenantId, email);
     if (!row) return { suppressed: false, email: normalizeAddress(email) };

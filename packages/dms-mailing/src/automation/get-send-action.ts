@@ -14,14 +14,14 @@ import {
 import { parseJsonObject } from "../validation/json";
 import {
   BOOLEAN,
+  COUNT,
   isoOrAbsent,
   MAX_SEND_ID_LENGTH,
   NUMBER,
-  parseInput,
+  parseActionInput,
   STRING,
   TENANT_INPUT,
 } from "./action-input";
-import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type GetSendInput = {
@@ -130,84 +130,79 @@ export const getSendAction: ActionType<GetSendInput, GetSendOutput> = {
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      sendId: {
-        ...STRING,
-        maxLength: MAX_SEND_ID_LENGTH,
-        description: texts.hint("sendId"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        sendId: { ...STRING, maxLength: MAX_SEND_ID_LENGTH },
+        includeEvents: { ...BOOLEAN, default: true },
       },
-      includeEvents: {
-        ...BOOLEAN,
-        default: true,
-        description: texts.hint("includeEvents"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["sendId"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      found: {
-        ...BOOLEAN,
-        description: texts.output("found"),
-      },
-      sendId: { ...STRING, description: texts.output("sendId") },
-      templateSlug: STRING,
-      templateVersion: {
-        ...NUMBER,
-        description: texts.output("templateVersion"),
-      },
-      locale: { ...STRING, description: texts.output("locale") },
-      recipientEmail: STRING,
-      recipientName: STRING,
-      status: { ...STRING, enum: SEND_STATUSES },
-      stage: {
-        ...STRING,
-        enum: [...SEND_STAGES],
-        description: texts.output("stage"),
-      },
-      isTest: BOOLEAN,
-      source: { ...STRING, description: texts.output("source") },
-      provider: STRING,
-      messageId: { ...STRING, description: texts.output("messageId") },
-      error: STRING,
-      opens: { ...NUMBER, minimum: 0 },
-      clicks: { ...NUMBER, minimum: 0 },
-      isSoftBounce: BOOLEAN,
-      replayOf: { ...STRING, description: texts.output("replayOf") },
-      createdAt: STRING,
-      lastEventAt: STRING,
-      variables: {
-        type: "object",
-        description: texts.output("variables"),
-      },
-      suppressed: {
-        ...BOOLEAN,
-        description: texts.output("suppressed"),
-      },
-      suppressionReason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
-      events: {
-        type: "array",
-        description: texts.output("events"),
-        items: {
-          type: "object",
-          properties: { type: STRING, at: STRING, details: { type: "object" } },
+    properties: titledProperties(
+      {
+        found: BOOLEAN,
+        sendId: STRING,
+        templateSlug: STRING,
+        templateVersion: NUMBER,
+        locale: STRING,
+        recipientEmail: STRING,
+        recipientName: STRING,
+        status: { ...STRING, enum: SEND_STATUSES },
+        stage: { ...STRING, enum: [...SEND_STAGES] },
+        isTest: BOOLEAN,
+        source: STRING,
+        provider: STRING,
+        messageId: STRING,
+        error: STRING,
+        opens: COUNT,
+        clicks: COUNT,
+        isSoftBounce: BOOLEAN,
+        replayOf: STRING,
+        createdAt: STRING,
+        lastEventAt: STRING,
+        variables: { type: "object" },
+        suppressed: BOOLEAN,
+        suppressionReason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
+        events: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              type: STRING,
+              at: STRING,
+              details: { type: "object" },
+            },
+          },
         },
+        eventsTruncated: BOOLEAN,
       },
-      eventsTruncated: {
-        ...BOOLEAN,
-        description: texts.output("eventsTruncated"),
-      },
-    }),
+      texts.output,
+      [
+        "templateSlug",
+        "recipientEmail",
+        "recipientName",
+        "status",
+        "isTest",
+        "provider",
+        "error",
+        "opens",
+        "clicks",
+        "isSoftBounce",
+        "createdAt",
+        "lastEventAt",
+        "suppressionReason",
+      ],
+    ),
   },
   async execute(input) {
-    const { sendId, includeEvents } = parseInput(
-      GET_SEND_ACTION_ID,
-      getSendInputSchema,
-      input,
-    );
-    const tenantId = await resolveTenant(GET_SEND_ACTION_ID, input.tenantId);
+    const {
+      parsed: { sendId, includeEvents },
+      tenantId,
+    } = await parseActionInput(GET_SEND_ACTION_ID, getSendInputSchema, input);
     const detail = await sendDetail(tenantId, sendId);
     if (!detail || detail.send.isRetiring) return { found: false, sendId };
     return {

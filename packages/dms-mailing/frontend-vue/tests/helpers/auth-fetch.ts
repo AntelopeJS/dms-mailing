@@ -39,18 +39,14 @@ export function stubAuthFetch(): AuthFetchStub {
 		},
 	}
 	vi.stubGlobal('useAuthFetch', () => ({
-		$authFetch: (path: string, options: AuthFetchOptions = {}) => {
+		$authFetch: async (path: string, options: AuthFetchOptions = {}) => {
 			const call = {
 				path,
 				method: options.method ?? 'GET',
 				body: options.body,
 			}
 			stub.calls.push(call)
-			try {
-				return Promise.resolve(backend(call))
-			} catch (failure) {
-				return Promise.reject(failure)
-			}
+			return backend(call)
 		},
 	}))
 	return stub

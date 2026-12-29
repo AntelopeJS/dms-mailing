@@ -10,14 +10,11 @@ import { localeChipClass, localeChips } from '../utils/locales'
 import {
 	cardFooter,
 	daysSince,
+	templateStatusPill,
 	type AttentionReason,
 	type CardFooterKind,
 } from '../utils/template-attention'
-import type {
-	TemplateRow,
-	TemplateStats,
-	TemplateStatus,
-} from '../types/mailing'
+import type { TemplateRow, TemplateStats } from '../types/mailing'
 import TemplatePreviewFrame from './TemplatePreviewFrame.vue'
 
 interface TemplateCardProps {
@@ -30,13 +27,6 @@ interface TemplateCardProps {
 
 const PREVIEW_WIDTH = 600
 const PREVIEW_SCALE = 0.4
-
-const STATUS_TONES: Record<TemplateStatus, string> = {
-	live: 'success',
-	draft: 'neutral',
-	archived: 'warning',
-}
-const DRAFT_CHANGES_TONE = 'info'
 
 const props = withDefaults(defineProps<TemplateCardProps>(), {
 	stats: undefined,
@@ -56,23 +46,11 @@ const { dateTimeFormat } = useRegionalFormat()
 const { uniqueLocales } = useUniqueLocales()
 
 const isLive = computed(() => props.template.status === 'live')
-const hasDraftChanges = computed(
-	() => isLive.value && Boolean(props.template.isDraftPending),
-)
 /** Customers receive the published version: the thumbnail shows it. */
 const previewVersion = computed(() => (isLive.value ? 'published' : 'draft'))
-
-const statusLabel = computed(() =>
-	hasDraftChanges.value
-		? t('dms_mailing.templates.card.draft_changes')
-		: t(`dms_mailing.templates.status.${props.template.status}`),
-)
-
-const statusTone = computed(() =>
-	hasDraftChanges.value
-		? DRAFT_CHANGES_TONE
-		: STATUS_TONES[props.template.status],
-)
+const statusPill = computed(() => templateStatusPill(props.template))
+const statusLabel = computed(() => t(statusPill.value.labelKey))
+const statusTone = computed(() => statusPill.value.tone)
 
 const chips = computed(() =>
 	localeChips(

@@ -7,36 +7,12 @@ import { useEditorSession } from '../app/composables/useEditorSession'
 import { useMailingApi } from '../app/composables/useMailingApi'
 import { useEditorReads } from '../app/composables/useMailingReads'
 import { createEditorState } from '../app/composables/useTemplateEditor'
-import type { Block, TemplateContentResponse } from '../app/types/mailing'
+import type { Block } from '../app/types/mailing'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch } from './helpers/auth-fetch'
+import { DRAFT_TEMPLATE } from './helpers/editor-host'
 import { query } from './helpers/narrow'
 import { flush, mount, stubNuxtGlobals } from './helpers/nuxt-globals'
-
-const LOADED: TemplateContentResponse = {
-	template: {
-		_id: 't1',
-		slug: 'welcome',
-		name: 'Welcome',
-		status: 'draft',
-		updatedAt: '2026-10-01T10:00:00Z',
-		updatedBy: 'camille',
-		attention: '',
-	},
-	content: { locales: { en: { subject: 'Hi', preheader: '', blocks: [] } } },
-	publishedContent: null,
-	hasDraft: true,
-	version: 0,
-	revision: 1,
-	changes: [],
-	variables: [],
-	detectedVariables: [],
-	testData: {},
-	fallbackLocale: 'en',
-	blockOnMissingVariables: false,
-	categories: [],
-	sender: { name: '', email: '', replyTo: '' },
-}
 
 const ButtonStub = defineComponent({
 	setup:
@@ -64,11 +40,11 @@ const PickerStub = defineComponent({
 function mountPoint(list: Block[], index: number) {
 	const point = defineComponent({
 		setup() {
-			const editor = createEditorState(LOADED.content, 'en', ['en'])
+			const editor = createEditorState(DRAFT_TEMPLATE.content, 'en', ['en'])
 			const api = useMailingApi()
 			const reads = useEditorReads('t1')
 			const deps = { editor, api, reads, templateId: 't1', onError: () => {} }
-			const session = useEditorSession({ ...deps, loaded: LOADED })
+			const session = useEditorSession({ ...deps, loaded: DRAFT_TEMPLATE })
 			const actions = useEditorActions({
 				...deps,
 				session,
