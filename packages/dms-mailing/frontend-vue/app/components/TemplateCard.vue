@@ -29,6 +29,7 @@ interface TemplateCardProps {
 
 const PREVIEW_WIDTH = 600
 const PREVIEW_SCALE = 0.4
+const NO_VALUE = '—'
 const OPEN_RATE_DIGITS = 1
 const PERCENT = 100
 
@@ -110,10 +111,12 @@ const sendsLabel = computed(() =>
 )
 
 const openRateLabel = computed(() =>
-	new Intl.NumberFormat(locale.value, {
-		style: 'percent',
-		maximumFractionDigits: OPEN_RATE_DIGITS,
-	}).format(footer.value.openRate / PERCENT),
+	footer.value.openRate === null
+		? NO_VALUE
+		: new Intl.NumberFormat(locale.value, {
+				style: 'percent',
+				maximumFractionDigits: OPEN_RATE_DIGITS,
+			}).format(footer.value.openRate / PERCENT),
 )
 
 /** "live for 1 hr" within a day, "live since Sep 27" after. */

@@ -5,15 +5,25 @@ import {
   SendModel,
   type SendTally,
 } from "../db";
-import { aggregate, byFirstSend, countOf, tallyGroups } from "./metrics";
+import {
+  aggregate,
+  byFirstSend,
+  countOf,
+  leftForProvider,
+  tallyGroups,
+} from "./metrics";
 import { PROBLEM_STATUSES } from "../types";
 
-/** What a template card and the details drawer say about recent sends. */
+/**
+ * What a template card and the details drawer say about recent sends, counted
+ * like the Overview: a send to a suppressed address never left.
+ */
 export interface TemplateStats {
   id: string;
   slug: string;
   sends: number;
-  openRate: number;
+  /** `null` when no send was delivered: the rate cannot be stated. */
+  openRate: number | null;
   problems: number;
   lastSentAt: string | null;
 }
@@ -51,13 +61,15 @@ function lastSentAt(sends: SendTally[]): string | null {
 export function statsOf(
   id: string,
   slug: string,
-  sends: SendTally[],
+  logged: SendTally[],
 ): TemplateStats {
+  const sends = logged.filter(leftForProvider);
+  const { sends: count, openRate } = aggregate(sends);
   return {
     id,
     slug,
-    sends: countOf(sends),
-    openRate: aggregate(sends).openRate ?? 0,
+    sends: count,
+    openRate,
     problems: countOf(sends, isProblem),
     lastSentAt: lastSentAt(sends),
   };
@@ -68,7 +80,7 @@ export function statsOf(
  * a tie keeps the source whose first send came first.
  */
 export function sourcesOf(bySource: SendTally[]): SourceCount[] {
-  return [...tallyGroups(bySource)]
+  return [...tallyGroups(bySource.filter(leftForProvider))]
     .map(([source, rows]) => ({ source: String(source), count: countOf(rows) }))
     .sort((left, right) => right.count - left.count)
     .slice(0, MAX_SOURCES);

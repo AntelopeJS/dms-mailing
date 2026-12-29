@@ -429,7 +429,8 @@ export interface TemplateStats {
 	id: string
 	slug: string
 	sends: number
-	openRate: number
+	/** `null` when no send was delivered: the rate cannot be stated. */
+	openRate: number | null
 	problems: number
 	lastSentAt: string | null
 }
