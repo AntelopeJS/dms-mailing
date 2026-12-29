@@ -132,6 +132,21 @@ describe('the suppression list narrowed by a link', () => {
 		expect(suppressedReasonOf('$dms_mailing.errors.suppressed.manual')).toBe(
 			'manual',
 		)
+		expect(
+			suppressedReasonOf('$dms_mailing.errors.suppressed.hard_bounce'),
+		).toBe('hard_bounce')
+		expect(suppressedReasonOf('$dms_mailing.errors.suppressed.complaint')).toBe(
+			'complaint',
+		)
+		expect(
+			suppressedReasonOf('$dms_mailing.errors.suppressed.unsubscribe'),
+		).toBe('unsubscribe')
+		expect(suppressedReasonOf('$dms_mailing.errors.suppressed.unknown')).toBe(
+			null,
+		)
+		expect(
+			suppressedReasonOf('$dms_mailing.errors.suppressed.constructor'),
+		).toBe(null)
 		expect(suppressedReasonOf('ECONNREFUSED')).toBe(null)
 		expect(suppressedReasonOf(undefined)).toBe(null)
 	})

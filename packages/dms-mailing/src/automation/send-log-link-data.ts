@@ -4,7 +4,7 @@ import {
   type SendLogView,
   sendLogLink,
 } from "../services/notify";
-import { MAX_SEND_ID_LENGTH } from "./action-input";
+import { MAX_SEND_ID_LENGTH, STRING } from "./action-input";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type SendLogLinkInput = { sendId: string; view?: string };
@@ -34,29 +34,22 @@ export const sendLogLinkData: DataNodeType<
   icon: "i-ph-link",
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      sendId: {
-        type: "string",
-        maxLength: MAX_SEND_ID_LENGTH,
-        description: texts.hint("sendId"),
+    properties: titledProperties(
+      {
+        sendId: { ...STRING, maxLength: MAX_SEND_ID_LENGTH },
+        view: {
+          ...STRING,
+          enum: [...SEND_LOG_VIEWS],
+          default: "all",
+        },
       },
-      view: {
-        type: "string",
-        enum: [...SEND_LOG_VIEWS],
-        default: "all",
-        description: texts.hint("view"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["sendId"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      link: {
-        type: "string",
-        description: texts.output("link"),
-      },
-    }),
+    properties: titledProperties({ link: STRING }, texts.output),
   },
   evaluate(input) {
     return { link: sendLogLink(input.sendId, viewOf(input.view)) };

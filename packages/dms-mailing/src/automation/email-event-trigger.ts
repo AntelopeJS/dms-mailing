@@ -1,13 +1,12 @@
 import type { SendEventType } from "@antelopejs/interface-dms-mailing";
 import { SEND_EVENT_TYPES } from "../types";
-import { STRING } from "./action-input";
+import { BOOLEAN, STRING } from "./action-input";
 import {
   type AutomationOriginFields,
   channelTrigger,
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import { nodeTexts } from "./texts";
 
 export type EmailEventPayload = {
   tenantId: string;
@@ -27,7 +26,6 @@ export interface EmailEventTriggerConfig extends TriggerSettings {
 }
 
 const EMAIL_EVENT_TRIGGER_ID = "mailing.email-event";
-const texts = nodeTexts("triggers", EMAIL_EVENT_TRIGGER_ID);
 
 const accepts = (
   config: Partial<EmailEventTriggerConfig>,
@@ -48,36 +46,24 @@ export const emailEventTrigger = channelTrigger(emailEventChannel, {
     types: {
       type: "array",
       items: { type: "string", enum: SEND_EVENT_TYPES },
-      description: texts.hint("types"),
     },
     includeTests: {
       type: "boolean",
       default: false,
-      description: texts.hint("includeTests"),
     },
   },
   outputProperties: {
-    tenantId: { ...STRING, description: texts.output("tenantId") },
-    sendId: {
-      ...STRING,
-      description: texts.output("sendId"),
-    },
-    templateSlug: { ...STRING, description: texts.output("templateSlug") },
+    tenantId: STRING,
+    sendId: STRING,
+    templateSlug: STRING,
     type: {
       type: "string",
       enum: SEND_EVENT_TYPES,
-      description: texts.output("type"),
     },
-    recipientEmail: { ...STRING, description: texts.output("recipientEmail") },
-    isTest: { type: "boolean", description: texts.output("isTest") },
-    deliveryId: {
-      ...STRING,
-      description: texts.output("deliveryId"),
-    },
-    at: { ...STRING, description: texts.output("at") },
-    source: {
-      ...STRING,
-      description: texts.output("source"),
-    },
+    recipientEmail: STRING,
+    isTest: BOOLEAN,
+    deliveryId: STRING,
+    at: STRING,
+    source: STRING,
   },
 });

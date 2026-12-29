@@ -32,30 +32,17 @@ const texts = nodeTexts("actions", SEND_TEMPLATE_ACTION_ID);
 
 const INPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: titledProperties({
-    tenantId: {
-      ...TENANT_INPUT,
-      description: texts.hint("tenantId"),
+  properties: titledProperties(
+    {
+      tenantId: { ...TENANT_INPUT, description: texts.hint("tenantId") },
+      slug: { type: "string" },
+      to: { type: ["string", "array"], items: { type: "string" } },
+      locale: { type: "string" },
+      variables: { type: "object" },
+      source: { type: "string" },
     },
-    slug: { type: "string", description: texts.hint("slug") },
-    to: {
-      type: ["string", "array"],
-      items: { type: "string" },
-      description: texts.hint("to"),
-    },
-    locale: {
-      type: "string",
-      description: texts.hint("locale"),
-    },
-    variables: {
-      type: "object",
-      description: texts.hint("variables"),
-    },
-    source: {
-      type: "string",
-      description: texts.hint("source"),
-    },
-  }),
+    texts.hint,
+  ),
   required: ["slug", "to"],
 };
 
@@ -68,14 +55,17 @@ const RESULT_PROPERTIES = {
 
 const OUTPUT_SCHEMA: JsonSchema = {
   type: "object",
-  properties: titledProperties({
-    ...RESULT_PROPERTIES,
-    results: {
-      type: "array",
-      description: texts.output("results"),
-      items: { type: "object", properties: RESULT_PROPERTIES },
+  properties: titledProperties(
+    {
+      ...RESULT_PROPERTIES,
+      results: {
+        type: "array",
+        items: { type: "object", properties: RESULT_PROPERTIES },
+      },
     },
-  }),
+    texts.output,
+    ["sendId", "status", "messageId", "error"],
+  ),
 };
 
 /** What the action hands the graph: the send's result, as JSON. */

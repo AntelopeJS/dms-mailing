@@ -6,7 +6,6 @@ import {
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import { nodeTexts } from "./texts";
 
 export type AddressSuppressedPayload = {
   tenantId: string;
@@ -25,7 +24,6 @@ export interface SuppressionTriggerConfig extends TriggerSettings {
 }
 
 const ADDRESS_SUPPRESSED_TRIGGER_ID = "mailing.address-suppressed";
-const texts = nodeTexts("triggers", ADDRESS_SUPPRESSED_TRIGGER_ID);
 
 /** Whether a subscription's reason filter takes an entry's reason; empty takes all. */
 export const acceptsReason = (
@@ -48,38 +46,21 @@ export const addressSuppressedTrigger = channelTrigger(
       reasons: {
         type: "array",
         items: { type: "string", enum: [...SUPPRESSION_REASONS] },
-        description: texts.hint("reasons"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: texts.output("tenantId") },
-      suppressionId: {
-        ...STRING,
-        description: texts.output("suppressionId"),
-      },
-      email: { ...STRING, description: texts.output("email") },
+      tenantId: STRING,
+      suppressionId: STRING,
+      email: STRING,
       reason: {
         type: "string",
         enum: [...SUPPRESSION_REASONS],
-        description: texts.output("reason"),
       },
-      sendId: {
-        ...STRING,
-        description: texts.output("sendId"),
-      },
-      detail: {
-        ...STRING,
-        description: texts.output("detail"),
-      },
-      createdBy: {
-        ...STRING,
-        description: texts.output("createdBy"),
-      },
-      createdAt: { ...STRING, description: texts.output("createdAt") },
-      deliveryId: {
-        ...STRING,
-        description: texts.output("deliveryId"),
-      },
+      sendId: STRING,
+      detail: STRING,
+      createdBy: STRING,
+      createdAt: STRING,
+      deliveryId: STRING,
     },
   },
 );

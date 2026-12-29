@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import { languageLabel } from '../utils/locales'
+import {
+	localeOptions,
+	type LocaleOption,
+	type NamedLocale,
+} from '../utils/recipients'
 
 interface LocaleSelectProps {
 	modelValue?: string | null
 	initialValue?: string | null
 	disabled?: boolean
-}
-
-interface LocaleDefinition {
-	code: string
-	name?: string
-}
-
-interface LocaleOption {
-	label: string
-	value: string
 }
 
 const props = withDefaults(defineProps<LocaleSelectProps>(), {
@@ -33,21 +27,15 @@ const { report } = useControlError()
 
 const selected = computed(() => props.modelValue ?? props.initialValue ?? '')
 
-const workspaceLocales = computed<LocaleDefinition[]>(() => uniqueLocales.value)
-
-function optionOf(entry: LocaleDefinition): LocaleOption {
-	return {
-		value: entry.code,
-		label: languageLabel(entry.code, locale.value, entry.name),
-	}
-}
+const workspaceLocales = computed<NamedLocale[]>(() => uniqueLocales.value)
 
 const items = computed<LocaleOption[]>(() => {
-	const options = workspaceLocales.value.map(optionOf)
-	const isKnown = options.some((option) => option.value === selected.value)
-	return isKnown || !selected.value
-		? options
-		: [...options, optionOf({ code: selected.value })]
+	const codes = workspaceLocales.value.map((entry) => entry.code)
+	const all =
+		selected.value && !codes.includes(selected.value)
+			? [...codes, selected.value]
+			: codes
+	return localeOptions(all, workspaceLocales.value, locale.value)
 })
 
 /** A stored locale the workspace does not write in: it cannot be saved. */

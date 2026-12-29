@@ -25,10 +25,7 @@ const PREVIEW_SIZE = '3xl'
 const RESTORE_ICON = 'i-ph-arrow-counter-clockwise'
 const KEY = 'dms_mailing.history'
 
-const props = withDefaults(defineProps<VersionHistoryProps>(), {
-	status: undefined,
-	locale: undefined,
-})
+const props = defineProps<VersionHistoryProps>()
 
 const modal = useModal()
 const errorPresenter = useApiErrorPresenter()
@@ -57,6 +54,12 @@ onMounted(load)
 const translate = (key: string, params?: Record<string, string>) =>
 	t(key, params ?? {})
 
+const versionMeta = (version: TemplateVersionSummary): string[] =>
+	[
+		formatVersionDate(version.publishedAt, dateTimeFormat),
+		version.publishedBy,
+	].filter(Boolean)
+
 const rows = computed(() =>
 	versions.value.map((version) => {
 		const summary = changeSummary(version, translate)
@@ -68,10 +71,7 @@ const rows = computed(() =>
 				props.status,
 			),
 			isCurrent: version.version === props.currentVersion,
-			meta: [
-				formatVersionDate(version.publishedAt, dateTimeFormat),
-				version.publishedBy,
-			].filter(Boolean),
+			meta: versionMeta(version),
 			summary: summary.more
 				? t(
 						`${KEY}.summary_more`,
@@ -102,12 +102,7 @@ async function confirmRestore(version: number): Promise<void> {
 async function preview(version: TemplateVersionSummary): Promise<void> {
 	const choice = await modal.open<VersionPreviewChoice>({
 		title: t(`${KEY}.preview_title`, { version: version.version }),
-		description: [
-			formatVersionDate(version.publishedAt, dateTimeFormat),
-			version.publishedBy,
-		]
-			.filter(Boolean)
-			.join(' · '),
+		description: versionMeta(version).join(' · '),
 		icon: 'i-ph-clock-counter-clockwise',
 		component: previewComponent,
 		componentOptions: {

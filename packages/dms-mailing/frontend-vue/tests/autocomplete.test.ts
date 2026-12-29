@@ -58,6 +58,18 @@ describe('suggestPaths', () => {
 		])
 		expect(suggestPaths('', sources)).toHaveLength(6)
 	})
+	it('treats normalized array paths as declared and omits system paths from undeclared', () => {
+		const result = suggestPaths('', {
+			variables: [{ path: 'order.items[]', type: 'array', required: false }],
+			detected: ['order.items', 'order.extra', 'unsubscribeUrl'],
+			system: ['unsubscribeUrl'],
+		})
+		expect(result).toEqual([
+			{ path: 'order.items[]', type: 'array', status: 'declared' },
+			{ path: 'order.extra', type: null, status: 'undeclared' },
+			{ path: 'unsubscribeUrl', type: null, status: 'system' },
+		])
+	})
 })
 
 describe('insertSuggestion', () => {

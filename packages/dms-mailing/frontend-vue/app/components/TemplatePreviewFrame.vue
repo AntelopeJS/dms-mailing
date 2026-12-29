@@ -52,17 +52,9 @@ const NO_SCROLL_STYLE = '<style>html,body{overflow:hidden}</style>'
 const HEAD_END = /<\/head>/i
 
 const props = withDefaults(defineProps<TemplatePreviewFrameProps>(), {
-	templateId: undefined,
-	starterId: undefined,
-	html: undefined,
-	locale: undefined,
-	version: undefined,
-	content: undefined,
-	data: undefined,
 	scale: 1,
 	refreshKey: 0,
 	lazy: false,
-	label: undefined,
 	decorative: false,
 })
 

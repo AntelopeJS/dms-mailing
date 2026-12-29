@@ -1,11 +1,9 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 import type { TemplatePerformance, TemplateRow } from '../../types/mailing'
+import { formatRate } from '../../utils/funnel'
 import { SENDS_PATH } from '../../utils/pages'
 
-/**
- * The figures of a template's drawer and the send log they link to: the
- * drawer's script run that builds them, called where it stood.
- */
+/** The 30-day figures of a template's drawer and the send log routes they link to. */
 export function useDrawerStats(
 	template: ComputedRef<TemplateRow | null>,
 	performance: Ref<TemplatePerformance | null>,
@@ -16,20 +14,11 @@ export function useDrawerStats(
 	const SENDS_VIEW_KEY = 'view'
 	const PROBLEMS_VIEW = 'problems'
 	const OPEN_RATE_DIGITS = 1
-	const PERCENT = 100
 
 	const formatNumber = (value: number) =>
 		new Intl.NumberFormat(uiLocale.value, {
 			maximumFractionDigits: OPEN_RATE_DIGITS,
 		}).format(value)
-
-	const formatPercent = (value: number | null) =>
-		value === null
-			? '—'
-			: new Intl.NumberFormat(uiLocale.value, {
-					style: 'percent',
-					maximumFractionDigits: OPEN_RATE_DIGITS,
-				}).format(value / PERCENT)
 
 	function sendLogRoute(view?: string) {
 		const templateQuery = { [SENDS_TEMPLATE_KEY]: template.value?.slug ?? '' }
@@ -55,7 +44,7 @@ export function useDrawerStats(
 		{
 			id: 'open',
 			eyebrow: t('dms_mailing.templates.drawer.stats_open'),
-			value: formatPercent(performance.value?.openRate ?? null),
+			value: formatRate(performance.value?.openRate ?? null, uiLocale.value),
 		},
 		{
 			id: 'problems',

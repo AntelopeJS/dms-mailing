@@ -1,5 +1,5 @@
 import type { VariableDefinition, VariableType } from '../types/mailing'
-import { normalizePath } from './paths'
+import { undeclaredPaths } from './editor-checks'
 
 const TOKEN_OPEN = '{{'
 const TOKEN_CLOSE = '}}'
@@ -46,20 +46,14 @@ export interface SuggestionSources {
 }
 
 function allSuggestions(sources: SuggestionSources): PathSuggestion[] {
-	const declared = new Set(
-		sources.variables.map((variable) => normalizePath(variable.path)),
-	)
 	return [
 		...sources.variables.map((variable) => ({
 			path: variable.path,
 			type: variable.type,
 			status: 'declared' as const,
 		})),
-		...sources.detected
-			.filter(
-				(path) =>
-					!declared.has(normalizePath(path)) && !sources.system.includes(path),
-			)
+		...undeclaredPaths(sources.detected, sources.variables)
+			.filter((path) => !sources.system.includes(path))
 			.map((path) => ({ path, type: null, status: 'undeclared' as const })),
 		...sources.system.map((path) => ({
 			path,

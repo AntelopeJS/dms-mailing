@@ -2,13 +2,10 @@ import { Readable } from "node:stream";
 import type { Stream } from "@antelopejs/interface-database";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import {
-  Hook,
+  type Hook,
   type HookHandler,
-  RegisterTenantDataExportContributor,
   type TenantExportArchive,
-  UnregisterHook,
 } from "@antelopejs/interface-dms/hooks";
-import { MODULE_ID } from "../constants";
 import {
   type MailingTemplate,
   RetentionRunModel,
@@ -183,11 +180,3 @@ export const contributeTenantExport: HookHandler<
   signal.throwIfAborted();
   await archive.addJson("settings.json", await exportedSettings(tenantId));
 };
-
-export function registerTenantExport(): void {
-  RegisterTenantDataExportContributor(MODULE_ID, contributeTenantExport);
-}
-
-export function unregisterTenantExport(): void {
-  UnregisterHook(Hook.TENANT_DATA_EXPORT, contributeTenantExport);
-}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { childObject, type JsonObject } from '../app/utils/guards'
 import { exampleVariables, sendSnippet } from '../app/utils/send-snippet'
 
 describe('exampleVariables', () => {
@@ -64,5 +65,15 @@ describe('sendSnippet', () => {
 				'});',
 			].join('\n'),
 		)
+	})
+})
+
+describe('childObject with inherited keys', () => {
+	it('creates a fresh object instead of returning inherited prototype properties', () => {
+		const root: JsonObject = {}
+		const created = childObject(root, 'constructor')
+		expect(created).toEqual({})
+		expect(Object.hasOwn(root, 'constructor')).toBe(true)
+		expect(childObject(root, 'constructor')).toBe(created)
 	})
 })

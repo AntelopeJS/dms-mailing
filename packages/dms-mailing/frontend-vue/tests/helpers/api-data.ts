@@ -141,24 +141,15 @@ export interface MailingReadMocks {
 	versions?: (id: string) => ApiAnswer
 	listTemplates?: () => ApiAnswer
 	starters?: () => ApiAnswer
-	starterPreview?: (id: string, locale: ApiAnswer) => ApiAnswer
 	send?: (id: string) => ApiAnswer
 	sendHtml?: (id: string) => ApiAnswer
 	provider?: () => ApiAnswer
 }
 
-type ReadRoute = (
-	mocks: MailingReadMocks,
-	id: string,
-	read: ApiRead,
-) => ApiAnswer
+type ReadRoute = (mocks: MailingReadMocks, id: string) => ApiAnswer
 
 const READ_ROUTES: Array<[RegExp, ReadRoute]> = [
 	[/^\/api\/mailing\/templates\/starters$/, (m) => m.starters?.()],
-	[
-		/^\/api\/mailing\/templates\/starters\/([^/]+)\/preview$/,
-		(m, id, read) => m.starterPreview?.(id, read.query.locale),
-	],
 	[
 		/^\/api\/mailing\/templates\/([^/]+)\/content$/,
 		(m, id) => m.templateContent?.(id),
@@ -190,7 +181,7 @@ export function mailingReads(
 	return (read) => {
 		for (const [pattern, route] of READ_ROUTES) {
 			const match = pattern.exec(read.url)
-			const answer = match ? route(mocks, match[1] ?? '', read) : undefined
+			const answer = match ? route(mocks, match[1] ?? '') : undefined
 			if (answer !== undefined) return answer
 		}
 		return fallback(read)

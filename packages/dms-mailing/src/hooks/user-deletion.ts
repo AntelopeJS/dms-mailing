@@ -1,12 +1,6 @@
 import { createHash } from "node:crypto";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import {
-  Hook,
-  type HookHandler,
-  RegisterHook,
-  UnregisterHook,
-} from "@antelopejs/interface-dms/hooks";
-import { MODULE_ID } from "../constants";
+import { type Hook, type HookHandler } from "@antelopejs/interface-dms/hooks";
 import {
   PSEUDONYM_DOMAIN,
   PSEUDONYM_LENGTH,
@@ -119,13 +113,3 @@ export const pseudonymiseDeletedUser: HookHandler<Hook.USER_DELETED> = async ({
     for (const step of ERASURE_STEPS) await step(tenantId, user);
   }
 };
-
-export function registerUserDeletion(): void {
-  RegisterHook(Hook.USER_DELETED, pseudonymiseDeletedUser, {
-    moduleId: MODULE_ID,
-  });
-}
-
-export function unregisterUserDeletion(): void {
-  UnregisterHook(Hook.USER_DELETED, pseudonymiseDeletedUser);
-}

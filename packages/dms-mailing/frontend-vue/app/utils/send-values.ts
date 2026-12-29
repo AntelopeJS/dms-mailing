@@ -7,9 +7,9 @@ import {
 	isNumber,
 	isString,
 	jsonText,
-	ownValue,
 } from './guards'
 import type { JsonObject, JsonValue } from './guards'
+import { own } from './own'
 import {
 	isPresent,
 	listRoot,
@@ -148,7 +148,7 @@ export function missingRequiredPaths(
 ): string[] {
 	return fields
 		.filter((field) => field.required)
-		.filter((field) => !HAS_VALUE[field.kind](ownValue(values, field.path)))
+		.filter((field) => !HAS_VALUE[field.kind](own(values, field.path)))
 		.map((field) => field.path)
 }
 
@@ -185,10 +185,10 @@ export function buildSendData(
 ): JsonObject {
 	const data: JsonObject = {}
 	fields
-		.filter((field) => HAS_VALUE[field.kind](ownValue(values, field.path)))
+		.filter((field) => HAS_VALUE[field.kind](own(values, field.path)))
 		.sort((left, right) => depth(left) - depth(right))
 		.forEach((field) => {
-			const value = ownValue(values, field.path)
+			const value = own(values, field.path)
 			if (value !== undefined)
 				setPath(data, field.path, sentValue(field, value))
 		})

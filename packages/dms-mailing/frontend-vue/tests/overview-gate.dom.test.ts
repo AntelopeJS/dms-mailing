@@ -1,20 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, onBeforeUnmount } from 'vue'
 import OverviewGate from '../app/components/OverviewGate.vue'
-import type { SetupFacts } from '../app/utils/overview-setup'
 import { stubApiData, type ApiDataStub } from './helpers/api-data'
+import { setupFacts as facts } from './helpers/setup-facts'
 import {
 	flush,
 	mount,
 	slotStub,
 	stubNuxtGlobals,
-	type NuxtStubs,
+	type OverlayCall,
 } from './helpers/nuxt-globals'
 import { ButtonStub } from './helpers/button-stub'
 import { EmptyStateStub } from './helpers/empty-state-stub'
 
 let api: ApiDataStub
-let stubs: NuxtStubs
 
 /**
  * The read the gate makes for its facts.
@@ -47,16 +46,8 @@ const GLOBALS = {
 	UIcon: slotStub('UIcon'),
 }
 
-const facts = (overrides: Partial<SetupFacts> = {}): SetupFacts => ({
-	isProviderConnected: true,
-	isSenderSet: true,
-	liveTemplateCount: 1,
-	hasTestSend: true,
-	...overrides,
-})
-
 beforeEach(() => {
-	stubs = stubNuxtGlobals()
+	stubNuxtGlobals()
 	vi.stubGlobal('onBeforeUnmount', onBeforeUnmount)
 	api = stubApiData()
 })
@@ -109,7 +100,18 @@ describe('OverviewGate', () => {
 		expect(host.querySelector('[data-dashboard]')).not.toBeNull()
 	})
 
-	it('opens the new template dialog from the setup step', async () => {
+	it('opens the new template dialog from the setup step and refreshes once created', async () => {
+		const calls: OverlayCall[] = []
+		vi.stubGlobal('useModal', () => ({
+			open: (call: OverlayCall) => {
+				calls.push(call)
+				return {
+					result: Promise.resolve(true),
+					patch: () => undefined,
+					close: () => undefined,
+				}
+			},
+		}))
 		api.respond(() => facts({ liveTemplateCount: 0 }))
 		const { host } = mount(Gate, {}, GLOBALS)
 		await flush()
@@ -117,9 +119,12 @@ describe('OverviewGate', () => {
 			button.textContent?.includes('create_template'),
 		)
 		create?.click()
-		expect(stubs.modalCalls[0]?.component).toEqual({
-			name: 'MailingNewTemplateModal',
+		await flush()
+		expect(calls[0]).toMatchObject({
+			component: { name: 'MailingNewTemplateModal' },
+			size: 'lg',
 		})
+		expect(api.reads).toHaveLength(2)
 	})
 
 	it('offers no resume once every step is done', async () => {

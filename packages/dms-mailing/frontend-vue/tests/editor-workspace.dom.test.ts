@@ -5,10 +5,10 @@ import {
 	useEditorContext,
 	type EditorContext,
 } from '../app/composables/useEditorContext'
-import type { TemplateContentResponse } from '../app/types/mailing'
 import type { ApiReply } from './helpers/answer'
 import { stubApiData } from './helpers/api-data'
 import { stubAuthFetch, type AuthFetchStub } from './helpers/auth-fetch'
+import { EDITED_TEMPLATE } from './helpers/editor-host'
 import { expectDefined } from './helpers/narrow'
 import {
 	flush,
@@ -21,31 +21,6 @@ import {
 const CONFLICT = {
 	statusCode: 409,
 	data: { message: '$dms_mailing.errors.draft_conflict' },
-}
-
-const LOADED: TemplateContentResponse = {
-	template: {
-		_id: 't1',
-		slug: 'welcome',
-		name: 'Welcome',
-		status: 'live',
-		updatedAt: '2026-10-01T10:00:00Z',
-		updatedBy: 'camille',
-		attention: '',
-	},
-	content: { locales: { en: { subject: 'Hi', preheader: '', blocks: [] } } },
-	publishedContent: null,
-	hasDraft: true,
-	version: 2,
-	revision: 3,
-	changes: [{ locale: 'en', kind: 'subject' }],
-	variables: [],
-	detectedVariables: [],
-	testData: {},
-	fallbackLocale: 'en',
-	blockOnMissingVariables: false,
-	categories: [],
-	sender: { name: '', email: '', replyTo: '' },
 }
 
 describe('EditorWorkspace while the draft is replaced', () => {
@@ -76,13 +51,13 @@ describe('EditorWorkspace while the draft is replaced', () => {
 		stubApiData().respond(() => ({
 			version: 2,
 			revision: 3,
-			changes: LOADED.changes,
+			changes: EDITED_TEMPLATE.changes,
 		}))
 		fetch = stubAuthFetch()
 		reload.mockClear()
 		mounted = mount(
 			EditorWorkspace,
-			{ loaded: LOADED, templateId: 't1', reload },
+			{ loaded: EDITED_TEMPLATE, templateId: 't1', reload },
 			{ MailingEditorToolbar: Toolbar },
 		)
 	})

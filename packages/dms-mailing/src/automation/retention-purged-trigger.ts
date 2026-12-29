@@ -1,10 +1,9 @@
-import { STRING } from "./action-input";
+import { BOOLEAN, STRING } from "./action-input";
 import {
   channelTrigger,
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import { nodeTexts } from "./texts";
 
 export type RetentionPurgedPayload = {
   tenantId: string;
@@ -22,7 +21,6 @@ export interface RetentionPurgedConfig extends TriggerSettings {
 }
 
 const RETENTION_PURGED_TRIGGER_ID = "mailing.retention-purged";
-const texts = nodeTexts("triggers", RETENTION_PURGED_TRIGGER_ID);
 
 const DEFAULT_MIN_PURGED = 1;
 
@@ -45,34 +43,16 @@ export const retentionPurgedTrigger = channelTrigger(retentionPurgedChannel, {
       minimum: 1,
       maximum: 1_000_000,
       default: DEFAULT_MIN_PURGED,
-      description: texts.hint("minPurged"),
     },
   },
   outputProperties: {
-    tenantId: { ...STRING, description: texts.output("tenantId") },
-    purged: {
-      type: "number",
-      minimum: 1,
-      description: texts.output("purged"),
-    },
-    capped: {
-      type: "boolean",
-      description: texts.output("capped"),
-    },
-    retentionDays: {
-      type: "number",
-      minimum: 1,
-      description: texts.output("retentionDays"),
-    },
-    cutoff: {
-      ...STRING,
-      description: texts.output("cutoff"),
-    },
-    runDay: { ...STRING, description: texts.output("runDay") },
-    finishedAt: { ...STRING, description: texts.output("finishedAt") },
-    deliveryId: {
-      ...STRING,
-      description: texts.output("deliveryId"),
-    },
+    tenantId: STRING,
+    purged: { type: "number", minimum: 1 },
+    capped: BOOLEAN,
+    retentionDays: { type: "number", minimum: 1 },
+    cutoff: STRING,
+    runDay: STRING,
+    finishedAt: STRING,
+    deliveryId: STRING,
   },
 });

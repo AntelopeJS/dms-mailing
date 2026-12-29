@@ -162,6 +162,10 @@ afterEach(() => {
 })
 
 const labels = () => menuGroups.flat().map((item) => item.label)
+const attributesOf = (host: HTMLElement, selector: string, attribute: string) =>
+	[...host.querySelectorAll(selector)].map((node) =>
+		node.getAttribute(attribute),
+	)
 
 describe('TemplateDrawer lifecycle', () => {
 	it('offers only the valid lifecycle moves', async () => {
@@ -222,9 +226,7 @@ describe('TemplateDrawer lifecycle', () => {
 		await flush()
 		const text = view.host.textContent ?? ''
 		expect(text).toContain('order.trackingUrl')
-		const pills = [...view.host.querySelectorAll('dmsstatuspill')].map((pill) =>
-			pill.getAttribute('label'),
-		)
+		const pills = attributesOf(view.host, 'dmsstatuspill', 'label')
 		expect(pills).toContain('dms_mailing.templates.drawer.not_declared')
 		expect(pills).toContain('dms_mailing.templates.drawer.unused')
 		elementWithAttribute(
@@ -261,17 +263,15 @@ describe('TemplateDrawer contract and actions', () => {
 		})
 		const view = mount(TemplateDrawer, { templateId: 't1' }, globals)
 		await flush()
-		const pills = [...view.host.querySelectorAll('dmsstatuspill')].map((pill) =>
-			pill.getAttribute('label'),
-		)
+		const pills = attributesOf(view.host, 'dmsstatuspill', 'label')
 		expect(pills).toContain('dms_mailing.templates.drawer.not_declared')
-		const buttons = [...view.host.querySelectorAll('ubutton')].map((button) =>
-			button.getAttribute('label'),
-		)
+		const buttons = attributesOf(view.host, 'ubutton', 'label')
 		expect(buttons).not.toContain('dms_mailing.templates.drawer.declare')
-		const banners = [
-			...view.host.querySelectorAll('[data-stub="DmsNoticeBanner"]'),
-		].map((banner) => banner.getAttribute('title'))
+		const banners = attributesOf(
+			view.host,
+			'[data-stub="DmsNoticeBanner"]',
+			'title',
+		)
 		expect(banners).toContain('dms_mailing.templates.drawer.draft_declarations')
 		view.unmount()
 	})

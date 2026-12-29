@@ -1,6 +1,5 @@
 import type { TemplateContent, TemplateRow } from '../types/mailing'
 import { resolveRegistered } from '../utils/components'
-import { isString } from '../utils/guards'
 import type { JsonObject } from '../utils/guards'
 
 /**
@@ -66,10 +65,7 @@ interface DuplicateOptions {
 
 export interface TemplateOverlays {
 	/** Opens the details drawer of a template, from the right. */
-	openDetails: (
-		template: TemplateRow | string,
-		options?: DetailsOptions,
-	) => void
+	openDetails: (template: TemplateRow, options?: DetailsOptions) => void
 	/**
 	 * Opens the test-send dialog. Works for any status: the subject gets a
 	 * `[TEST]` prefix and the send stays out of the figures.
@@ -97,7 +93,7 @@ interface RowNavigation {
 
 type DrawerBody = {
 	templateId: string
-	rowData: TemplateRow | undefined
+	rowData: TemplateRow
 	onChanged: OverlayDone | undefined
 	navigation: RowNavigation | undefined
 }
@@ -153,33 +149,26 @@ export function useTemplateDrawer(): TemplateOverlays {
 	}
 
 	function openDetails(
-		template: TemplateRow | string,
+		template: TemplateRow,
 		options: DetailsOptions = {},
 	): void {
-		const row = isString(template) ? undefined : template
-		const templateId = isString(template) ? template : template._id
 		let handle: DrawerHandle | undefined = undefined
-		const bodyFor = (
-			target: TemplateRow | undefined,
-			id: string,
-		): DrawerBody => ({
-			templateId: id,
+		const bodyFor = (target: TemplateRow): DrawerBody => ({
+			templateId: target._id,
 			rowData: target,
 			onChanged: options.onDone,
-			navigation: target
-				? rowNavigation(options.rows ?? [], target, (next) =>
-						handle?.patch({
-							componentOptions: bodyFor(next, next._id),
-							componentKey: next._id,
-						}),
-					)
-				: undefined,
+			navigation: rowNavigation(options.rows ?? [], target, (next) =>
+				handle?.patch({
+					componentOptions: bodyFor(next),
+					componentKey: next._id,
+				}),
+			),
 		})
 		handle = drawer.open({
 			title: t('dms_mailing.templates.actions.details'),
 			component: components.details,
-			componentOptions: bodyFor(row, templateId),
-			componentKey: templateId,
+			componentOptions: bodyFor(template),
+			componentKey: template._id,
 			direction: DRAWER_DIRECTION,
 		})
 		settle(handle, options.onDone)

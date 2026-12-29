@@ -3,6 +3,7 @@ import type {
   JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { type ZodType, z } from "zod";
+import { resolveTenant } from "./tenant";
 import { sharedHint } from "./texts";
 
 export const STRING: JsonSchema = { type: "string" };
@@ -22,7 +23,7 @@ export const TENANT_INPUT: JsonSchema = {
  * Checks an action's input with `schema`, failing the step with the action id
  * and each refused field before anything is read or written.
  */
-export function parseInput<T>(
+function parseInput<T>(
   actionId: string,
   schema: ZodType<T, unknown>,
   value: JsonObject,
@@ -33,6 +34,17 @@ export function parseInput<T>(
     .map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`)
     .join("; ");
   throw new Error(`${actionId}: invalid input (${issues})`);
+}
+
+/** Validates an action's input before resolving its workspace tenant. */
+export async function parseActionInput<T>(
+  actionId: string,
+  schema: ZodType<T, unknown>,
+  input: JsonObject & { tenantId?: string },
+): Promise<{ parsed: T; tenantId: string }> {
+  const parsed = parseInput(actionId, schema, input);
+  const tenantId = await resolveTenant(actionId, input.tenantId);
+  return { parsed, tenantId };
 }
 
 /** A date input as ISO 8601 text, absent when left empty. */

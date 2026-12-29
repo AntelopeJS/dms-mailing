@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
-import type { StatusKey } from '../../utils/lifecycle'
-import { lifecycleActions } from '../../utils/lifecycle'
+import { lifecycleActions, STATUS_TONES } from '../../utils/lifecycle'
 
 const KEY = 'dms_mailing.editor.lifecycle'
-const STATUS_TONES: Record<StatusKey, 'success' | 'neutral' | 'warning'> = {
-	live: 'success',
-	draft: 'neutral',
-	unpublished: 'warning',
-	archived: 'warning',
-}
 const NO_VALUE = '—'
 
 const { t, locale } = useI18n()

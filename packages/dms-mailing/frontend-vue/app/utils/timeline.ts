@@ -1,6 +1,7 @@
 import type { SendEventRow, SendRow, SendStatus } from '../types/mailing'
-import { isJsonObjectValue, isString, jsonText, ownValue } from './guards'
+import { isJsonObjectValue, isString, jsonText } from './guards'
 import type { JsonObject, JsonValue } from './guards'
+import { own } from './own'
 import { isSuppressedStatus, SUPPRESSED_STATUS } from './suppression'
 import { nullProto } from './null-proto'
 
@@ -102,10 +103,10 @@ function parseDetails(raw: string): JsonObject {
 }
 
 function eventDetail(details: JsonObject): Detail {
-	const key = DETAIL_KEYS.find((candidate) => ownValue(details, candidate))
+	const key = DETAIL_KEYS.find((candidate) => own(details, candidate))
 	if (!key) return NO_DETAIL
 	return {
-		text: jsonText(ownValue(details, key)),
+		text: jsonText(own(details, key)),
 		isMono: MONO_DETAIL_KEYS.has(key),
 	}
 }

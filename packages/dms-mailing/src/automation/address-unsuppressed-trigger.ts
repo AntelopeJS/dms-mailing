@@ -9,7 +9,6 @@ import {
   channelTrigger,
   TriggerChannel,
 } from "./emitter";
-import { nodeTexts } from "./texts";
 
 export type AddressUnsuppressedPayload = {
   tenantId: string;
@@ -24,7 +23,6 @@ export type AddressUnsuppressedPayload = {
 } & AutomationOriginFields;
 
 const ADDRESS_UNSUPPRESSED_TRIGGER_ID = "mailing.address-unsuppressed";
-const texts = nodeTexts("triggers", ADDRESS_UNSUPPRESSED_TRIGGER_ID);
 
 export const addressUnsuppressedChannel = new TriggerChannel<
   SuppressionTriggerConfig,
@@ -40,35 +38,21 @@ export const addressUnsuppressedTrigger = channelTrigger(
       reasons: {
         type: "array",
         items: { type: "string", enum: [...SUPPRESSION_REASONS] },
-        description: texts.hint("reasons"),
       },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: texts.output("tenantId") },
-      suppressionId: { ...STRING, description: texts.output("suppressionId") },
-      email: { ...STRING, description: texts.output("email") },
+      tenantId: STRING,
+      suppressionId: STRING,
+      email: STRING,
       reason: {
         type: "string",
         enum: [...SUPPRESSION_REASONS],
-        description: texts.output("reason"),
       },
-      sendId: {
-        ...STRING,
-        description: texts.output("sendId"),
-      },
-      suppressedAt: {
-        ...STRING,
-        description: texts.output("suppressedAt"),
-      },
-      removedBy: {
-        ...STRING,
-        description: texts.output("removedBy"),
-      },
-      removedAt: { ...STRING, description: texts.output("removedAt") },
-      deliveryId: {
-        ...STRING,
-        description: texts.output("deliveryId"),
-      },
+      sendId: STRING,
+      suppressedAt: STRING,
+      removedBy: STRING,
+      removedAt: STRING,
+      deliveryId: STRING,
     },
   },
 );

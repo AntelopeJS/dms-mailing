@@ -10,8 +10,13 @@ import {
   MAX_ADDRESS_LENGTH,
   suppressionAddressSchema,
 } from "../validation/suppressions.schema";
-import { parseInput, STRING, TENANT_INPUT } from "./action-input";
-import { automationActor, resolveTenant } from "./tenant";
+import {
+  BOOLEAN,
+  parseActionInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
+import { automationActor } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type UnsuppressAddressInput = {
@@ -51,14 +56,10 @@ const liftRule =
     force || !PROVIDER_ASSERTED_REASONS.has(row.reason);
 
 async function prepareCall(input: UnsuppressAddressInput) {
-  const parsed = parseInput(
+  const { parsed, tenantId } = await parseActionInput(
     UNSUPPRESS_ADDRESS_ACTION_ID,
     liftInputSchema,
     input,
-  );
-  const tenantId = await resolveTenant(
-    UNSUPPRESS_ADDRESS_ACTION_ID,
-    input.tenantId,
   );
   return { ...parsed, tenantId, mayLift: liftRule(parsed.force) };
 }
@@ -113,44 +114,32 @@ export const unsuppressAddressAction: ActionType<
   icon: "i-ph-envelope-open",
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      email: {
-        ...STRING,
-        format: "email",
-        maxLength: MAX_ADDRESS_LENGTH,
-        description: texts.hint("email"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        email: {
+          ...STRING,
+          format: "email",
+          maxLength: MAX_ADDRESS_LENGTH,
+        },
+        force: { ...BOOLEAN, default: false },
       },
-      force: {
-        type: "boolean",
-        default: false,
-        description: texts.hint("force"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["email"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      removed: {
-        type: "boolean",
-        description: texts.output("removed"),
+    properties: titledProperties(
+      {
+        removed: BOOLEAN,
+        email: STRING,
+        wasSuppressed: BOOLEAN,
+        reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
+        refused: BOOLEAN,
       },
-      email: { ...STRING, description: texts.output("email") },
-      wasSuppressed: {
-        type: "boolean",
-        description: texts.output("wasSuppressed"),
-      },
-      reason: {
-        ...STRING,
-        enum: [...SUPPRESSION_REASONS],
-        description: texts.output("reason"),
-      },
-      refused: {
-        type: "boolean",
-        description: texts.output("refused"),
-      },
-    }),
+      texts.output,
+    ),
   },
   execute: lift,
   dryRun: simulate,

@@ -8,19 +8,16 @@ import RequiredLegend from './RequiredLegend.vue'
 interface FormRowsProps {
 	/** Whether a row carries the required mark the legend explains. */
 	hasRequired?: boolean
-	/** Classes of the legend (its inset in a section). */
-	legendClass?: string
 }
 
 const props = withDefaults(defineProps<FormRowsProps>(), {
 	hasRequired: false,
-	legendClass: undefined,
 })
 </script>
 
 <template>
 	<div class="flex flex-col">
 		<slot />
-		<RequiredLegend v-if="props.hasRequired" :class="props.legendClass" />
+		<RequiredLegend v-if="props.hasRequired" />
 	</div>
 </template>

@@ -2,10 +2,7 @@
 import type { TemplateOverlays } from '../../composables/useTemplateDrawer'
 import type { TemplateRow } from '../../types/mailing'
 
-/**
- * The footer of a template's drawer, its test, duplicate and edit actions:
- * the drawer's own bindings, under the names it gives them.
- */
+/** Test, duplicate and edit actions at the bottom of a template's drawer. */
 interface TemplateDrawerFooterProps {
 	templateId: string
 	locale: string

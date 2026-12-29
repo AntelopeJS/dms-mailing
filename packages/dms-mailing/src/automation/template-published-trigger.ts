@@ -1,13 +1,13 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { MAX_SLUG_LENGTH } from "../constants";
 import type { TemplateStatus } from "../types";
-import { NUMBER, STRING } from "./action-input";
+import { BOOLEAN, COUNT, NUMBER, STRING } from "./action-input";
 import {
   channelTrigger,
   TriggerChannel,
   type TriggerSettings,
 } from "./emitter";
-import { nodeTexts, sharedHint } from "./texts";
+import { sharedHint } from "./texts";
 
 type TemplatePublishOrigin = "editor" | "declaration";
 
@@ -36,7 +36,6 @@ export interface TemplatePublishedConfig extends TemplateTriggerConfig {
 }
 
 const TEMPLATE_PUBLISHED_TRIGGER_ID = "mailing.template-published";
-const texts = nodeTexts("triggers", TEMPLATE_PUBLISHED_TRIGGER_ID);
 
 export const TEMPLATE_STATUSES: TemplateStatus[] = [
   "draft",
@@ -78,62 +77,25 @@ export const templatePublishedTrigger = channelTrigger(
     icon: "i-ph-paper-plane-tilt",
     configProperties: {
       slugs: SLUGS_CONFIG_PROPERTY,
-      includeDeclared: {
-        type: "boolean",
-        default: false,
-        description: texts.hint("includeDeclared"),
-      },
+      includeDeclared: { type: "boolean", default: false },
     },
     outputProperties: {
-      tenantId: { ...STRING, description: texts.output("tenantId") },
-      templateId: { ...STRING, description: texts.output("templateId") },
-      slug: {
-        ...STRING,
-        description: texts.output("slug"),
-      },
-      version: {
-        ...NUMBER,
-        minimum: 1,
-        description: texts.output("version"),
-      },
-      previousVersion: {
-        ...NUMBER,
-        minimum: 0,
-        description: texts.output("previousVersion"),
-      },
-      isNewVersion: {
-        type: "boolean",
-        description: texts.output("isNewVersion"),
-      },
+      tenantId: STRING,
+      templateId: STRING,
+      slug: STRING,
+      version: { ...NUMBER, minimum: 1 },
+      previousVersion: COUNT,
+      isNewVersion: BOOLEAN,
       previousStatus: {
         type: "string",
         enum: [...TEMPLATE_STATUSES, ""],
-        description: texts.output("previousStatus"),
       },
-      changeCount: {
-        ...NUMBER,
-        minimum: 0,
-        description: texts.output("changeCount"),
-      },
-      locales: {
-        type: "array",
-        items: STRING,
-        description: texts.output("locales"),
-      },
-      publishedBy: {
-        ...STRING,
-        description: texts.output("publishedBy"),
-      },
-      origin: {
-        type: "string",
-        enum: ["editor", "declaration"],
-        description: texts.output("origin"),
-      },
-      publishedAt: { ...STRING, description: texts.output("publishedAt") },
-      deliveryId: {
-        ...STRING,
-        description: texts.output("deliveryId"),
-      },
+      changeCount: COUNT,
+      locales: { type: "array", items: STRING },
+      publishedBy: STRING,
+      origin: { type: "string", enum: ["editor", "declaration"] },
+      publishedAt: STRING,
+      deliveryId: STRING,
     },
   },
 );

@@ -2,7 +2,7 @@ import { expect } from "chai";
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { ACTIONS, DATA_NODES, TRIGGERS } from "../../automation";
 import { MAX_SEND_EVENTS } from "../../automation/get-send-action";
-import { AUTOMATION_TEXTS } from "../../automation/texts";
+import { AUTOMATION_TEXTS, nodeTexts } from "../../automation/texts";
 import { MAX_WINDOW_DAYS } from "../../constants";
 import {
   FAILING_MIN_COUNT,
@@ -18,6 +18,48 @@ const textsOfSchema = (schema: JsonSchema): (string | undefined)[] =>
     property.title,
     property.description,
   ]);
+
+const descriptionsOf = (
+  schema: JsonSchema,
+): Record<string, string | undefined> =>
+  Object.fromEntries(
+    Object.entries(schema.properties ?? {}).map(([name, property]) => [
+      name,
+      property.description,
+    ]),
+  );
+
+const UNDESCRIBED_OUTPUTS = new Map<string, ReadonlySet<string>>([
+  ["mailing.get-template", new Set(["templateId", "name"])],
+  [
+    "mailing.get-send",
+    new Set([
+      "templateSlug",
+      "recipientEmail",
+      "recipientName",
+      "status",
+      "isTest",
+      "provider",
+      "error",
+      "opens",
+      "clicks",
+      "isSoftBounce",
+      "createdAt",
+      "lastEventAt",
+      "suppressionReason",
+    ]),
+  ],
+  ["mailing.send-stats", new Set(["bounced", "failed", "spam", "queued"])],
+  ["mailing.template-performance", new Set(["templateId"])],
+  [
+    "mailing.provider-health",
+    new Set(["openTracking", "clickTracking", "batch"]),
+  ],
+  [
+    "mailing.send-template",
+    new Set(["sendId", "status", "messageId", "error"]),
+  ],
+]);
 
 const KEYS = [
   ...[...TRIGGERS, ...ACTIONS, ...DATA_NODES].flatMap((node) => [
@@ -91,6 +133,64 @@ describe("automation node texts", () => {
           `${MESSAGE_PREFIX}actions.sendTemplate.description`,
         ),
       ).to.contain("dms.send-email");
+    }
+  });
+
+  it("assigns every trigger field its derived hint or output description unless shared", () => {
+    const sharedConfig = new Set([
+      "tenantId",
+      "includeAutomationWrites",
+      "slugs",
+    ]);
+    const sharedOutputs = new Set(["originProcedureId", "originRunId"]);
+    for (const trigger of TRIGGERS) {
+      const texts = nodeTexts("triggers", trigger.id);
+      for (const [name, description] of Object.entries(
+        descriptionsOf(trigger.configSchema),
+      )) {
+        if (sharedConfig.has(name)) {
+          expect(description).to.equal(
+            `${AUTOMATION_TEXTS}hints.${name === "tenantId" ? "triggerTenantId" : name}`,
+          );
+        } else {
+          expect(description).to.equal(texts.hint(name));
+        }
+      }
+      for (const [name, description] of Object.entries(
+        descriptionsOf(trigger.outputSchema),
+      )) {
+        if (sharedOutputs.has(name)) {
+          expect(description).to.equal(`${AUTOMATION_TEXTS}hints.${name}`);
+        } else {
+          expect(description).to.equal(texts.output(name));
+        }
+      }
+    }
+  });
+
+  it("assigns every action and data node field its derived description unless shared or omitted", () => {
+    const nodes = [
+      ...ACTIONS.map((node) => ({ kind: "actions" as const, node })),
+      ...DATA_NODES.map((node) => ({ kind: "data" as const, node })),
+    ];
+    for (const { kind, node } of nodes) {
+      const texts = nodeTexts(kind, node.id);
+      const omitted = UNDESCRIBED_OUTPUTS.get(node.id) ?? new Set<string>();
+      for (const [name, description] of Object.entries(
+        descriptionsOf(node.inputSchema),
+      )) {
+        const expected =
+          name === "tenantId" && node.id !== "mailing.send-template"
+            ? `${AUTOMATION_TEXTS}hints.tenantId`
+            : texts.hint(name);
+        expect(description, `${node.id} input.${name}`).to.equal(expected);
+      }
+      for (const [name, description] of Object.entries(
+        descriptionsOf(node.outputSchema),
+      )) {
+        const expected = omitted.has(name) ? undefined : texts.output(name);
+        expect(description, `${node.id} output.${name}`).to.equal(expected);
+      }
     }
   });
 });

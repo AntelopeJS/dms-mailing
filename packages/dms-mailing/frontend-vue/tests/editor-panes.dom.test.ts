@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
+import EditorLifecycle from '../app/components/editor/EditorLifecycle.vue'
 import EditorPalette from '../app/components/editor/EditorPalette.vue'
+import EditorTitle from '../app/components/editor/EditorTitle.vue'
 import EditorTokenField from '../app/components/editor/EditorTokenField.vue'
 import EditorVariableForm from '../app/components/editor/EditorVariableForm.vue'
 import EditorVariableRow from '../app/components/editor/EditorVariableRow.vue'
@@ -207,4 +209,55 @@ describe('the editor reloading', () => {
 		expect(session.state.testDataSource).toBe('{"mine": "unsaved"}')
 		expect(session.hasUnsavedWork).toBe(true)
 	})
+})
+
+describe('editor status tones', () => {
+	const StatGroupStub = defineComponent(
+		(props: { items?: Array<{ detailTone?: string }> }) => () =>
+			h('div', {
+				'data-lifecycle-tone': props.items?.[0]?.detailTone ?? '',
+			}),
+		{ props: { items: Array } },
+	)
+	const StatusPillStub = defineComponent({
+		props: { tone: { type: String, default: '' } },
+		setup: (props) => () => h('span', { 'data-title-tone': props.tone }),
+	})
+
+	it.each([
+		['draft' as const, 0, 'neutral'],
+		['live' as const, 2, 'success'],
+		['draft' as const, 2, 'warning'],
+		['archived' as const, 2, 'warning'],
+	])(
+		'uses tone %s in EditorLifecycle and EditorTitle for %s v%d',
+		(status, version, expectedTone) => {
+			const loaded: TemplateContentResponse = {
+				...EDITED_TEMPLATE,
+				version,
+				template: { ...EDITED_TEMPLATE.template, status },
+			}
+			const Both = defineComponent(
+				() => () => h('div', [h(EditorLifecycle), h(EditorTitle)]),
+			)
+			const view = mountInEditor(Both, loaded, {
+				DmsStatGroup: StatGroupStub,
+				DmsStatusPill: StatusPillStub,
+				DmsEyebrowLabel: slotStub('DmsEyebrowLabel'),
+				UButton: slotStub('UButton'),
+				UTooltip: slotStub('UTooltip'),
+			})
+			mounted = view
+			expect(
+				view.host
+					.querySelector('[data-lifecycle-tone]')
+					?.getAttribute('data-lifecycle-tone'),
+			).toBe(expectedTone)
+			expect(
+				view.host
+					.querySelector('[data-title-tone]')
+					?.getAttribute('data-title-tone'),
+			).toBe(expectedTone)
+		},
+	)
 })

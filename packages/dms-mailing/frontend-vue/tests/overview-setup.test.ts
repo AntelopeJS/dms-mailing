@@ -3,16 +3,8 @@ import {
 	isSetupComplete,
 	needsSetup,
 	setupSteps,
-	type SetupFacts,
 } from '../app/utils/overview-setup'
-
-const facts = (overrides: Partial<SetupFacts> = {}): SetupFacts => ({
-	isProviderConnected: true,
-	isSenderSet: true,
-	liveTemplateCount: 1,
-	hasTestSend: true,
-	...overrides,
-})
+import { setupFacts as facts } from './helpers/setup-facts'
 
 describe('setupSteps', () => {
 	it('lists what the workspace still has to do, without a step always done', () => {

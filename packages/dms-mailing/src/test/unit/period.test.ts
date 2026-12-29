@@ -7,6 +7,7 @@ import {
   isComparisonWanted,
   type RangeContext,
 } from "../../routes/period";
+import { requestedWindow } from "../../services/window";
 
 const DAY_MS = 86_400_000;
 
@@ -61,6 +62,28 @@ describe("[unit] period range windows", () => {
       currentRange(ctxWith({})),
     );
     expect(previous.from.toISOString()).to.equal("2026-08-01T00:00:00.000Z");
+  });
+
+  it("builds a default 30-day window and bounds explicit dates the same way", () => {
+    const to = new Date("2026-09-30T00:00:00.000Z");
+    const defaultSpan = requestedWindow(undefined, to, 30);
+    expect(spanDays(defaultSpan)).to.equal(30);
+    expect(defaultSpan.to.toISOString()).to.equal(to.toISOString());
+
+    const swapped = requestedWindow(
+      new Date("2026-09-11T00:00:00.000Z"),
+      new Date("2026-09-04T00:00:00.000Z"),
+      30,
+    );
+    expect(swapped.from.toISOString()).to.equal("2026-09-04T00:00:00.000Z");
+    expect(swapped.to.toISOString()).to.equal("2026-09-11T00:00:00.000Z");
+
+    const clamped = requestedWindow(
+      new Date("1500-01-01T00:00:00.000Z"),
+      new Date("2500-01-01T00:00:00.000Z"),
+      30,
+    );
+    expect(spanDays(clamped)).to.equal(MAX_WINDOW_DAYS);
   });
 });
 

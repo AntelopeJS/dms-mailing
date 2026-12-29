@@ -15,27 +15,35 @@ import {
 	createEditorState,
 	type EditorState,
 } from '../../app/composables/useTemplateEditor'
-import type { TemplateContentResponse } from '../../app/types/mailing'
+import type {
+	TemplateContent,
+	TemplateContentResponse,
+} from '../../app/types/mailing'
 import { expectDefined } from './narrow'
 import { mount, type Mounted } from './nuxt-globals'
 
-/** What the server answers of a live template with a draft change. */
-export const EDITED_TEMPLATE: TemplateContentResponse = {
+/** Empty English draft content shared by editor DOM tests. */
+export const DRAFT_CONTENT: TemplateContent = {
+	locales: { en: { subject: 'Hi', preheader: '', blocks: [] } },
+}
+
+/** What the server answers of a never-published draft template. */
+export const DRAFT_TEMPLATE: TemplateContentResponse = {
 	template: {
 		_id: 't1',
 		slug: 'welcome',
 		name: 'Welcome',
-		status: 'live',
+		status: 'draft',
 		updatedAt: '2026-10-01T10:00:00Z',
 		updatedBy: 'camille',
 		attention: '',
 	},
-	content: { locales: { en: { subject: 'Hi', preheader: '', blocks: [] } } },
+	content: DRAFT_CONTENT,
 	publishedContent: null,
 	hasDraft: true,
-	version: 2,
-	revision: 3,
-	changes: [{ locale: 'en', kind: 'subject' }],
+	version: 0,
+	revision: 1,
+	changes: [],
 	variables: [],
 	detectedVariables: [],
 	testData: {},
@@ -43,6 +51,15 @@ export const EDITED_TEMPLATE: TemplateContentResponse = {
 	blockOnMissingVariables: false,
 	categories: [],
 	sender: { name: '', email: '', replyTo: '' },
+}
+
+/** What the server answers of a live template with a draft change. */
+export const EDITED_TEMPLATE: TemplateContentResponse = {
+	...DRAFT_TEMPLATE,
+	template: { ...DRAFT_TEMPLATE.template, status: 'live' },
+	version: 2,
+	revision: 3,
+	changes: [{ locale: 'en', kind: 'subject' }],
 }
 
 interface MountedEditor extends Mounted {

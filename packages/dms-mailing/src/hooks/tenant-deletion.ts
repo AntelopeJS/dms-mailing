@@ -1,12 +1,6 @@
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import {
-  Hook,
-  type HookHandler,
-  RegisterHook,
-  UnregisterHook,
-} from "@antelopejs/interface-dms/hooks";
+import { type Hook, type HookHandler } from "@antelopejs/interface-dms/hooks";
 import { closeTenantLifecycleAdmission } from "@antelopejs/interface-dms/tenant-lifecycle";
-import { MODULE_ID } from "../constants";
 import {
   DeletedWorkspaceModel,
   RetentionRunModel,
@@ -48,22 +42,8 @@ export const purgeTenantMailingData: HookHandler<Hook.TENANT_DELETED> = async (
 };
 
 /** A workspace created again under the id of a deleted one keeps its rows. */
-const forgetDeletion: HookHandler<Hook.TENANT_BEING_PROVISIONED> = async ({
-  tenantId,
-}) => {
+export const forgetDeletion: HookHandler<
+  Hook.TENANT_BEING_PROVISIONED
+> = async ({ tenantId }) => {
   await GetModel(DeletedWorkspaceModel, tenantId).delete(tenantId);
 };
-
-export function registerTenantDeletion(): void {
-  RegisterHook(Hook.TENANT_BEING_PROVISIONED, forgetDeletion, {
-    moduleId: MODULE_ID,
-  });
-  RegisterHook(Hook.TENANT_DELETED, purgeTenantMailingData, {
-    moduleId: MODULE_ID,
-  });
-}
-
-export function unregisterTenantDeletion(): void {
-  UnregisterHook(Hook.TENANT_BEING_PROVISIONED, forgetDeletion);
-  UnregisterHook(Hook.TENANT_DELETED, purgeTenantMailingData);
-}

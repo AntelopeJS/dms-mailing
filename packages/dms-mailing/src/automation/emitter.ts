@@ -246,11 +246,11 @@ export function channelTrigger<
     cluster: "replicated",
     configSchema: {
       type: "object",
-      properties: titledProperties(configProperties),
+      properties: titledProperties(configProperties, texts.hint),
     },
     outputSchema: {
       type: "object",
-      properties: titledProperties(outputProperties),
+      properties: titledProperties(outputProperties, texts.output),
     },
     activate(config, emit) {
       return Promise.resolve(channel.subscribe(config, emit));

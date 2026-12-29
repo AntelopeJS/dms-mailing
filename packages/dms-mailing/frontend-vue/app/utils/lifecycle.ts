@@ -78,6 +78,16 @@ export function isPublishable(input: PublishableInput): boolean {
 /** The status a template reads as: a draft that was once live is unpublished. */
 export type StatusKey = TemplateStatus | 'unpublished'
 
+export const STATUS_TONES: Record<
+	StatusKey,
+	'success' | 'neutral' | 'warning'
+> = {
+	live: 'success',
+	draft: 'neutral',
+	unpublished: 'warning',
+	archived: 'warning',
+}
+
 export function statusKeyOf(
 	status: TemplateStatus,
 	version: number,

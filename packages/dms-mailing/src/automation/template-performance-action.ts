@@ -4,16 +4,16 @@ import { z } from "zod";
 import { MAX_SLUG_LENGTH } from "../constants";
 import { TemplateModel } from "../db";
 import { templatePerformanceIn } from "../services/template-stats";
+import { requestedWindow } from "../services/window";
 import {
+  BOOLEAN,
   COUNT,
   optionalDate,
-  parseInput,
+  parseActionInput,
   STRING,
   TENANT_INPUT,
 } from "./action-input";
 import { slugInputSchema } from "./get-template-action";
-import { requestedWindow } from "./send-stats-action";
-import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type TemplatePerformanceInput = {
@@ -38,8 +38,6 @@ export type TemplatePerformanceOutput = {
 const TEMPLATE_PERFORMANCE_ACTION_ID = "mailing.template-performance";
 const texts = nodeTexts("actions", TEMPLATE_PERFORMANCE_ACTION_ID);
 
-const DEFAULT_WINDOW_DAYS = 30;
-
 const performanceInputSchema = z.object({
   slug: slugInputSchema,
   from: optionalDate,
@@ -57,75 +55,62 @@ export const templatePerformanceAction: ActionType<
   sideEffects: false,
   inputSchema: {
     type: "object",
-    properties: titledProperties({
-      tenantId: TENANT_INPUT,
-      slug: {
-        ...STRING,
-        maxLength: MAX_SLUG_LENGTH,
-        description: texts.hint("slug"),
+    properties: titledProperties(
+      {
+        tenantId: TENANT_INPUT,
+        slug: { ...STRING, maxLength: MAX_SLUG_LENGTH },
+        from: { ...STRING, format: "date-time" },
+        to: { ...STRING, format: "date-time" },
       },
-      from: {
-        ...STRING,
-        format: "date-time",
-        description: texts.hint("from"),
-      },
-      to: {
-        ...STRING,
-        format: "date-time",
-        description: texts.hint("to"),
-      },
-    }),
+      texts.hint,
+    ),
     required: ["slug"],
   },
   outputSchema: {
     type: "object",
-    properties: titledProperties({
-      found: { type: "boolean", description: texts.output("found") },
-      slug: { ...STRING, description: texts.output("slug") },
-      templateId: STRING,
-      sends: { ...COUNT, description: texts.output("sends") },
-      openRate: {
-        type: "number",
-        minimum: 0,
-        maximum: 100,
-        description: texts.output("openRate"),
-      },
-      problems: { ...COUNT, description: texts.output("problems") },
-      lastSentAt: { ...STRING, description: texts.output("lastSentAt") },
-      sources: {
-        type: "array",
-        description: texts.output("sources"),
-        items: {
-          type: "object",
-          properties: { source: STRING, count: COUNT },
+    properties: titledProperties(
+      {
+        found: BOOLEAN,
+        slug: STRING,
+        templateId: STRING,
+        sends: COUNT,
+        openRate: { type: "number", minimum: 0, maximum: 100 },
+        problems: COUNT,
+        lastSentAt: STRING,
+        sources: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { source: STRING, count: COUNT },
+          },
+        },
+        fallbacks: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { requested: STRING, used: STRING, count: COUNT },
+          },
         },
       },
-      fallbacks: {
-        type: "array",
-        description: texts.output("fallbacks"),
-        items: {
-          type: "object",
-          properties: { requested: STRING, used: STRING, count: COUNT },
-        },
-      },
-    }),
+      texts.output,
+      ["templateId"],
+    ),
   },
   async execute(input) {
-    const { slug, from, to } = parseInput(
+    const {
+      parsed: { slug, from, to },
+      tenantId,
+    } = await parseActionInput(
       TEMPLATE_PERFORMANCE_ACTION_ID,
       performanceInputSchema,
       input,
-    );
-    const tenantId = await resolveTenant(
-      TEMPLATE_PERFORMANCE_ACTION_ID,
-      input.tenantId,
     );
     const template = await GetModel(TemplateModel, tenantId).getBySlug(slug);
     if (!template) return { found: false, slug };
     const performance = await templatePerformanceIn(
       tenantId,
       template,
-      requestedWindow(from, to, DEFAULT_WINDOW_DAYS),
+      requestedWindow(from, to),
     );
     return {
       found: true,

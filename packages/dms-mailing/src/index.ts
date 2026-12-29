@@ -15,16 +15,7 @@ import {
   scheduleJob,
   stopJob,
 } from "./crons";
-import {
-  registerStoredDataConversion,
-  registerTenantDeletion,
-  registerTenantExport,
-  registerUserDeletion,
-  unregisterStoredDataConversion,
-  unregisterTenantDeletion,
-  unregisterTenantExport,
-  unregisterUserDeletion,
-} from "./hooks";
+import { registerHooks, unregisterHooks } from "./hooks";
 import { registerRealtimeTopics } from "./realtime";
 import { registerNotificationEmailChannel } from "./services/notification-email";
 import { frontendModule } from "./frontend-module";
@@ -47,20 +38,14 @@ export async function construct(config: DmsMailingConfig = {}): Promise<void> {
     await import("@antelopejs/interface-dms-mailing"),
     await import("./implementations/dms-mailing"),
   );
-  registerTenantExport();
-  registerTenantDeletion();
-  registerUserDeletion();
-  registerStoredDataConversion();
+  registerHooks();
   registerRealtimeTopics();
   registerNotificationEmailChannel();
   await AddFrontendModule(frontendModule());
 }
 
 export function destroy(): void {
-  unregisterTenantExport();
-  unregisterTenantDeletion();
-  unregisterUserDeletion();
-  unregisterStoredDataConversion();
+  unregisterHooks();
 }
 
 export async function start(): Promise<void> {

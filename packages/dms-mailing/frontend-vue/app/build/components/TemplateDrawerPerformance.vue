@@ -11,10 +11,7 @@ interface DrawerStat {
 	to?: string
 }
 
-/**
- * The performance tab of a template's drawer: the drawer's own bindings,
- * under the names it gives them.
- */
+/** Performance tab of a template's drawer. */
 interface TemplateDrawerPerformanceProps {
 	stats: DrawerStat[]
 	loading: boolean

@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useEditorContext } from '../../composables/useEditorContext'
+import { STATUS_TONES } from '../../utils/lifecycle'
 import { TEMPLATES_PATH } from '../../utils/pages'
-import type { StatusKey } from '../../utils/lifecycle'
 
-const STATUS_TONES: Record<StatusKey, string> = {
-	live: 'success',
-	draft: 'neutral',
-	unpublished: 'warning',
-	archived: 'warning',
-}
 const SEPARATOR = ' · '
 
 const { t } = useI18n()

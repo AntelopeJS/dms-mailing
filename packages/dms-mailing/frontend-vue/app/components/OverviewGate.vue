@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSetupFacts } from '../composables/useMailingReads'
-import { resolveRegistered } from '../utils/components'
+import { useTemplateDrawer } from '../composables/useTemplateDrawer'
 import {
 	isSetupComplete,
 	needsSetup,
@@ -8,15 +8,11 @@ import {
 	type SetupStep,
 	type SetupStepState,
 } from '../utils/overview-setup'
-import type { MailingComponentProps } from '../types/component'
 
-defineProps<MailingComponentProps>()
 defineOptions({ inheritAttrs: false })
 
 type GateState = 'loading' | 'error' | 'ready'
 
-const NEW_TEMPLATE_MODAL = 'MailingNewTemplateModal'
-const NEW_TEMPLATE_MODAL_SIZE = 'lg'
 const KEY_PREFIX = 'dms_mailing.setup.'
 const SKELETON_ROWS = 4
 
@@ -26,15 +22,8 @@ const STEP_MARKER_CLASSES: Record<SetupStepState, string> = {
 	todo: 'bg-elevated text-muted ring-default',
 }
 
-const STEP_BUTTON_VARIANTS: Record<SetupStepState, 'solid' | 'outline'> = {
-	done: 'outline',
-	current: 'solid',
-	todo: 'outline',
-}
-
 const { t } = useI18n()
-const { open: openModal } = useModal()
-const NewTemplateModal = resolveRegistered(NEW_TEMPLATE_MODAL)
+const { openNewTemplate } = useTemplateDrawer()
 
 const setup = useSetupFacts()
 const { data: facts, error, status } = setup
@@ -74,13 +63,7 @@ const stepDescription = (step: SetupStep): string =>
 	key(`steps.${step.id}.${step.state === 'done' ? 'done' : 'description'}`)
 
 function createTemplate(): void {
-	const modal = openModal({
-		title: t('dms_mailing.setup.create_template'),
-		component: NewTemplateModal,
-		size: NEW_TEMPLATE_MODAL_SIZE,
-	})
-	const reread = () => setup.refresh()
-	void modal.result.then(reread, reread)
+	openNewTemplate({ onDone: () => void setup.refresh() })
 }
 </script>
 
@@ -188,7 +171,7 @@ function createTemplate(): void {
 							<template v-if="step.state !== 'done' && step.to" #trailing>
 								<UButton
 									size="sm"
-									:variant="STEP_BUTTON_VARIANTS[step.state]"
+									:variant="step.state === 'current' ? 'solid' : 'outline'"
 									:color="step.state === 'current' ? 'primary' : 'neutral'"
 									:label="key(`steps.${step.id}.action`)"
 									@click="navigateDms(step.to)"
