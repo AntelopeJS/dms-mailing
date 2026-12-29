@@ -1,8 +1,8 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
-import type { SendSummary } from "../../db";
+import type { MailingSend } from "../../db";
 import { aggregate } from "../../services/metrics";
-import { summaryRow } from "../helpers/rows";
+import { sendRow } from "../helpers/rows";
 import { tallyBySource } from "../helpers/tallies";
 import {
   fallbacksOf,
@@ -12,9 +12,9 @@ import {
 
 const send = (
   status: SendStatus,
-  extra: Partial<SendSummary> = {},
-): SendSummary =>
-  summaryRow({
+  extra: Partial<MailingSend> = {},
+): MailingSend =>
+  sendRow({
     status,
     isTest: false,
     locale: "en",

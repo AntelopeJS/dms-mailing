@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
-import { AUTOMATION_NODE_TYPES } from "../../automation";
+import { ACTIONS, DATA_NODES, TRIGGERS } from "../../automation";
 import { MAX_SEND_EVENTS } from "../../automation/get-send-action";
 import { AUTOMATION_TEXTS } from "../../automation/texts";
 import { MAX_WINDOW_DAYS } from "../../constants";
@@ -12,7 +12,6 @@ import { readCatalog } from "../helpers/locale-catalog";
 
 const LANGUAGES = ["en-GB", "fr-FR"];
 const MESSAGE_PREFIX = AUTOMATION_TEXTS.replace(/^\$/, "");
-const { triggers, actions, data } = AUTOMATION_NODE_TYPES;
 
 const textsOfSchema = (schema: JsonSchema): (string | undefined)[] =>
   Object.values(schema.properties ?? {}).flatMap((property) => [
@@ -21,13 +20,15 @@ const textsOfSchema = (schema: JsonSchema): (string | undefined)[] =>
   ]);
 
 const KEYS = [
-  ...[...triggers, ...actions, ...data].flatMap((node) => [
+  ...[...TRIGGERS, ...ACTIONS, ...DATA_NODES].flatMap((node) => [
     node.name,
     node.description,
     ...textsOfSchema(node.outputSchema),
   ]),
-  ...triggers.flatMap((node) => textsOfSchema(node.configSchema)),
-  ...[...actions, ...data].flatMap((node) => textsOfSchema(node.inputSchema)),
+  ...TRIGGERS.flatMap((node) => textsOfSchema(node.configSchema)),
+  ...[...ACTIONS, ...DATA_NODES].flatMap((node) =>
+    textsOfSchema(node.inputSchema),
+  ),
 ].filter((key) => key !== undefined);
 
 describe("automation node texts", () => {

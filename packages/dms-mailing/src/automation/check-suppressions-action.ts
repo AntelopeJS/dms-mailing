@@ -8,7 +8,7 @@ import { isSingleAddress } from "../mailboxes";
 import { suppressionsOf } from "../services/suppressions";
 import { SUPPRESSION_REASONS, type SuppressionReason } from "../types";
 import { MAX_ADDRESS_LENGTH } from "../validation/suppressions.schema";
-import { parseInput, TENANT_INPUT } from "./action-input";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -39,7 +39,6 @@ const checkInputSchema = z.object({
     .max(MAX_CHECKED_ADDRESSES),
 });
 
-const STRING: JsonSchema = { type: "string" };
 const STRINGS: JsonSchema = { type: "array", items: STRING };
 
 /** The addresses given once each, compared as the list keys them, in order. */

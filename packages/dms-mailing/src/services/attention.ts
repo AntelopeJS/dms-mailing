@@ -4,10 +4,9 @@ import type {
   ComposedTextParam,
 } from "@antelopejs/interface-dms/base/types";
 import type { MailingTemplate, SendTally } from "../db";
-import { LOCALE_LIST_SEPARATOR } from "../constants";
+import { DAY_MS, LOCALE_LIST_SEPARATOR } from "../constants";
 import { PROBLEM_STATUSES, type TemplateAttentionReason } from "../types";
 import { countOf, isDeliveryUntracked, type ProviderTracking } from "./metrics";
-import { isNumber } from "../validation/guards";
 
 type AttentionTone = "error" | "warning" | "neutral";
 
@@ -36,7 +35,6 @@ const SETTINGS_SECTION = "/modules/mailing/settings#dms-form-content-section-";
 const SENDER_SETTINGS = `${SETTINGS_SECTION}sender`;
 const PROVIDER_SETTINGS = `${SETTINGS_SECTION}provider`;
 const STALE_DRAFT_DAYS = 7;
-const DAY_MS = 86_400_000;
 
 /**
  * The template fields the attention rules read. `publishedAt` comes back
@@ -275,8 +273,9 @@ function problemDetails(problems: SendTally[]): ComposedText[] {
     }));
 }
 
-const localeCodes = (template: AttentionTemplate): string[] =>
-  template.locales.split(LOCALE_LIST_SEPARATOR).filter(Boolean);
+export const localeCodes = (
+  template: Pick<MailingTemplate, "locales">,
+): string[] => template.locales.split(LOCALE_LIST_SEPARATOR).filter(Boolean);
 
 /**
  * The locales any live template carries: they stand for the workspace's
@@ -347,9 +346,8 @@ function feedParams(
   item: AttentionItem,
 ): Record<string, ComposedTextParam> | undefined {
   const params = { ...item.params };
-  const count = item.count ?? item.params?.[COUNT_PARAM];
-  if (isNumber(count)) {
-    params[COUNT_PARAM] = { type: "count", value: count };
+  if (item.count !== undefined) {
+    params[COUNT_PARAM] = { type: "count", value: item.count };
   }
   return Object.keys(params).length ? params : undefined;
 }

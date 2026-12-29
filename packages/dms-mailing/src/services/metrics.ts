@@ -1,4 +1,5 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
+import { DAY_MS } from "../constants";
 import type {
   DatedLatencyTally,
   LatencyTally,
@@ -89,7 +90,6 @@ export interface ProviderTracking {
 }
 
 const PERCENT = 100;
-const DAY_MS = 86_400_000;
 const DAY_KEY_LENGTH = 10;
 const DELTA_PRECISION = 1;
 const DELIVERED_LIKE: SendStatus[] = [
@@ -209,7 +209,8 @@ export function isDeliveryUntracked(
   return countOf(sends) > 0 && !sends.some(showsProviderEvent);
 }
 
-const dayKey = (date: Date): string =>
+/** The UTC day of `date`, `YYYY-MM-DD`. */
+export const dayKey = (date: Date): string =>
   date.toISOString().slice(0, DAY_KEY_LENGTH);
 
 const CLOCK_CHANGE_MS = 3_600_000;

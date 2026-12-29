@@ -24,7 +24,10 @@ export const TEMPLATE_CATEGORY_TYPE_ID = "mailing_template_category";
 
 export const MAX_SLUG_LENGTH = 64;
 export const MAX_NAME_LENGTH = 120;
+export const MAX_LOCALE_LENGTH = 35;
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+export const DAY_MS = 86_400_000;
 
 export const HTTP_BAD_REQUEST = 400;
 export const HTTP_FORBIDDEN = 403;

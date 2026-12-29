@@ -457,10 +457,7 @@ export class TemplatesController extends Controller(
     );
     const template = await requireTemplate(this.templates, id);
     const { content, variables } = input.content
-      ? {
-          ...workingSnapshot(template),
-          content: input.content,
-        }
+      ? { content: input.content, variables: workingVariables(template) }
       : await this.previewSnapshot(template, input.version);
     const settings = await getSettings(this.tenantId);
     const locale = pickLocale(content, input.locale, settings.fallbackLocale);

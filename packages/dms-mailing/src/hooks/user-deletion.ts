@@ -86,30 +86,21 @@ const eraseFromSuppressions: ErasureStep = async (tenantId, user) => {
  * yet converted, hold the e-mail. Nothing writes an e-mail there since, so
  * none is a later account's.
  */
-const eraseFromTemplates: ErasureStep = async (
-  tenantId,
-  { userId, email, replacement },
-) => {
-  const templates = GetModel(TemplateModel, tenantId);
-  await templates.replaceAuthor(userId, replacement);
-  await templates.replaceAuthor(email, replacement);
-};
-
-const eraseFromTemplateVersions: ErasureStep = async (
-  tenantId,
-  { userId, email, replacement },
-) => {
-  const versions = GetModel(TemplateVersionModel, tenantId);
-  await versions.replaceAuthor(userId, replacement);
-  await versions.replaceAuthor(email, replacement);
-};
+async function eraseAuthor(
+  table: { replaceAuthor(author: string, replacement: string): Promise<void> },
+  { userId, email, replacement }: ErasedUser,
+): Promise<void> {
+  await table.replaceAuthor(userId, replacement);
+  await table.replaceAuthor(email, replacement);
+}
 
 /** One step per table holding data about a user, each safe to run again. */
 const ERASURE_STEPS: readonly ErasureStep[] = [
   eraseFromSends,
   eraseFromSuppressions,
-  eraseFromTemplates,
-  eraseFromTemplateVersions,
+  (tenantId, user) => eraseAuthor(GetModel(TemplateModel, tenantId), user),
+  (tenantId, user) =>
+    eraseAuthor(GetModel(TemplateVersionModel, tenantId), user),
 ];
 
 /**

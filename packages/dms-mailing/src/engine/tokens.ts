@@ -15,11 +15,6 @@ export interface InterpolationResult {
   missing: string[];
 }
 
-const MISSING_TOKEN: Record<InterpolationMode, (token: string) => string> = {
-  preview: (token) => token,
-  send: () => "",
-};
-
 export function extractTokens(text: string): string[] {
   const found = new Set<string>();
   for (const match of text.matchAll(TOKEN_PATTERN)) found.add(match[1]);
@@ -41,7 +36,7 @@ export function interpolate(
     const value = getPath(data, path);
     if (!isPresent(value)) {
       missing.add(path);
-      return MISSING_TOKEN[mode](token);
+      return mode === "preview" ? token : "";
     }
     return formatValue(value, path, format);
   });

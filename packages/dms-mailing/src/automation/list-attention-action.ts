@@ -7,7 +7,7 @@ import {
   type TemplateNeedingAttention,
   templatesNeedingAttention,
 } from "../services/template-attention";
-import { parseInput, TENANT_INPUT } from "./action-input";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
 import { nodeTexts, titledProperties } from "./texts";
@@ -40,7 +40,6 @@ const listAttentionInputSchema = z.object({
   limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
 });
 
-const STRING: JsonSchema = { type: "string" };
 const REASON: JsonSchema = { ...STRING, enum: [...ATTENTION_REASONS] };
 
 export const listAttentionAction: ActionType<

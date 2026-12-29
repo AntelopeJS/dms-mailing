@@ -1,9 +1,9 @@
 {
-  "packages/dms-mailing/src/services/events.ts": "ca93685d74a64cf29b8b155394c70f89b37fe7f6588c146ffe90670cc2899983",
+  "packages/dms-mailing/src/services/events.ts": "1c8ab26e8b3daedac2b1cadff742d4ea1a2cd8210c5e4ef0c7c70add42470412",
   "packages/dms-mailing/src/types/sends.ts": "8a9495db8016db4f76c54142625391e056cf179048fd00860e6b5f3c1b9cfb7f",
-  "packages/dms-mailing/src/db/models/sends.model.ts": "bb64a76f06eddb4eac84d0472871e046e69650825668af6833cf37c28044c188",
+  "packages/dms-mailing/src/db/models/sends.model.ts": "3fb805a43f08e7affd98375442bd89e8e39f5f259a762743f9b42eb6ac096e08",
   "packages/dms-mailing/src/db/models/send-events.model.ts": "e6f391282904d58f898828fc1a2a60141771a77ef39af5e55a159dac5a6e2f89",
   "packages/dms-mailing/src/db/streams/send-events.stream.ts": "434d8f85d4834b6d7cb9c8d680ce0128c1f8eca08742c842fe11a96bfb4fc3fb",
-  "packages/dms-mailing/src/crons/retention.ts": "b934b076b0a43d7eead83c787e8947110bc9a77364f80ac0421c601bdde66252",
+  "packages/dms-mailing/src/crons/retention.ts": "2e59446c02aa73a1e541560be74317ed53250ba30c644fe4320c4bd499aa870c",
   "packages/dms-mailing/src/services/send-import.ts": "e99a05edbe35f5590c8b9aa03cbbe2f8128396d0f694df9d7cc508600278f3a4"
 }

@@ -1,12 +1,11 @@
 import { domainToASCII } from "node:url";
 import { z } from "zod";
-import { MAX_NAME_LENGTH, SLUG_PATTERN } from "../constants";
+import { MAX_LOCALE_LENGTH, MAX_NAME_LENGTH, SLUG_PATTERN } from "../constants";
 import { LOCALIZED_TEXT_FALLBACK_LOCALE } from "@antelopejs/interface-dms-mailing";
 import { MARKETING_CATEGORY } from "../engine";
 
 export const MIN_RETENTION_DAYS = 1;
 export const MAX_RETENTION_DAYS = 3650;
-const MAX_LOCALE_LENGTH = 35;
 const CATEGORY_ICON_PATTERN = /^i-ph-[a-z0-9-]+$/;
 const CONTROL_CHARACTERS = /\p{Cc}/u;
 const ADDRESS_SEPARATOR = "@";

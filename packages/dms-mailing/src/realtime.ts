@@ -11,8 +11,6 @@ import { OverviewPageController } from "./pages/overview";
 import { SendsPageController } from "./pages/sends";
 
 const SENDS_ROW_TOPIC = `tableview:row:${TABLES_BASE_PATH}/sends`;
-const SEND_CREATED_TYPE = "created";
-const SEND_UPDATED_TYPE = "updated";
 
 const TOPIC_PAGES: ControllerClass[] = [
   SendsPageController,
@@ -55,9 +53,9 @@ function publishSendChange(
 }
 
 export function publishSendsCreated(tenantId: string, sendIds: string[]): void {
-  publishSendChange(SEND_CREATED_TYPE, tenantId, sendIds);
+  publishSendChange("created", tenantId, sendIds);
 }
 
 export function publishSendUpdated(tenantId: string, sendId: string): void {
-  publishSendChange(SEND_UPDATED_TYPE, tenantId, [sendId]);
+  publishSendChange("updated", tenantId, [sendId]);
 }

@@ -38,8 +38,6 @@ interface Subscription<TConfig, TPayload> {
   emit: (payload: TPayload, origin?: ProcedureOrigin) => void;
 }
 
-const FIRST_SUBSCRIPTION_INDEX = 1;
-
 const channels = new Set<{ clear(): void }>();
 
 const isOriginated = (fields: JsonObject): boolean =>
@@ -72,7 +70,7 @@ export class TriggerChannel<
     Subscription<TConfig, TPayload>
   >();
 
-  private nextIndex = FIRST_SUBSCRIPTION_INDEX;
+  private nextIndex = 1;
 
   constructor(
     readonly id: string,

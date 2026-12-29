@@ -1,18 +1,13 @@
 import type {
   ActionType,
   JsonObject,
-  JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
-import { MAX_SLUG_LENGTH } from "../constants";
+import { MAX_LOCALE_LENGTH, MAX_SLUG_LENGTH } from "../constants";
 import { renderTemplate } from "../services/render-template";
 import { jsonObjectSchema } from "../validation/json.schema";
-import { parseInput, TENANT_INPUT } from "./action-input";
-import {
-  localeInputSchema,
-  MAX_LOCALE_LENGTH,
-  slugInputSchema,
-} from "./get-template-action";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
+import { localeInputSchema, slugInputSchema } from "./get-template-action";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -62,8 +57,6 @@ const renderInputSchema = z.object({
   version: versionSchema,
   includeHtml: z.boolean().default(true),
 });
-
-const STRING: JsonSchema = { type: "string" };
 
 export const renderTemplateAction: ActionType<
   RenderTemplateInput,

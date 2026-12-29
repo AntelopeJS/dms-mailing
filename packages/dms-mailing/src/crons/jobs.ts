@@ -5,7 +5,7 @@ import cron, { type ScheduledTask } from "node-cron";
 export interface CronJob {
   name: string;
   schedule: string;
-  run: () => Promise<number | void>;
+  run: () => Promise<void>;
 }
 
 /** A job as it runs once scheduled. */

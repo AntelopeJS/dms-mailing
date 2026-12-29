@@ -1,5 +1,6 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import type { TemplateStatus } from "../types";
+import { STRING } from "./action-input";
 import { channelTrigger, TriggerChannel } from "./emitter";
 import {
   acceptsSlug,
@@ -51,7 +52,6 @@ export const templateStatusChangedChannel = new TriggerChannel<
   TemplateStatusChangedPayload
 >(TEMPLATE_STATUS_CHANGED_TRIGGER_ID, accepts);
 
-const STRING: JsonSchema = { type: "string" };
 const STATUS: JsonSchema = { type: "string", enum: TEMPLATE_STATUSES };
 
 export const templateStatusChangedTrigger = channelTrigger(

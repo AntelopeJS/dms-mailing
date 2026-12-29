@@ -14,10 +14,7 @@ import { ZodError, type z } from "zod";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import type {
-  SendTemplateResult,
-  SendStatus,
-} from "@antelopejs/interface-dms-mailing";
+import type { SendTemplateResult } from "@antelopejs/interface-dms-mailing";
 import type {
   BannerContent,
   StatGroupItem,
@@ -64,7 +61,6 @@ import { assertSendPermission } from "../services/permissions";
 import { getSettings } from "../services/settings";
 import { findSuppression, suppressedSendIds } from "../services/suppressions";
 import {
-  contentOfVersion,
   localeContentOf,
   pickLocale,
   publishedVersionOf,
@@ -182,19 +178,17 @@ type ClaimedReplay =
   | typeof CLAIMED_ELSEWHERE
   | typeof NOT_STARTED;
 
-/** Problem statuses whose address is at fault: repeating the send cannot help. */
-const ADDRESS_PROBLEMS: SendStatus[] = ["bounced"];
-
 /** A permanent bounce only takes another address; a temporary one may retry. */
 function needsNewAddress(send: MailingSend): boolean {
-  return ADDRESS_PROBLEMS.includes(send.status) && !send.isSoftBounce;
+  return send.status === "bounced" && !send.isSoftBounce;
 }
 
 const sameAddress = (left: string, right: string): boolean =>
   normalizeAddress(left) === normalizeAddress(right);
 
 /** A bad address gets its own message; any other invalid field is the content's. */
-function sendInputError(error: ZodError): string {
+function sendInputError(error: Error): string {
+  if (!(error instanceof ZodError)) return INVALID_CONTENT;
   const isRecipient = error.issues.some(
     (issue) => issue.path[0] === RECIPIENT_FIELD,
   );
@@ -262,8 +256,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
     const input = assertValidation(
       body,
       (value) => testSendSchema.parse(value),
-      (error) =>
-        error instanceof ZodError ? sendInputError(error) : INVALID_CONTENT,
+      sendInputError,
     );
     const template = await requireTemplate(this.templates, id);
     const ownAddressSuppressed = await this.ownSuppression(input.to);
@@ -309,8 +302,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
     const input = assertValidation(
       body,
       (value) => realSendSchema.parse(value),
-      (error) =>
-        error instanceof ZodError ? sendInputError(error) : INVALID_CONTENT,
+      sendInputError,
     );
     const template = await requireTemplate(this.templates, id);
     const result = await this.send(
@@ -496,14 +488,12 @@ export class SendsController extends Controller(API_BASE_PATH) {
     result: SendTemplateResult,
   ): Promise<void> {
     if (!result.sendId) return;
-    if (isSuppressedResult(result)) {
-      await this.sends.linkReplayOf(result.sendId, originalId);
-      return;
+    if (!isSuppressedResult(result)) {
+      await this.sends.markReplayed(originalId, {
+        replayedBy: result.sendId,
+        resolvedBy: this.user._id,
+      });
     }
-    await this.sends.markReplayed(originalId, {
-      replayedBy: result.sendId,
-      resolvedBy: this.user._id,
-    });
     await this.sends.linkReplayOf(result.sendId, originalId);
   }
 
@@ -518,7 +508,7 @@ export class SendsController extends Controller(API_BASE_PATH) {
     const version = send.templateVersion;
     const content =
       version > DRAFT_VERSION
-        ? await contentOfVersion(this.tenantId, template, version)
+        ? (await snapshotOfVersion(this.tenantId, template, version)).content
         : undefined;
     return this.send(
       {

@@ -52,40 +52,25 @@ export interface ExportedCollection {
 /** How many rows one archive entry reads at a time while it streams. */
 const TENANT_EXPORT_PAGE_SIZE = 200;
 
-const TEMPLATES_ENTRY = "templates.json";
-const TEMPLATE_VERSIONS_ENTRY = "template-versions.json";
-const SETTINGS_ENTRY = "settings.json";
-const SUPPRESSIONS_ENTRY = "suppressions.json";
-const SENDS_ENTRY = "sends.json";
-const SEND_EVENTS_ENTRY = "send-events.json";
-const RETENTION_RUNS_ENTRY = "retention-runs.json";
-const WEBHOOK_STATUS_ENTRY = "webhook-status.json";
-
-const ARRAY_OPEN = "[";
-const ARRAY_CLOSE = "]";
-const ROW_SEPARATOR = ",";
-const NO_SEPARATOR = "";
-const BEFORE_FIRST_ID = "";
-
 export async function* jsonArrayChunks<T extends ExportedRow>(
   load: ExportPageLoader<T>,
   signal: AbortSignal,
   pageSize: number = TENANT_EXPORT_PAGE_SIZE,
 ): AsyncGenerator<string> {
-  yield ARRAY_OPEN;
-  let after = BEFORE_FIRST_ID;
-  let separator = NO_SEPARATOR;
+  yield "[";
+  let after = "";
+  let separator = "";
   for (;;) {
     signal.throwIfAborted();
     const page = await load(after, pageSize);
     for (const row of page) {
       yield `${separator}${JSON.stringify(row)}`;
-      separator = ROW_SEPARATOR;
+      separator = ",";
     }
     if (page.length < pageSize) break;
     after = page[page.length - 1]._id;
   }
-  yield ARRAY_CLOSE;
+  yield "]";
 }
 
 async function exportedSettings(
@@ -105,17 +90,6 @@ async function exportedSettings(
   };
 }
 
-async function loadPage<T extends ExportedRow>(
-  following: Stream<T>,
-  codec: RowCodec<T>,
-  size: number,
-): Promise<T[]> {
-  const rows = await following.orderBy("_id", "asc").slice(0, size).run();
-  return rows
-    .map((row) => codec.fromDatabase(row))
-    .filter((row): row is T => row !== undefined);
-}
-
 /** A template as exported: its name in every language. */
 const templateCodec: RowCodec<MailingTemplate> = {
   fromDatabase: (stored) => {
@@ -125,53 +99,53 @@ const templateCodec: RowCodec<MailingTemplate> = {
   },
 };
 
+function tableCollection<T extends ExportedRow>(
+  entry: string,
+  table: Stream<T>,
+  codec: RowCodec<T>,
+): ExportedCollection {
+  return {
+    entry,
+    load: async (after, size) => {
+      const rows = await table
+        .cast<ExportedRow>()
+        .filter((row) => row.key("_id").gt(after))
+        .orderBy("_id", "asc")
+        .slice(0, size)
+        .cast<T>()
+        .run();
+      return rows
+        .map((row) => codec.fromDatabase(row))
+        .filter((row): row is T => row !== undefined);
+    },
+  };
+}
+
 export function exportedCollections(tenantId: string): ExportedCollection[] {
-  const templates = GetModel(TemplateModel, tenantId);
-  const versions = GetModel(TemplateVersionModel, tenantId);
-  const suppressions = GetModel(SuppressionModel, tenantId);
-  const sends = GetModel(SendModel, tenantId);
   const events = new SendEventModel(tenantId);
-  const retentionRuns = GetModel(RetentionRunModel, tenantId);
-  const webhookStatus = GetModel(WebhookStatusModel, tenantId);
   return [
+    tableCollection(
+      "templates.json",
+      GetModel(TemplateModel, tenantId).table,
+      templateCodec,
+    ),
+    tableCollection(
+      "template-versions.json",
+      GetModel(TemplateVersionModel, tenantId).table,
+      TemplateVersionModel,
+    ),
+    tableCollection(
+      "suppressions.json",
+      GetModel(SuppressionModel, tenantId).table,
+      SuppressionModel,
+    ),
+    tableCollection(
+      "sends.json",
+      GetModel(SendModel, tenantId).table,
+      SendModel,
+    ),
     {
-      entry: TEMPLATES_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          templates.table.filter((row) => row.key("_id").gt(after)),
-          templateCodec,
-          size,
-        ),
-    },
-    {
-      entry: TEMPLATE_VERSIONS_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          versions.table.filter((row) => row.key("_id").gt(after)),
-          TemplateVersionModel,
-          size,
-        ),
-    },
-    {
-      entry: SUPPRESSIONS_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          suppressions.table.filter((row) => row.key("_id").gt(after)),
-          SuppressionModel,
-          size,
-        ),
-    },
-    {
-      entry: SENDS_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          sends.table.filter((row) => row.key("_id").gt(after)),
-          SendModel,
-          size,
-        ),
-    },
-    {
-      entry: SEND_EVENTS_ENTRY,
+      entry: "send-events.json",
       load: async (after, limit) =>
         (
           await events.stream.read({
@@ -181,24 +155,16 @@ export function exportedCollections(tenantId: string): ExportedCollection[] {
           })
         ).events,
     },
-    {
-      entry: RETENTION_RUNS_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          retentionRuns.table.filter((row) => row.key("_id").gt(after)),
-          RetentionRunModel,
-          size,
-        ),
-    },
-    {
-      entry: WEBHOOK_STATUS_ENTRY,
-      load: (after, size) =>
-        loadPage(
-          webhookStatus.table.filter((row) => row.key("_id").gt(after)),
-          WebhookStatusModel,
-          size,
-        ),
-    },
+    tableCollection(
+      "retention-runs.json",
+      GetModel(RetentionRunModel, tenantId).table,
+      RetentionRunModel,
+    ),
+    tableCollection(
+      "webhook-status.json",
+      GetModel(WebhookStatusModel, tenantId).table,
+      WebhookStatusModel,
+    ),
   ];
 }
 
@@ -215,7 +181,7 @@ export const contributeTenantExport: HookHandler<
     );
   }
   signal.throwIfAborted();
-  await archive.addJson(SETTINGS_ENTRY, await exportedSettings(tenantId));
+  await archive.addJson("settings.json", await exportedSettings(tenantId));
 };
 
 export function registerTenantExport(): void {

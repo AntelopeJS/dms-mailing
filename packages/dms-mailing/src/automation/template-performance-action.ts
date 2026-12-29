@@ -1,13 +1,16 @@
-import type {
-  ActionType,
-  JsonSchema,
-} from "@antelopejs/interface-dms-automation";
+import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { z } from "zod";
 import { MAX_SLUG_LENGTH } from "../constants";
 import { TemplateModel } from "../db";
 import { templatePerformanceIn } from "../services/template-stats";
-import { optionalDate, parseInput, TENANT_INPUT } from "./action-input";
+import {
+  COUNT,
+  optionalDate,
+  parseInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { slugInputSchema } from "./get-template-action";
 import { requestedWindow } from "./send-stats-action";
 import { resolveTenant } from "./tenant";
@@ -42,9 +45,6 @@ const performanceInputSchema = z.object({
   from: optionalDate,
   to: optionalDate,
 });
-
-const STRING: JsonSchema = { type: "string" };
-const COUNT: JsonSchema = { type: "number", minimum: 0 };
 
 export const templatePerformanceAction: ActionType<
   TemplatePerformanceInput,

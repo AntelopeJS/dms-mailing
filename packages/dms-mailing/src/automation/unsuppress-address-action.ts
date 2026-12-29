@@ -1,7 +1,6 @@
 import type {
   ActionType,
   ExecutionCtx,
-  JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { type MailingSuppression, normalizeAddress } from "../db";
@@ -11,7 +10,7 @@ import {
   MAX_ADDRESS_LENGTH,
   suppressionAddressSchema,
 } from "../validation/suppressions.schema";
-import { parseInput, TENANT_INPUT } from "./action-input";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { automationActor, resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -45,8 +44,6 @@ const liftInputSchema = z.object({
   email: suppressionAddressSchema,
   force: z.boolean().default(false),
 });
-
-const STRING: JsonSchema = { type: "string" };
 
 const liftRule =
   (force: boolean) =>

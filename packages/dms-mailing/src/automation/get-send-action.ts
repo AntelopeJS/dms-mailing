@@ -1,7 +1,6 @@
 import type {
   ActionType,
   JsonObject,
-  JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import type { MailingSend, MailingSendEvent } from "../db";
@@ -13,7 +12,15 @@ import {
   type SuppressionSummary,
 } from "../types";
 import { parseJsonObject } from "../validation/json";
-import { isoOrAbsent, parseInput, TENANT_INPUT } from "./action-input";
+import {
+  BOOLEAN,
+  isoOrAbsent,
+  MAX_SEND_ID_LENGTH,
+  NUMBER,
+  parseInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -58,16 +65,11 @@ const texts = nodeTexts("actions", GET_SEND_ACTION_ID);
 
 /** The most events the output carries: a busy send stores one per open and click. */
 export const MAX_SEND_EVENTS = 100;
-const MAX_SEND_ID_LENGTH = 64;
 
 const getSendInputSchema = z.object({
   sendId: z.string().trim().min(1).max(MAX_SEND_ID_LENGTH),
   includeEvents: z.boolean().default(true),
 });
-
-const STRING: JsonSchema = { type: "string" };
-const NUMBER: JsonSchema = { type: "number" };
-const BOOLEAN: JsonSchema = { type: "boolean" };
 
 function jsonObjectOr(text: string | undefined): JsonObject {
   try {

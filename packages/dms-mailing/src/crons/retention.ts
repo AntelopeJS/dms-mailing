@@ -1,6 +1,7 @@
 import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { retentionPurgedChannel } from "../automation/retention-purged-trigger";
+import { DAY_MS } from "../constants";
 import {
   type RetirableSend,
   RetentionRunModel,
@@ -9,6 +10,7 @@ import {
   SettingsModel,
 } from "../db";
 import { forEachTenant } from "../services/each-tenant";
+import { dayKey } from "../services/metrics";
 import type { CronJob } from "./jobs";
 
 export interface RetentionLimits {
@@ -38,29 +40,21 @@ export const RETENTION_LIMITS: RetentionLimits = {
   maxRows: 20_000,
 };
 
-const DAY_MS = 86_400_000;
 const RETENTION_SCHEDULE = "15 3 * * *";
 const MIN_RETENTION_DAYS = 1;
-const NO_ROWS = 0;
 /** How many days of claims a tenant keeps. */
 const CLAIM_KEPT_DAYS = 30;
-const DAY_KEY_LENGTH = 10;
 
 export function retentionLimit(days: number, now: Date): Date {
   return new Date(now.getTime() - days * DAY_MS);
-}
-
-/** The UTC day of `date`, `YYYY-MM-DD`: the key of a night's run. */
-export function runDayOf(date: Date): string {
-  return date.toISOString().slice(0, DAY_KEY_LENGTH);
 }
 
 export async function purgeInPages<Row>(
   pass: RetentionPass<Row>,
   limits: RetentionLimits = RETENTION_LIMITS,
 ): Promise<PurgeOutcome> {
-  let purged = NO_ROWS;
-  let inspected = NO_ROWS;
+  let purged = 0;
+  let inspected = 0;
   while (inspected < limits.maxRows) {
     const size = Math.min(limits.pageSize, limits.maxRows - inspected);
     const page = await pass.loadPage(size);
@@ -79,7 +73,7 @@ export async function purgeSends(
   tenantId: string,
   page: RetirableSend[],
 ): Promise<number> {
-  if (!page.length) return NO_ROWS;
+  if (!page.length) return 0;
   const sends = GetModel(SendModel, tenantId);
   await sends.retire(page);
   return sends.deleteRetired(page.map((send) => send._id));
@@ -139,7 +133,7 @@ function announcePurge(
   outcome: PurgeOutcome,
   finishedAt: Date,
 ): void {
-  if (outcome.purged <= NO_ROWS) return;
+  if (outcome.purged <= 0) return;
   retentionPurgedChannel.emit({
     tenantId: run.tenantId,
     purged: outcome.purged,
@@ -163,7 +157,7 @@ export async function purgeTenant(
 ): Promise<number> {
   const settings = await GetModel(SettingsModel, tenantId).get(tenantId);
   if (!settings || settings.logRetentionDays < MIN_RETENTION_DAYS) return 0;
-  const day = runDayOf(now);
+  const day = dayKey(now);
   const runs = GetModel(RetentionRunModel, tenantId);
   if (!(await runs.claim(tenantId, day))) return 0;
   const run: ClaimedRun = {
@@ -176,12 +170,12 @@ export async function purgeTenant(
   await purgeOrphanEvents(tenantId, RETENTION_LIMITS.pageSize, run.limit);
   const finishedAt = new Date();
   await runs.finish(tenantId, day, { ...outcome, finishedAt });
-  await runs.dropBefore(runDayOf(retentionLimit(CLAIM_KEPT_DAYS, now)));
+  await runs.dropBefore(dayKey(retentionLimit(CLAIM_KEPT_DAYS, now)));
   announcePurge(run, outcome, finishedAt);
   return outcome.purged;
 }
 
-async function runRetention(now: Date = new Date()): Promise<number> {
+async function runRetention(now: Date = new Date()): Promise<void> {
   let purged = 0;
   await forEachTenant("The nightly retention", async (tenantId) => {
     await clearErasedDetails(tenantId);
@@ -189,7 +183,6 @@ async function runRetention(now: Date = new Date()): Promise<number> {
     purged += count;
   });
   Logging.Info(`[dms-mailing] Retention purged ${purged} sends`);
-  return purged;
 }
 
 export const RETENTION_JOB: CronJob = {

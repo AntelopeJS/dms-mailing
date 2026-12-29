@@ -173,7 +173,8 @@ function formIssue(issue: z.ZodIssue): z.ZodIssue {
 }
 
 /** A refused write: the generic message, and each issue for its field. */
-function invalidSettings(error: z.ZodError) {
+function invalidSettings(error: Error) {
+  if (!(error instanceof z.ZodError)) return INVALID_SETTINGS;
   return {
     message: INVALID_SETTINGS,
     issues: zodIssuesJson(error.issues.map(formIssue)),
@@ -210,21 +211,16 @@ export class MailingSettingsController extends Controller(
   }
 
   /**
-   * The origin a provider reaches the event route on: the dashboard's public
-   * URL (`clientBaseUrl`), whose proxy serves the route to anonymous callers
-   * as a declared public endpoint; else the API origin (`apiBaseUrl`). Always
-   * from the DMS configuration, never from the request: the webhook test
-   * posts to it from the server.
+   * The address the provider posts to; absent without a public origin. Uses
+   * the dashboard's public URL (`clientBaseUrl`), whose proxy serves the route
+   * to anonymous callers as a declared public endpoint; else the API origin
+   * (`apiBaseUrl`). Always from the DMS configuration, never from the request:
+   * the webhook test posts to it from the server.
    */
-  private async publicOrigin(): Promise<string | undefined> {
-    return (await GetClientBaseUrl()) || (await GetApiBaseUrl());
-  }
-
-  /** The address the provider posts to; absent without a public origin. */
   private async providerWebhookUrl(
     provider?: string,
   ): Promise<string | undefined> {
-    const origin = await this.publicOrigin();
+    const origin = (await GetClientBaseUrl()) || (await GetApiBaseUrl());
     return origin && webhookUrl(origin, provider, this.tenantId);
   }
 
@@ -284,8 +280,7 @@ export class MailingSettingsController extends Controller(
     return assertValidation(
       clearedToEmpty(body),
       (value) => settingsPatchSchema.parse(value),
-      (error) =>
-        error instanceof z.ZodError ? invalidSettings(error) : INVALID_SETTINGS,
+      invalidSettings,
     );
   }
 
@@ -344,8 +339,7 @@ export class MailingSettingsController extends Controller(
     return assertValidation(
       raw,
       (value) => retentionDaysSchema.parse(value),
-      (error) =>
-        error instanceof z.ZodError ? invalidSettings(error) : INVALID_SETTINGS,
+      invalidSettings,
     );
   }
 

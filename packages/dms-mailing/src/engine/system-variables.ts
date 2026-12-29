@@ -48,9 +48,6 @@ export function hasFooterLinksByDefault(category?: string | null): boolean {
   return !category || isMarketingCategory(category);
 }
 
-const isFooter = (block: Block): block is FooterBlock =>
-  block.type === "footer";
-
 /** The URL paths a footer shows a link for: the ones with a label. */
 export function footerLinkPaths(block: FooterBlock): string[] {
   return LABEL_KEYS.filter((key) => block[key].trim()).map(
@@ -60,13 +57,11 @@ export function footerLinkPaths(block: FooterBlock): string[] {
 
 /** The system paths a locale uses: footer links, then `{{…}}` references. */
 export function localeSystemPaths(content: LocaleContent): string[] {
-  const paths = new Set<string>();
+  const paths = new Set<string>(collectReferencedPaths(content));
   walkBlocks(content.blocks, (block) => {
-    if (isFooter(block)) footerLinkPaths(block).forEach((p) => paths.add(p));
+    if (block.type === "footer")
+      footerLinkPaths(block).forEach((p) => paths.add(p));
   });
-  collectReferencedPaths(content)
-    .filter((path) => SYSTEM_VARIABLE_PATHS.includes(path))
-    .forEach((path) => paths.add(path));
   return SYSTEM_VARIABLE_PATHS.filter((path) => paths.has(path));
 }
 
@@ -110,7 +105,7 @@ export function missingSystemVariables(
 }
 
 const withoutLinks = (block: Block): Block =>
-  isFooter(block)
+  block.type === "footer"
     ? { ...block, unsubscribeLabel: "", preferencesLabel: "" }
     : block;
 

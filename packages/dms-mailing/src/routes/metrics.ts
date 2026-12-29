@@ -14,7 +14,7 @@ import { TenantScopedModel } from "@antelopejs/interface-dms/tenant-scoped-model
 import type { KpiCardData, TopListItem } from "@antelopejs/interface-dms/base";
 import type { ComposedText } from "@antelopejs/interface-dms/base/types";
 import type { User } from "@antelopejs/interface-dms/auth/db";
-import { API_BASE_PATH, HTTP_NOT_FOUND } from "../constants";
+import { API_BASE_PATH, HTTP_NOT_FOUND, TEMPLATES_PATH } from "../constants";
 import {
   type MailingTemplate,
   type SendScope,
@@ -67,15 +67,12 @@ import {
 } from "./period";
 
 const UNKNOWN_METRIC = "$dms_mailing.errors.unknown_metric";
-const TEMPLATES_PATH = "/modules/mailing/templates";
 const MAX_TOP_TEMPLATES = 10;
 const MAX_TOP_DOMAINS = 6;
 /** Below this many deliveries a rate swings on a single e-mail: not ranked. */
 export const MIN_RANKED_DELIVERIES = 5;
 const DELIVERED_COUNT_KEY = "$dms_mailing.metrics.delivered_count";
 const TEMPLATE_VOLUME_KEY = "$dms_mailing.metrics.template_volume";
-const FIRST_ROW_OFFSET = 0;
-const SINGLE_ROW = 1;
 
 const KPI_EXTRACTORS = new Map<string, TotalsExtractor>([
   ["sends", (totals) => totals.sends],
@@ -380,11 +377,7 @@ export class MetricsController extends Controller(`${API_BASE_PATH}/metrics`) {
         readCapabilities(),
         this.templates.table.getAll("live", "status").count().run(),
         findSettings(this.tenantId),
-        this.sends.table
-          .getAll(true, "isTest")
-          .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
-          .pluck("_id")
-          .run(),
+        this.sends.table.getAll(true, "isTest").slice(0, 1).pluck("_id").run(),
       ]);
     return {
       isProviderConnected: capabilities !== null,

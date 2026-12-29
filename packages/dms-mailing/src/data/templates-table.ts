@@ -104,7 +104,6 @@ export const INVALID_TEMPLATE = "$dms_mailing.errors.invalid_template";
 const UNKNOWN_CATEGORY = "$dms_mailing.errors.unknown_category";
 const TEMPLATE_IN_USE = "$dms_mailing.errors.template_in_use";
 const TEMPLATE_WAS_SENT = "$dms_mailing.errors.template_was_sent";
-const MIN_NAME_LENGTH = 1;
 const CREATE_ONLY = { edit: ReadonlyBehaviorType.disabled };
 /**
  * Read-only columns render as empty dashes on the create form and as raw
@@ -441,7 +440,7 @@ export class TemplatesTableAPI extends DataController(
   @Column({
     name: "$dms_mailing.templates.cols.name",
     type: new DefaultDataTypes.StringType({
-      minLength: MIN_NAME_LENGTH,
+      minLength: 1,
       maxLength: MAX_NAME_LENGTH,
     }),
   })

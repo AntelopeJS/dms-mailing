@@ -1,7 +1,7 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
-import type { SendSummary } from "../../db";
-import { summaryRow } from "../helpers/rows";
+import type { MailingSend } from "../../db";
+import { sendRow } from "../helpers/rows";
 import {
   buildSendStats,
   isProviderFailure,
@@ -11,9 +11,9 @@ import { totalsOf, windowOf } from "../helpers/tallies";
 
 const send = (
   status: SendStatus,
-  extra: Partial<SendSummary> = {},
-): SendSummary =>
-  summaryRow({
+  extra: Partial<MailingSend> = {},
+): MailingSend =>
+  sendRow({
     status,
     isTest: false,
     latencyMs: 200,

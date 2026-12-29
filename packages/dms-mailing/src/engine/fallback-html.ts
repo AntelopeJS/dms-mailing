@@ -1,5 +1,6 @@
 import type { ResolvedBlock, ResolvedEmail } from "../types";
 import type { EmailPalette } from "./email-palette";
+import { blocksFooterLast } from "./plain-text";
 
 const ESCAPES = new Map([
   ["&", "&amp;"],
@@ -74,7 +75,20 @@ const row = (
 const table = (rows: string): string =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${BLOCK_SPACING}">${rows}</table>`;
 
-const TEXT_RENDERERS = {
+const footerHtml: BlockHtml = (block, palette) => {
+  if (block.type !== "footer") return "";
+  const links = [
+    link(block.unsubscribeLabel, block.unsubscribeUrl, palette),
+    link(block.preferencesLabel, block.preferencesUrl, palette),
+  ]
+    .filter(Boolean)
+    .join(FOOTER_LINK_SEPARATOR);
+  if (!block.text.trim() && !links) return "";
+  const linkLine = links ? `<br>${links}` : "";
+  return `${divider(palette)}<p style="${FONT};font-size:12px;line-height:1.5;color:${palette.footer};text-align:center;margin:0;${WRAP}">${escapeLines(block.text)}${linkLine}</p>`;
+};
+
+const RENDERERS: Record<ResolvedBlock["type"], BlockHtml> = {
   heading: (block, palette) =>
     block.type === "heading"
       ? `<h1 style="${FONT};font-size:${block.size}px;font-weight:600;color:${palette.heading};text-align:${block.align};margin:0 0 24px;${WRAP}">${escapeLines(block.text)}</h1>`
@@ -91,22 +105,6 @@ const TEXT_RENDERERS = {
     block.type === "button" && block.href
       ? `<div style="text-align:${block.align};margin:24px 0"><a href="${escapeHtml(safeUrl(block.href))}" style="${FONT};display:inline-block;padding:12px 24px;border-radius:6px;background:${palette.action};color:${palette.actionInk};text-decoration:none;font-size:15px;font-weight:600">${escapeHtml(block.text)}</a></div>`
       : "",
-} satisfies Record<string, BlockHtml>;
-
-const footerHtml: BlockHtml = (block, palette) => {
-  if (block.type !== "footer") return "";
-  const links = [
-    link(block.unsubscribeLabel, block.unsubscribeUrl, palette),
-    link(block.preferencesLabel, block.preferencesUrl, palette),
-  ]
-    .filter(Boolean)
-    .join(FOOTER_LINK_SEPARATOR);
-  if (!block.text.trim() && !links) return "";
-  const linkLine = links ? `<br>${links}` : "";
-  return `${divider(palette)}<p style="${FONT};font-size:12px;line-height:1.5;color:${palette.footer};text-align:center;margin:0;${WRAP}">${escapeLines(block.text)}${linkLine}</p>`;
-};
-
-const LAYOUT_RENDERERS = {
   logo: () => "",
   hero: (block) =>
     block.type === "hero" && block.imageUrl
@@ -126,17 +124,7 @@ const LAYOUT_RENDERERS = {
       : "",
   divider: (_block, palette) => divider(palette),
   footer: footerHtml,
-} satisfies Record<string, BlockHtml>;
-
-const RENDERERS: Record<ResolvedBlock["type"], BlockHtml> = {
-  ...TEXT_RENDERERS,
-  ...LAYOUT_RENDERERS,
 };
-
-const FOOTER_TYPE = "footer";
-
-const renderBlocks = (blocks: ResolvedBlock[], palette: EmailPalette): string =>
-  blocks.map((block) => RENDERERS[block.type](block, palette)).join("");
 
 /**
  * The e-mail without the DMS front end: the same blocks, in the same order and
@@ -147,13 +135,8 @@ export function renderFallbackHtml(
   locale: string,
   palette: EmailPalette,
 ): string {
-  const body = renderBlocks(
-    email.blocks.filter((block) => block.type !== FOOTER_TYPE),
-    palette,
-  );
-  const footer = renderBlocks(
-    email.blocks.filter((block) => block.type === FOOTER_TYPE),
-    palette,
-  );
-  return `<!DOCTYPE html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8"><meta name="viewport" content="${VIEWPORT}"><title>${escapeHtml(email.subject)}</title></head><body style="margin:0;background:${palette.page};${FONT}"><span style="display:none;max-height:0;overflow:hidden">${escapeHtml(email.preheader)}</span><table role="presentation" width="100%"><tr><td align="center" style="padding:20px 0 48px"><table role="presentation" width="${CONTENT_WIDTH}" style="max-width:${CONTENT_WIDTH}px;width:100%;background:${palette.card};border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)"><tr><td style="padding:40px">${body}${footer}</td></tr></table></td></tr></table></body></html>`;
+  const blocks = blocksFooterLast(email.blocks)
+    .map((block) => RENDERERS[block.type](block, palette))
+    .join("");
+  return `<!DOCTYPE html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8"><meta name="viewport" content="${VIEWPORT}"><title>${escapeHtml(email.subject)}</title></head><body style="margin:0;background:${palette.page};${FONT}"><span style="display:none;max-height:0;overflow:hidden">${escapeHtml(email.preheader)}</span><table role="presentation" width="100%"><tr><td align="center" style="padding:20px 0 48px"><table role="presentation" width="${CONTENT_WIDTH}" style="max-width:${CONTENT_WIDTH}px;width:100%;background:${palette.card};border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)"><tr><td style="padding:40px">${blocks}</td></tr></table></td></tr></table></body></html>`;
 }

@@ -7,7 +7,7 @@ import {
 import type { ComponentBuilder } from "@antelopejs/interface-dms/component";
 import type { PageLiveOptions } from "@antelopejs/interface-dms/page";
 import { MODULE_ID } from "../constants";
-import { mailingComponent } from "./anatomy";
+import { mailingComponent, permissionMeta } from "./anatomy";
 
 /** Shortest interval, in seconds, between two refetches of a live block. */
 const LIVE_MAX_RATE_SECONDS = 5;
@@ -54,11 +54,10 @@ export function mailingToolbar(
 ): ComponentBuilder<PageToolbarProps> {
   return pageToolbar({
     leading: {
-      provider: mailingComponent("MailingProviderPill", {
-        name: "$dms_mailing.permissions.provider_pill.name",
-        description: "$dms_mailing.permissions.provider_pill.description",
-        icon: "i-ph-plugs-connected",
-      }),
+      provider: mailingComponent(
+        "MailingProviderPill",
+        permissionMeta("provider_pill", "i-ph-plugs-connected"),
+      ),
     },
     live: { missedLabel: NEW_SENDS_LABEL },
     period: {
@@ -71,9 +70,5 @@ export function mailingToolbar(
        */
       comparisons: MAILING_COMPARISONS,
     },
-  }).meta({
-    name: "$dms_mailing.permissions.page_header.name",
-    description: "$dms_mailing.permissions.page_header.description",
-    icon: "i-ph-sliders-horizontal",
-  });
+  }).meta(permissionMeta("page_header", "i-ph-sliders-horizontal"));
 }

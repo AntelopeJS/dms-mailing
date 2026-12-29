@@ -1,6 +1,7 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { MAX_SLUG_LENGTH } from "../constants";
 import type { TemplateStatus } from "../types";
+import { NUMBER, STRING } from "./action-input";
 import {
   channelTrigger,
   TriggerChannel,
@@ -70,9 +71,6 @@ export const SLUGS_CONFIG_PROPERTY: JsonSchema = {
   },
   description: sharedHint("slugs"),
 };
-
-const STRING: JsonSchema = { type: "string" };
-const NUMBER: JsonSchema = { type: "number" };
 
 export const templatePublishedTrigger = channelTrigger(
   templatePublishedChannel,

@@ -1,12 +1,16 @@
-import type {
-  ActionType,
-  JsonSchema,
-} from "@antelopejs/interface-dms-automation";
+import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
+import { DAY_MS } from "../constants";
 import type { DateRange } from "../services/metrics";
 import { type SendStats, sendStatsFor } from "../services/send-stats";
-import { boundedWindow, DAY_MS, previousWindow } from "../services/window";
-import { optionalDate, parseInput, TENANT_INPUT } from "./action-input";
+import { boundedWindow, previousWindow } from "../services/window";
+import {
+  COUNT,
+  optionalDate,
+  parseInput,
+  STRING,
+  TENANT_INPUT,
+} from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -53,9 +57,6 @@ const sendStatsInputSchema = z.object({
   to: optionalDate,
   compare: z.boolean().default(false),
 });
-
-const STRING: JsonSchema = { type: "string" };
-const COUNT: JsonSchema = { type: "number", minimum: 0 };
 
 /**
  * The window a procedure asks for, by the send log's rules: 30 days to now

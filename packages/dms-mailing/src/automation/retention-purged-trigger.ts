@@ -1,4 +1,4 @@
-import type { JsonSchema } from "@antelopejs/interface-dms-automation";
+import { STRING } from "./action-input";
 import {
   channelTrigger,
   TriggerChannel,
@@ -35,8 +35,6 @@ export const retentionPurgedChannel = new TriggerChannel<
   RetentionPurgedConfig,
   RetentionPurgedPayload
 >(RETENTION_PURGED_TRIGGER_ID, accepts);
-
-const STRING: JsonSchema = { type: "string" };
 
 export const retentionPurgedTrigger = channelTrigger(retentionPurgedChannel, {
   icon: "i-ph-broom",

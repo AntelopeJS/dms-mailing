@@ -1,7 +1,6 @@
 import type {
   ActionType,
   ExecutionCtx,
-  JsonSchema,
 } from "@antelopejs/interface-dms-automation";
 import {
   type MailingSuppression,
@@ -19,7 +18,7 @@ import {
   MAX_ADDRESS_LENGTH,
   MAX_NOTE_LENGTH,
 } from "../validation/suppressions.schema";
-import { parseInput, TENANT_INPUT } from "./action-input";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { automationActor, resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -40,8 +39,6 @@ export type SuppressAddressOutput = {
 
 const SUPPRESS_ADDRESS_ACTION_ID = "mailing.suppress-address";
 const texts = nodeTexts("actions", SUPPRESS_ADDRESS_ACTION_ID);
-
-const STRING: JsonSchema = { type: "string" };
 
 const outputOf = (
   added: boolean,

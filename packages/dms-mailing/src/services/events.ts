@@ -3,7 +3,7 @@ import { Logging } from "@antelopejs/interface-core/logging";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import {
-  emitEmailEvent,
+  emailEventChannel,
   type EmailEventPayload,
 } from "../automation/email-event-trigger";
 import {
@@ -195,7 +195,7 @@ async function publishEmailEvent(
   payload: EmailEventPayload,
   send: MailingSend,
 ): Promise<void> {
-  emitEmailEvent(payload, causeOf(send));
+  emailEventChannel.emitCausedBy(payload, causeOf(send));
   publishSendUpdated(payload.tenantId, payload.sendId);
   await notifyProblems(payload.tenantId, {
     sendId: send._id,

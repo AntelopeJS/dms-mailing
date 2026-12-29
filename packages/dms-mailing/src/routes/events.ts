@@ -118,10 +118,8 @@ export class MailingEventsController extends Controller(
       ? undefined
       : await recordMatchedEvent(tenantId, {
           provider,
-          messageId: event.messageId,
-          type: event.type,
+          ...event,
           at: event.at ?? undefined,
-          details: event.details,
         });
     await noteWebhookReceived(tenantId, {
       provider,

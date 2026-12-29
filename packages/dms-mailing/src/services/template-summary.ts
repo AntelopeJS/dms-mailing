@@ -1,8 +1,8 @@
 import type { VariableDefinition } from "@antelopejs/interface-dms-mailing";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import { LOCALE_LIST_SEPARATOR } from "../constants";
-import { type MailingTemplate, TemplateModel } from "../db";
+import { TemplateModel } from "../db";
 import type { TemplateAttentionReason, TemplateStatus } from "../types";
+import { localeCodes } from "./attention";
 import { readSettings } from "./settings";
 import { storedAttentionReasons } from "./template-attention";
 import { hasDraft, parseVariables, publishedVersionOf } from "./templates";
@@ -20,11 +20,6 @@ export interface TemplateSummary {
   variables: VariableDefinition[];
   attention: TemplateAttentionReason[];
 }
-
-const localesOfColumn = (template: MailingTemplate): string[] =>
-  (template.locales ?? "")
-    .split(LOCALE_LIST_SEPARATOR)
-    .filter((locale) => locale.length > 0);
 
 /**
  * The template holding `slug`, its name in `locale` (else in the tenant's
@@ -47,7 +42,7 @@ export async function templateSummaryOf(
     publishedVersion: publishedVersionOf(template),
     publishedAt: template.publishedAt,
     hasDraft: hasDraft(template),
-    locales: localesOfColumn(template),
+    locales: localeCodes(template),
     variables: parseVariables(template),
     attention: storedAttentionReasons(template),
   };
