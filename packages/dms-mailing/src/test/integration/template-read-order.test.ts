@@ -6,8 +6,7 @@ import { afterDelete } from "../../data/templates-table";
 import { TemplateModel } from "../../db";
 import { declareIn } from "../helpers/automation";
 import { checkedRow, parsedBody } from "../helpers/checked";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 
@@ -33,11 +32,6 @@ const feedSchema = z.object({
 const moreNamesSchema = z.object({
   names: z.object({ params: z.object({ names: z.string() }) }),
 });
-
-async function ownerClient() {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
 
 describe("[integration] template read order", () => {
   const ids: string[] = [];

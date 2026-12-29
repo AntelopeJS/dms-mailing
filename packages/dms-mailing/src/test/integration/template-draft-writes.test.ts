@@ -3,9 +3,9 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
 import { TemplateModel } from "../../db";
-import { checkedNumber, checkedText } from "../helpers/checked";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { checkedNumber } from "../helpers/checked";
+import { ownerClient } from "../helpers/owner";
+import { createTemplate, revisionOf, withSubject } from "../helpers/templates";
 
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
@@ -14,33 +14,9 @@ const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 const stamp = Date.now();
 
-type Client = ReturnType<typeof authorizedClient>;
-
-async function client(): Promise<Client> {
-  return authorizedClient((await ensureOwnerSession()).accessToken);
-}
-
-const creation = (slug: string) => ({ slug, name: slug, category: "orders" });
-
-async function createTemplate(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, creation(slug));
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  return checkedText.parse(created.data._id);
-}
-
-const withSubject = (subject: string, revision?: number) => ({
-  content: { locales: { en: { subject, preheader: "", blocks: [] } } },
-  revision,
-});
-
-async function revisionOf(api: Client, id: string): Promise<number> {
-  const content = await api.get(`${TEMPLATES}/${id}/content`);
-  return checkedNumber.parse(content.data.revision);
-}
-
 describe("[integration] template draft writes that meet", () => {
   it("lets one of two saves behind the same draft through, and tells the other", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, `draft-race-${stamp}`);
     for (let round = 0; round < ROUNDS; round++) {
       const revision = await revisionOf(api, id);
@@ -60,7 +36,7 @@ describe("[integration] template draft writes that meet", () => {
   });
 
   it("saves a draft while its test data is saved too", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, `draft-data-${stamp}`);
     for (let round = 0; round < ROUNDS; round++) {
       const revision = await revisionOf(api, id);
@@ -79,7 +55,7 @@ describe("[integration] template draft writes that meet", () => {
   });
 
   it("refuses to discard a draft saved since the editor read it", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, `draft-discard-${stamp}`);
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("Live"));
     await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -100,7 +76,7 @@ describe("[integration] template draft writes that meet", () => {
 
 describe("[integration] a template creation that fails half-way", () => {
   it("leaves no template, so the slug can be used again", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const slug = `half-created-${stamp}`;
     const seeding = mock.method(
       TemplateModel.prototype,
@@ -110,7 +86,11 @@ describe("[integration] a template creation that fails half-way", () => {
         throw new Error("The database went away");
       },
     );
-    const failed = await api.post(`${TABLE}/new`, creation(slug));
+    const failed = await api.post(`${TABLE}/new`, {
+      slug,
+      name: slug,
+      category: "orders",
+    });
     expect(failed.status).to.not.equal(HTTP_OK);
     const model = GetModel(TemplateModel, DEFAULT_TENANT_ID);
     expect(await model.getBySlug(slug)).to.equal(undefined);
@@ -120,7 +100,7 @@ describe("[integration] a template creation that fails half-way", () => {
 
 describe("[integration] an archived template restored", () => {
   it("dates the end of its calls from the archive, not from an older unpublish", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, `archived-${stamp}`);
     const model = GetModel(TemplateModel, DEFAULT_TENANT_ID);
     const longAgo = new Date("2026-02-01T00:00:00.000Z");

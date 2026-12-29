@@ -1,6 +1,5 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -12,17 +11,10 @@ const ROUNDS = 50;
 const RACERS = 5;
 const RACE_TIMEOUT_MS = 60_000;
 
-type Client = ReturnType<typeof authorizedClient>;
-
 interface Outcome {
   round: number;
   statuses: number[];
   rows: number;
-}
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
 }
 
 async function models(tenantId?: string) {
@@ -83,7 +75,7 @@ describe("[integration] template slug races", function () {
 
   it("creates one template per slug when creations race", async () => {
     const prefix = `slug-race-new-${stamp}`;
-    const api = await client();
+    const api = await ownerClient();
     try {
       const outcomes = await race(prefix, (slug) =>
         api.post(`${TABLE}/new`, { slug, name: slug, category: "orders" }),
@@ -98,7 +90,7 @@ describe("[integration] template slug races", function () {
 
   it("creates one copy per slug when duplications race", async () => {
     const prefix = `slug-race-copy-${stamp}`;
-    const api = await client();
+    const api = await ownerClient();
     const source = await api.post(`${TABLE}/new`, {
       slug: `${prefix}-source`,
       name: "Source",
@@ -120,7 +112,7 @@ describe("[integration] template slug races", function () {
 
   it("frees the slug of a deleted template for a new one", async () => {
     const slug = `slug-race-freed-${stamp}`;
-    const api = await client();
+    const api = await ownerClient();
     try {
       const created = await api.post(`${TABLE}/new`, { slug, name: slug });
       expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
@@ -141,7 +133,7 @@ describe("[integration] template slug races", function () {
   it("keeps slugs per tenant: another tenant's template does not take it", async () => {
     const slug = `slug-race-tenant-${stamp}`;
     const otherTenant = `slug-race-tenant-${stamp}`;
-    const api = await client();
+    const api = await ownerClient();
     const other = await models(otherTenant);
     try {
       const [otherId] = await other.insert({ slug, name: slug });

@@ -1,6 +1,5 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -10,8 +9,7 @@ const RECIPIENT = "julie@example.test";
 
 describe("[integration] manual real sends", () => {
   it("refuses a manual real send that lacks a required variable", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "manual-required",
       name: "Manual required",

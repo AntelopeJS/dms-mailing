@@ -1,10 +1,8 @@
 import { check, mailing, pick } from "../../mailing.mjs";
 import { declareLive, importSends } from "./api-kit.mjs";
-import { openSettings, saveChanges } from "./settings-page.mjs";
+import { openSettings, saveChanges, untilChanged } from "./settings-page.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
-/** @typedef {import("../../mailing.mjs").Tab} Tab */
-/** @typedef {Parameters<Tab["click"]>[0]} Target */
 
 const DAY = 86_400_000;
 const WHEN = "(?:tonight|tomorrow|[^·]*?)";
@@ -14,19 +12,6 @@ const WHEN = "(?:tonight|tomorrow|[^·]*?)";
  * @returns {RegExp} The pattern of the preview line
  */
 const previewLine = (tail) => new RegExp(`Next run ${WHEN} at 03:15 · ${tail}`);
-
-/**
- * Clicks a target again until the save bar shows that the form took the change (the page hydrates after load).
- *
- * @param {Tab} tab The tab
- * @param {Target} target What to click
- */
-async function clickUntilChanged(tab, target) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    await tab.click(target);
-    if ((await tab.visible({ role: "button", name: "Save changes" }, { timeoutMs: 1500 })).pass) return;
-  }
-}
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }[]} */
 export const morePageJourneys = [
@@ -44,11 +29,11 @@ export const morePageJourneys = [
         check("90 days is the checked choice", await tab.locator({ role: "radio", name: "90 days" }).isChecked(), "unchecked"),
         tab.shows(previewLine("2 sends older than 90 days will be deleted\\.")),
       ]);
-      await clickUntilChanged(tab, { role: "radio", name: "1 year" });
+      await untilChanged(tab, () => tab.click({ role: "radio", name: "1 year" }));
       await ctx.verify("1 year previews its own count", [tab.shows(previewLine("1 send older than 365 days will be deleted\\."))]);
       await saveChanges(tab);
       await ctx.verify("a longer duration saves without a question", [tab.shows(/Settings saved/), check("365 days stored", (await stored()) === 365, await stored())]);
-      await clickUntilChanged(tab, { role: "radio", name: "30 days" });
+      await untilChanged(tab, () => tab.click({ role: "radio", name: "30 days" }));
       await ctx.verify("30 days previews the two old sends", [tab.shows(previewLine("2 sends older than 30 days will be deleted\\."))]);
       await saveChanges(tab);
       await ctx.verify("a shorter duration that deletes sends asks first", [

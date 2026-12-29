@@ -1,17 +1,10 @@
 import { check, EMAIL_LOGO, mailing } from "../../mailing.mjs";
-import { partsOf } from "./api-kit.mjs";
-import { created, save } from "./templates-kit.mjs";
+import { paragraph, partsOf } from "./api-kit.mjs";
+import { openDraft } from "./editor-flows.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
 const CANVAS_IMAGES = 'main img[alt=""]';
-
-/**
- * @param {string} id The block id
- * @param {string} text The paragraph's text
- * @returns {Record<string, unknown>} A paragraph block
- */
-const paragraph = (id, text) => ({ id, type: "paragraph", text, align: "left", visibleIf: null });
 
 /** A logo block with the options the editor's palette gives a new one. */
 const LOGO_BLOCK = { id: "logo", type: "logo", format: "full", variant: "auto", align: "center", width: "auto", visibleIf: null };
@@ -25,13 +18,7 @@ const LOGO_BLOCK = { id: "logo", type: "logo", format: "full", variant: "auto", 
  * @returns {Promise<{ sources: string[], html: string, status: number, body: unknown }>} The canvas images' sources and the test e-mail
  */
 async function openAndSend(ctx, slug, blocks) {
-  const { id } = await created(ctx, { slug, name: slug, category: "orders" });
-  const saved = await save(ctx, id, { content: { locales: { en: { subject: "Logo", preheader: "", blocks } } } });
-  await ctx.verify("the template has a draft", [check("the draft is saved", saved.status === 200, saved.body)], { critical: true });
-  const tab = await ctx.tab();
-  await tab.signIn("admin");
-  await tab.goto(`/modules/mailing/templates/${id}`);
-  await ctx.verify("the editor is open", [tab.visible({ role: "button", name: "Publish changes" })], { critical: true });
+  const { id, tab } = await openDraft(ctx, slug, { subject: "Logo", blocks });
   const images = tab.page.locator(CANVAS_IMAGES);
   await tab.page.locator("main").getByText("Hello").first().waitFor({ state: "attached", timeout: 15_000 }).catch(() => undefined);
   await images.first().waitFor({ state: "attached", timeout: blocks.some((entry) => entry.type === "logo") ? 15_000 : 2_000 }).catch(() => undefined);

@@ -2,13 +2,12 @@ import { expect } from "chai";
 import { z } from "zod";
 import type { MailingSend } from "../../db";
 import { SEND_STATUSES, stageOf } from "../../types";
-import { authorizedClient } from "../helpers/http";
 import {
   type GoldenAnswers,
   readGolden,
   recordGolden,
 } from "../helpers/golden";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { sendRow, templateRow } from "../helpers/rows";
 
 const HTTP_OK = 200;
@@ -149,8 +148,7 @@ describe("[integration] send figures", function () {
   this.timeout(FIXTURE_TIMEOUT_MS);
 
   it("answers every figure as the window of sends did", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const { GetModel } =
       await import("@antelopejs/interface-database-decorators");
     const { DEFAULT_TENANT_ID } =

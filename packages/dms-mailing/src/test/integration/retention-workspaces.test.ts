@@ -4,13 +4,11 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { retentionPurgedTrigger } from "../../automation/retention-purged-trigger";
+import { DAY_MS } from "../../constants";
 import { purgeTenant, RETENTION_JOB } from "../../crons/retention";
 import { RetentionRunModel, retentionRunIdOf, SendModel } from "../../db";
 import { getSettings, saveSettings } from "../../services/settings";
-import { capture, newTenant, seedSend } from "../helpers/automation";
-
-const DAY_MS = 86_400_000;
-const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
+import { capture, daysAgo, newTenant, seedSend } from "../helpers/automation";
 
 describe("[integration] nightly retention over several workspaces", () => {
   it("goes on to the other workspaces when one fails", async () => {

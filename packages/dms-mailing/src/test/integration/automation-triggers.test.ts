@@ -10,23 +10,16 @@ import { SuppressionModel, suppressionIdOf } from "../../db";
 import { capture } from "../helpers/automation";
 import { checkedNumber, checkedText } from "../helpers/checked";
 import { declaration, mailing } from "../helpers/declarations";
-import { authorizedClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { type Client, markEvent } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
-const SENDS = "/api/mailing/sends";
 const SUPPRESSIONS = "/api/mailing/suppressions";
-
-type Client = ReturnType<typeof authorizedClient>;
-
-async function api(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
+const SPAM_DETAILS = { reason: "Reported as spam" };
 
 async function draftTemplate(client: Client, slug: string): Promise<string> {
   const created = await client.post(`${TABLE}/new`, {
@@ -54,27 +47,6 @@ async function realSend(client: Client, id: string, to: string) {
   return checkedText.parse(sent.data.results[0].sendId);
 }
 
-async function markEvent(client: Client, sendId: string, type: string) {
-  const settings = await client.get("/api/mailing/settings");
-  const detail = await client.get(`${SENDS}/${sendId}`);
-  const hook = await client.post(
-    eventsPath("manual"),
-    {
-      messageId: checkedText.parse(detail.data.send.providerMessageId),
-      type,
-      details: { reason: "Reported as spam" },
-    },
-    {
-      headers: {
-        "x-mailing-webhook-secret": checkedText.parse(
-          settings.data.webhookSecret,
-        ),
-      },
-    },
-  );
-  expect(hook.status, JSON.stringify(hook.data)).to.equal(HTTP_OK);
-}
-
 const entryOf = (email: string) =>
   GetModel(SuppressionModel, DEFAULT_TENANT_ID).findByEmail(
     DEFAULT_TENANT_ID,
@@ -87,14 +59,14 @@ describe("[integration] address-suppressed trigger", () => {
   });
 
   it("fires once for a spam complaint, with the send and no author", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-spam");
     await client.post(`${TEMPLATES}/${id}/publish`, {});
     const { received } = await capture(addressSuppressedTrigger, {});
     const first = await realSend(client, id, "trigger-spam@example.test");
 
-    await markEvent(client, first, "spam");
-    await markEvent(client, first, "spam");
+    await markEvent(client, first, "spam", SPAM_DETAILS);
+    await markEvent(client, first, "spam", SPAM_DETAILS);
 
     expect(received, "a second complaint for a listed address").to.have.length(
       1,
@@ -119,7 +91,7 @@ describe("[integration] address-suppressed trigger", () => {
   });
 
   it("fires for a manual entry with its author, and not for a test's spam report", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-manual");
     await client.post(`${TEMPLATES}/${id}/publish`, {});
     const { received } = await capture(addressSuppressedTrigger, {});
@@ -136,6 +108,7 @@ describe("[integration] address-suppressed trigger", () => {
       client,
       checkedText.parse(test.data.results[0].sendId),
       "spam",
+      SPAM_DETAILS,
     );
 
     expect(added.status, JSON.stringify(added.data)).to.equal(HTTP_OK);
@@ -158,7 +131,7 @@ describe("[integration] address-unsuppressed trigger", () => {
   });
 
   it("fires once when the dashboard lifts an entry, with the lifter", async () => {
-    const client = await api();
+    const client = await ownerClient();
     await client.post(SUPPRESSIONS, { email: "trigger-lift@example.test" });
     const row = await entryOf("trigger-lift@example.test");
     const { received } = await capture(addressUnsuppressedTrigger, {});
@@ -187,11 +160,11 @@ describe("[integration] address-unsuppressed trigger", () => {
   });
 
   it("tells a lifted complaint's reason and send", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-lift-spam");
     await client.post(`${TEMPLATES}/${id}/publish`, {});
     const sendId = await realSend(client, id, "lift-spam@example.test");
-    await markEvent(client, sendId, "spam");
+    await markEvent(client, sendId, "spam", SPAM_DETAILS);
     const { received } = await capture(addressUnsuppressedTrigger, {
       reasons: ["complaint"],
     });
@@ -211,7 +184,7 @@ describe("[integration] template-published trigger", () => {
   });
 
   it("fires on the first publish, a new version and a publish that changes nothing", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-publish");
     const published = await capture(templatePublishedTrigger, {
       slugs: ["trigger-publish"],
@@ -277,7 +250,7 @@ describe("[integration] template-published trigger", () => {
   });
 
   it("fires nothing for a refused publish, and once for two racing ones", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-publish-race");
     const { received } = await capture(templatePublishedTrigger, {
       slugs: ["trigger-publish-race"],
@@ -335,7 +308,7 @@ describe("[integration] template-status-changed trigger", () => {
   });
 
   it("fires once per unpublish, archive and restore, and nothing for a refused one", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const id = await draftTemplate(client, "trigger-status");
     await client.post(`${TEMPLATES}/${id}/publish`, {});
     const { received } = await capture(templateStatusChangedTrigger, {

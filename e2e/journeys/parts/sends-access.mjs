@@ -18,8 +18,7 @@ async function templateOf(ctx, slug, live) {
   if (live) {
     await declareTemplates(ctx, [{ slug }]);
     const found = await ctx.api("find the template", { method: "GET", path: "/api/mailing/tables/templates/list?limit=100" });
-    const rows = pick(found.body, "results");
-    return text((Array.isArray(rows) ? rows : []).find((row) => pick(row, "slug") === slug), "_id");
+    return text(list(found.body, "results").find((row) => pick(row, "slug") === slug), "_id");
   }
   const created = await ctx.api("create a draft", { method: "POST", path: "/api/mailing/tables/templates/new", body: { slug, name: slug, category: "orders" } });
   return text(created.body, "_id");

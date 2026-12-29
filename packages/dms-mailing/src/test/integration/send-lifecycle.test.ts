@@ -1,9 +1,9 @@
 import { expect } from "chai";
 import { z } from "zod";
-import { authorizedClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { type Client, markEvent } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { checkedRow, checkedText, parsedBody } from "../helpers/checked";
-import type { JsonObject } from "@antelopejs/interface-dms-mailing";
+import { liveTemplate } from "../helpers/templates";
 
 const sendListSchema = z.object({
   results: z.array(
@@ -24,55 +24,6 @@ const TEMPLATES = "/api/mailing/templates";
 const SENDS = "/api/mailing/sends";
 const SUPPRESSIONS = "/api/mailing/suppressions";
 const SUPPRESSIONS_TABLE = "/api/mailing/tables/suppressions";
-
-type Client = ReturnType<typeof authorizedClient>;
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
-async function liveTemplate(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  const id = checkedText.parse(created.data._id);
-  await api.post(`${TEMPLATES}/${id}/content`, {
-    content: {
-      locales: { en: { subject: "Published", preheader: "", blocks: [] } },
-    },
-  });
-  await api.post(`${TEMPLATES}/${id}/publish`, {});
-  return id;
-}
-
-async function markEvent(
-  api: Client,
-  sendId: string,
-  type: string,
-  details: JsonObject = {},
-): Promise<void> {
-  const settings = await api.get("/api/mailing/settings");
-  const detail = await api.get(`${SENDS}/${sendId}`);
-  const hook = await api.post(
-    eventsPath("manual"),
-    {
-      messageId: checkedText.parse(detail.data.send.providerMessageId),
-      type,
-      details,
-    },
-    {
-      headers: {
-        "x-mailing-webhook-secret": checkedText.parse(
-          settings.data.webhookSecret,
-        ),
-      },
-    },
-  );
-  expect(hook.status, JSON.stringify(hook.data)).to.equal(HTTP_OK);
-}
 
 async function sendOnce(api: Client, id: string, to: string): Promise<string> {
   const sent = await api.post(`${TEMPLATES}/${id}/send`, { to: [to] });
@@ -103,7 +54,7 @@ async function liftSuppression(api: Client, email: string): Promise<void> {
 
 describe("[integration] send lifecycle recording and rendering", () => {
   it("records version, requested locale and stage on a real send", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "real-versioned");
     const sent = await api.post(`${TEMPLATES}/${id}/send`, {
       to: ["real@example.test"],
@@ -142,7 +93,7 @@ describe("[integration] send lifecycle recording and rendering", () => {
   });
 
   it("test-sends a draft and refuses a real send of it", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const created = await api.post(`${TABLE}/new`, {
       slug: "draft-only",
       name: "Draft only",
@@ -164,7 +115,7 @@ describe("[integration] send lifecycle recording and rendering", () => {
   });
 
   it("renders what a send carried, from its version", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "rendered-version");
     const sent = await api.post(`${TEMPLATES}/${id}/send`, {
       to: ["render@example.test"],
@@ -184,7 +135,7 @@ describe("[integration] send lifecycle recording and rendering", () => {
 
 describe("[integration] send lifecycle replays and stat strip", () => {
   it("sends a bounce again only to a corrected address", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "bounce-fix");
     const sent = await api.post(`${TEMPLATES}/${id}/send`, {
       to: ["wrong@example.test"],
@@ -211,7 +162,7 @@ describe("[integration] send lifecycle replays and stat strip", () => {
   });
 
   it("never sends again after a spam report", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "spam-report");
     const sent = await api.post(`${TEMPLATES}/${id}/send`, {
       to: ["spam@example.test"],
@@ -226,7 +177,7 @@ describe("[integration] send lifecycle replays and stat strip", () => {
   });
 
   it("answers the stat strip and the provider banner", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const stats = await api.get(`${SENDS}/stats`);
     expect(stats.status, JSON.stringify(stats.data)).to.equal(HTTP_OK);
     expect(stats.data.sends).to.be.a("number");
@@ -241,7 +192,7 @@ describe("[integration] send lifecycle replays and stat strip", () => {
   });
 
   it("links a send again to its original and resolves the original", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "replay-links");
     const sendId = await sendOnce(api, id, "links@example.test");
     await markEvent(api, sendId, "failed", { reason: "421 4.3.0 Try later" });
@@ -259,13 +210,13 @@ describe("[integration] send lifecycle replays and stat strip", () => {
   });
 
   it("refuses to send again the failures since a null date", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const bulk = await api.post(`${SENDS}/replay-failed`, { since: null });
     expect(bulk.status, JSON.stringify(bulk.data)).to.equal(HTTP_BAD_REQUEST);
   });
 
   it("sends the failures again only once", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "replay-once");
     const recipient = "replay-once@example.test";
     const sendId = await sendOnce(api, id, recipient);
@@ -288,7 +239,7 @@ describe("[integration] send lifecycle replays and stat strip", () => {
 
 describe("[integration] send lifecycle failures and bounces", () => {
   it("treats a delivery after a failure as delivered", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "failed-then-delivered");
     const sendId = await sendOnce(api, id, "deferred@example.test");
     await markEvent(api, sendId, "failed", { reason: "421 4.3.0 Try later" });
@@ -300,7 +251,7 @@ describe("[integration] send lifecycle failures and bounces", () => {
   });
 
   it("refuses the bounced address whatever its case", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "bounce-case");
     const sendId = await sendOnce(api, id, "case@example.test");
     await markEvent(api, sendId, "bounced", { reason: "550 5.1.1 No user" });
@@ -312,7 +263,7 @@ describe("[integration] send lifecycle failures and bounces", () => {
   });
 
   it("sends a temporary bounce again to the same address", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "soft-bounce");
     const sendId = await sendOnce(api, id, "full@example.test");
     await markEvent(api, sendId, "bounced", {
@@ -330,7 +281,7 @@ describe("[integration] send lifecycle failures and bounces", () => {
   });
 
   it("keeps the original a problem when the send again is suppressed", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "replay-suppressed");
     const recipient = "replay-suppressed@example.test";
     const sendId = await sendOnce(api, id, recipient);
@@ -370,7 +321,7 @@ describe("[integration] send lifecycle failures and bounces", () => {
 
 describe("[integration] send lifecycle invalid recipients and draft tests", () => {
   it("refuses an invalid address with a recipient error", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await liveTemplate(api, "invalid-recipient");
     const real = await api.post(`${TEMPLATES}/${id}/send`, { to: ["bad"] });
     expect(JSON.stringify(real.data)).to.contain("invalid_recipient");
@@ -382,7 +333,7 @@ describe("[integration] send lifecycle invalid recipients and draft tests", () =
   });
 
   it("renders a draft test as a test, flagged as approximate", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const created = await api.post(`${TABLE}/new`, {
       slug: "draft-rendering",
       name: "Draft rendering",

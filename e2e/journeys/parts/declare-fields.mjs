@@ -1,10 +1,9 @@
-import { calling, check, mailing, pick, text, texts } from "../../mailing.mjs";
+import { calling, check, mailing, pick, TENANT, text, texts } from "../../mailing.mjs";
 import { sendDetail } from "./api-kit.mjs";
 import { table } from "./templates-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
-const TENANT = "default";
 const DATA = { customer: { name: "Sofie" }, order: { total: { value: 4800, currency: "EUR" } } };
 
 /**

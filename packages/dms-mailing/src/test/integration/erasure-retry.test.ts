@@ -5,10 +5,7 @@ import {
   pseudonymiseDeletedUser,
   pseudonymOf,
 } from "../../hooks/user-deletion";
-import { newTenant, seedSend } from "../helpers/automation";
-
-const DAY_MS = 86_400_000;
-const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
+import { daysAgo, newTenant, seedSend } from "../helpers/automation";
 
 describe("[integration] an account erasure run again after its address was reused", () => {
   it("leaves the new account's sends and suppression alone", async () => {

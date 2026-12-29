@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { MAILING, TENANT, calling, check, isRow, isText, list, mailing, pick, raw, text } from "../../mailing.mjs";
+import { MAILING, TENANT, calling, check, isRow, list, mailing, pick, raw, text, texts } from "../../mailing.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Row} Row */
@@ -72,15 +72,7 @@ export async function sendCode(ctx, label, slug, params) {
  */
 export async function importSends(ctx, label, sends) {
   const done = await calling(ctx, label, "import", [{ tenantId: TENANT, sends }]);
-  return { ok: done.ok, result: done.result, error: done.error, ids: stringsOf(pick(done.result, "sendIds")) };
-}
-
-/**
- * @param {unknown} value A JSON array
- * @returns {string[]} Its strings
- */
-export function stringsOf(value) {
-  return Array.isArray(value) ? value.filter(isText) : [];
+  return { ok: done.ok, result: done.result, error: done.error, ids: texts(done.result, "sendIds") };
 }
 
 /**

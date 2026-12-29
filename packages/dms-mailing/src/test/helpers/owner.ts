@@ -1,5 +1,6 @@
+import type { AxiosInstance } from "axios";
 import { checkedText } from "./checked";
-import { createClient } from "./http";
+import { authorizedClient, createClient } from "./http";
 import { SETUP_TOKEN } from "./setup-token";
 
 /** The account the test run onboards as the workspace's owner. */
@@ -23,6 +24,12 @@ let ownerSession: Promise<OwnerSession> | undefined;
 export function ensureOwnerSession(): Promise<OwnerSession> {
   ownerSession ??= openOwnerSession();
   return ownerSession;
+}
+
+/** An HTTP client authenticated as the workspace's owner. */
+export async function ownerClient(): Promise<AxiosInstance> {
+  const session = await ensureOwnerSession();
+  return authorizedClient(session.accessToken);
 }
 
 async function openOwnerSession(): Promise<OwnerSession> {

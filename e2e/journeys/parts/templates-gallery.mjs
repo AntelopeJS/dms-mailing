@@ -27,10 +27,11 @@ export const journeys = [
       await tab.signIn("admin");
       await tab.goto("/modules/mailing/templates");
       const tabs = [["All", 4], ["Live", 2], ["Drafts", 2], ["Archived", 1], ["Needs attention", 2]];
-      await ctx.verify("the tabs count their templates", [
-        tab.visible({ role: "button", name: `All 4`, exact: true }),
-        ...tabs.slice(1).map(([name, count]) => tab.visible({ role: "button", name: `${name} ${count}`, exact: true })),
-      ], { critical: true });
+      await ctx.verify(
+        "the tabs count their templates",
+        tabs.map(([name, count]) => tab.visible({ role: "button", name: `${name} ${count}`, exact: true })),
+        { critical: true },
+      );
       await ctx.verify("the cards show their status and slug", [
         tab.visible({ role: "article", name: "g-live" }),
         tab.shows(/Draft changes/),
@@ -63,7 +64,7 @@ export const journeys = [
     title: "the Needs attention tab holds the live templates with no real send in the last 30 days, and a real send takes a template off it",
     entryPoint: "/modules/mailing/templates",
     async run(/** @type {Ctx} */ ctx) {
-      const sentOne = await live(ctx, "na-sent");
+      await live(ctx, "na-sent");
       await live(ctx, "na-quiet");
       await created(ctx, { slug: "na-draft", name: "NA draft" });
       const tab = await ctx.tab();
@@ -80,7 +81,6 @@ export const journeys = [
       await tab.goto("/modules/mailing/templates");
       await ctx.verify("the sent template left the tab", [
         tab.visible({ role: "button", name: "Needs attention 1", exact: true }),
-        check("the template id is unchanged", sentOne !== "", sentOne),
       ]);
       await tab.click({ role: "button", name: "Needs attention 1", exact: true });
       await ctx.verify("only the quiet template remains", [tab.visible({ role: "article", name: "na-quiet" }), tab.count({ role: "article", name: "na-sent" }, 0)]);

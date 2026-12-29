@@ -1,5 +1,5 @@
 import { calling, check, mailing, pick, text } from "../../mailing.mjs";
-import { content, created, live, refused, save, table } from "./templates-kit.mjs";
+import { content, created, live, refused, save, statusOf, table } from "./templates-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
@@ -20,10 +20,9 @@ export const journeys = [
     entryPoint: "POST /api/mailing/templates/:id/{publish,unpublish,archive,restore,discard}",
     async run(/** @type {Ctx} */ ctx) {
       const { id } = await created(ctx, { slug: "moves", name: "Moves", category: "orders" });
-      const statusOf = async () => text((await table(ctx, "read the status", "GET", `/get?id=${id}`)).body, "status");
       const nothing = await move(ctx, id, "publish");
       await ctx.verify("a blank draft has an empty English subject and cannot publish", [
-        check("a new template is a draft", (await statusOf()) === "draft", "status"),
+        check("a new template is a draft", (await statusOf(ctx, id)) === "draft", "status"),
         refused(nothing, 422, "empty_subject"),
       ]);
       await save(ctx, id, { content: content("") });
@@ -37,7 +36,7 @@ export const journeys = [
       const published = await move(ctx, id, "publish");
       await ctx.verify("publishing makes the template live at version 1", [
         check("200 and live", published.status === 200 && text(published.body, "status") === "live", published.body),
-        check("stored as live", (await statusOf()) === "live", "status"),
+        check("stored as live", (await statusOf(ctx, id)) === "live", "status"),
         check("version 1", pick(published.body, "version") === 1 || pick(published.body, "publishedVersion") === 1, published.body),
       ]);
       await ctx.verify("a live template refuses restore", [refused(await move(ctx, id, "restore"), 409, "invalid_transition")]);
@@ -47,20 +46,20 @@ export const journeys = [
       const unpublished = await move(ctx, id, "unpublish");
       await ctx.verify("unpublish brings a live template back as a draft", [
         check("200", unpublished.status === 200 && text(unpublished.body, "status") === "draft", unpublished.body),
-        check("stored as draft", (await statusOf()) === "draft", "status"),
+        check("stored as draft", (await statusOf(ctx, id)) === "draft", "status"),
       ]);
       const archived = await move(ctx, id, "archive");
       await ctx.verify("a draft archives; an archived template refuses archive, publish and unpublish", [
-        check("archived", archived.status === 200 && (await statusOf()) === "archived", archived.body),
+        check("archived", archived.status === 200 && (await statusOf(ctx, id)) === "archived", archived.body),
         refused(await move(ctx, id, "archive"), 409, "invalid_transition"),
         refused(await move(ctx, id, "publish"), 409, "invalid_transition"),
         refused(await move(ctx, id, "unpublish"), 409, "invalid_transition"),
       ]);
       const restored = await move(ctx, id, "restore");
-      await ctx.verify("restore brings an archived template back as a draft", [check("draft", restored.status === 200 && (await statusOf()) === "draft", restored.body)]);
+      await ctx.verify("restore brings an archived template back as a draft", [check("draft", restored.status === 200 && (await statusOf(ctx, id)) === "draft", restored.body)]);
       const liveId = await live(ctx, "moves-live");
       const liveArchived = await move(ctx, liveId, "archive");
-      await ctx.verify("a live template archives", [check("archived", liveArchived.status === 200 && text((await table(ctx, "read", "GET", `/get?id=${liveId}`)).body, "status") === "archived", liveArchived.body)]);
+      await ctx.verify("a live template archives", [check("archived", liveArchived.status === 200 && (await statusOf(ctx, liveId)) === "archived", liveArchived.body)]);
     },
   },
   {

@@ -3,9 +3,8 @@ import { z } from "zod";
 import type { TemplateVariables } from "@antelopejs/interface-dms-mailing";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { declaration, mailing } from "../helpers/declarations";
-import { authorizedClient } from "../helpers/http";
 import { capturedMail } from "../helpers/mail-store";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const stamp = Date.now();
 const slug = `send-again-dates-${stamp}`;
@@ -54,8 +53,7 @@ async function sentTwice(to: string, variables: TemplateVariables) {
     to,
     variables,
   });
-  const session = await ensureOwnerSession();
-  const api = authorizedClient(session.accessToken);
+  const api = await ownerClient();
   const replay = await api.post(`${SENDS}/${sendId}/replay`, {});
   expect(replay.status, JSON.stringify(replay.data)).to.equal(HTTP_OK);
   const viewed = await api.get(`${SENDS}/${sendId}/html`);

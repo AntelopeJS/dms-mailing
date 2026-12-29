@@ -1,6 +1,6 @@
-import { check, mailing, text } from "../../mailing.mjs";
+import { check, mailing } from "../../mailing.mjs";
 import { wait } from "./browser-kit.mjs";
-import { content, created, live, save, table } from "./templates-kit.mjs";
+import { content, created, live, save, statusOf } from "./templates-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Tab} Tab */
@@ -40,16 +40,6 @@ async function closeDrawer(tab) {
   await tab.press("Escape");
   await tab.press("Escape");
   await tab.visible({ role: "dialog" }, { hidden: true });
-}
-
-/**
- * @param {Ctx} ctx The journey
- * @param {string} id The template
- * @param {string} label What the read is for
- * @returns {Promise<string>} The template's status
- */
-async function statusOf(ctx, id, label) {
-  return text((await table(ctx, `read the status ${label}`, "GET", `/get?id=${id}`)).body, "status");
 }
 
 export const journeys = [

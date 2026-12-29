@@ -20,18 +20,11 @@ import {
 } from "../helpers/automation";
 import { checkedText } from "../helpers/checked";
 import { contentWith } from "../helpers/declarations";
-import { authorizedClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { eventsPath } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const VARIABLES = { customer: { firstName: "Ann" } };
-
-type Client = ReturnType<typeof authorizedClient>;
-
-async function api(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
 
 describe("[integration] find-suppression and check-suppressions actions", () => {
   it("tells an entry's reason, note and send, whatever the address's case", async () => {
@@ -148,7 +141,7 @@ describe("[integration] get-send action", () => {
       { slug: "get-send", to: "get-send@example.test", variables: VARIABLES },
       stepCtx(),
     );
-    const client = await api();
+    const client = await ownerClient();
     const settings = await client.get("/api/mailing/settings");
     const detail = await client.get(`/api/mailing/sends/${sent.sendId}`);
     await client.post(
@@ -269,7 +262,7 @@ describe("[integration] get-template action", () => {
   });
 
   it("reads a draft-only template and a pending draft", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const created = await client.post("/api/mailing/tables/templates/new", {
       slug: "get-template-draft",
       name: "get-template-draft",
@@ -302,7 +295,7 @@ describe("[integration] render-template action", () => {
       { slug: "render-live", to: "render@example.test", variables: VARIABLES },
       stepCtx(),
     );
-    const client = await api();
+    const client = await ownerClient();
     const delivered = await client.get(
       `/api/mailing/sends/${sent.sendId}/html`,
     );
@@ -342,7 +335,7 @@ describe("[integration] render-template action", () => {
   });
 
   it("renders the draft and a past version, and refuses a draft-only template's published content", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const live = await declared("render-versions");
     const id = live.templateId;
     await client.post(`/api/mailing/templates/${id}/content`, {
@@ -402,7 +395,7 @@ describe("[integration] render-template action", () => {
 
 describe("[integration] render-template action refusals", () => {
   it("refuses the published content of an unpublished template, as a send does, and renders its versions", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const live = await declared("render-unpublished");
     await client.post(
       `/api/mailing/templates/${live.templateId}/unpublish`,

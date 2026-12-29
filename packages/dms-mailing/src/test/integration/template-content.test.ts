@@ -1,8 +1,9 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import type { Client } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { z } from "zod";
-import { checkedNumber, checkedText, parsedBody } from "../helpers/checked";
+import { checkedNumber, parsedBody } from "../helpers/checked";
+import { createTemplate, revisionOf, withSubject } from "../helpers/templates";
 
 const localesBodySchema = z.object({
   content: z.object({ locales: z.record(z.string(), z.unknown()) }),
@@ -11,39 +12,7 @@ const localesBodySchema = z.object({
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
 const HTTP_UNPROCESSABLE = 422;
-const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
-
-type Client = ReturnType<typeof authorizedClient>;
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
-async function createTemplate(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  return checkedText.parse(created.data._id);
-}
-
-function withSubject(subject: string, revision?: number) {
-  return {
-    content: {
-      locales: { en: { subject, preheader: "", blocks: [] } },
-    },
-    revision,
-  };
-}
-
-async function revisionOf(api: Client, id: string): Promise<number> {
-  const content = await api.get(`${TEMPLATES}/${id}/content`);
-  return checkedNumber.parse(content.data.revision);
-}
 
 async function versionCount(api: Client, id: string): Promise<number> {
   const history = await api.get(`${TEMPLATES}/${id}/versions`);
@@ -52,7 +21,7 @@ async function versionCount(api: Client, id: string): Promise<number> {
 
 describe("[integration] template draft revisions", () => {
   it("refuses a save or a publish behind the stored draft", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-conflict");
     const opened = await revisionOf(api, id);
 
@@ -88,14 +57,14 @@ describe("[integration] template draft revisions", () => {
   });
 
   it("reads the workspace policy for missing variables", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-policy");
     const content = await api.get(`${TEMPLATES}/${id}/content`);
     expect(content.data.blockOnMissingVariables).to.be.a("boolean");
   });
 
   it("answers the template by name, without its stored JSON or modifier data", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-plain-template");
     const saved = await api.post(
       `${TEMPLATES}/${id}/content`,
@@ -125,7 +94,7 @@ describe("[integration] template draft revisions", () => {
 
 describe("[integration] template publish guards", () => {
   it("drops a draft put back as it was published", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-back");
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("Same"));
     await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -142,7 +111,7 @@ describe("[integration] template publish guards", () => {
   });
 
   it("never writes a version without a change", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-no-change");
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("Once"));
     await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -161,7 +130,7 @@ describe("[integration] template publish guards", () => {
   });
 
   it("refuses to discard a template never published", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-discard-new");
     const refused = await api.post(`${TEMPLATES}/${id}/discard`, {});
     expect(refused.status).to.equal(HTTP_CONFLICT);
@@ -173,7 +142,7 @@ describe("[integration] template publish guards", () => {
   });
 
   it("refuses to publish a locale without a subject", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-no-subject");
     const refused = await api.post(`${TEMPLATES}/${id}/publish`, {});
     expect(refused.status).to.equal(HTTP_UNPROCESSABLE);
@@ -225,7 +194,7 @@ describe("[integration] a template stored before the logo became a block", () =>
     );
 
   it("opens every locale with one logo, and keeps one through a save and a publish", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-legacy-logo");
     await storeLegacy(id);
 
@@ -247,7 +216,7 @@ describe("[integration] a template stored before the logo became a block", () =>
   });
 
   it("keeps a logo the author removed out of the content, published or not", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "content-legacy-logo-removed");
     await storeLegacy(id);
     const opened = editableSchema.parse(

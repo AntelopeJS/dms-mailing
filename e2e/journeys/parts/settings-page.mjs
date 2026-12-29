@@ -21,21 +21,20 @@ export async function openSettings(ctx) {
 }
 
 /**
- * Fills a field again until the save bar shows that the form took the change (the page hydrates after load).
+ * Repeats a form change until the save bar shows that the form took it (the page hydrates after load).
  *
  * @param {Tab} tab The tab
- * @param {Parameters<Tab["fill"]>[0]} target The field
- * @param {string} value The new value
+ * @param {() => Promise<unknown>} change The action to repeat
  */
-export async function fillUntilChanged(tab, target, value) {
+export async function untilChanged(tab, change) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    await tab.fill(target, value);
+    await change();
     if ((await tab.visible({ role: "button", name: "Save changes" }, { timeoutMs: 1500 })).pass) return;
   }
 }
 
 /**
- * Clicks until the save bar offers Save changes, then saves.
+ * Clicks Save changes on the save bar.
  *
  * @param {Tab} tab The tab
  */
@@ -59,7 +58,7 @@ export const pageJourneys = [
         tab.count({ role: "link", within: { role: "navigation", name: "Sections" } }, 5),
         tab.visible({ role: "button", name: "Save changes" }, { hidden: true, timeoutMs: 2500 }),
       ]);
-      await fillUntilChanged(tab, { role: "textbox", name: "Sender name" }, "Typed Name");
+      await untilChanged(tab, () => tab.fill({ role: "textbox", name: "Sender name" }, "Typed Name"));
       await ctx.verify("a change raises the save bar", [tab.visible({ role: "button", name: "Save changes" }), tab.visible({ role: "button", name: "Discard" })]);
       await tab.click({ role: "button", name: "Discard" });
       await ctx.verify("Discard puts the saved value back", [

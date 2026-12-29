@@ -2,5 +2,4 @@ packages:
   - "."
 minimumReleaseAgeExclude:
   - "@antelopejs/*"
-  - "@antelopejs/core@1.24.6"
 minimumReleaseAge: 1440

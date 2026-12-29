@@ -17,16 +17,13 @@ import {
   seedSend,
   stepCtx,
 } from "../helpers/automation";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const SECOND_MS = 1000;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 const VARIABLES = { customer: { firstName: "Ann" } };
-
-type Client = ReturnType<typeof authorizedClient>;
 
 const stripFiguresSchema = z.object({
   sends: z.number(),
@@ -51,14 +48,9 @@ const performanceSchema = z.object({
   sources: z.array(z.object({ source: z.string(), count: z.number() })),
 });
 
-async function api(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
 describe("[integration] send-stats action", () => {
   it("gives the send log's figures for the same period", async () => {
-    const client = await api();
+    const client = await ownerClient();
     const to = new Date();
     const from = new Date(to.getTime() - 7 * DAY_MS);
     const query = `from=${from.toISOString()}&to=${to.toISOString()}&comparison=none`;
@@ -193,7 +185,7 @@ describe("[integration] template-performance action", () => {
       },
       stepCtx(),
     );
-    const client = await api();
+    const client = await ownerClient();
 
     const route = await client.get(
       `/api/mailing/templates/${live.templateId}/performance`,

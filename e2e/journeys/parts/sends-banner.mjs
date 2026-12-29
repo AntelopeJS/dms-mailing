@@ -33,22 +33,13 @@ function many(prefix, count, minutes, event, domain) {
 
 const replayAction = (/** @type {unknown} */ body) => list(body, "actions").at(1);
 
-/**
- * @param {Ctx} ctx The journey
- * @param {string} slug The template to declare
- * @returns {Promise<void>}
- */
-async function prepare(ctx, slug) {
-  await declareTemplates(ctx, [{ slug, category: "orders" }]);
-}
-
 export const journeys = guarded([
   {
     id: "banner-appears-from-3-provider-failures-and-ignores-what-is-not-the-providers",
     title: "3 provider failures of the last hour raise the banner; 2, old failures, bounces, spam reports and failed tests do not",
     entryPoint: "GET /api/mailing/sends/banner",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       const empty = await banner(ctx, "an empty log");
       await importSends(ctx, "noise", [
         ...many("old", 5, 90, PLAIN, "old.test"),
@@ -78,7 +69,7 @@ export const journeys = guarded([
     title: "3 failures of 30 real sends (10%) raise the banner, 3 of 31 (9.7%) do not",
     entryPoint: "GET /api/mailing/sends/banner",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       await importSends(ctx, "3 failures and 27 deliveries", [...many("fail", 3, 20, PLAIN, "f.test"), ...many("ok", 27, 10, D, "ok.test")]);
       const atTen = await banner(ctx, "3 of 30");
       await importSends(ctx, "one more delivery", many("extra", 1, 5, D, "extra.test"));
@@ -94,7 +85,7 @@ export const journeys = guarded([
     title: "a single failure of the connection to the provider raises the banner even among many deliveries",
     entryPoint: "GET /api/mailing/sends/banner",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       await importSends(ctx, "99 deliveries", many("ok", 99, 10, D, "ok.test"));
       const before = await banner(ctx, "deliveries only");
       await importSends(ctx, "one connection failure", many("down", 1, 5, TRANSPORT, "down.test"));
@@ -110,7 +101,7 @@ export const journeys = guarded([
     title: "Send the failures again sends the hour's provider failures with the same data, leaves out suppressed addresses, bounces, spam, tests and old failures, and never twice",
     entryPoint: "POST /api/mailing/sends/replay-failed",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       const ids = await importSends(ctx, "mixed problems", [
         sendOf("f1", "order", "f1@one.test", minutesAgo(30), [PLAIN]),
         sendOf("f2", "order", "f2@one.test", minutesAgo(31), [PLAIN]),
@@ -144,7 +135,7 @@ export const journeys = guarded([
     title: "with 101 failures, Send the failures again sends 100 and the confirmation says so; with every failure suppressed only the settings action remains",
     entryPoint: "POST /api/mailing/sends/replay-failed",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       await importSends(ctx, "101 failures", many("cap", 101, 10, PLAIN, "cap.test"));
       const before = await banner(ctx, "101 failures");
       const answer = await mailing(ctx, "send the failures again", "POST", "/sends/replay-failed", { body: {} });
@@ -161,7 +152,7 @@ export const journeys = guarded([
     title: "when every failure of the hour is to a suppressed address the banner only links to the provider settings",
     entryPoint: "GET /api/mailing/sends/banner",
     async run(/** @type {Ctx} */ ctx) {
-      await prepare(ctx, "order");
+      await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
       await importSends(ctx, "3 failures", many("sup", 3, 10, PLAIN, "sup.test"));
       for (let index = 0; index < 3; index += 1) await mailing(ctx, `suppress ${index}`, "POST", "/suppressions", { body: { email: `sup${index}@sup.test` } });
       const answer = await banner(ctx, "all suppressed");

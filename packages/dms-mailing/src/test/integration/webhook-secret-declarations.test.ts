@@ -3,8 +3,8 @@ import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
 import { checkedText } from "../helpers/checked";
 import { mailing } from "../helpers/declarations";
-import { authorizedClient, createClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { createClient } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 
 const SETTINGS = "/api/mailing/settings";
 const ROTATE = `${SETTINGS}/webhook-secret/rotate`;
@@ -17,10 +17,6 @@ async function storedSecret(tenantId: string) {
   const { getSettings } = await import("../../services/settings");
   const { webhookSecret, webhookSecretSource } = await getSettings(tenantId);
   return { webhookSecret, webhookSecretSource };
-}
-
-async function ownerClient() {
-  return authorizedClient((await ensureOwnerSession()).accessToken);
 }
 
 describe("[integration] webhook secret declarations", () => {

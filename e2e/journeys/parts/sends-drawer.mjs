@@ -1,38 +1,12 @@
 import { guarded } from "../../guard.mjs";
 import { check, list, mailing, text } from "../../mailing.mjs";
-import { boxOfText, clickBesideDrawer, dialogButtons, dialogText, dragDrawerEdge, pageText, urlOf, wait } from "./browser-kit.mjs";
-import { openSends, seedLog, waitForText, WHO } from "./sends-kit.mjs";
+import { boxOfText, clickBesideDrawer, dialogButtons, dragDrawerEdge, pageText, urlOf, wait } from "./browser-kit.mjs";
+import { openRow, openSends, seedLog, waitForDrawer, waitForText, WHO } from "./sends-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Tab} Tab */
 
 const COMMON = ["Previous", "Next", "Close", "Copy link", "Copy JSON"];
-
-/**
- * @param {Tab} tab The tab on the log
- * @param {string} address The recipient to open
- * @returns {Promise<string>} The drawer's text
- */
-async function openRow(tab, address) {
-  await tab.click({ role: "row", name: new RegExp(`(^| )${address.replace(".", "\\.")}`) });
-  const dialog = await waitForDialog(tab, address);
-  return dialog;
-}
-
-/**
- * @param {Tab} tab The tab
- * @param {string} address The recipient the drawer must be headed by
- * @returns {Promise<string>} The drawer's text
- */
-async function waitForDialog(tab, address) {
-  let found = "";
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    found = await dialogText(tab).catch(() => "");
-    if (found.startsWith(`${address} · order`)) return found;
-    await wait(tab, 400);
-  }
-  return found;
-}
 
 /**
  * @param {Tab} tab The tab with an open drawer
@@ -75,18 +49,18 @@ export const journeys = guarded([
         check("the URL keeps the open send", /[?&]record=[0-9a-f-]{32,36}(&|$)/.test(url), url),
       ]);
       await tab.press("j");
-      const next = await waitForDialog(tab, WHO.opened);
+      const next = await waitForDrawer(tab, WHO.opened);
       await tab.press("j");
-      const third = await waitForDialog(tab, WHO.hard);
+      const third = await waitForDrawer(tab, WHO.hard);
       await tab.press("k");
-      const back = await waitForDialog(tab, WHO.opened);
+      const back = await waitForDrawer(tab, WHO.opened);
       await ctx.verify("J and K step through the log", [
         check("J opens the next send: Send 3 of 21", /Send 3 of 21 /.test(next), next.slice(0, 100)),
         check("J again: the bounce, Send 4 of 21 (the click send is further down)", /Send 4 of 21 /.test(third) || /Send 4 of 21/.test(third), third.slice(0, 100)),
         check("K goes back: Send 3 of 21", /Send 3 of 21 /.test(back), back.slice(0, 100)),
       ]);
       await tab.reload();
-      const reloaded = await waitForDialog(tab, WHO.opened);
+      const reloaded = await waitForDrawer(tab, WHO.opened);
       await ctx.verify("the link reopens the same send", [check("after a reload the drawer shows open@one.test", /Send 3 of 21 /.test(reloaded), reloaded.slice(0, 100))]);
       await tab.press("Escape");
       await wait(tab, 800);

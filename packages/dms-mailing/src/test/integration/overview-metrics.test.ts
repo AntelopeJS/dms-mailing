@@ -1,7 +1,6 @@
 import { expect } from "chai";
 import { z } from "zod";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { parsedBody } from "../helpers/checked";
 
 const funnelBodySchema = z.object({
@@ -18,8 +17,7 @@ const seriesSchema = z
 
 describe("[integration] overview metrics", () => {
   it("counts the funnel of the compared window too", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const from = new Date(Date.now() - DAY_MS).toISOString();
     const to = new Date(Date.now() + DAY_MS).toISOString();
     const funnel = await client.get(
@@ -33,8 +31,7 @@ describe("[integration] overview metrics", () => {
   });
 
   it("overlaps the previous period with the current one", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const from = new Date(Date.now() - 2 * DAY_MS).toISOString();
     const to = new Date(Date.now() + DAY_MS).toISOString();
     const volume = await client.get(`${METRICS}/volume?from=${from}&to=${to}`);
@@ -46,8 +43,7 @@ describe("[integration] overview metrics", () => {
   });
 
   it("reads a reversed window the right way round", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const later = new Date(Date.now() + DAY_MS).toISOString();
     const earlier = new Date(Date.now() - 2 * DAY_MS).toISOString();
     const volume = await client.get(

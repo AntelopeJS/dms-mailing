@@ -1,11 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Readable } from "node:stream";
 import { GetModel } from "@antelopejs/interface-database-decorators";
-import type { JsonValue } from "@antelopejs/interface-dms/base/types";
-import type {
-  TenantExportArchive,
-  UserDeletedHookPayload,
-} from "@antelopejs/interface-dms/hooks";
+import type { UserDeletedHookPayload } from "@antelopejs/interface-dms/hooks";
 import { expect } from "chai";
 import {
   type NewSend,
@@ -24,6 +19,7 @@ import {
   pseudonymOf,
 } from "../../hooks/user-deletion";
 import { suppressionsOf } from "../../services/suppressions";
+import { CollectingArchive } from "../helpers/archive";
 import { checkedRow, checkedText } from "../helpers/checked";
 import { insertSend } from "../helpers/rows";
 
@@ -35,25 +31,6 @@ const SEND_EVENTS_ENTRY = "send-events.json";
 const PERSONAL_VARIABLES = '{"firstName":"Marie"}';
 const PERSONAL_DETAILS = '{"userAgent":"Mozilla/5.0"}';
 const EMPTY_JSON_OBJECT = "{}";
-
-class CollectingArchive implements TenantExportArchive {
-  readonly entries = new Map<string, string>();
-
-  addJson(path: string, data: JsonValue): Promise<void> {
-    this.entries.set(path, JSON.stringify(data));
-    return Promise.resolve();
-  }
-
-  addFile(path: string): Promise<void> {
-    return Promise.reject(new Error(`Unexpected file entry "${path}"`));
-  }
-
-  async addStream(path: string, stream: Readable): Promise<void> {
-    let text = "";
-    for await (const chunk of stream) text += String(chunk);
-    this.entries.set(path, text);
-  }
-}
 
 async function seedSend(
   tenantId: string,
@@ -158,14 +135,7 @@ describe("[integration] mailing GDPR hooks", () => {
       });
       const otherId = await seedSend(tenantId, OTHER_EMAIL);
 
-      const payload: UserDeletedHookPayload = {
-        userId: MEMBER_ID,
-        email: MEMBER_EMAIL.toLowerCase(),
-        tenantIds: [tenantId],
-        reason: "self",
-      };
-      await pseudonymiseDeletedUser(payload);
-      await pseudonymiseDeletedUser(payload);
+      await erase(tenantId, MEMBER_EMAIL.toLowerCase());
 
       const sends = GetModel(SendModel, tenantId);
       const send = checkedRow(await sends.get(sendId));
@@ -230,14 +200,7 @@ describe("[integration] mailing user erasure", () => {
       json_changes: "[]",
     });
 
-    const payload: UserDeletedHookPayload = {
-      userId: MEMBER_ID,
-      email: MEMBER_EMAIL.toLowerCase(),
-      tenantIds: [tenantId],
-      reason: "self",
-    };
-    await pseudonymiseDeletedUser(payload);
-    await pseudonymiseDeletedUser(payload);
+    await erase(tenantId, MEMBER_EMAIL.toLowerCase());
 
     const send = checkedRow(await GetModel(SendModel, tenantId).get(sendId));
     expect(send.resolvedBy).to.equal(pseudonymOf(MEMBER_ID));
@@ -290,10 +253,10 @@ const TYPED = [
 const NEIGHBOUR = "bünal@example.test";
 const LOOKALIKE = "önal@example.test";
 
-async function erase(tenantId: string): Promise<void> {
+async function erase(tenantId: string, email = ERASED_EMAIL): Promise<void> {
   const payload: UserDeletedHookPayload = {
     userId: MEMBER_ID,
-    email: ERASED_EMAIL,
+    email,
     tenantIds: [tenantId],
     reason: "self",
   };

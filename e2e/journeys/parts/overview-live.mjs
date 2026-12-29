@@ -30,10 +30,10 @@ export const journeys = guarded([
       const pressed = async (/** @type {string} */ name) => (await attributeOf(tab, { role: "button", name, exact: true }, "aria-pressed")) === "true";
       const livePressed = await pressed("Live");
       await calling(ctx, "send while live", "send", ["order", { tenantId: TENANT, to: "b@one.test" }]);
-      const live = { pass: await until("2"), detail: "" };
+      const live = await until("2");
       await ctx.verify("Live is the default and refreshes the cards without a reload", [
         check("Live is pressed on opening", livePressed, "Live"),
-        check("a new send appears in the Sends figure", live.pass, `Sends shows ${await sendsText()}`),
+        check("a new send appears in the Sends figure", live, `Sends shows ${await sendsText()}`),
       ]);
       await tab.click({ role: "button", name: "Pause", exact: true });
       const paused = await pressed("Pause");
@@ -45,8 +45,8 @@ export const journeys = guarded([
         check("the Sends figure stays 2 while a third send happened", frozen === "2", frozen),
       ]);
       await tab.click({ role: "button", name: "Live", exact: true });
-      const resumed = { pass: await until("3"), detail: "" };
-      await ctx.verify("resuming brings the figures up to date", [check("the Sends figure reads 3", resumed.pass, `Sends shows ${await sendsText()}`)]);
+      const resumed = await until("3");
+      await ctx.verify("resuming brings the figures up to date", [check("the Sends figure reads 3", resumed, `Sends shows ${await sendsText()}`)]);
       await tab.click({ role: "heading", name: "Overview", level: 1 });
       await tab.press("l");
       const afterL = await pressed("Pause");

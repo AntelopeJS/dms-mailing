@@ -2,19 +2,17 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
 import { expect } from "chai";
 import { TemplateVersionModel } from "../../db";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
-import { checkedRow, checkedText, checkedNumber } from "../helpers/checked";
+import type { Client } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
+import { checkedRow, checkedNumber } from "../helpers/checked";
+import { createTemplate } from "../helpers/templates";
 
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
 const HTTP_NOT_FOUND = 404;
 const HTTP_UNPROCESSABLE = 422;
-const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 const RECIPIENT = "history@example.test";
-
-type Client = ReturnType<typeof authorizedClient>;
 
 interface Declaration {
   path: string;
@@ -33,21 +31,6 @@ const ORDER_ID: Declaration = {
   type: "string",
   required: true,
 };
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
-async function createTemplate(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  return checkedText.parse(created.data._id);
-}
 
 interface DraftBody {
   content: unknown;
@@ -71,7 +54,7 @@ async function publish(api: Client, id: string): Promise<number> {
 
 describe("[integration] template history and restore", () => {
   it("restores a version as a draft, customers staying on the live one", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "history-restore");
     await api.post(`${TEMPLATES}/${id}/content`, draft("First", [ORDER_ID]));
     await publish(api, id);
@@ -104,7 +87,7 @@ describe("[integration] template history and restore", () => {
   });
 
   it("refuses a restore behind the draft or of an unknown version", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "history-refused");
     await api.post(`${TEMPLATES}/${id}/content`, draft("Only"));
     await publish(api, id);
@@ -124,7 +107,7 @@ describe("[integration] template history and restore", () => {
   });
 
   it("leaves no draft when the live version itself is restored", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "history-same");
     await api.post(`${TEMPLATES}/${id}/content`, draft("Live"));
     await publish(api, id);
@@ -137,7 +120,7 @@ describe("[integration] template history and restore", () => {
   });
 
   it("previews only a published version, its missing row recovered", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "history-one-row");
     await api.post(`${TEMPLATES}/${id}/content`, draft("First"));
     await publish(api, id);
@@ -166,7 +149,7 @@ describe("[integration] template history and restore", () => {
 
 describe("[integration] variable declarations follow the draft", () => {
   it("keeps the published contract until a publish ships the declarations", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "declarations-draft");
     await api.post(`${TEMPLATES}/${id}/content`, draft("Order {{order.id}}"));
     await publish(api, id);
@@ -202,7 +185,7 @@ describe("[integration] variable declarations follow the draft", () => {
   });
 
   it("drops a draft whose declarations are put back as published", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "declarations-clean");
     await api.post(`${TEMPLATES}/${id}/content`, draft("Hi", [ORDER_ID]));
     await publish(api, id);
@@ -219,7 +202,7 @@ describe("[integration] variable declarations follow the draft", () => {
   });
 
   it("discards draft declarations with the draft content", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "declarations-discard");
     await api.post(`${TEMPLATES}/${id}/content`, draft("Hi"));
     await publish(api, id);

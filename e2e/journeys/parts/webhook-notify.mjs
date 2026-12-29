@@ -17,7 +17,6 @@ async function bulk(ctx, slug, batch) {
   const sends = Array.from({ length: count }, (_, index) => ({ importId: `${prefix}${index}`, templateSlug: slug, to: { email: `${prefix}${index}@verify.local` }, sentAt, providerMessageId: `${prefix}${index}`, isTest }));
   const done = await importSends(ctx, `import ${count} sends of ${slug}`, sends);
   await ctx.verify(`${count} sends of ${slug} exist`, [check("all imported", done.ids.length === count, done.error ?? done.result)], { critical: true });
-  return done.ids;
 }
 
 /** @type {{ id: string, title: string, entryPoint: string, run: (ctx: Ctx) => Promise<void> }} */

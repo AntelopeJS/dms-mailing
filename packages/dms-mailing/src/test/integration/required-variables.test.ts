@@ -9,9 +9,9 @@ import { SendError } from "../../services/send-error";
 import { saveSettings } from "../../services/settings";
 import { dryRunOf, newTenant, stepCtx } from "../helpers/automation";
 import { contentWith, declaration, mailing } from "../helpers/declarations";
-import { authorizedClient } from "../helpers/http";
+import type { Client } from "../helpers/http";
 import { capturedMail } from "../helpers/mail-store";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const HTTP_UNPROCESSABLE = 422;
@@ -98,10 +98,10 @@ describe("[integration] the declarations a send is checked against", () => {
   const slug = "required-versions";
   const url = `/api/mailing/templates`;
   let id = "";
-  let client: ReturnType<typeof authorizedClient>;
+  let client: Client;
 
   before(async () => {
-    client = authorizedClient((await ensureOwnerSession()).accessToken);
+    client = await ownerClient();
     const { DeclareTemplate } = await mailing();
     ({ templateId: id } = await DeclareTemplate(
       declaration(slug, { variables: [FIRST_NAME] }),

@@ -59,7 +59,7 @@ export const accessJourneys = [
     title: "the provider webhook answers without a session (the secret is its only gate: 403 webhook_refused, never 401), a member's session does not replace the secret, and the secret opens it",
     entryPoint: "POST /api/mailing/events/:provider/:tenantId",
     async run(ctx) {
-      const template = await declareLive(ctx, "public-hook-order", { variables: [] });
+      await declareLive(ctx, "public-hook-order", { variables: [] });
       const secret = await secretOf(ctx);
       const refused = await postEvent(ctx, "no session, no secret", { body: { messageId: "x", type: "opened" } });
       await member(ctx, "bystander", ["*"]);
@@ -69,7 +69,6 @@ export const accessJourneys = [
         check("no session and no secret: 403 missing_secret, not 401", refused.status === 403 && pick(refused.json, "reason") === "missing_secret", refused.text),
         check("a session without the secret: still 403 missing_secret", withSession.status === 403 && pick(withSession.json, "reason") === "missing_secret", withSession.text),
         check("the secret without a session: 200", ok.status === 200 && pick(ok.json, "recorded") === false, ok.text),
-        check("the template was only a prerequisite", template.slug === "public-hook-order", template),
       ]);
     },
   },

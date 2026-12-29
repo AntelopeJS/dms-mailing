@@ -1,5 +1,6 @@
 import { check } from "../../mailing.mjs";
-import { plain, render, scratch, SHOWN } from "./editor-kit.mjs";
+import { plain, render, scratch } from "./editor-kit.mjs";
+import { block } from "./render-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
@@ -16,14 +17,6 @@ const DATA = {
   },
   code: "AB12",
 };
-
-/**
- * @param {string} id Block id
- * @param {string} type Block type
- * @param {Record<string, unknown>} fields The rest
- * @returns {Record<string, unknown>} A visible block
- */
-const block = (id, type, fields = {}) => ({ id, type, ...SHOWN, ...fields });
 
 export const journeys = [
   {

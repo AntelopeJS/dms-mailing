@@ -1,5 +1,5 @@
 import { guarded } from "../../guard.mjs";
-import { calling, check, TENANT } from "../../mailing.mjs";
+import { check } from "../../mailing.mjs";
 import { attributeOf, isChecked, pageText, wait } from "./browser-kit.mjs";
 import { window30 } from "./overview-kpis.mjs";
 import { ago, declareCategories, declareTemplates, importSends, sendOf } from "./ui-kit.mjs";
@@ -131,7 +131,6 @@ export const journeys = guarded([
       await tab.click({ role: "button", name: /^Comparison/ });
       await tab.click({ role: "menuitem", name: "No comparison" });
       await wait(tab, 2000);
-      await calling(ctx, "nothing", "category", [{ tenantId: TENANT, id: "noop", label: { en: "noop" }, icon: "i-ph-tag" }]);
     },
   },
   {

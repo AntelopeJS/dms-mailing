@@ -20,8 +20,8 @@ import {
   sendAs,
   webhook,
 } from "../helpers/procedure-sends";
-import { authorizedClient, createClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { createClient, eventsPath } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
 import { storedEvents } from "../helpers/send-events";
 
@@ -34,40 +34,63 @@ const eventsBodySchema = z.object({
   events: z.array(z.object({ type: z.string() })),
 });
 
+/** A provider event as the manual webhook takes it. */
+type WebhookBody = {
+  messageId: string;
+  type: string;
+  at?: string | null;
+  details?: Record<string, string>;
+};
+
+async function testSendWithMessageId(
+  slug: string,
+  to = `${slug}@example.test`,
+) {
+  const client = await ownerClient();
+  const settings = await client.get("/api/mailing/settings");
+  const created = await client.post(`${TABLE}/new`, {
+    slug,
+    name: slug,
+    category: "orders",
+  });
+  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
+  const sent = await client.post(
+    `/api/mailing/templates/${created.data._id}/test-send`,
+    { to: [to], locale: "en", data: {} },
+  );
+  expect(sent.status, JSON.stringify(sent.data)).to.equal(HTTP_OK);
+  const sendId = checkedText.parse(sent.data.results[0].sendId);
+  const detail = await client.get(`/api/mailing/sends/${sendId}`);
+  const post = (body: WebhookBody) =>
+    client.post(eventsPath("manual"), body, {
+      headers: {
+        "x-mailing-webhook-secret": checkedText.parse(
+          settings.data.webhookSecret,
+        ),
+      },
+    });
+  return {
+    client,
+    sendId,
+    messageId: checkedText.parse(detail.data.send.providerMessageId),
+    post,
+  };
+}
+
 describe("[integration] events recording", () => {
   it("records a webhook event against the send that carries the provider message id", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const settings = await client.get("/api/mailing/settings");
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "event-target",
-      name: "Event target",
-      category: "orders",
-    });
-    expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-    const sent = await client.post(
-      `/api/mailing/templates/${created.data._id}/test-send`,
-      { to: ["events@example.test"], locale: "en", data: {} },
+    const { client, sendId, messageId, post } = await testSendWithMessageId(
+      "event-target",
+      "events@example.test",
     );
-    expect(sent.status, JSON.stringify(sent.data)).to.equal(HTTP_OK);
-    const sendId = checkedText.parse(sent.data.results[0].sendId);
-
-    const detail = await client.get(`/api/mailing/sends/${sendId}`);
-    const messageId = checkedText.parse(detail.data.send.providerMessageId);
     expect(messageId, "provider message id").to.be.a("string");
     expect(messageId.length, "provider message id").to.be.greaterThan(0);
 
-    const hook = await client.post(
-      eventsPath("manual"),
-      { messageId, type: "opened", details: { userAgent: "test" } },
-      {
-        headers: {
-          "x-mailing-webhook-secret": checkedText.parse(
-            settings.data.webhookSecret,
-          ),
-        },
-      },
-    );
+    const hook = await post({
+      messageId,
+      type: "opened",
+      details: { userAgent: "test" },
+    });
     expect(hook.status, JSON.stringify(hook.data)).to.equal(HTTP_OK);
     expect(hook.data.recorded).to.equal(true);
 
@@ -88,39 +111,16 @@ describe("[integration] events recording", () => {
 
 describe("[integration] events resilience", () => {
   it("records the event even when an automation subscription throws", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const settings = await client.get("/api/mailing/settings");
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "throwing-subscriber",
-      name: "Throwing subscriber",
-      category: "orders",
-    });
-    expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-    const sent = await client.post(
-      `/api/mailing/templates/${created.data._id}/test-send`,
-      { to: ["throwing@example.test"], locale: "en", data: {} },
+    const { client, sendId, messageId, post } = await testSendWithMessageId(
+      "throwing-subscriber",
+      "throwing@example.test",
     );
-    expect(sent.status, JSON.stringify(sent.data)).to.equal(HTTP_OK);
-    const sendId = checkedText.parse(sent.data.results[0].sendId);
-    const detail = await client.get(`/api/mailing/sends/${sendId}`);
-    const messageId = checkedText.parse(detail.data.send.providerMessageId);
 
     await emailEventTrigger.activate({}, () => {
       throw new Error("subscriber exploded");
     });
     try {
-      const hook = await client.post(
-        eventsPath("manual"),
-        { messageId, type: "delivered" },
-        {
-          headers: {
-            "x-mailing-webhook-secret": checkedText.parse(
-              settings.data.webhookSecret,
-            ),
-          },
-        },
-      );
+      const hook = await post({ messageId, type: "delivered" });
       expect(hook.status, JSON.stringify(hook.data)).to.equal(HTTP_OK);
       expect(hook.data.recorded).to.equal(true);
     } finally {
@@ -132,35 +132,18 @@ describe("[integration] events resilience", () => {
   });
 
   it("ignores a webhook the provider delivers twice", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const settings = await client.get("/api/mailing/settings");
-    const created = await client.post(`${TABLE}/new`, {
-      slug: "retried-webhook",
-      name: "Retried webhook",
-      category: "orders",
-    });
-    const sent = await client.post(
-      `/api/mailing/templates/${created.data._id}/test-send`,
-      { to: ["retried@example.test"], locale: "en", data: {} },
+    const { client, sendId, messageId, post } = await testSendWithMessageId(
+      "retried-webhook",
+      "retried@example.test",
     );
-    const sendId = checkedText.parse(sent.data.results[0].sendId);
-    const detail = await client.get(`/api/mailing/sends/${sendId}`);
     const body = {
-      messageId: checkedText.parse(detail.data.send.providerMessageId),
+      messageId,
       type: "opened",
       details: { eventId: "evt-retried-1" },
     };
-    const headers = {
-      headers: {
-        "x-mailing-webhook-secret": checkedText.parse(
-          settings.data.webhookSecret,
-        ),
-      },
-    };
 
-    const first = await client.post(eventsPath("manual"), body, headers);
-    const retry = await client.post(eventsPath("manual"), body, headers);
+    const first = await post(body);
+    const retry = await post(body);
 
     expect(first.data.recorded).to.equal(true);
     expect(retry.status).to.equal(HTTP_OK);
@@ -174,48 +157,10 @@ describe("[integration] events resilience", () => {
   });
 });
 
-/** A provider event as the manual webhook takes it. */
-type WebhookBody = {
-  messageId: string;
-  type: string;
-  at?: string | null;
-  details?: Record<string, string>;
-};
-
 describe("[integration] e-mail event trigger on test sends", () => {
   afterEach(() => {
     clearTriggerSubscriptions();
   });
-
-  async function testSendWithMessageId(slug: string) {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
-    const settings = await client.get("/api/mailing/settings");
-    const created = await client.post(`${TABLE}/new`, {
-      slug,
-      name: slug,
-      category: "orders",
-    });
-    const sent = await client.post(
-      `/api/mailing/templates/${created.data._id}/test-send`,
-      { to: [`${slug}@example.test`], locale: "en", data: {} },
-    );
-    const sendId = checkedText.parse(sent.data.results[0].sendId);
-    const detail = await client.get(`/api/mailing/sends/${sendId}`);
-    const post = (body: WebhookBody) =>
-      client.post(eventsPath("manual"), body, {
-        headers: {
-          "x-mailing-webhook-secret": checkedText.parse(
-            settings.data.webhookSecret,
-          ),
-        },
-      });
-    return {
-      sendId,
-      messageId: checkedText.parse(detail.data.send.providerMessageId),
-      post,
-    };
-  }
 
   it("marks a test send's event and fires it only where tests are taken", async () => {
     const saved = await capture(emailEventTrigger, {});
@@ -245,9 +190,8 @@ describe("[integration] e-mail event trigger on test sends", () => {
   });
 
   it("dates an event whose `at` is null when it arrives, not in 1970", async () => {
-    const { sendId, messageId, post } =
+    const { client, sendId, messageId, post } =
       await testSendWithMessageId("event-null-date");
-    const session = await ensureOwnerSession();
     const before = Date.now();
 
     const hook = await post({ messageId, type: "delivered", at: null });
@@ -255,9 +199,7 @@ describe("[integration] e-mail event trigger on test sends", () => {
     expect(hook.data, JSON.stringify(hook.data)).to.deep.equal({
       recorded: true,
     });
-    const detail = await authorizedClient(session.accessToken).get(
-      `/api/mailing/sends/${sendId}`,
-    );
+    const detail = await client.get(`/api/mailing/sends/${sendId}`);
     const lastEventAt = checkedText.parse(detail.data.send.lastEventAt);
     expect(Date.parse(lastEventAt)).to.be.at.least(before);
   });
@@ -382,10 +324,9 @@ describe("[integration] e-mail event trigger on a procedure's sends", () => {
   });
 
   async function providerMessageIdOf(sendId: string): Promise<string> {
-    const session = await ensureOwnerSession();
-    const detail = await authorizedClient(session.accessToken).get(
-      `/api/mailing/sends/${sendId}`,
-    );
+    const detail = await (
+      await ownerClient()
+    ).get(`/api/mailing/sends/${sendId}`);
     return checkedText.parse(detail.data.send.providerMessageId);
   }
 

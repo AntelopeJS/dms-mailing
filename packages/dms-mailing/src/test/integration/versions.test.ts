@@ -1,8 +1,8 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { z } from "zod";
-import { checkedText, parsedBody } from "../helpers/checked";
+import { parsedBody } from "../helpers/checked";
+import { createTemplate, withSubject } from "../helpers/templates";
 
 const localesBodySchema = z.object({
   content: z.object({ locales: z.record(z.string(), z.unknown()) }),
@@ -18,39 +18,14 @@ const HTTP_UNPROCESSABLE = 422;
 const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 
-type Client = ReturnType<typeof authorizedClient>;
-
 interface ChangeRow {
   locale: string;
   kind: string;
 }
 
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
-async function createTemplate(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  return checkedText.parse(created.data._id);
-}
-
-function withSubject(subject: string) {
-  return {
-    content: {
-      locales: { en: { subject, preheader: "", blocks: [] } },
-    },
-  };
-}
-
 describe("[integration] template drafts, publishing and lifecycle", () => {
   it("keeps customers on the published version while a draft waits", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "versioned");
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("First"));
     const first = await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -90,7 +65,7 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
   });
 
   it("discards a draft back to the published content", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "discarded");
     await api.post(`${TEMPLATES}/${id}/content`, withSubject("Kept"));
     await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -105,7 +80,7 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
   });
 
   it("only allows the lifecycle moves that make sense", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "lifecycle");
     const unpublishDraft = await api.post(`${TEMPLATES}/${id}/unpublish`, {});
     expect(unpublishDraft.status).to.equal(HTTP_CONFLICT);
@@ -128,7 +103,7 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
   });
 
   it("refuses to publish a template without any locale", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await createTemplate(api, "empty-publish");
     await api.post(`${TEMPLATES}/${id}/content`, { content: { locales: {} } });
     const refused = await api.post(`${TEMPLATES}/${id}/publish`, {});
@@ -138,7 +113,7 @@ describe("[integration] template drafts, publishing and lifecycle", () => {
 
 describe("[integration] template starters and figures", () => {
   it("creates a template from a starter with its variables and test data", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const starters = await api.get(`${TEMPLATES}/starters`);
     expect(
       starters.data.starters.map((starter: { id: string }) => starter.id),
@@ -175,7 +150,7 @@ describe("[integration] template starters and figures", () => {
   });
 
   it("previews a starter in the locale asked for, its amounts written for it", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const path = `${TEMPLATES}/starters/order-confirmed/preview`;
     const french = await api.get(`${path}?locale=fr`);
     expect(french.status).to.equal(HTTP_OK);
@@ -185,7 +160,7 @@ describe("[integration] template starters and figures", () => {
   });
 
   it("reports 30-day figures per template", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const overview = await api.get(`${TEMPLATES}/overview`);
     expect(overview.status).to.equal(HTTP_OK);
     expect(overview.data.items.length).to.be.greaterThan(0);

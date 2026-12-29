@@ -1,25 +1,9 @@
 import { guarded } from "../../guard.mjs";
 import { calling, check, TENANT } from "../../mailing.mjs";
 import { dialogButtons, dialogText, pageText, rowCount, wait } from "./browser-kit.mjs";
-import { openSends, seedLog, waitForText, WHO } from "./sends-kit.mjs";
+import { openRow, openSends, seedLog, waitForText, WHO } from "./sends-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
-/** @typedef {import("../../mailing.mjs").Tab} Tab */
-
-/**
- * @param {Tab} tab The tab on the log
- * @param {string} address The recipient to open
- * @returns {Promise<string>} The drawer's text once it is headed by the recipient
- */
-async function openRow(tab, address) {
-  await tab.click({ role: "row", name: new RegExp(`(^| )${address.replace(".", "\\.")}`) });
-  let found = "";
-  for (let attempt = 0; attempt < 40 && !found.startsWith(`${address} · order`); attempt += 1) {
-    found = await dialogText(tab).catch(() => "");
-    await wait(tab, 400);
-  }
-  return found;
-}
 
 /** @type {Array<[string, string, RegExp]>} */
 const CONTENT = [

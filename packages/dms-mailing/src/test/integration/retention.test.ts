@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mock } from "node:test";
 import { expect } from "chai";
-import { GetModel } from "@antelopejs/interface-database-decorators";
 import { AtomicMutationQuery } from "@antelopejs/interface-database/atomic";
 import { ApplyEventRetention } from "@antelopejs/interface-event-store";
 import {
@@ -9,37 +8,21 @@ import {
   purgeOrphanEvents,
   purgeSends,
 } from "../../crons/retention";
-import {
-  type MailingSend,
-  type RetirableSend,
-  SendEventModel,
-  SendModel,
-} from "../../db";
+import { type MailingSend, type RetirableSend, SendModel } from "../../db";
 import { recordEmailEvent } from "../../services/events";
 import { checkedRow } from "../helpers/checked";
 import { insertSend } from "../helpers/rows";
-import { allEvents } from "../helpers/send-events";
+import {
+  allEvents,
+  type SendEventsFixture as Fixture,
+  sendEventsFixture as fixture,
+} from "../helpers/send-events";
 
 const OLD = new Date("2020-01-01T00:00:00Z");
 const CUTOFF = new Date("2021-01-01T00:00:00Z");
 const PAGE_SIZE = 2;
 const MAX_ROWS = 10;
 const AT_ONCE = 40;
-
-interface Fixture {
-  tenantId: string;
-  sends: SendModel;
-  events: SendEventModel;
-}
-
-function fixture(): Fixture {
-  const tenantId = randomUUID();
-  return {
-    tenantId,
-    sends: GetModel(SendModel, tenantId),
-    events: new SendEventModel(tenantId),
-  };
-}
 
 async function seed(
   f: Fixture,

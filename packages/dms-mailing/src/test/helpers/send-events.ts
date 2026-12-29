@@ -1,8 +1,26 @@
+import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import type { MailingSendEvent, SendEventModel } from "../../db";
+import { GetModel } from "@antelopejs/interface-database-decorators";
+import { type MailingSendEvent, SendEventModel, SendModel } from "../../db";
 
 const POLL_MS = 100;
 const MAX_POLLS = 50;
+
+export interface SendEventsFixture {
+  tenantId: string;
+  sends: SendModel;
+  events: SendEventModel;
+}
+
+/** A workspace with its own sends and send-events models. */
+export function sendEventsFixture(): SendEventsFixture {
+  const tenantId = randomUUID();
+  return {
+    tenantId,
+    sends: GetModel(SendModel, tenantId),
+    events: new SendEventModel(tenantId),
+  };
+}
 
 /** Every stored event of a workspace, oldest first. */
 export async function allEvents(

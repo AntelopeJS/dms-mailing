@@ -12,7 +12,7 @@ export const SHOWN = { visibleIf: null };
  * @param {Ctx} ctx The journey
  * @param {string} id A template of the workspace
  * @param {{ blocks: unknown[], data?: Record<string, unknown>, locale?: string, subject?: string, preheader?: string, category?: string }} spec What to render
- * @returns {Promise<{ html: string, subject: string, missing: unknown, hidden: string[], status: number | null, locale: string }>} What the preview answered
+ * @returns {Promise<{ html: string, subject: string, missing: unknown, hidden: string[], status: number | null }>} What the preview answered
  */
 export async function render(ctx, id, spec) {
   const locale = spec.locale ?? "en";
@@ -30,7 +30,6 @@ export async function render(ctx, id, spec) {
     missing: pick(answer.body, "missing"),
     hidden: Array.isArray(hidden) ? hidden.map(String) : [],
     status: answer.status,
-    locale: text(answer.body, "locale"),
   };
 }
 

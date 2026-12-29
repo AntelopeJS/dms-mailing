@@ -8,7 +8,7 @@ import { GetClient } from "@antelopejs/interface-mongodb";
 import { emailEventTrigger } from "../../automation/email-event-trigger";
 import { clearTriggerSubscriptions } from "../../automation/emitter";
 import { clearErasedDetails } from "../../crons/retention";
-import { SendEventModel, SendModel, SuppressionModel } from "../../db";
+import { SendEventModel, SuppressionModel } from "../../db";
 import {
   pseudonymiseDeletedUser,
   pseudonymOf,
@@ -20,26 +20,15 @@ import { findSuppression } from "../../services/suppressions";
 import { SHARED_MODULE_SOURCES } from "../antelope-modules";
 import { checkedRow } from "../helpers/checked";
 import { insertSend, sendRow } from "../helpers/rows";
-import { storedEvents } from "../helpers/send-events";
+import {
+  type SendEventsFixture as Fixture,
+  sendEventsFixture as fixture,
+  storedEvents,
+} from "../helpers/send-events";
 import { MONGO_DATABASE, testDatabase } from "../helpers/test-database";
 
 const DAY_MS = 86_400_000;
 const LATER_MS = 20;
-
-interface Fixture {
-  tenantId: string;
-  sends: SendModel;
-  events: SendEventModel;
-}
-
-function fixture(): Fixture {
-  const tenantId = randomUUID();
-  return {
-    tenantId,
-    sends: GetModel(SendModel, tenantId),
-    events: new SendEventModel(tenantId),
-  };
-}
 
 function seed({ sends }: Fixture): Promise<string> {
   return insertSend(sends, sendRow({ providerMessageId: randomUUID() }));

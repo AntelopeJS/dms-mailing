@@ -5,8 +5,7 @@ import { expect } from "chai";
 import { z } from "zod";
 import { TemplateModel, TemplateVersionModel } from "../../db";
 import { checkedRow, checkedText, parsedBody } from "../helpers/checked";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession, OWNER_CREDENTIALS } from "../helpers/owner";
+import { OWNER_CREDENTIALS, ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const TABLE = "/api/mailing/tables/templates";
@@ -35,7 +34,7 @@ function draft(subject: string) {
 
 describe("[integration] template authors", () => {
   it("stores the member who edits and publishes by user id, and names them on every read", async () => {
-    const api = authorizedClient((await ensureOwnerSession()).accessToken);
+    const api = await ownerClient();
     const owner = checkedRow(
       await GetModel(UserModel).getByEmail(OWNER_CREDENTIALS.email),
     );
@@ -95,7 +94,7 @@ describe("[integration] template authors", () => {
   });
 
   it("names the member who edits a template from the table, in its name or only in its category", async () => {
-    const api = authorizedClient((await ensureOwnerSession()).accessToken);
+    const api = await ownerClient();
     const owner = checkedRow(
       await GetModel(UserModel).getByEmail(OWNER_CREDENTIALS.email),
     );

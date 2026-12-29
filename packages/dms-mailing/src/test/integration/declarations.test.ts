@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { z } from "zod";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import { authorizedClient } from "../helpers/http";
+import type { Client } from "../helpers/http";
 import type {
   SendImport,
   TemplateCategoryDeclaration,
@@ -9,7 +9,7 @@ import type {
   TemplateDeclaration,
 } from "@antelopejs/interface-dms-mailing";
 import { getConfig, setConfig } from "../../config";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedRow } from "../helpers/checked";
 import { contentWith, declaration, mailing } from "../helpers/declarations";
 
@@ -18,8 +18,6 @@ const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 const RECIPIENT = "declared@example.test";
 const stamp = Date.now();
-
-type Client = ReturnType<typeof authorizedClient>;
 
 /** `K`, when `P` requires it; `never` when it is optional. */
 type RequiredKey<P, K extends keyof P> =
@@ -35,11 +33,6 @@ const TENANT_FIELDS: [
   RequiredKey<SendImport, "tenantId">,
 ] = ["tenantId", "tenantId", "tenantId"];
 
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
 async function versionsOf(api: Client, id: string): Promise<number[]> {
   const history = await api.get(`${TEMPLATES}/${id}/versions`);
   expect(history.status, JSON.stringify(history.data)).to.equal(HTTP_OK);
@@ -52,8 +45,6 @@ async function versionsOf(api: Client, id: string): Promise<number[]> {
 async function rowsWithSlug(slug: string): Promise<number> {
   const { GetModel } =
     await import("@antelopejs/interface-database-decorators");
-  const { DEFAULT_TENANT_ID } =
-    await import("@antelopejs/interface-dms/constants");
   const { TemplateModel } = await import("../../db");
   const rows = await GetModel(TemplateModel, DEFAULT_TENANT_ID).getBy(
     "slug",
@@ -153,8 +144,6 @@ describe("[integration] template declarations creating and reading", () => {
     ]);
     expect(await rowsWithSlug(slug)).to.equal(1);
 
-    const { DEFAULT_TENANT_ID } =
-      await import("@antelopejs/interface-dms/constants");
     const sent = await SendTemplate(slug, {
       tenantId: DEFAULT_TENANT_ID,
       to: RECIPIENT,
@@ -162,7 +151,7 @@ describe("[integration] template declarations creating and reading", () => {
     });
     expect(sent.status, sent.error).to.not.equal("failed");
 
-    const api = await client();
+    const api = await ownerClient();
     const content = await api.get(`${TEMPLATES}/${first.templateId}/content`);
     expect(content.data.template).to.include({
       status: "live",
@@ -186,7 +175,7 @@ describe("[integration] template declarations creating and reading", () => {
         name: { en: `Welcome ${stamp}`, fr: `Bienvenue ${stamp}` },
       }),
     );
-    const api = await client();
+    const api = await ownerClient();
     const inLocale = (locale: string) => ({
       headers: { "x-content-language": locale },
     });
@@ -206,7 +195,7 @@ describe("[integration] template declarations creating and reading", () => {
     const declared = await DeclareTemplate(
       declaration(`declared-thumbnail-${stamp}`),
     );
-    const api = await client();
+    const api = await ownerClient();
     const preview = await api.post(
       `${TEMPLATES}/${declared.templateId}/preview`,
       { version: "published" },
@@ -237,7 +226,7 @@ describe("[integration] template declarations racing, kept and refused", () => {
     const { DeclareTemplate } = await mailing();
     const slug = `declared-kept-${stamp}`;
     const created = await DeclareTemplate(declaration(slug));
-    const api = await client();
+    const api = await ownerClient();
     const saved = await api.post(`${TEMPLATES}/${created.templateId}/content`, {
       content: contentWith("Edited by hand"),
     });
@@ -264,7 +253,7 @@ describe("[integration] template declarations racing, kept and refused", () => {
     const { DeclareTemplate } = await mailing();
     const slug = `declared-archived-${stamp}`;
     const created = await DeclareTemplate(declaration(slug));
-    const api = await client();
+    const api = await ownerClient();
     const archived = await api.post(
       `${TEMPLATES}/${created.templateId}/archive`,
       {},
@@ -279,7 +268,7 @@ describe("[integration] template declarations racing, kept and refused", () => {
   it("never takes over a template made in the dashboard", async () => {
     const { DeclareTemplate } = await mailing();
     const slug = `declared-dashboard-${stamp}`;
-    const api = await client();
+    const api = await ownerClient();
     const made = await api.post(`${TABLE}/new`, {
       slug,
       name: "Mine",

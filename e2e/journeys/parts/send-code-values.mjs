@@ -3,8 +3,6 @@ import { declareLive, partsOf, sendCode, sendDetail, subjectOfHead } from "./api
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 
-const LABELS = ["money", "moneyjpy", "moneyodd", "date", "isoday", "isomoment", "isoplain", "number", "formatted", "count", "first", "missing", "own", "row"];
-
 /**
  * @param {string} locale The locale
  * @param {number} minor An amount in the minor unit
@@ -80,7 +78,7 @@ export const values = {
       await ctx.verify(`${locale}: the subject and every value as the e-mail writes it`, [
         check("the call is sent", text(sent.result, "status") === "sent", sent.result),
         check("the subject writes the amount and the date", normal(message ? subjectOfHead(partsOf(message).head) : "") === normal(`${locale === "fr" ? "Devis" : "Quote"} ${expected.money} ${locale === "fr" ? "jusqu'au" : "until"} ${expected.isoday}`), message?.subject),
-        ...LABELS.filter((label) => Object.hasOwn(expected, label)).map((label) => check(`${label} reads ${JSON.stringify(text(expected, label))}`, normal(plain).includes(normal(`${label}=${text(expected, label)}`)), plain)),
+        ...Object.entries(expected).map(([label, value]) => check(`${label} reads ${JSON.stringify(value)}`, normal(plain).includes(normal(`${label}=${value}`)), plain)),
         check("the list rows write their amounts", normal(plain).includes(normal(`Pro plan${locale === "fr" ? " : " : ": "}${money(locale, 2500, "EUR")}`)) && normal(plain).includes(normal(`Support${locale === "fr" ? " : " : ": "}${money(locale, 100, "EUR")}`)), plain),
         check("the total block writes the amount", normal(plain).includes(normal(`Total${locale === "fr" ? " : " : ": "}${expected.money}`)), plain),
         check("the HTML part writes the amount and the dates too", normal(html).includes(normal(expected.money)) && normal(html).includes(normal(expected.date)), html.length),

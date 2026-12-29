@@ -78,3 +78,14 @@ export function refused(answer, status, key) {
   const body = JSON.stringify(answer.body) ?? "";
   return check(`${status} ${key}`, answer.status === status && body.includes(key), `${answer.status} ${body.slice(0, 200)}`);
 }
+
+/**
+ * @param {Ctx} ctx The journey
+ * @param {string} id The template
+ * @param {string} [label] What the read is for
+ * @returns {Promise<string>} The template's status
+ */
+export async function statusOf(ctx, id, label = "") {
+  const step = label ? `read the status ${label}` : "read the status";
+  return text((await table(ctx, step, "GET", `/get?id=${id}`)).body, "status");
+}

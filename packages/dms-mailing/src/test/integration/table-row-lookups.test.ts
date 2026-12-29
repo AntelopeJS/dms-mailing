@@ -7,8 +7,7 @@ import { SendModel, SuppressionModel, TemplateModel } from "../../db";
 import { blankContent, blankFields } from "../../services/templates";
 import type { TemplateStatus } from "../../types";
 import { checkedRow, parsedBody } from "../helpers/checked";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession, OWNER_CREDENTIALS } from "../helpers/owner";
+import { OWNER_CREDENTIALS, ownerClient } from "../helpers/owner";
 import { releasedSuppressionIdOf, sendRow } from "../helpers/rows";
 
 const TABLES = "/api/mailing/tables";
@@ -31,7 +30,7 @@ const templatesSchema = z.object({
 
 describe("[integration] what a table looks up for each row of a page", () => {
   it("offers the suppression list on the problems of a listed address only", async () => {
-    const api = authorizedClient((await ensureOwnerSession()).accessToken);
+    const api = await ownerClient();
     const listed = `Listed@${STAMP}.test`;
     const free = `free@${STAMP}.test`;
     const listedBefore = `before@${STAMP}.test`;
@@ -77,7 +76,7 @@ describe("[integration] what a table looks up for each row of a page", () => {
   });
 
   it("names each template's own author and tells which archived ones were sent", async () => {
-    const api = authorizedClient((await ensureOwnerSession()).accessToken);
+    const api = await ownerClient();
     const owner = checkedRow(
       await GetModel(UserModel).getByEmail(OWNER_CREDENTIALS.email),
     );

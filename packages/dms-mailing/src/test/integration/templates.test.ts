@@ -1,9 +1,10 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import type { Client } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { z } from "zod";
 import { checkedRow, checkedText, parsedBody } from "../helpers/checked";
 import { listedTemplates } from "../helpers/listed";
+import { createTemplate as create } from "../helpers/templates";
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -32,13 +33,6 @@ const blankContentSchema = z.object({
 const HTTP_UNPROCESSABLE = 422;
 const RACERS = 3;
 
-type Client = ReturnType<typeof authorizedClient>;
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
 async function models() {
   const { GetModel } =
     await import("@antelopejs/interface-database-decorators");
@@ -49,16 +43,6 @@ async function models() {
     templates: GetModel(TemplateModel, DEFAULT_TENANT_ID),
     versions: GetModel(TemplateVersionModel, DEFAULT_TENANT_ID),
   };
-}
-
-async function create(api: Client, slug: string): Promise<string> {
-  const created = await api.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  return checkedText.parse(created.data._id);
 }
 
 async function publish(api: Client, id: string): Promise<void> {
@@ -86,8 +70,7 @@ async function hasSends(
 
 describe("[integration] templates table creation", () => {
   it("creates a blank template with only a footer and lists it", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "order-confirmed",
       name: "Order confirmed",
@@ -117,8 +100,7 @@ describe("[integration] templates table creation", () => {
   });
 
   it("answers the creation with the row of the seeded template", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "answers-row",
       name: "Answers row",
@@ -134,8 +116,7 @@ describe("[integration] templates table creation", () => {
   });
 
   it("creates from an existing template by copying its content", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const source = await client.post(`${TABLE}/new`, {
       slug: "copy-source",
       name: "Copy source",
@@ -179,8 +160,7 @@ describe("[integration] templates table creation", () => {
 
 describe("[integration] templates table edits", () => {
   it("keeps the slug when only the name and category are edited", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "keeps-slug",
       name: "Keeps slug",
@@ -200,8 +180,7 @@ describe("[integration] templates table edits", () => {
   });
 
   it("clears the category when the edit sends null", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "clears-category",
       name: "Clears category",
@@ -221,8 +200,7 @@ describe("[integration] templates table edits", () => {
   });
 
   it("refuses a slug change on edit and keeps the slug when it is omitted", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "fixed-slug",
       name: "Fixed slug",
@@ -258,8 +236,7 @@ describe("[integration] templates table edits", () => {
 
 describe("[integration] templates table creation refusals", () => {
   it("refuses an unknown source template", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "copy-missing",
       name: "Copy missing",
@@ -270,8 +247,7 @@ describe("[integration] templates table creation refusals", () => {
   });
 
   it("rejects a duplicate slug", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const dup = await client.post(`${TABLE}/new`, {
       slug: "order-confirmed",
       name: "Again",
@@ -283,7 +259,7 @@ describe("[integration] templates table creation refusals", () => {
 
 describe("[integration] templates table deletion guards", () => {
   it("refuses to delete a live template, and a sent archived one", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await create(api, "fix-l2-delete-live");
     await publish(api, id);
 
@@ -306,7 +282,7 @@ describe("[integration] templates table deletion guards", () => {
   });
 
   it("deletes an archived template never sent, with its versions", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await create(api, "fix-l2-delete-archived");
     await publish(api, id);
     const archive = await api.post(`${DETAILS}/${id}/archive`, {});
@@ -325,7 +301,7 @@ describe("[integration] templates table deletion guards", () => {
 
 describe("[integration] templates table slug and name guards", () => {
   it("keeps a single template when creations of one slug race", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const responses = await Promise.all(
       Array.from({ length: RACERS }, () =>
         api.post(`${TABLE}/new`, {
@@ -345,7 +321,7 @@ describe("[integration] templates table slug and name guards", () => {
   });
 
   it("stores the slug and the name trimmed", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const created = await api.post(`${TABLE}/new`, {
       slug: "  fix-l2-trim ",
       name: "  Trimmed  ",
@@ -365,7 +341,7 @@ describe("[integration] templates table slug and name guards", () => {
   });
 
   it("answers an invalid slug or name with a 400, not a stack", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const upper = await api.post(`${TABLE}/new`, {
       slug: "FIX-L2-UPPER",
       name: "Upper",
@@ -381,7 +357,7 @@ describe("[integration] templates table slug and name guards", () => {
 
 describe("[integration] templates table category and rename guards", () => {
   it("refuses an unknown category and an emptied name", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const unknown = await api.post(`${TABLE}/new`, {
       slug: "fix-l2-unknown-category",
       name: "Unknown category",
@@ -413,7 +389,7 @@ describe("[integration] templates table category and rename guards", () => {
   });
 
   it("renames in the reader's language and keeps the others", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const id = await create(api, "localized-rename");
     const inFrench = { headers: { "x-content-language": "fr" } };
     const renamed = await api.put(
