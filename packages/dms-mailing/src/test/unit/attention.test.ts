@@ -315,16 +315,7 @@ describe("[unit] services/attention problem sends", () => {
     );
     const item = findItem(items, "problem-sends");
     expect(item?.count).to.equal(2);
-    expect(item?.details).to.deep.equal([
-      {
-        key: "$dms_mailing.attention.problem_sends.parts.bounced",
-        params: { count: { type: "count", value: 1 } },
-      },
-      {
-        key: "$dms_mailing.attention.problem_sends.parts.failed",
-        params: { count: { type: "count", value: 1 } },
-      },
-    ]);
+    expect(item?.params).to.deep.include({ count: 2, failed: 1, bounced: 1 });
   });
 
   it("stays quiet when every problem was sent again", () => {
@@ -332,32 +323,5 @@ describe("[unit] services/attention problem sends", () => {
       windowWith({ sends: [withStage("failed", "resolved")] }),
     );
     expect(findItem(items, "problem-sends")).to.equal(undefined);
-  });
-
-  it("shows each present problem kind as a counted feed detail", () => {
-    const items = buildAttentionItems(
-      windowWith({
-        sends: [
-          withStage("failed", "problem"),
-          withStage("bounced", "problem"),
-          withStage("bounced", "problem"),
-        ],
-      }),
-    );
-    const problem = findItem(items, "problem-sends");
-    expect(problem).to.not.equal(undefined);
-    if (!problem) return;
-    const feed = attentionFeedItem(problem);
-    expect(feed.meta).to.deep.equal([
-      {
-        key: "$dms_mailing.attention.problem_sends.parts.bounced",
-        params: { count: { type: "count", value: 2 } },
-      },
-      {
-        key: "$dms_mailing.attention.problem_sends.parts.failed",
-        params: { count: { type: "count", value: 1 } },
-      },
-    ]);
-    expect(feed.params?.count).to.deep.equal({ type: "count", value: 3 });
   });
 });

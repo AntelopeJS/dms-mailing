@@ -36,19 +36,19 @@ async function collect(chunks: AsyncGenerator<string>): Promise<string> {
 }
 
 describe("[unit] hooks/tenant-export", () => {
-  afterEach(() => {
-    unregisterHooks();
-  });
-
   it("contributes to the tenant data export under the module id and unregisters cleanly", () => {
+    const count = () =>
+      GetRegisteredHooks(Hook.TENANT_DATA_EXPORT).filter(
+        (hook) => hook.moduleId === MODULE_ID,
+      ).length;
+    const before = count();
     registerHooks();
-    expect(
-      GetRegisteredHooks(Hook.TENANT_DATA_EXPORT).map((hook) => hook.moduleId),
-    ).to.include(MODULE_ID);
-    unregisterHooks();
-    expect(
-      GetRegisteredHooks(Hook.TENANT_DATA_EXPORT).map((hook) => hook.moduleId),
-    ).to.not.include(MODULE_ID);
+    try {
+      expect(count()).to.equal(before + 1);
+    } finally {
+      unregisterHooks();
+    }
+    expect(count()).to.equal(before);
   });
 
   it("streams a collection as one JSON array read page by page", async () => {

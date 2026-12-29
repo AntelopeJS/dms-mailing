@@ -3,28 +3,32 @@ import { expect } from "chai";
 import { MODULE_ID } from "../../constants";
 import { pseudonymOf, registerHooks, unregisterHooks } from "../../hooks";
 
-const hasModuleHook = (hook: Hook): boolean =>
-  GetRegisteredHooks(hook).some((entry) => entry.moduleId === MODULE_ID);
+const LIFECYCLE_HOOKS = [
+  Hook.TENANT_DATA_EXPORT,
+  Hook.TENANT_DELETED,
+  Hook.TENANT_BEING_PROVISIONED,
+  Hook.USER_DELETED,
+  Hook.DATABASE_INITIALIZED,
+] as const;
+
+const countModuleHooks = (hook: Hook): number =>
+  GetRegisteredHooks(hook).filter((entry) => entry.moduleId === MODULE_ID)
+    .length;
 
 describe("[unit] hooks/gdpr", () => {
-  afterEach(() => {
-    unregisterHooks();
-  });
-
   it("registers and unregisters every module lifecycle hook under the module id", () => {
+    const before = LIFECYCLE_HOOKS.map((hook) => countModuleHooks(hook));
     registerHooks();
-    expect(hasModuleHook(Hook.TENANT_DATA_EXPORT)).to.equal(true);
-    expect(hasModuleHook(Hook.TENANT_DELETED)).to.equal(true);
-    expect(hasModuleHook(Hook.TENANT_BEING_PROVISIONED)).to.equal(true);
-    expect(hasModuleHook(Hook.USER_DELETED)).to.equal(true);
-    expect(hasModuleHook(Hook.DATABASE_INITIALIZED)).to.equal(true);
-
-    unregisterHooks();
-    expect(hasModuleHook(Hook.TENANT_DATA_EXPORT)).to.equal(false);
-    expect(hasModuleHook(Hook.TENANT_DELETED)).to.equal(false);
-    expect(hasModuleHook(Hook.TENANT_BEING_PROVISIONED)).to.equal(false);
-    expect(hasModuleHook(Hook.USER_DELETED)).to.equal(false);
-    expect(hasModuleHook(Hook.DATABASE_INITIALIZED)).to.equal(false);
+    try {
+      for (const [index, hook] of LIFECYCLE_HOOKS.entries()) {
+        expect(countModuleHooks(hook)).to.equal(before[index] + 1);
+      }
+    } finally {
+      unregisterHooks();
+    }
+    for (const [index, hook] of LIFECYCLE_HOOKS.entries()) {
+      expect(countModuleHooks(hook)).to.equal(before[index]);
+    }
   });
 
   it("gives one user one undeliverable address that hides the user", () => {

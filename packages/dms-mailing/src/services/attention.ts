@@ -15,7 +15,7 @@ export interface AttentionItem {
   tone: AttentionTone;
   icon: string;
   title: string;
-  description?: string;
+  description: string;
   /** The verb of the next step, an i18n key ("Review problems"). */
   action: string;
   to: string;
@@ -64,9 +64,11 @@ function problemsItem(sends: SendTally[]): AttentionItem[] {
       tone: "error",
       icon: "i-ph-warning-octagon",
       title: "$dms_mailing.attention.problem_sends.title",
+      description: "$dms_mailing.attention.problem_sends.description",
       action: "$dms_mailing.attention.problem_sends.action",
       to: SENDS_PROBLEMS_PAGE,
       count: countOf(problems),
+      params: problemBreakdown(problems),
       details: problemDetails(problems),
     },
   ];
@@ -249,6 +251,15 @@ const countWith = (
   status: (typeof PROBLEM_PARTS)[number],
 ): number => countOf(problems, (send) => send.status === status);
 
+function problemBreakdown(problems: SendTally[]) {
+  return {
+    count: countOf(problems),
+    bounced: countWith(problems, "bounced"),
+    failed: countWith(problems, "failed"),
+    spam: countWith(problems, "spam"),
+  };
+}
+
 /** One counted detail per problem kind present ("2 provider failures"). */
 function problemDetails(problems: SendTally[]): ComposedText[] {
   return PROBLEM_PARTS.map((status) => ({
@@ -352,11 +363,7 @@ export function attentionFeedItem(item: AttentionItem): ActivityFeedItem {
     icon: item.icon,
     tone: item.tone,
     title: item.title,
-    meta: item.details?.length
-      ? item.details
-      : item.description
-        ? [item.description]
-        : [],
+    meta: item.details?.length ? item.details : [item.description],
     params: feedParams(item),
     time: item.action,
     to: item.to,
