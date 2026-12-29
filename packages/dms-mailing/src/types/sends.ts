@@ -28,16 +28,7 @@ export const PROBLEM_STATUSES: SendStatus[] = ["bounced", "failed", "spam"];
  * A problem someone already sent again or to another address is `resolved`:
  * it leaves the Problems tab, the nav badge and the provider banner.
  */
-export type SendStage =
-  | "problem"
-  | "in_progress"
-  | "delivered"
-  | "engaged"
-  | "unsubscribed"
-  | "suppressed"
-  | "resolved";
-
-export const SEND_STAGES: SendStage[] = [
+export const SEND_STAGES = [
   "problem",
   "in_progress",
   "delivered",
@@ -45,7 +36,9 @@ export const SEND_STAGES: SendStage[] = [
   "unsubscribed",
   "suppressed",
   "resolved",
-];
+] as const;
+
+export type SendStage = (typeof SEND_STAGES)[number];
 
 const STAGE_BY_STATUS: Record<SendStatus, SendStage> = nullProto({
   queued: "in_progress",

@@ -89,7 +89,7 @@ export const checkSuppressionsAction: ActionType<
           type: "object",
           properties: {
             email: STRING,
-            reason: { ...STRING, enum: SUPPRESSION_REASONS },
+            reason: { ...STRING, enum: [...SUPPRESSION_REASONS] },
             suppressedAt: STRING,
           },
         },

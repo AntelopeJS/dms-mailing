@@ -1,4 +1,3 @@
-import type { IncomingHttpHeaders } from "node:http";
 import type { RequestContext } from "@antelopejs/interface-api";
 import {
   LOCALIZED_TEXT_FALLBACK_LOCALE,
@@ -9,21 +8,12 @@ import { isText } from "../validation/guards";
 /** Header the DMS frontend states the reader's language in on every request. */
 export const CONTENT_LANGUAGE_HEADER = "x-content-language";
 
-/**
- * The language to read localized texts in: the header's, else the one every
- * localized text falls back to.
- *
- * @param header Value of {@link CONTENT_LANGUAGE_HEADER}
- */
-function requestLocale(header: IncomingHttpHeaders[string]): string {
+/** The language a request reads and writes localized texts in. */
+export function localeOfRequest(ctx: RequestContext): string {
+  const header = ctx.rawRequest.headers[CONTENT_LANGUAGE_HEADER];
   return isText(header) && header.length > 0
     ? header
     : LOCALIZED_TEXT_FALLBACK_LOCALE;
-}
-
-/** The language a request reads and writes localized texts in. */
-export function localeOfRequest(ctx: RequestContext): string {
-  return requestLocale(ctx.rawRequest.headers[CONTENT_LANGUAGE_HEADER]);
 }
 
 /**

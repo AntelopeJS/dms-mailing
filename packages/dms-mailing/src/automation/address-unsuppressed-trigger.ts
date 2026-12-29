@@ -39,7 +39,7 @@ export const addressUnsuppressedTrigger = channelTrigger(
     configProperties: {
       reasons: {
         type: "array",
-        items: { type: "string", enum: SUPPRESSION_REASONS },
+        items: { type: "string", enum: [...SUPPRESSION_REASONS] },
         description: texts.hint("reasons"),
       },
     },
@@ -49,7 +49,7 @@ export const addressUnsuppressedTrigger = channelTrigger(
       email: { ...STRING, description: texts.output("email") },
       reason: {
         type: "string",
-        enum: SUPPRESSION_REASONS,
+        enum: [...SUPPRESSION_REASONS],
         description: texts.output("reason"),
       },
       sendId: {

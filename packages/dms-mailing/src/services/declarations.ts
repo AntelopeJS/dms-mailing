@@ -28,11 +28,7 @@ import { DeclarationError, parseDeclared } from "./declaration-error";
 import { findCategory, getSettings, saveSettings } from "./settings";
 import { refreshTemplateAttention } from "./template-attention";
 import { emitDeclaredPublish } from "./template-lifecycle";
-import {
-  publishedVersionOf,
-  publishedAtCreation,
-  requireTemplate,
-} from "./templates";
+import { publishedAtCreation, requireTemplate } from "./templates";
 
 /** A category is left empty or one the workspace settings declare. */
 function assertKnownCategory(
@@ -55,7 +51,7 @@ function resultOf(
     templateId: template._id,
     slug: template.slug,
     outcome,
-    version: publishedVersionOf(template),
+    version: template.publishedVersion,
   };
 }
 
@@ -145,11 +141,7 @@ async function applyCategory(
     [...settings.categories, { id, label, icon }],
     "invalid_category",
     `category declaration "${id}"`,
-  ).map((category) => ({
-    id: category.id,
-    label: category.label,
-    icon: category.icon,
-  }));
+  );
   await saveSettings(tenantId, { categories });
   return { id, outcome: "created" };
 }

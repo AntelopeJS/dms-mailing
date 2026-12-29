@@ -146,7 +146,7 @@ export const suppressAddressAction: ActionType<
       email: { ...STRING, description: texts.output("email") },
       reason: {
         ...STRING,
-        enum: SUPPRESSION_REASONS,
+        enum: [...SUPPRESSION_REASONS],
         description: texts.output("reason"),
       },
       createdAt: { ...STRING, description: texts.output("createdAt") },

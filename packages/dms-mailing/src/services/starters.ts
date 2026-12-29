@@ -21,13 +21,9 @@ export interface StarterTemplate {
   category: string;
   content: TemplateContent;
   variables: VariableDefinition[];
-  /** The test data as an English-speaking workspace gets it. */
-  testData: JsonObject;
   /** The test data with its amounts written the way `locale` writes them. */
   testDataFor: (locale: string) => JsonObject;
 }
-
-type StarterSource = Omit<StarterTemplate, "testData">;
 
 const DEFAULT_TEST_DATA_LOCALE = "en";
 const STARTER_CURRENCY = "EUR";
@@ -148,7 +144,7 @@ const v = (
 const ORDER_TOTAL = 1556;
 const INVOICE_AMOUNT = 318.9;
 
-const STARTER_SOURCES: StarterSource[] = [
+const STARTER_SOURCES: StarterTemplate[] = [
   {
     id: "order-confirmed",
     name: "Order confirmation",
@@ -359,7 +355,6 @@ const STARTER_SOURCES: StarterSource[] = [
 export const STARTER_TEMPLATES: StarterTemplate[] = STARTER_SOURCES.map(
   (starter) => ({
     ...starter,
-    testData: starter.testDataFor(DEFAULT_TEST_DATA_LOCALE),
     content: footerForCategory(starter.content, starter.category),
   }),
 );

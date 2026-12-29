@@ -62,23 +62,25 @@ describe("automation node texts", () => {
   }
 
   it("states the limits of the send events, of the statistics window and of the failing provider as the code applies them", () => {
+    const wholeNumber = (value: number) =>
+      new RegExp(`(?<!\\d)${value}(?!\\d)`);
     for (const language of LANGUAGES) {
       const failing = readCatalog(language).get(
         `${MESSAGE_PREFIX}actions.providerHealth.outputs.failing`,
       );
-      expect(failing).to.contain(String(FAILING_MIN_COUNT));
-      expect(failing).to.contain(String(FAILING_MIN_RATE));
+      expect(failing).to.match(wholeNumber(FAILING_MIN_COUNT));
+      expect(failing).to.match(wholeNumber(FAILING_MIN_RATE));
     }
     const catalog = readCatalog("en-GB");
     const text = (key: string) => catalog.get(`${MESSAGE_PREFIX}${key}`);
-    expect(text("actions.getSend.outputs.events")).to.contain(
-      String(MAX_SEND_EVENTS),
+    expect(text("actions.getSend.outputs.events")).to.match(
+      wholeNumber(MAX_SEND_EVENTS),
     );
-    expect(text("actions.getSend.outputs.eventsTruncated")).to.contain(
-      String(MAX_SEND_EVENTS),
+    expect(text("actions.getSend.outputs.eventsTruncated")).to.match(
+      wholeNumber(MAX_SEND_EVENTS),
     );
-    expect(text("actions.sendStats.fields.from")).to.contain(
-      String(MAX_WINDOW_DAYS),
+    expect(text("actions.sendStats.fields.from")).to.match(
+      wholeNumber(MAX_WINDOW_DAYS),
     );
   });
 

@@ -1,4 +1,4 @@
-import type { Block } from "@antelopejs/interface-dms-mailing";
+import type { Block, VariableType } from "@antelopejs/interface-dms-mailing";
 import { z } from "zod";
 import { MAX_NAME_LENGTH, MAX_SLUG_LENGTH, SLUG_PATTERN } from "../constants";
 import { dateSchema } from "./date.schema";
@@ -130,18 +130,20 @@ export const revisionBodySchema = z.object({ revision: draftRevisionSchema });
 /** A published version's number, as the route's parameter spells it. */
 export const versionNumberSchema = z.coerce.number().int().min(1);
 
+export const VARIABLE_TYPES = [
+  "string",
+  "text",
+  "number",
+  "money",
+  "date",
+  "url",
+  "boolean",
+  "array",
+] as const satisfies readonly VariableType[];
+
 const variableSchema = z.object({
   path: z.string().min(1),
-  type: z.enum([
-    "string",
-    "text",
-    "number",
-    "money",
-    "date",
-    "url",
-    "boolean",
-    "array",
-  ]),
+  type: z.enum(VARIABLE_TYPES),
   required: z.boolean(),
 });
 

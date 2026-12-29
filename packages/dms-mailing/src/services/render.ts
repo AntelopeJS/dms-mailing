@@ -62,16 +62,15 @@ export async function renderEmailHtml(
   email: ResolvedEmail,
   locale: string,
 ): Promise<string> {
-  if (!getConfig().useHtmlRender) {
-    return renderFallbackHtml(email, locale, await projectEmailPalette());
+  if (getConfig().useHtmlRender) {
+    const startedIn = renderer;
+    try {
+      const html = await GenerateHtml(MailingEmailTemplate, { locale, email });
+      noteAnswer(startedIn);
+      return html;
+    } catch (error) {
+      noteFailure(startedIn, String(error));
+    }
   }
-  const startedIn = renderer;
-  try {
-    const html = await GenerateHtml(MailingEmailTemplate, { locale, email });
-    noteAnswer(startedIn);
-    return html;
-  } catch (error) {
-    noteFailure(startedIn, String(error));
-    return renderFallbackHtml(email, locale, await projectEmailPalette());
-  }
+  return renderFallbackHtml(email, locale, await projectEmailPalette());
 }

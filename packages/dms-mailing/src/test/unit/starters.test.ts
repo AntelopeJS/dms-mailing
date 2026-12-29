@@ -1,5 +1,6 @@
 import type { FooterBlock } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
+import { z } from "zod";
 import { collectContentVariablePaths, contentSystemPaths } from "../../engine";
 import {
   findStarter,
@@ -62,29 +63,36 @@ describe("[unit] services/starters", () => {
     });
   });
 
+  const orderTestDataSchema = z.object({
+    order: z.object({
+      total: z.string(),
+      lines: z.array(z.object({ name: z.string() })),
+    }),
+  });
+  const orderTestData = (locale?: string) =>
+    orderTestDataSchema.parse(
+      JSON.parse(
+        checkedText.parse(starterFields(orderStarter(), locale).json_test_data),
+      ),
+    ).order;
+
   it("writes the test amounts the way the workspace locale writes them", () => {
-    const starter = orderStarter();
-    const totalIn = (locale?: string) =>
-      checkedText.parse(
-        JSON.parse(
-          checkedText.parse(starterFields(starter, locale).json_test_data),
-        ).order.total,
-      );
-    expect(totalIn()).to.equal("€1,556.00");
-    expect(totalIn("fr").replace(/\s/g, " ")).to.equal("1 556,00 €");
-    expect(totalIn("not_a_locale")).to.equal("€1,556.00");
+    expect(orderTestData().total).to.equal("€1,556.00");
+    expect(orderTestData("fr").total.replace(/\s/g, " ")).to.equal(
+      "1 556,00 €",
+    );
+    expect(orderTestData("not_a_locale").total).to.equal("€1,556.00");
   });
 
   it("writes the test texts in the workspace locale's language", () => {
-    const starter = orderStarter();
-    const lineIn = (locale?: string) =>
-      checkedText.parse(
-        JSON.parse(
-          checkedText.parse(starterFields(starter, locale).json_test_data),
-        ).order.lines[0].name,
-      );
-    expect(lineIn()).to.equal("Ergo chair · Graphite × 4");
-    expect(lineIn("fr-BE")).to.equal("Fauteuil ergonomique · Graphite × 4");
-    expect(lineIn("de")).to.equal("Ergo chair · Graphite × 4");
+    expect(orderTestData().lines[0]?.name).to.equal(
+      "Ergo chair · Graphite × 4",
+    );
+    expect(orderTestData("fr-BE").lines[0]?.name).to.equal(
+      "Fauteuil ergonomique · Graphite × 4",
+    );
+    expect(orderTestData("de").lines[0]?.name).to.equal(
+      "Ergo chair · Graphite × 4",
+    );
   });
 });

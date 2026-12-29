@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import type {
-  EmailEvent,
   ImportSendsResult,
   SendImport,
   SendEventType,
@@ -20,6 +19,7 @@ import {
   type ParsedImportedSend,
   sendImportSchema,
 } from "../validation/declarations.schema";
+import { addressOf, nameOf } from "./addresses";
 import { DeclarationError, parseDeclared } from "./declaration-error";
 import { removeSendsIfWorkspaceDeleted } from "./deleted-workspace";
 import {
@@ -31,7 +31,6 @@ import {
 } from "./events";
 import { getSettings } from "./settings";
 import { refreshTemplateAttention } from "./template-attention";
-import { isText } from "../validation/guards";
 
 /** Labels an imported send in the log when its caller gives no source. */
 const IMPORT_SOURCE = "import";
@@ -52,9 +51,6 @@ function importedSendIdOf(tenantId: string, importId: string): string {
     .digest("hex")
     .slice(0, ID_LENGTH);
 }
-
-const addressOf = (to: ParsedImportedSend["to"]) =>
-  isText(to) ? { email: to } : to;
 
 /** Chronological events, with the webhook's retry deduplication rules. */
 function timelineOf(send: ParsedImportedSend): ImportedEvent[] {
@@ -85,32 +81,22 @@ interface FoldedActivity extends SendCounters {
   lastEventAt: Date;
 }
 
-function foldEvents(
-  send: ParsedImportedSend,
-  timeline: ImportedEvent[],
-): FoldedActivity {
+function foldEvents(sentAt: Date, timeline: ImportedEvent[]): FoldedActivity {
   return timeline.reduce<FoldedActivity>(
     (activity, entry) => {
-      const event: EmailEvent = {
-        provider: send.provider ?? IMPORT_SOURCE,
-        messageId: send.providerMessageId ?? "",
-        type: entry.type,
-        at: entry.at,
-        details: entry.details,
-      };
-      const counters = applyEvent(activity, event.type);
+      const counters = applyEvent(activity, entry.type);
       return {
         ...counters,
         error:
-          errorAfter(event, activity.status, counters.status) ?? activity.error,
+          errorAfter(entry, activity.status, counters.status) ?? activity.error,
         isSoftBounce:
-          event.type === "bounced"
-            ? isSoftBounce(event)
+          entry.type === "bounced"
+            ? isSoftBounce(entry)
             : activity.isSoftBounce,
         lastEventAt: entry.at,
       };
     },
-    { ...START, lastEventAt: send.sentAt },
+    { ...START, lastEventAt: sentAt },
   );
 }
 
@@ -121,7 +107,6 @@ function sendRow(
   locale: string,
   activity: FoldedActivity,
 ): NewSend {
-  const recipient = addressOf(send.to);
   return {
     _id: id,
     createdAt: send.sentAt,
@@ -130,8 +115,8 @@ function sendRow(
     locale,
     requestedLocale: send.locale ?? "",
     templateVersion: template.publishedVersion,
-    recipientEmail: recipient.email,
-    recipientName: recipient.name,
+    recipientEmail: addressOf(send.to),
+    recipientName: nameOf(send.to),
     status: activity.status,
     stage: stageOf(activity.status),
     provider: send.provider,
@@ -186,7 +171,13 @@ function importEntry(
   const id = importedSendIdOf(tenantId, send.importId);
   const timeline = timelineOf(send);
   const locale = send.locale ?? fallbackLocale;
-  const row = sendRow(id, send, template, locale, foldEvents(send, timeline));
+  const row = sendRow(
+    id,
+    send,
+    template,
+    locale,
+    foldEvents(send.sentAt, timeline),
+  );
   const events = timeline.map((entry, index) => ({
     _id: `${id}-${index}`,
     sendId: id,

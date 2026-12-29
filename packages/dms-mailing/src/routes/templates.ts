@@ -25,15 +25,10 @@ import {
   resolveEmail,
   valueFormatOf,
 } from "../engine";
-import {
-  type MailingTemplate,
-  type RevisedTemplate,
-  SendModel,
-  TemplateModel,
-} from "../db";
+import { type MailingTemplate, SendModel, TemplateModel } from "../db";
 import { INVALID_TEMPLATE, saveDetails } from "../data/templates-table";
 import { TemplatesPageController } from "../pages/templates";
-import { groupBy, statsWindowStart } from "../services/metrics";
+import { statsWindowStart } from "../services/metrics";
 import { refreshTemplateAttention } from "../services/template-attention";
 import { renderEmailHtml } from "../services/render";
 import { categoriesIn } from "../services/categories";
@@ -65,7 +60,6 @@ import {
   parseVariables,
   pendingChanges,
   pickLocale,
-  publishedVersionOf,
   saveDraft,
   publishedSnapshot,
   snapshotOfVersion,
@@ -82,7 +76,6 @@ import {
   INVALID_TRANSITION,
   publishTemplate,
   type StatusAction,
-  type TemplateAction,
   transitionTemplate,
 } from "../services/template-lifecycle";
 import type { CategoryInLocale } from "../types";
@@ -223,7 +216,7 @@ export class TemplatesController extends Controller(
         { by: "template" },
       ),
     ]);
-    const bySlug = groupBy(tallies, (tally) => tally.key);
+    const bySlug = Map.groupBy(tallies, (tally) => tally.key);
     return {
       items: templates.map((template) =>
         statsOf(template._id, template.slug, bySlug.get(template.slug) ?? []),
@@ -258,7 +251,7 @@ export class TemplatesController extends Controller(
       content,
       publishedContent,
       hasDraft: hasDraft(template),
-      version: publishedVersionOf(template),
+      version: template.publishedVersion,
       revision: template.draftRevision,
       changes: pendingChanges(template),
       variables: workingVariables(template),
@@ -318,7 +311,7 @@ export class TemplatesController extends Controller(
   async changes(@Parameter("id", "param") id: string) {
     const template = await requireTemplate(this.templates, id);
     return {
-      version: publishedVersionOf(template),
+      version: template.publishedVersion,
       revision: template.draftRevision,
       changes: pendingChanges(template),
     };
@@ -336,7 +329,12 @@ export class TemplatesController extends Controller(
     const { revision } = assertValidation(body ?? {}, (value) =>
       revisionBodySchema.parse(value),
     );
-    const template = await this.requireTransition(id, "publish");
+    const template = await requireRevisedTemplate(this.templates, id);
+    assert(
+      canTransition(template, "publish"),
+      HTTP_CONFLICT,
+      INVALID_TRANSITION,
+    );
     assertCurrentDraft(template, revision);
     const content = workingContent(template);
     assert(
@@ -386,15 +384,6 @@ export class TemplatesController extends Controller(
   @Post("/:id/restore")
   restore(@Parameter("id", "param") id: string) {
     return this.transition(id, "restore");
-  }
-
-  private async requireTransition(
-    id: string,
-    action: TemplateAction,
-  ): Promise<RevisedTemplate> {
-    const template = await requireRevisedTemplate(this.templates, id);
-    assert(canTransition(template, action), HTTP_CONFLICT, INVALID_TRANSITION);
-    return template;
   }
 
   private async transition(id: string, action: StatusAction) {

@@ -38,8 +38,6 @@ const ALERT_WINDOW_MS = 3_600_000;
 
 const PERCENT = 100;
 const SENDS_PAGE = "/modules/mailing/sends";
-const PROBLEMS_VIEW: SendLogView = "problems";
-const IDEMPOTENCY_KEY_SEPARATOR = ":";
 /** The DMS keys notifications across every module: ours carry the module's name. */
 const IDEMPOTENCY_KEY_PREFIX = "mailing:problems";
 const PROBLEMS_ICON = "i-ph-warning";
@@ -89,11 +87,6 @@ export function sendLogLink(sendId: string, view: SendLogView = "all"): string {
   return `${SENDS_PAGE}?${query.toString()}`;
 }
 
-/** The send log on the Problems tab, the drawer open on the send that tipped it. */
-export function problemsLink(sendId: string): string {
-  return sendLogLink(sendId, PROBLEMS_VIEW);
-}
-
 export function problemsNotification(
   input: ProblemNotificationInput,
   window: ProblemWindow,
@@ -103,7 +96,7 @@ export function problemsNotification(
     title: PROBLEMS_TITLE,
     description: PROBLEMS_DESCRIPTION,
     subject: GeneralSubject,
-    linkTo: problemsLink(input.sendId),
+    linkTo: sendLogLink(input.sendId, "problems"),
     params: {
       count: window.problems,
       slug: input.templateSlug,
@@ -123,14 +116,7 @@ export function problemsIdempotencyKey(
   at: Date,
 ): string {
   const hour = Math.floor(at.getTime() / ALERT_WINDOW_MS);
-  return [IDEMPOTENCY_KEY_PREFIX, tenantId, input.templateSlug, hour].join(
-    IDEMPOTENCY_KEY_SEPARATOR,
-  );
-}
-
-async function tenantOwnerIds(tenantId: string): Promise<string[]> {
-  const owners = await GetModel(TenantMemberModel, tenantId).listOwners();
-  return owners.map((owner) => owner.userId);
+  return `${IDEMPOTENCY_KEY_PREFIX}:${tenantId}:${input.templateSlug}:${hour}`;
 }
 
 /**
@@ -169,7 +155,9 @@ async function sendProblemsNotification(
 ): Promise<void> {
   const window = await alertingHourOf(tenantId, input.templateSlug, now);
   if (!window) return;
-  const userIds = await tenantOwnerIds(tenantId);
+  const userIds = (
+    await GetModel(TenantMemberModel, tenantId).listOwners()
+  ).map((owner) => owner.userId);
   if (userIds.length === 0) return;
   const data = problemsNotification(input, window);
   const notification = Notification()

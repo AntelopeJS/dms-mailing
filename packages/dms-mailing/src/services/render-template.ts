@@ -10,7 +10,6 @@ import {
   localeContentOf,
   pickLocale,
   publishedSnapshot,
-  publishedVersionOf,
   snapshotOfVersion,
   type VersionedSnapshot,
   workingSnapshot,
@@ -49,7 +48,7 @@ function requirePublished(template: MailingTemplate): VersionedSnapshot {
     );
   return {
     ...publishedSnapshot(template),
-    version: publishedVersionOf(template),
+    version: template.publishedVersion,
   };
 }
 

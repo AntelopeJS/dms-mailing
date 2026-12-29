@@ -46,7 +46,6 @@ import {
   parseVariables,
   pickLocale,
   publishedSnapshot,
-  publishedVersionOf,
   snapshotOfVersion,
   type VersionedSnapshot,
   workingSnapshot,
@@ -158,7 +157,7 @@ async function resolveContent(
     const repeated = await snapshotOfVersion(tenantId, template, version);
     return { ...repeated, content, version };
   }
-  const published = publishedVersionOf(template);
+  const published = template.publishedVersion;
   const isDraft = isTest && (hasDraft(template) || !published);
   const snapshot = isDraft
     ? { ...workingSnapshot(template), version: DRAFT_VERSION }
@@ -315,9 +314,7 @@ export function matchBatchResponses(
   const byIndex = new Map(
     responses.map((response) => [response.index, response]),
   );
-  const latencyMs = Math.round(
-    batchLatencyMs / Math.max(recipients.length, SINGLE_MESSAGE),
-  );
+  const latencyMs = Math.round(batchLatencyMs / recipients.length);
   return recipients.map((to, index) =>
     toDelivered(to, byIndex.get(index), latencyMs),
   );
@@ -379,18 +376,6 @@ export async function deliverEach(
   return delivered;
 }
 
-function failAll(
-  recipients: EmailAddress[],
-  latencyMs: number,
-  error: string,
-): DeliveredMessage[] {
-  return recipients.map((to) => ({
-    to,
-    status: "failed",
-    outcome: { latencyMs, error },
-  }));
-}
-
 async function deliverOneBatch(
   input: DeliveryInput,
   recipients: EmailAddress[],
@@ -407,11 +392,13 @@ async function deliverOneBatch(
       Date.now() - startedAt,
     );
   } catch (error) {
-    return failAll(
-      recipients,
-      Date.now() - startedAt,
-      error instanceof Error ? error.message : String(error),
-    );
+    const latencyMs = Date.now() - startedAt;
+    const message = error instanceof Error ? error.message : String(error);
+    return recipients.map((to) => ({
+      to,
+      status: "failed",
+      outcome: { latencyMs, error: message },
+    }));
   }
 }
 

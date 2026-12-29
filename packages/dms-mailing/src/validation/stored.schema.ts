@@ -10,14 +10,6 @@ import type { TemplateChange, TemplateChangeKind } from "../engine/changes";
 import type { TemplateCategory } from "../types";
 import { oneOf, type StoredSchema } from "./stored-content.schema";
 
-export {
-  CONTENT_FORMAT_VERSION,
-  LEGACY_LOGO_BLOCK_ID,
-  serializeContent,
-  storedContentSchema,
-  upgradeStoredContent,
-} from "./stored-content.schema";
-
 /**
  * `text`, a stored JSON column, parsed and read with `schema`: a
  * `SyntaxError` when it is not JSON, a `TypeError` naming `what` when it does

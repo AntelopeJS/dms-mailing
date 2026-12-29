@@ -26,7 +26,6 @@ import {
   parseContent,
   parseVariables,
   type PublishOutcome,
-  publishedVersionOf,
   publishSnapshot,
   requireRevisedTemplate,
   workingSnapshot,
@@ -105,7 +104,7 @@ function emitEditorPublish(
   content: TemplateContent,
   outcome: AppliedPublish,
 ): void {
-  const previousVersion = publishedVersionOf(template);
+  const previousVersion = template.publishedVersion;
   announce(templatePublishedChannel.id, () => {
     templatePublishedChannel.emit({
       tenantId,
@@ -170,7 +169,7 @@ export function emitDeclaredPublish(
       tenantId,
       templateId: template._id,
       slug: template.slug,
-      version: publishedVersionOf(template),
+      version: template.publishedVersion,
       previousVersion: 0,
       isNewVersion: true,
       previousStatus: "",
@@ -202,7 +201,7 @@ async function applyTransition(
   emitStatusChanged(tenantId, template, {
     status,
     action,
-    publishedVersion: publishedVersionOf(template),
+    publishedVersion: template.publishedVersion,
     author,
     revision,
   });

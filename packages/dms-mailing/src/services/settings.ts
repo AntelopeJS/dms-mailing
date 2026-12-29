@@ -233,12 +233,10 @@ export function missingVariablesPolicy(
   return values.blockOnMissingVariables ? REFUSE_POLICY : SEND_POLICY;
 }
 
-/** The form-only field folded back into `blockOnMissingVariables`. */
-const CLEARED_VALUE = "";
 /** The patch with each cleared field (`null`) as the empty value it stores. */
 export function clearedToEmpty(patch: JsonObject): JsonObject {
   return Object.fromEntries(
-    Object.entries(patch).map(([key, value]) => [key, value ?? CLEARED_VALUE]),
+    Object.entries(patch).map(([key, value]) => [key, value ?? ""]),
   );
 }
 
@@ -250,9 +248,8 @@ export function settingsChanges(
   patch: SettingsPatch,
 ): Partial<MailingSettingsValues> {
   const { missingVariables: policy, categories: _entries, ...written } = patch;
-  const isChoice = policy === REFUSE_POLICY || policy === SEND_POLICY;
   const guard =
-    isChoice && !("blockOnMissingVariables" in patch)
+    policy !== undefined && !("blockOnMissingVariables" in patch)
       ? { blockOnMissingVariables: policy === REFUSE_POLICY }
       : {};
   return { ...written, ...guard };

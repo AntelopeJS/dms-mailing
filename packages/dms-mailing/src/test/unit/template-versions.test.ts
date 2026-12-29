@@ -8,11 +8,10 @@ import {
   localesWithoutSubject,
   pendingChanges,
   pickLocale,
-  publishedVersionOf,
   workingContent,
   workingVariables,
 } from "../../services/templates";
-import { serializeContent } from "../../validation/stored.schema";
+import { serializeContent } from "../../validation/stored-content.schema";
 
 const PUBLISHED = serializeContent({
   locales: { en: { subject: "Hi", preheader: "", blocks: [] } },
@@ -33,13 +32,6 @@ const template = (extra: Partial<MailingTemplate>): MailingTemplate =>
   });
 
 describe("[unit] services/templates versions", () => {
-  it("reads the version the last publish stored", () => {
-    expect(publishedVersionOf(template({ status: "draft" }))).to.equal(0);
-    expect(
-      publishedVersionOf(template({ status: "live", publishedVersion: 12 })),
-    ).to.equal(12);
-  });
-
   it("works on the draft when there is one", () => {
     expect(workingContent(template({})).locales.en?.subject).to.equal("Hi");
     expect(

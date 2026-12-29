@@ -32,8 +32,6 @@ const INVALID_RECIPIENT_ERROR = "$dms_mailing.errors.invalid_recipient";
 /** Why nothing was sent to a recipient, as the log and the dialogs say it. */
 const SUPPRESSED_ERROR_PREFIX = "$dms_mailing.errors.suppressed.";
 
-const NO_LATENCY = null;
-
 /** The error a suppressed recipient's send keeps: an i18n key per reason. */
 function suppressedError(row: MailingSuppression): string {
   return `${SUPPRESSED_ERROR_PREFIX}${row.reason}`;
@@ -73,14 +71,14 @@ function suppressedMessage(
   return {
     to,
     status: "suppressed",
-    outcome: { latencyMs: NO_LATENCY, error: suppressedError(row) },
+    outcome: { latencyMs: null, error: suppressedError(row) },
   };
 }
 
 const unusableMessage = (to: EmailAddress): DeliveredMessage => ({
   to,
   status: "failed",
-  outcome: { latencyMs: NO_LATENCY, error: UNUSABLE_ADDRESS_ERROR },
+  outcome: { latencyMs: null, error: UNUSABLE_ADDRESS_ERROR },
 });
 
 /**

@@ -224,10 +224,12 @@ describe("[unit] services/attention live templates without a send", () => {
 
   it("names every template when there are two at most", () => {
     const item = findItem(
-      buildAttentionItems(windowWith({ templates: [liveTemplate("a")] })),
+      buildAttentionItems(
+        windowWith({ templates: [liveTemplate("a"), liveTemplate("b")] }),
+      ),
       "unused-live",
     );
-    expect(item?.params?.names).to.equal("Template a");
+    expect(item?.params?.names).to.equal("Template a, Template b");
   });
 });
 

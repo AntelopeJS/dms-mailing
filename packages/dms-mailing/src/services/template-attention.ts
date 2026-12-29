@@ -5,7 +5,10 @@ import {
   type TemplateAttentionFields,
   TemplateModel,
 } from "../db";
-import type { TemplateAttentionReason } from "../types";
+import {
+  TEMPLATE_ATTENTION_REASONS,
+  type TemplateAttentionReason,
+} from "../types";
 import {
   type AttentionTemplate,
   knownLocalesOf,
@@ -16,12 +19,6 @@ import { statsWindowStart } from "./metrics";
 
 /** How the stored `attention` field separates its reasons. */
 const REASON_SEPARATOR = ",";
-
-const TEMPLATE_ATTENTION_REASONS: TemplateAttentionReason[] = [
-  "stale_draft",
-  "never_sent",
-  "missing_locale",
-];
 
 const isAttentionReason = (value: string): value is TemplateAttentionReason =>
   TEMPLATE_ATTENTION_REASONS.some((reason) => reason === value);

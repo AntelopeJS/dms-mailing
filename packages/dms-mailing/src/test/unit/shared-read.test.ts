@@ -2,6 +2,20 @@ import { expect } from "chai";
 import { sharedRead } from "../../shared-read";
 
 describe("[unit] shared read", () => {
+  it("runs one read for equal calls made together, and keeps other keys separate", async () => {
+    let calls = 0;
+    const read = sharedRead(async (key: string) => {
+      calls++;
+      return `${key}:${calls}`;
+    });
+    expect(await Promise.all([read("a"), read("a"), read("b")])).to.deep.equal([
+      "a:1",
+      "a:1",
+      "b:2",
+    ]);
+    expect(calls).to.equal(2);
+  });
+
   it("reads again for a request made while a read runs or after it answered", async () => {
     let stored = 1;
     const started = Promise.withResolvers<void>();

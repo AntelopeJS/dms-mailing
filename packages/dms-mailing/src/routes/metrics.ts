@@ -46,7 +46,6 @@ import {
   dailyValues,
   deltaPercent,
   forAudience,
-  groupBy,
   isDeliveryUntracked,
   talliedLatencyMedian,
   leavesOutTests,
@@ -477,7 +476,7 @@ async function readTracking(): Promise<ProviderTracking | null> {
 /** The totals of each group of tallies. */
 export function totalsBy(sends: SendTally[]): Map<TallyKey, Totals> {
   return new Map(
-    [...groupBy(sends, (send) => send.key)].map(([key, rows]) => [
+    [...Map.groupBy(sends, (send) => send.key)].map(([key, rows]) => [
       key,
       aggregate(rows),
     ]),

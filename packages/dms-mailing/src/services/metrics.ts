@@ -337,23 +337,5 @@ export function tallyGroups(tallies: SendTally[]): Map<TallyKey, SendTally[]> {
       (tally) => String(tally.key),
     ),
   );
-  return groupBy(ordered, (tally) => tally.key);
-}
-
-export function domainOf(email: string): string {
-  return email.slice(email.lastIndexOf("@") + 1).toLowerCase();
-}
-
-export function groupBy<T, Key = string>(
-  items: T[],
-  key: (item: T) => Key,
-): Map<Key, T[]> {
-  const groups = new Map<Key, T[]>();
-  for (const item of items) {
-    const id = key(item);
-    const group = groups.get(id);
-    if (group) group.push(item);
-    else groups.set(id, [item]);
-  }
-  return groups;
+  return Map.groupBy(ordered, (tally) => tally.key);
 }
