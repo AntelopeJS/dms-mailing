@@ -1,6 +1,7 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import type { SendSummary } from "../../db";
+import { aggregate } from "../../services/metrics";
 import { summaryRow } from "../helpers/rows";
 import { tallyBySource } from "../helpers/tallies";
 import {
@@ -42,6 +43,38 @@ describe("[unit] services/template-stats", () => {
       lastSentAt: "2026-10-02T10:00:00.000Z",
     });
     expect(stats.openRate).to.equal(50);
+  });
+
+  it("counts like the Overview: a send to a suppressed address never left", () => {
+    const logged = tallyBySource([
+      send("opened", { source: "billing" }),
+      send("sent", { source: "billing" }),
+      send("suppressed", {
+        source: "newsletter",
+        createdAt: new Date("2026-10-03T10:00:00Z"),
+      }),
+    ]);
+
+    const stats = performanceOf("t1", "welcome", logged, []);
+
+    const { sends, openRate } = aggregate(logged);
+    expect(stats).to.deep.include({
+      sends,
+      openRate,
+      lastSentAt: "2026-10-01T10:00:00.000Z",
+      sources: [{ source: "billing", count: 2 }],
+    });
+    expect(sends).to.equal(2);
+  });
+
+  it("states no open rate, like the Overview, when nothing was delivered", () => {
+    const stats = performanceOf(
+      "t1",
+      "welcome",
+      tallyBySource([send("sent")]),
+      [],
+    );
+    expect(stats).to.deep.include({ sends: 1, openRate: null });
   });
 
   it("groups sends by source, busiest first", () => {

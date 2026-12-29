@@ -23,11 +23,13 @@ export function useDrawerStats(
 			maximumFractionDigits: OPEN_RATE_DIGITS,
 		}).format(value)
 
-	const formatPercent = (value: number) =>
-		new Intl.NumberFormat(uiLocale.value, {
-			style: 'percent',
-			maximumFractionDigits: OPEN_RATE_DIGITS,
-		}).format(value / PERCENT)
+	const formatPercent = (value: number | null) =>
+		value === null
+			? '—'
+			: new Intl.NumberFormat(uiLocale.value, {
+					style: 'percent',
+					maximumFractionDigits: OPEN_RATE_DIGITS,
+				}).format(value / PERCENT)
 
 	function sendLogRoute(view?: string) {
 		const templateQuery = { [SENDS_TEMPLATE_KEY]: template.value?.slug ?? '' }
@@ -53,9 +55,7 @@ export function useDrawerStats(
 		{
 			id: 'open',
 			eyebrow: t('dms_mailing.templates.drawer.stats_open'),
-			value: performance.value?.sends
-				? formatPercent(performance.value.openRate)
-				: '—',
+			value: formatPercent(performance.value?.openRate ?? null),
 		},
 		{
 			id: 'problems',

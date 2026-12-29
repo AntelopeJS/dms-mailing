@@ -132,7 +132,7 @@ export const templatePerformanceAction: ActionType<
       slug,
       templateId: performance.id,
       sends: performance.sends,
-      openRate: performance.openRate,
+      openRate: performance.openRate ?? 0,
       problems: performance.problems,
       lastSentAt: performance.lastSentAt ?? undefined,
       sources: performance.sources,

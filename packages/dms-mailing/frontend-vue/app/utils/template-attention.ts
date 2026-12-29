@@ -43,7 +43,8 @@ export type CardFooterKind = 'stats' | 'edited' | 'no_send'
 export interface CardFooter {
 	kind: CardFooterKind
 	sends: number
-	openRate: number
+	/** `null` when it cannot be stated. */
+	openRate: number | null
 	/** The date the line names: last edit, or the day it went live. */
 	at: string
 	by: string
@@ -60,7 +61,7 @@ export function cardFooter(
 ): CardFooter {
 	const base = {
 		sends: stats?.sends ?? 0,
-		openRate: stats?.openRate ?? 0,
+		openRate: stats?.openRate ?? null,
 		at: row.updatedAt,
 		by: row.updatedBy,
 	}

@@ -65,11 +65,15 @@ const STALE_DRAFT = row({
 	updatedAt: '2026-01-01T00:00:00Z',
 	attention: 'stale_draft',
 })
-const stats = (id: string, sends: number): TemplateStats => ({
+const stats = (
+	id: string,
+	sends: number,
+	openRate: number | null = 71.9,
+): TemplateStats => ({
 	id,
 	slug: id,
 	sends,
-	openRate: 71.9,
+	openRate,
 	problems: 0,
 	lastSentAt: null,
 })
@@ -133,7 +137,7 @@ beforeEach(() => {
 				],
 			}
 		if (url === OVERVIEW_URL)
-			return { items: [stats('live', 6812), stats('missing', 12)] }
+			return { items: [stats('live', 6812), stats('missing', 12, null)] }
 		if (url === LIST_URL) return { results: [LIVE], total: templateTotal }
 		throw new Error(`unexpected read ${url}`)
 	})
@@ -187,6 +191,19 @@ describe('TemplateGallery cards', () => {
 				'[label*="dms_mailing.templates.card.stale_days"]',
 			),
 		).not.toBeNull()
+		view.unmount()
+	})
+
+	it('writes a dash for an open rate that cannot be stated, not 0 %', async () => {
+		const view = mount(
+			TemplateGallery,
+			{ context: context({ items: [MISSING_DE] }) },
+			globals,
+		)
+		await flush()
+		const text = view.host.textContent ?? ''
+		expect(text).toMatch(/12\s*dms_mailing\.templates\.card\.sends/)
+		expect(text).toMatch(/—\s*dms_mailing\.templates\.card\.open/)
 		view.unmount()
 	})
 
