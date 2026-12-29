@@ -1,7 +1,6 @@
 import { expect } from "chai";
 import { z } from "zod";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedRow, checkedText } from "../helpers/checked";
 import { listedTemplates } from "../helpers/listed";
 
@@ -12,8 +11,7 @@ const sendResultSchema = z.object({ sendId: z.string() });
 
 describe("[integration] sends test e-mails", () => {
   it("sends a test e-mail through the SMTP fixture and logs it", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "test-send",
       name: "Test send",
@@ -41,8 +39,7 @@ describe("[integration] sends test e-mails", () => {
 
 describe("[integration] sends real e-mails and recipients", () => {
   it("sends for real from a live template and counts it in the metrics", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: "real-send",
       name: "Real send",
@@ -73,8 +70,7 @@ describe("[integration] sends real e-mails and recipients", () => {
   });
 
   it("records one send per recipient of a multi-recipient test send", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const list = await client.get(`${TABLE}/list?limit=100`);
     const { _id: id } = checkedRow(
       listedTemplates(list).find((item) => item.slug === "test-send"),
@@ -96,8 +92,7 @@ describe("[integration] sends real e-mails and recipients", () => {
 
 describe("[integration] sends variable blocking, replay and metrics", () => {
   it("replays a send and lists it in the sends table", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const list = await client.get("/api/mailing/tables/sends/list");
     expect(list.status, JSON.stringify(list.data)).to.equal(HTTP_OK);
     const [original] = z
@@ -115,8 +110,7 @@ describe("[integration] sends variable blocking, replay and metrics", () => {
   });
 
   it("reads the provider as connected", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const provider = await client.get("/api/mailing/provider");
     expect(provider.status).to.equal(HTTP_OK);
     expect(provider.data.connected).to.equal(true);

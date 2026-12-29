@@ -5,10 +5,10 @@ import { declareLive, partsOf, sendCode, subjectOfHead } from "./api-kit.mjs";
 /**
  * @param {string} id The block id
  * @param {string} type The block type
- * @param {Record<string, unknown>} fields The block's own fields
+ * @param {Record<string, unknown>} [fields] The block's own fields
  * @returns {Record<string, unknown>} A block
  */
-export const block = (id, type, fields) => ({ id, type, visibleIf: null, ...fields });
+export const block = (id, type, fields = {}) => ({ id, type, visibleIf: null, ...fields });
 
 /** One block of every kind the plain-text rules treat differently, the footer last. */
 export const RICH_BLOCKS = [

@@ -2,10 +2,7 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { SendModel } from "../../db";
 import { recordEmailEvent } from "../../services/events";
-import { newTenant, seedSend } from "../helpers/automation";
-
-const DAY_MS = 86_400_000;
-const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
+import { daysAgo, newTenant, seedSend } from "../helpers/automation";
 
 describe("[integration] an event that arrives late", () => {
   it("leaves the send's last event at the newest one", async () => {

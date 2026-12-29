@@ -55,7 +55,7 @@ export const journeys = guarded([
       const query = `?from=${encodeURIComponent(new Date(end.getTime() - 7 * DAY_MS).toISOString())}&to=${encodeURIComponent(new Date(end.getTime() + HOUR_MS).toISOString())}&comparison=previous-period`;
       const shifted = await metric(ctx, `/volume${query}`);
       const body = await metric(ctx, `/volume${windowQuery(7)}`);
-      const points = list(pick(body, "series", "0") ? { series: pick(body, "series") } : body, "series");
+      const points = list(body, "series");
       const first = points.at(0);
       const data = list(first?.data);
       const compared = list(body, "comparisonSeries");

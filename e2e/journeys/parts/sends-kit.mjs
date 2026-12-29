@@ -1,6 +1,6 @@
 import { calling, check, mailing, pick, TENANT } from "../../mailing.mjs";
-import { pageText, wait } from "./browser-kit.mjs";
-import { ago, declareTemplates, importSends, sendOf, testOf, withFields } from "./ui-kit.mjs";
+import { dialogText, pageText, wait } from "./browser-kit.mjs";
+import { ago, declareTemplates, importSends, sendOf, testOf } from "./ui-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
 /** @typedef {import("../../mailing.mjs").Tab} Tab */
@@ -42,7 +42,7 @@ export function logImports() {
     sendOf("a7", "order", WHO.unsubscribed, ago(0, 8), [D, { type: "unsubscribed" }]),
     sendOf("a8", "order", WHO.queued, ago(0, 9), [{ type: "queued" }]),
     testOf("a9", "order", WHO.test, ago(0, 10), [D]),
-    withFields(sendOf("b1", "order", WHO.german, ago(0, 11), [D]), { locale: "de" }),
+    { ...sendOf("b1", "order", WHO.german, ago(0, 11), [D]), locale: "de" },
     sendOf("b2", "order", WHO.sent, ago(0, 12)),
     sendOf("b3", "order", WHO.clicked, ago(0, 13), [D, O, C]),
     testOf("b4", "order", WHO.testFailure, ago(0, 14), [{ type: "failed", details: { reason: "boom" } }]),
@@ -60,15 +60,39 @@ export function logImports() {
  * Declares the template, imports the log and suppresses one address with a send to it.
  *
  * @param {Ctx} ctx The journey
- * @returns {Promise<string[]>} The send ids of the imports, in order
+ * @returns {Promise<void>}
  */
 export async function seedLog(ctx) {
   await declareTemplates(ctx, [{ slug: "order", category: "orders" }]);
-  const ids = await importSends(ctx, "the log", logImports());
+  await importSends(ctx, "the log", logImports());
   const added = await mailing(ctx, "suppress an address", "POST", "/suppressions", { body: { email: WHO.suppressed } });
   const blocked = await calling(ctx, "send to the suppressed address", "send", ["order", { tenantId: TENANT, to: WHO.suppressed }]);
   await ctx.verify("the suppressed send exists", [check("it is suppressed", added.status === 200 && pick(blocked.result, "status") === "suppressed", blocked.result)], { critical: true });
-  return ids;
+}
+
+/**
+ * @param {Tab} tab The tab with a drawer open
+ * @param {string} address The recipient the drawer must be headed by
+ * @returns {Promise<string>} The drawer's text
+ */
+export async function waitForDrawer(tab, address) {
+  let found = "";
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    found = await dialogText(tab).catch(() => "");
+    if (found.startsWith(`${address} · order`)) return found;
+    await wait(tab, 400);
+  }
+  return found;
+}
+
+/**
+ * @param {Tab} tab The tab on the log
+ * @param {string} address The recipient to open
+ * @returns {Promise<string>} The drawer's text once it is headed by the recipient
+ */
+export async function openRow(tab, address) {
+  await tab.click({ role: "row", name: new RegExp(`(^| )${address.replace(".", "\\.")}`) });
+  return waitForDrawer(tab, address);
 }
 
 /**

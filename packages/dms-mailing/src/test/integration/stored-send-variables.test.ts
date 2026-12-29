@@ -1,32 +1,15 @@
 import { expect } from "chai";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
+import { liveTemplate } from "../helpers/templates";
 
 const HTTP_OK = 200;
 const HTTP_SERVER_ERROR = 500;
-const TABLE = "/api/mailing/tables/templates";
 const DETAILS = "/api/mailing/templates";
 
 async function sentTestEmail(slug: string) {
-  const session = await ensureOwnerSession();
-  const client = authorizedClient(session.accessToken);
-  const created = await client.post(`${TABLE}/new`, {
-    slug,
-    name: slug,
-    category: "orders",
-  });
-  expect(created.status, JSON.stringify(created.data)).to.equal(HTTP_OK);
-  const id = checkedText.parse(created.data._id);
-  await client.post(`${DETAILS}/${id}/content`, {
-    content: {
-      locales: {
-        en: { subject: "Order {{order.id}}", preheader: "", blocks: [] },
-      },
-    },
-  });
-  const published = await client.post(`${DETAILS}/${id}/publish`, {});
-  expect(published.status, JSON.stringify(published.data)).to.equal(HTTP_OK);
+  const client = await ownerClient();
+  const id = await liveTemplate(client, slug, "Order {{order.id}}");
   const sent = await client.post(`${DETAILS}/${id}/test-send`, {
     to: ["stored@example.test"],
     locale: "en",

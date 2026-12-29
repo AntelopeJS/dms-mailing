@@ -18,37 +18,24 @@ import { suppressAddress } from "../../services/suppressions";
 import {
   asStep,
   capture,
+  declareIn as declared,
   dryRunOf,
+  failureOf,
   newTenant,
   stepCtx,
 } from "../helpers/automation";
 import { checkedText } from "../helpers/checked";
-import { declaration, mailing } from "../helpers/declarations";
-import { authorizedClient } from "../helpers/http";
 import { capturedMail } from "../helpers/mail-store";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const VARIABLES = { customer: { firstName: "Ann" } };
-
-async function declared(slug: string, tenantId = DEFAULT_TENANT_ID) {
-  const { DeclareTemplate } = await mailing();
-  return DeclareTemplate(declaration(slug, { tenantId }));
-}
 
 const sendCount = async (tenantId: string) =>
   (await GetModel(SendModel, tenantId).getAll()).length;
 
 const entryOf = (tenantId: string, email: string) =>
   GetModel(SuppressionModel, tenantId).findByEmail(tenantId, email);
-
-async function failureOf(run: Promise<unknown>): Promise<Error | undefined> {
-  return run.then(
-    () => undefined,
-    (error: unknown) =>
-      error instanceof Error ? error : new Error(String(error)),
-  );
-}
 
 async function sendErrorCode(run: Promise<unknown>): Promise<string> {
   const error = await failureOf(run);
@@ -173,8 +160,7 @@ describe("[integration] send-template sends", () => {
 
 describe("[integration] send-template test run refusals", () => {
   it("refuses what a send refuses: an unknown slug, a draft, a missing value", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const draft = await client.post("/api/mailing/tables/templates/new", {
       slug: "dry-draft",
       name: "dry-draft",
@@ -245,9 +231,7 @@ describe("[integration] send-template test run refusals", () => {
 });
 
 describe("[integration] suppress-address action", () => {
-  afterEach(() => {
-    clearTriggerSubscriptions();
-  });
+  afterEach(clearTriggerSubscriptions);
 
   it("adds an address once, as the procedure, keeping the first reason", async () => {
     const tenantId = await newTenant();
@@ -377,9 +361,7 @@ describe("[integration] suppress-address action", () => {
 });
 
 describe("[integration] unsuppress-address action", () => {
-  afterEach(() => {
-    clearTriggerSubscriptions();
-  });
+  afterEach(clearTriggerSubscriptions);
 
   it("lifts manual and unsubscribe entries, and the next send leaves", async () => {
     const tenantId = await newTenant();
@@ -465,9 +447,7 @@ describe("[integration] unsuppress-address action", () => {
 });
 
 describe("[integration] unsuppress-address action edges", () => {
-  afterEach(() => {
-    clearTriggerSubscriptions();
-  });
+  afterEach(clearTriggerSubscriptions);
 
   it("answers an address that is not on the list, and refuses an invalid one", async () => {
     const tenantId = await newTenant();

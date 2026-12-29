@@ -4,9 +4,16 @@ import {
   type WriteEvent,
   WriteObservers,
 } from "@antelopejs/interface-database";
+import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ImportedSend } from "@antelopejs/interface-dms-mailing";
 import { purgeOrphanEvents } from "../../crons/retention";
-import { type NewSendEvent, SendEventModel, SendModel } from "../../db";
+import {
+  type NewSendEvent,
+  SendEventModel,
+  SendModel,
+  TemplateModel,
+} from "../../db";
+import { mailing } from "../helpers/declarations";
 import { storedEvents } from "../helpers/send-events";
 
 const DAY_MS = 86_400_000;
@@ -16,14 +23,7 @@ const stamp = Date.now();
 const tenantId = `send-import-${stamp}`;
 const sentAt = new Date(stamp - 10 * DAY_MS);
 
-async function mailing() {
-  return import("@antelopejs/interface-dms-mailing");
-}
-
-async function models(workspace = tenantId) {
-  const { GetModel } =
-    await import("@antelopejs/interface-database-decorators");
-  const { SendEventModel, SendModel, TemplateModel } = await import("../../db");
+function models(workspace = tenantId) {
   return {
     sends: GetModel(SendModel, workspace),
     events: new SendEventModel(workspace),
@@ -108,7 +108,7 @@ describe("[integration] send import writes", () => {
     expect(again).to.include({ imported: 0, skipped: 3 });
     expect(again.sendIds).to.deep.equal(first.sendIds);
 
-    const { sends, events } = await models();
+    const { sends, events } = models();
     const [clicked, bounced, plain] = await Promise.all(
       first.sendIds.map((id) => sends.get(id)),
     );
@@ -154,7 +154,7 @@ describe("[integration] send import writes", () => {
     });
     expect(result).to.include({ imported: 1, skipped: 1 });
     expect(result.sendIds[1]).to.equal(result.sendIds[0]);
-    const { sends } = await models();
+    const { sends } = models();
     expect((await sends.get(result.sendIds[0]))?.recipientEmail).to.equal(
       "first@example.test",
     );
@@ -162,7 +162,7 @@ describe("[integration] send import writes", () => {
 
   it("keeps an import's timeline when the orphan-event pass runs between its writes", async () => {
     const { ImportSends } = await mailing();
-    const { sends, events } = await models();
+    const { sends, events } = models();
     const sweep = () => purgeOrphanEvents(tenantId);
     const sendInsert = mock.method(
       sends,
@@ -223,7 +223,7 @@ describe("[integration] send import batches", () => {
 
   it("writes 500 sends in one write, and skips one another run stores meanwhile", async () => {
     const { ImportSends } = await mailing();
-    const { sends } = await models();
+    const { sends } = models();
     const batch = Array.from({ length: 500 }, (_entry, index) => ({
       importId: `bulk-${index}`,
       templateSlug: SLUG,
@@ -267,7 +267,7 @@ describe("[integration] send import templates", () => {
 
   it("gives each send the template it names, a draft included", async () => {
     const { ImportSends } = await mailing();
-    const { sends, templates } = await models();
+    const { sends, templates } = models();
     const drafted = "zz-drafted";
     const [draftId] = await templates.insertFields({
       slug: drafted,
@@ -295,9 +295,9 @@ describe("[integration] send import templates", () => {
 
   it("names the first slug the workspace lacks, even one another workspace has, and writes nothing", async () => {
     const { ImportSends } = await mailing();
-    const { sends } = await models();
+    const { sends } = models();
     const elsewhere = "zz-elsewhere";
-    const { templates: others } = await models(`${tenantId}-other`);
+    const { templates: others } = models(`${tenantId}-other`);
     await others.insertFields({ slug: elsewhere, publishedVersion: 1 });
     const stored = await sends.getAll();
     const error = await ImportSends({

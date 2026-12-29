@@ -13,8 +13,8 @@ import {
   stepCtx,
 } from "../helpers/automation";
 import { declaration } from "../helpers/declarations";
-import { authorizedClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { eventsPath } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
 import {
   MAX_LOOP_SENDS,
@@ -35,8 +35,7 @@ describe("[integration] suppression loop through hard bounces", () => {
   });
 
   it("lets dms-automation stop a procedure that unsuppresses and sends again on each hard bounce", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const settings = await client.get("/api/mailing/settings");
     const secret = checkedText.parse(settings.data.webhookSecret);
     const suppressed = await capture(addressSuppressedTrigger, {
@@ -201,10 +200,9 @@ describe("[integration] hard bounce recorded in a step", () => {
       .table.get(sendId)
       .update({ json_origin: "" })
       .run();
-    const session = await ensureOwnerSession();
-    const detail = await authorizedClient(session.accessToken).get(
-      `/api/mailing/sends/${sendId}`,
-    );
+    const detail = await (
+      await ownerClient()
+    ).get(`/api/mailing/sends/${sendId}`);
     const ctx = stepCtx("procedure-b");
 
     await asStep(

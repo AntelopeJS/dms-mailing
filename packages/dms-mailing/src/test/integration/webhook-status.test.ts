@@ -8,8 +8,8 @@ import {
   readWebhookStatus,
 } from "../../services/webhook-status";
 import { seedSend } from "../helpers/automation";
-import { authorizedClient, createClient, eventsPath } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { type Client, createClient, eventsPath } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { checkedText, parsedBody } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -24,20 +24,13 @@ const statusBodySchema = z.object({
   lastReceived: z.object({ type: z.string(), isMatched: z.boolean() }),
 });
 
-type Client = ReturnType<typeof authorizedClient>;
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
 async function secretOf(api: Client): Promise<string> {
   return checkedText.parse((await api.get(SETTINGS)).data.webhookSecret);
 }
 
 describe("[integration] webhook status", () => {
   it("answers a refused secret in words and remembers why", async () => {
-    const api = await client();
+    const api = await ownerClient();
     expect((await api.get(SETTINGS)).status).to.equal(HTTP_OK);
     const missing = await api.post(EVENTS, { messageId: "x", type: "opened" });
     expect(missing.status).to.equal(HTTP_FORBIDDEN);
@@ -64,7 +57,7 @@ describe("[integration] webhook status", () => {
   });
 
   it("checks the secret before the body, then refuses a malformed event", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const anonymous = await api.post(EVENTS, { nonsense: true });
     expect(anonymous.status).to.equal(HTTP_FORBIDDEN);
 
@@ -80,7 +73,7 @@ describe("[integration] webhook status", () => {
   });
 
   it("refuses a body that is not JSON as an invalid event, after the secret", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const raw = (headers: Record<string, string>) =>
       api.post(EVENTS, Buffer.from("{x"), {
         headers: { "content-type": "application/json", ...headers },
@@ -105,7 +98,7 @@ describe("[integration] webhook status", () => {
   });
 
   it("remembers the last event it accepted, matched to a send or not", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const accepted = await api.post(
       EVENTS,
       { messageId: "no-such-message", type: "delivered" },
@@ -123,7 +116,7 @@ describe("[integration] webhook status", () => {
   });
 
   it("sends a test event to the webhook URL the settings show", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const tested = await api.post(`${SETTINGS}/webhook-test`, {});
     expect(tested.status, JSON.stringify(tested.data)).to.equal(HTTP_OK);
     expect(tested.data).to.deep.include({ isReceived: true, httpStatus: 200 });
@@ -250,7 +243,7 @@ describe("[integration] webhook status of a repeated event", () => {
   }
 
   it("shows the repeat as matched, and an unknown message as unmatched", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const headers = { [SECRET_HEADER]: await secretOf(api) };
     const known = {
       messageId: await sentMessageId(api),

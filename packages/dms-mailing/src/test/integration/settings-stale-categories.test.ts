@@ -1,8 +1,7 @@
 import { expect } from "chai";
 import type { AxiosInstance } from "axios";
 import { z } from "zod";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 
 const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
@@ -42,7 +41,7 @@ describe("[integration] a settings save made from an old category list", () => {
   let ids: string[] = [];
 
   before(async () => {
-    client = authorizedClient((await ensureOwnerSession()).accessToken);
+    client = await ownerClient();
     ids = idsOf(await openPage(client));
   });
 

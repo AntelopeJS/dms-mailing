@@ -88,17 +88,6 @@ export function testOf(key, slug, to, sentAt, events = []) {
 }
 
 /**
- * An import entry with more fields (`locale`, `source`, `variables`, `provider`).
- *
- * @param {Row} entry An entry
- * @param {Row} more The fields to add
- * @returns {Row} The entry with them
- */
-export function withFields(entry, more) {
-  return { ...entry, ...more };
-}
-
-/**
  * Imports sends and checks the count.
  *
  * @param {Ctx} ctx The journey

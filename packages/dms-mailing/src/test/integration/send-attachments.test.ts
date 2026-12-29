@@ -6,8 +6,7 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { SendModel } from "../../db";
 import { suppressAddress } from "../../services/suppressions";
 import { declaration, mailing } from "../helpers/declarations";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { MAX_ATTACHMENT_BYTES } from "../../services/attachments";
 import { capturedMail, rawMail } from "../helpers/mail-store";
 
@@ -138,8 +137,7 @@ describe("[integration] sends with attachments", () => {
       variables: VARIABLES,
       attachments: [invoice],
     });
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
 
     const replay = await client.post(
       `/api/mailing/sends/${sent.sendId}/replay`,

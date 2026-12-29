@@ -1,8 +1,7 @@
 import { expect } from "chai";
 import type { AxiosInstance } from "axios";
 import { z } from "zod";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -48,8 +47,7 @@ type SettingsWrite = z.infer<typeof settingsWriteSchema>;
 
 describe("[integration] settings form", () => {
   it("applies a partial post without touching the other fields", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const initial = await client.get("/api/mailing/settings");
     expect(initial.data.webhookUrl).to.match(/\/api\/mailing\/events\//);
     expect(initial.data.missingVariables).to.be.oneOf(["refuse", "send"]);
@@ -74,8 +72,7 @@ describe("[integration] settings form", () => {
   });
 
   it("rotates the webhook secret and previews the retention", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const before = await client.get("/api/mailing/settings");
     const rotated = await client.post(
       "/api/mailing/settings/webhook-secret/rotate",
@@ -102,8 +99,7 @@ describe("[integration] settings form", () => {
 
 describe("[integration] settings", () => {
   it("returns defaults, accepts an update and rejects an invalid retention", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const initial = await client.get("/api/mailing/settings");
     expect(initial.status).to.equal(HTTP_OK);
     expect(initial.data.fallbackLocale).to.equal("en");
@@ -192,11 +188,6 @@ const issuesBodySchema = z.object({
     .optional(),
 });
 
-async function ownerClient(): Promise<AxiosInstance> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
-
 /** Puts back the fields a test changes, whatever it left. */
 async function restore(
   client: AxiosInstance,
@@ -238,7 +229,7 @@ describe("[integration] settings writes (partial patch, refused values)", () => 
   });
 
   it("keeps both fields when two writes meet", async () => {
-    const client = authorizedClient((await ensureOwnerSession()).accessToken);
+    const client = await ownerClient();
     for (let round = 0; round < 10; round++) {
       const senderName = `Acme ${round}`;
       const replyTo = `reply-${round}@example.test`;

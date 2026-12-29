@@ -99,15 +99,6 @@ export function texts(value, ...path) {
 }
 
 /**
- * @param {unknown} value The answer
- * @param {...string} path The field names
- * @returns {string[]} The `name` of each object of the array field
- */
-export function names(value, ...path) {
-  return list(value, ...path).map((row) => text(row, "name"));
-}
-
-/**
  * A check, in the shape `ctx.record` takes.
  *
  * @param {string} name What is checked
@@ -196,30 +187,9 @@ export async function raw(ctx, label, request) {
   const received = {};
   for (const [name, value] of response.headers) received[name] = value;
   const body = bytes.toString("utf8");
-  writeFileSync(join(folder, "response.json"), `${JSON.stringify({ status: response.status, headers: received, bytes: bytes.byteLength, sha256: sha256(bytes), body: body.slice(0, 4000) }, null, 2)}\n`);
+  writeFileSync(join(folder, "response.json"), `${JSON.stringify({ status: response.status, headers: received, bytes: bytes.byteLength, sha256: createHash("sha256").update(bytes).digest("hex"), body: body.slice(0, 4000) }, null, 2)}\n`);
   return { folder, status: response.status, headers: received, bytes, text: body, json: parseJson(body) };
 }
-
-/**
- * Records checks against the evidence folder `raw` made.
- *
- * @param {Ctx} ctx The journey
- * @param {Raw} answer The answer
- * @param {Check[]} checks The checks
- * @returns {boolean} Whether they all passed
- */
-export function recordRaw(ctx, answer, checks) {
-  return ctx.record(answer.folder, checks);
-}
-
-/**
- * @param {Uint8Array} bytes Some bytes
- * @returns {string} Their SHA-256, hex
- */
-export function sha256(bytes) {
-  return createHash("sha256").update(bytes).digest("hex");
-}
-
 
 /**
  * Restarts the backend with `VERIFY_MAILING_*` variables set (see `e2e/playground/antelope.config.ts`), runs `body`, then

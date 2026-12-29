@@ -4,8 +4,7 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import { SendModel } from "../../db";
 import { suppressAddress } from "../../services/suppressions";
 import { contentWith, declaration, mailing } from "../helpers/declarations";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { capturedMail, rawMail } from "../helpers/mail-store";
 import { saveSettings } from "../../services/settings";
 
@@ -17,11 +16,7 @@ const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
 
 async function replayOf(sendId: string) {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken).post(
-    `/api/mailing/sends/${sendId}/replay`,
-    {},
-  );
+  return (await ownerClient()).post(`/api/mailing/sends/${sendId}/replay`, {});
 }
 
 async function sendOf(sendId: string) {

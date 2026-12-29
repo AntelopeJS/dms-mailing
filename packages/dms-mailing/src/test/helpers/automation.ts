@@ -12,6 +12,7 @@ import {
   type ProcedureOrigin,
   type TriggerType,
 } from "@antelopejs/interface-dms-automation";
+import { DAY_MS } from "../../constants";
 import { type MailingSend, SendModel } from "../../db";
 import { declaration, mailing } from "./declarations";
 import { insertSend } from "./rows";
@@ -175,6 +176,10 @@ export async function seedSend(
   if (createdAt) await sends.table.get(id).update({ createdAt }).run();
   return id;
 }
+
+/** The timestamp `days` days before now. */
+export const daysAgo = (days: number): Date =>
+  new Date(Date.now() - days * DAY_MS);
 
 /** The test-run simulation of `action`, failing when it declares none. */
 export function dryRunOf<TInput, TOutput extends JsonObject | void>(

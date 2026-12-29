@@ -1,7 +1,4 @@
-import type { Readable } from "node:stream";
 import { DEFAULT_TENANT_ID } from "@antelopejs/interface-dms/constants";
-import type { JsonValue } from "@antelopejs/interface-dms/base/types";
-import type { TenantExportArchive } from "@antelopejs/interface-dms/hooks";
 import { GetModel } from "@antelopejs/interface-database-decorators";
 import { expect } from "chai";
 import { z } from "zod";
@@ -11,9 +8,9 @@ import {
   jsonArrayChunks,
 } from "../../hooks/tenant-export";
 import { SendModel } from "../../db";
+import { CollectingArchive } from "../helpers/archive";
 import { newTenant, seedSend } from "../helpers/automation";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { ownerClient } from "../helpers/owner";
 import { checkedRow, checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -28,33 +25,13 @@ const LIST_ALL = 100;
 
 const slugRowsSchema = z.array(z.object({ slug: z.string() }));
 
-class CollectingArchive implements TenantExportArchive {
-  readonly entries = new Map<string, string>();
-
-  addJson(path: string, data: JsonValue): Promise<void> {
-    this.entries.set(path, JSON.stringify(data));
-    return Promise.resolve();
-  }
-
-  addFile(path: string): Promise<void> {
-    return Promise.reject(new Error(`Unexpected file entry "${path}"`));
-  }
-
-  async addStream(path: string, stream: Readable): Promise<void> {
-    let text = "";
-    for await (const chunk of stream) text += String(chunk);
-    this.entries.set(path, text);
-  }
-}
-
 function slugsOf(json: string): string[] {
   return slugRowsSchema.parse(JSON.parse(json)).map((row) => row.slug);
 }
 
 describe("[integration] tenant export", () => {
   it("streams the mailing data into the archive instead of one blob", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const created = await client.post(`${TABLE}/new`, {
       slug: EXPORTED_SLUG,
       name: "Exported template",
@@ -107,8 +84,7 @@ describe("[integration] tenant export", () => {
   });
 
   it("pages the reads without skipping or repeating a row", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const list = await client.get(`${TABLE}/list?limit=${LIST_ALL}`);
     expect(list.status, JSON.stringify(list.data)).to.equal(HTTP_OK);
     const slugs = slugRowsSchema

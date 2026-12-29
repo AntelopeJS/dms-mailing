@@ -1,12 +1,9 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { createClient } from "../helpers/http";
 
 const READY_TIMEOUT_MS = 30_000;
 const POLL_INTERVAL_MS = 100;
 const HTTP_OK = 200;
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 async function waitFor(
   description: string,

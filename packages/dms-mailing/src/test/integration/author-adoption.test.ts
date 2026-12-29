@@ -146,15 +146,11 @@ describe("[integration] template author adoption and chosen names", () => {
     return { tenantId, authors };
   }
 
-  const nameTwoMembers = async (tenantId: string) => {
-    for (const name of [SYSTEM, LABEL])
-      await addMember(tenantId, name, `${randomUUID()}@example.test`);
-  };
-
   it("leaves a new workspace's declared templates under their label", async () => {
     const { tenantId, authors } = await tenantWithLabels();
     await getSettings(tenantId);
-    await nameTwoMembers(tenantId);
+    for (const name of [SYSTEM, LABEL])
+      await addMember(tenantId, name, `${randomUUID()}@example.test`);
     await adoptMemberAuthors(tenantId);
     expect(await authors()).to.deep.equal([SYSTEM, LABEL]);
   });

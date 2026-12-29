@@ -1,8 +1,8 @@
 import { expect } from "chai";
 import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { sendTemplateAction } from "../../automation/send-template-action";
-import { authorizedClient, eventsPath } from "./http";
-import { ensureOwnerSession } from "./owner";
+import { eventsPath } from "./http";
+import { ownerClient } from "./owner";
 import { checkedText } from "./checked";
 import { asStep, stepCtx } from "./automation";
 
@@ -12,8 +12,7 @@ let deliveredEvents = 0;
 
 /** A function that posts a delivered event on a send, as its provider does. */
 export async function webhook(type = "delivered") {
-  const session = await ensureOwnerSession();
-  const client = authorizedClient(session.accessToken);
+  const client = await ownerClient();
   const settings = await client.get("/api/mailing/settings");
   const secret = checkedText.parse(settings.data.webhookSecret);
   return async (sendId: string) => {

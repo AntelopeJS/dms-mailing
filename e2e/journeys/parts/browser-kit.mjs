@@ -1,21 +1,13 @@
-import { isText, pick } from "../../mailing.mjs";
+import { pick, text } from "../../mailing.mjs";
 
 /** @typedef {import("../../mailing.mjs").Tab} Tab */
-
-/**
- * @param {unknown} value Anything the browser returned
- * @returns {string} Its text, empty for nothing
- */
-function asText(value) {
-  return isText(value) ? value : "";
-}
 
 /**
  * @param {Tab} tab The tab
  * @returns {Promise<string>} The page text, whitespace collapsed to single spaces
  */
 export async function pageText(tab) {
-  return asText(await tab.page.locator("body").innerText()).replace(/\s+/g, " ");
+  return text(await tab.page.locator("body").innerText()).replace(/\s+/g, " ");
 }
 
 /**
@@ -25,7 +17,7 @@ export async function pageText(tab) {
  * @returns {Promise<string>} The attribute, empty when missing
  */
 export async function attributeOf(tab, target, name) {
-  return asText(await tab.locator(target).first().getAttribute(name));
+  return text(await tab.locator(target).first().getAttribute(name));
 }
 
 /**
@@ -51,7 +43,22 @@ export async function wait(tab, ms) {
  * @returns {Promise<string>} The text of the open dialog on one line
  */
 export async function dialogText(tab) {
-  return asText(await tab.page.getByRole("dialog").first().innerText()).replace(/\s+/g, " ");
+  return text(await tab.page.getByRole("dialog").first().innerText()).replace(/\s+/g, " ");
+}
+
+/**
+ * @param {ReturnType<Tab["page"]["locator"]>} locator Matching elements
+ * @returns {Promise<string[]>} Each element's accessible label, else its text
+ */
+async function accessibleNames(locator) {
+  const count = Number(await locator.count());
+  const names = [];
+  for (let index = 0; index < count; index += 1) {
+    const item = locator.nth(index);
+    const label = text(await item.getAttribute("aria-label"));
+    names.push((label === "" ? text(await item.innerText()) : label).trim());
+  }
+  return names;
 }
 
 /**
@@ -59,13 +66,7 @@ export async function dialogText(tab) {
  * @returns {Promise<string[]>} The names of the dialog's buttons (the accessible label, else the text)
  */
 export async function dialogButtons(tab) {
-  const count = Number(await tab.page.getByRole("dialog").first().getByRole("button").count());
-  const names = [];
-  for (let index = 0; index < count; index += 1) {
-    const label = asText(await tab.page.getByRole("dialog").first().getByRole("button").nth(index).getAttribute("aria-label"));
-    names.push(label === "" ? asText(await tab.page.getByRole("dialog").first().getByRole("button").nth(index).innerText()).trim() : label);
-  }
-  return names;
+  return accessibleNames(tab.page.getByRole("dialog").first().getByRole("button"));
 }
 
 /**
@@ -78,11 +79,11 @@ function numbersOf(box) {
 
 /**
  * @param {Tab} tab The tab
- * @param {string} text The exact text of an element
+ * @param {string} label The exact text of an element
  * @returns {Promise<{ x: number, y: number, width: number }>} Where the first element with that text is, and the width of the open dialog
  */
-export async function boxOfText(tab, text) {
-  const place = numbersOf(await tab.page.getByText(text, { exact: true }).first().boundingBox());
+export async function boxOfText(tab, label) {
+  const place = numbersOf(await tab.page.getByText(label, { exact: true }).first().boundingBox());
   const dialog = numbersOf(await tab.page.getByRole("dialog").first().boundingBox());
   return { x: place.x, y: place.y, width: dialog.width };
 }
@@ -107,7 +108,7 @@ export async function dragDrawerEdge(tab, pixels) {
  * @returns {string} The address the tab is at
  */
 export function urlOf(tab) {
-  return asText(tab.page.url());
+  return text(tab.page.url());
 }
 
 /**
@@ -135,13 +136,7 @@ export async function clickBesideDrawer(tab) {
  * @returns {Promise<string[]>} The accessible names of the radios on the page that match, in page order
  */
 export async function radioNames(tab, name) {
-  const count = Number(await tab.page.getByRole("radio", { name }).count());
-  const names = [];
-  for (let index = 0; index < count; index += 1) {
-    const label = asText(await tab.page.getByRole("radio", { name }).nth(index).getAttribute("aria-label"));
-    names.push((label === "" ? asText(await tab.page.getByRole("radio", { name }).nth(index).innerText()) : label).trim());
-  }
-  return names;
+  return accessibleNames(tab.page.getByRole("radio", { name }));
 }
 
 /**
@@ -152,5 +147,5 @@ export async function radioNames(tab, name) {
  */
 export async function attributeOrAbsent(tab, target, name) {
   if (Number(await tab.locator(target).count()) === 0) return "absent";
-  return asText(await tab.locator(target).first().getAttribute(name));
+  return text(await tab.locator(target).first().getAttribute(name));
 }

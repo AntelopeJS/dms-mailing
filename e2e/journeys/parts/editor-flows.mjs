@@ -16,24 +16,25 @@ const PUBLISH_CHANGES = { role: "button", name: /^Publish changes/ };
 const WIDE_VIEWPORT = { width: 1920, height: 1080 };
 
 /**
- * Creates a draft template with one English paragraph and opens it in the editor.
+ * Creates a draft template with one English paragraph (or explicit blocks) and opens it in the editor.
  *
  * @param {Ctx} ctx The journey
  * @param {string} slug The slug, also its name
- * @param {{ subject: string, body: string, variables?: unknown[] }} draft The draft's subject, paragraph and declarations
+ * @param {{ subject: string, body?: string, blocks?: Record<string, unknown>[], variables?: unknown[] }} draft The draft's subject, content and declarations
  * @returns {Promise<{ id: string, tab: Tab }>} The template and the editor tab
  */
-async function openDraft(ctx, slug, draft) {
+export async function openDraft(ctx, slug, draft) {
   const { id } = await created(ctx, { slug, name: slug, category: "orders" });
+  const blocks = draft.blocks ?? [paragraph("p", draft.body ?? "")];
   const saved = await save(ctx, id, {
-    content: { locales: { en: { subject: draft.subject, preheader: "", blocks: [paragraph("p", draft.body)] } } },
+    content: { locales: { en: { subject: draft.subject, preheader: "", blocks } } },
     variables: draft.variables ?? [],
   });
   await ctx.verify(`the ${slug} draft is saved`, [check("save answers 200", saved.status === 200, saved.body)], { critical: true });
   const tab = await ctx.tab();
   await tab.signIn("admin");
   await tab.goto(`/modules/mailing/templates/${id}`);
-  await tab.visible(PUBLISH_CHANGES);
+  await ctx.verify("the editor is open", [tab.visible(PUBLISH_CHANGES)], { critical: true });
   return { id, tab };
 }
 

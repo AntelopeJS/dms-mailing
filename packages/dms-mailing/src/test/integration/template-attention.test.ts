@@ -6,8 +6,8 @@ import { ATTENTION_JOB } from "../../crons/attention";
 import { TemplateModel } from "../../db";
 import { blankContent, blankFields } from "../../services/templates";
 import { newTenant } from "../helpers/automation";
-import { authorizedClient } from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import type { Client } from "../helpers/http";
+import { ownerClient } from "../helpers/owner";
 import { checkedText } from "../helpers/checked";
 
 const HTTP_OK = 200;
@@ -15,16 +15,9 @@ const TABLE = "/api/mailing/tables/templates";
 const TEMPLATES = "/api/mailing/templates";
 const ATTENTION_FILTER = "filter_needsAttention=is:true";
 
-type Client = ReturnType<typeof authorizedClient>;
-
 const attentionRowSchema = z.object({ _id: z.string(), attention: z.string() });
 
 type AttentionRow = z.infer<typeof attentionRowSchema>;
-
-async function client(): Promise<Client> {
-  const session = await ensureOwnerSession();
-  return authorizedClient(session.accessToken);
-}
 
 async function liveTemplate(api: Client, slug: string): Promise<string> {
   const created = await api.post(`${TABLE}/new`, { slug, name: slug });
@@ -55,7 +48,7 @@ async function attentionRow(
 
 describe("[integration] templates needing attention", () => {
   it("lists a live template no real send used, test sends aside, until one does", async () => {
-    const api = await client();
+    const api = await ownerClient();
     const slug = `attention-unsent-${Date.now()}`;
     const id = await liveTemplate(api, slug);
 

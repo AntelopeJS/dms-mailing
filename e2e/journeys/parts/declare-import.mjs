@@ -8,6 +8,7 @@ const HOUR = 3_600_000;
 const THREE_DAYS_AGO = Date.now() - 3 * 24 * HOUR;
 const iso = (/** @type {number} */ offset) => ({ $date: new Date(THREE_DAYS_AGO + offset).toISOString() });
 const MINUTE = 60_000;
+const recipient = (/** @type {Ctx} */ ctx, /** @type {string} */ name) => ({ email: ctx.email(name) });
 
 /**
  * @param {Ctx} ctx The journey
@@ -25,20 +26,17 @@ async function importedData(ctx, sends, done) {
     check("source defaults to import, locale to the workspace fallback", text(row(0), "source") === "import" && text(row(0), "locale") === "fr" && (text(row(0), "requestedLocale") || "") === "", row(0)),
     check("the published version is recorded", row(0)?.templateVersion === 1, row(0)?.templateVersion),
   ]);
-  await importedStatus(ctx, sends, done);
-  await importedOptional(ctx, done);
+  await importedStatus(ctx, row, detail);
+  await importedOptional(ctx, detail);
 }
 
 /**
  * @param {Ctx} ctx The journey
- * @param {Array<Record<string, any>>} _sends The imported payload
- * @param {{ ids: string[] }} done The first import
+ * @param {(index: number) => Record<string, unknown> | undefined} row Lookup for an imported send row
+ * @param {(index: number) => ReturnType<typeof sendDetail>} detail Lookup for an imported send detail
  * @returns {Promise<void>}
  */
-async function importedStatus(ctx, _sends, done) {
-  const rows = list((await mailing(ctx, "list the sends", "GET", "/tables/sends/list?limit=50")).body, "results");
-  const row = (/** @type {number} */ index) => rows.find((entry) => text(entry, "_id") === done.ids[index]);
-  const detail = (/** @type {number} */ index) => sendDetail(ctx, done.ids[index]);
+async function importedStatus(ctx, row, detail) {
   const engaged = await detail(1);
   const bounced = await detail(2);
   const recovered = await detail(3);
@@ -53,11 +51,10 @@ async function importedStatus(ctx, _sends, done) {
 
 /**
  * @param {Ctx} ctx The journey
- * @param {{ ids: string[] }} done The first import
+ * @param {(index: number) => ReturnType<typeof sendDetail>} detail Lookup for an imported send detail
  * @returns {Promise<void>}
  */
-async function importedOptional(ctx, done) {
-  const detail = (/** @type {number} */ index) => sendDetail(ctx, done.ids[index]);
+async function importedOptional(ctx, detail) {
   const repeats = await detail(4);
   const meta = await detail(5);
   await ctx.verify("repeated events are dropped like the webhook does", [
@@ -77,7 +74,6 @@ async function importedOptional(ctx, done) {
  * @returns {Promise<void>}
  */
 async function reimport(ctx, slug, sends, done) {
-  const to = (/** @type {string} */ name) => ({ email: ctx.email(name) });
   const detail = (/** @type {number} */ index) => sendDetail(ctx, done.ids[index]);
   const again = await importSends(ctx, "import the same payload again with other variables", sends.map((entry) => ({ ...entry, variables: { changed: true } })));
   const unchanged = await detail(5);
@@ -86,7 +82,7 @@ async function reimport(ctx, slug, sends, done) {
     check("the same send ids, in the same order", JSON.stringify(again.ids) === JSON.stringify(done.ids), again.ids),
     check("nothing was updated", text(unchanged.send, "json_variables") === '{"plan":"pro"}' && (await detail(1)).events.length === 4, unchanged.send),
   ]);
-  const mixed = await importSends(ctx, "import one known and one new send", [sends[0], { importId: "i-new", templateSlug: slug, to: to("new"), sentAt: iso(0) }]);
+  const mixed = await importSends(ctx, "import one known and one new send", [sends[0], { importId: "i-new", templateSlug: slug, to: recipient(ctx, "new"), sentAt: iso(0) }]);
   await ctx.verify("a batch can mix known and new sends", [check("imported 1, skipped 1, ids in order", pick(mixed.result, "imported") === 1 && pick(mixed.result, "skipped") === 1 && mixed.ids[0] === done.ids[0] && mixed.ids[1] !== done.ids[1], mixed)]);
 }
 
@@ -118,15 +114,14 @@ export const importJourneys = [
     async run(ctx) {
       const template = await declareLive(ctx, "import-order");
       await putSettings(ctx, "set the fallback locale to fr", { fallbackLocale: "fr" });
-      const to = (/** @type {string} */ name) => ({ email: ctx.email(name) });
       const sends = [
-        { importId: "i-plain", templateSlug: template.slug, to: to("plain"), sentAt: iso(0) },
-        { importId: "i-engaged", templateSlug: template.slug, to: to("engaged"), sentAt: iso(0), locale: "en", events: [{ type: "clicked", at: iso(2 * HOUR) }, { type: "delivered", at: iso(MINUTE) }, { type: "opened", at: iso(HOUR) }, { type: "opened", at: iso(90 * MINUTE) }] },
-        { importId: "i-bounced", templateSlug: template.slug, to: to("bounced"), sentAt: iso(0), events: [{ type: "bounced", at: iso(MINUTE), details: { bounceType: "hard", reason: "550 gone" } }] },
-        { importId: "i-recovered", templateSlug: template.slug, to: to("recovered"), sentAt: iso(0), events: [{ type: "failed", at: iso(MINUTE), details: { reason: "421 deferred" } }, { type: "delivered", at: iso(2 * MINUTE) }] },
-        { importId: "i-repeats", templateSlug: template.slug, to: to("repeats"), sentAt: iso(0), events: [{ type: "opened", at: iso(MINUTE), details: { x: 1 } }, { type: "opened", at: iso(MINUTE), details: { x: 1 } }, { type: "opened", at: iso(2 * MINUTE), details: { eventId: "same" } }, { type: "opened", at: iso(3 * MINUTE), details: { eventId: "same" } }, { type: "opened", at: iso(4 * MINUTE), details: { x: 2 } }] },
+        { importId: "i-plain", templateSlug: template.slug, to: recipient(ctx, "plain"), sentAt: iso(0) },
+        { importId: "i-engaged", templateSlug: template.slug, to: recipient(ctx, "engaged"), sentAt: iso(0), locale: "en", events: [{ type: "clicked", at: iso(2 * HOUR) }, { type: "delivered", at: iso(MINUTE) }, { type: "opened", at: iso(HOUR) }, { type: "opened", at: iso(90 * MINUTE) }] },
+        { importId: "i-bounced", templateSlug: template.slug, to: recipient(ctx, "bounced"), sentAt: iso(0), events: [{ type: "bounced", at: iso(MINUTE), details: { bounceType: "hard", reason: "550 gone" } }] },
+        { importId: "i-recovered", templateSlug: template.slug, to: recipient(ctx, "recovered"), sentAt: iso(0), events: [{ type: "failed", at: iso(MINUTE), details: { reason: "421 deferred" } }, { type: "delivered", at: iso(2 * MINUTE) }] },
+        { importId: "i-repeats", templateSlug: template.slug, to: recipient(ctx, "repeats"), sentAt: iso(0), events: [{ type: "opened", at: iso(MINUTE), details: { x: 1 } }, { type: "opened", at: iso(MINUTE), details: { x: 1 } }, { type: "opened", at: iso(2 * MINUTE), details: { eventId: "same" } }, { type: "opened", at: iso(3 * MINUTE), details: { eventId: "same" } }, { type: "opened", at: iso(4 * MINUTE), details: { x: 2 } }] },
         { importId: "i-meta", templateSlug: template.slug, to: { email: ctx.email("meta"), name: "Meta Person" }, sentAt: iso(0), locale: "fr", source: "legacy", isTest: true, provider: "brevo", providerMessageId: "brevo-1", variables: { plan: "pro" } },
-        { importId: "i-spam", templateSlug: template.slug, to: to("spam"), sentAt: iso(0), events: [{ type: "spam", at: iso(MINUTE) }] },
+        { importId: "i-spam", templateSlug: template.slug, to: recipient(ctx, "spam"), sentAt: iso(0), events: [{ type: "spam", at: iso(MINUTE) }] },
       ];
       const done = await importSends(ctx, "import seven past sends", sends);
       await ctx.verify("the result counts the sends and lists their ids in order", [

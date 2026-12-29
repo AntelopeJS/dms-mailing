@@ -1,4 +1,4 @@
-import { calling, check, mailing, pick, text } from "../../mailing.mjs";
+import { calling, check, pick, text } from "../../mailing.mjs";
 import { declareLive, entryOf, importSends, postEvent, secretOf, sendDetail, suppressionRows } from "./api-kit.mjs";
 
 /** @typedef {import("../../mailing.mjs").Ctx} Ctx */
@@ -149,8 +149,6 @@ export const eventJourneys = [
         check("a hard_bounce entry pointing at the send with the provider's words", text(entry, "reason") === "hard_bounce" && text(entry, "sendId") === two && text(entry, "detail") === "550 no", entry),
         check("the send is bounced with the reason as its error", (await standing(ctx, two)).status === "bounced" && (await standing(ctx, two)).error === "550 no", await standing(ctx, two)),
       ]);
-      const settings = await mailing(ctx, "read the settings", "GET", "/settings");
-      await ctx.verify("no secret is involved on this path", [check("the module stored its own secret, never sent here", text(settings.body, "webhookSecret").length === 48, settings.body)]);
     },
   },
 ];

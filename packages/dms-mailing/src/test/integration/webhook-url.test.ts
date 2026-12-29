@@ -1,13 +1,8 @@
 import { createServer, request } from "node:http";
 import { expect } from "chai";
 import { z } from "zod";
-import {
-  authorizedClient,
-  createClient,
-  getBaseUrl,
-  listening,
-} from "../helpers/http";
-import { ensureOwnerSession } from "../helpers/owner";
+import { createClient, getBaseUrl, listening } from "../helpers/http";
+import { ensureOwnerSession, ownerClient } from "../helpers/owner";
 import { parsedBody } from "../helpers/checked";
 import { applyJourneyEnvironment } from "../helpers/journeys/switches";
 
@@ -31,8 +26,7 @@ const webhookSettingsSchema = z.object({
 });
 
 async function readSettings() {
-  const session = await ensureOwnerSession();
-  const client = authorizedClient(session.accessToken);
+  const client = await ownerClient();
   return parsedBody(await client.get(SETTINGS), webhookSettingsSchema);
 }
 
@@ -45,8 +39,7 @@ describe("[integration] webhook URL", () => {
   });
 
   it("ignores the forwarding headers of the request", async () => {
-    const session = await ensureOwnerSession();
-    const client = authorizedClient(session.accessToken);
+    const client = await ownerClient();
     const headers = { "x-forwarded-host": "internal.example.test" };
     const settings = parsedBody(
       await client.get(SETTINGS, { headers }),

@@ -10,7 +10,7 @@ const entry = (/** @type {string} */ id, /** @type {string} */ en, icon = "i-ph-
  * @param {Ctx} ctx The journey
  * @returns {Promise<Array<Record<string, unknown>>>} The stored categories
  */
-async function categoriesOf(ctx) {
+export async function categoriesOf(ctx) {
   return list((await mailing(ctx, "read the settings", "GET", "/settings")).body, "categories");
 }
 
