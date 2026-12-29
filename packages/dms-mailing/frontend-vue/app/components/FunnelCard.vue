@@ -10,11 +10,10 @@ import {
 	funnelTakeaway,
 	isCompared,
 	isMeasured,
-	type FunnelStepReading,
 	type FunnelTakeaway,
 } from '../utils/funnel'
 import type { MailingComponentProps } from '../types/component'
-import type { FunnelKind } from '../types/mailing'
+import type { FunnelKind, FunnelStep } from '../types/mailing'
 
 const OVERVIEW_PERIOD_SCOPE = 'mailing-overview'
 const MAILING_SENDS_TOPIC = 'mailing:sends'
@@ -68,7 +67,7 @@ const {
 	realtimeTopic: MAILING_SENDS_TOPIC,
 })
 
-const steps = computed<FunnelStepReading[]>(() => data.value?.steps ?? [])
+const steps = computed<FunnelStep[]>(() => data.value?.steps ?? [])
 const total = computed(() => steps.value[0]?.count ?? 0)
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
 const hasFailed = computed(() => !data.value && !!error.value)
@@ -90,7 +89,7 @@ const errorActions = computed(() => [
 	},
 ])
 
-const stepLabel = (step: FunnelStepReading): string => processI18n(step.label)
+const stepLabel = (step: FunnelStep): string => processI18n(step.label)
 
 const takeaway = computed(() => {
 	const drop = biggestDrop(steps.value)
@@ -105,13 +104,12 @@ const takeaway = computed(() => {
 	)
 })
 
-const isLeak = (step: FunnelStepReading): boolean =>
-	step.id === FUNNEL_LEAK_STEP
+const isLeak = (step: FunnelStep): boolean => step.id === FUNNEL_LEAK_STEP
 
 /** "No comparison" in the toolbar drops the column rather than leave dashes. */
 const layout = computed(() => (isCompared(steps.value) ? 'compared' : 'plain'))
 
-const deltaTitle = (step: FunnelStepReading): string | undefined =>
+const deltaTitle = (step: FunnelStep): string | undefined =>
 	step.previousCount === undefined
 		? undefined
 		: t(`${KEY_PREFIX}compared_count`, {

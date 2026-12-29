@@ -20,20 +20,7 @@ export interface Condition {
 
 export type TextAlign = 'left' | 'center' | 'right'
 
-export type BlockType =
-	| 'logo'
-	| 'hero'
-	| 'heading'
-	| 'paragraph'
-	| 'code'
-	| 'list'
-	| 'total'
-	| 'button'
-	| 'if'
-	| 'divider'
-	| 'footer'
-
-export const BLOCK_TYPES: BlockType[] = [
+export const BLOCK_TYPES = [
 	'logo',
 	'hero',
 	'heading',
@@ -45,7 +32,9 @@ export const BLOCK_TYPES: BlockType[] = [
 	'if',
 	'divider',
 	'footer',
-]
+] as const
+
+export type BlockType = (typeof BLOCK_TYPES)[number]
 
 interface BlockBase {
 	id: string
@@ -155,10 +144,7 @@ export interface TemplateContent {
 	locales: Record<string, LocaleContent>
 }
 
-export type VariableType =
-	'string' | 'text' | 'number' | 'money' | 'date' | 'url' | 'boolean' | 'array'
-
-export const VARIABLE_TYPES: VariableType[] = [
+export const VARIABLE_TYPES = [
 	'string',
 	'text',
 	'number',
@@ -167,7 +153,9 @@ export const VARIABLE_TYPES: VariableType[] = [
 	'url',
 	'boolean',
 	'array',
-]
+] as const
+
+export type VariableType = (typeof VARIABLE_TYPES)[number]
 
 export interface VariableDefinition {
 	path: string
@@ -182,42 +170,12 @@ interface ResolvedListRow {
 	value: string
 }
 
-export interface ResolvedLogo {
-	id: string
-	type: 'logo'
-	format: LogoFormat
-	variant: LogoVariant
-	align: TextAlign
-	width: LogoWidth
-}
+type Resolved<T extends BlockBase> = Omit<T, 'visibleIf'>
 
-interface ResolvedHero {
-	id: string
-	type: 'hero'
-	imageUrl: string
-	alt: string
-}
-
-export interface ResolvedHeading {
-	id: string
-	type: 'heading'
-	text: string
-	align: TextAlign
-	size: number
-}
-
-export interface ResolvedParagraph {
-	id: string
-	type: 'paragraph'
-	text: string
-	align: TextAlign
-}
-
-interface ResolvedCode {
-	id: string
-	type: 'code'
-	text: string
-}
+export type ResolvedLogo = Resolved<LogoBlock>
+export type ResolvedHeading = Resolved<HeadingBlock>
+export type ResolvedParagraph = Resolved<ParagraphBlock>
+export type ResolvedButton = Resolved<ButtonBlock>
 
 interface ResolvedList {
 	id: string
@@ -225,46 +183,21 @@ interface ResolvedList {
 	rows: ResolvedListRow[]
 }
 
-interface ResolvedTotal {
-	id: string
-	type: 'total'
-	label: string
-	value: string
-}
-
-export interface ResolvedButton {
-	id: string
-	type: 'button'
-	text: string
-	href: string
-	align: TextAlign
-}
-
-interface ResolvedDivider {
-	id: string
-	type: 'divider'
-}
-
-export interface ResolvedFooter {
-	id: string
-	type: 'footer'
-	text: string
-	unsubscribeLabel: string
-	preferencesLabel: string
+export interface ResolvedFooter extends Resolved<FooterBlock> {
 	unsubscribeUrl: string
 	preferencesUrl: string
 }
 
 export type ResolvedBlock =
 	| ResolvedLogo
-	| ResolvedHero
+	| Resolved<HeroBlock>
 	| ResolvedHeading
 	| ResolvedParagraph
-	| ResolvedCode
+	| Resolved<CodeBlock>
 	| ResolvedList
-	| ResolvedTotal
+	| Resolved<TotalBlock>
 	| ResolvedButton
-	| ResolvedDivider
+	| Resolved<DividerBlock>
 	| ResolvedFooter
 
 export interface ResolvedEmail {
@@ -275,19 +208,7 @@ export interface ResolvedEmail {
 	hiddenBlockIds: string[]
 }
 
-export type SendStatus =
-	| 'queued'
-	| 'sent'
-	| 'delivered'
-	| 'opened'
-	| 'clicked'
-	| 'bounced'
-	| 'spam'
-	| 'failed'
-	| 'unsubscribed'
-	| 'suppressed'
-
-export const SEND_STATUSES: SendStatus[] = [
+export const SEND_STATUSES = [
 	'queued',
 	'sent',
 	'delivered',
@@ -298,7 +219,9 @@ export const SEND_STATUSES: SendStatus[] = [
 	'failed',
 	'unsubscribed',
 	'suppressed',
-]
+] as const
+
+export type SendStatus = (typeof SEND_STATUSES)[number]
 
 /** What a provider reports: a suppressed send never reached one. */
 export type SendEventType = Exclude<SendStatus, 'suppressed'>

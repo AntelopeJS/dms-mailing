@@ -3,6 +3,7 @@ import type {
 	StoredCategory,
 	TemplateCategory,
 } from '../types/mailing'
+import { own } from './own'
 
 const ID_SEPARATOR = '-'
 
@@ -11,9 +12,7 @@ const FALLBACK_LOCALE = 'en'
 
 /** A label in `locale`, else in the fallback language. */
 function labelIn(label: LocalizedText, locale: string): string {
-	const own = (code: string): string | undefined =>
-		Object.hasOwn(label, code) ? label[code] : undefined
-	return own(locale) ?? own(FALLBACK_LOCALE) ?? ''
+	return own(label, locale) ?? own(label, FALLBACK_LOCALE) ?? ''
 }
 
 /**
@@ -163,15 +162,6 @@ export function keptCategories(entries: CategoryEntry[]): StoredCategory[] {
 	return entries.filter((entry) => entry.moveTo === undefined)
 }
 
-/** Where the templates of each removed category go, by its id. */
-export function categoryMoves(entries: CategoryEntry[]): Map<string, string> {
-	return new Map(
-		entries.flatMap((entry) =>
-			entry.moveTo === undefined ? [] : [[entry.id, entry.moveTo] as const],
-		),
-	)
-}
-
 /**
  * What the editor hands the form: the kept categories, then each removed one
  * whose templates move elsewhere, still under its own id.
@@ -251,15 +241,4 @@ export function toCategoryOption(value: string | null | undefined): string {
 
 export function fromCategoryOption(value: string): string {
 	return value === NO_CATEGORY ? '' : value
-}
-
-/**
- * The category an edit stores. "No category" is sent as `null` rather than
- * omitted: from interface-data-api 0.2.0 on, the edit route leaves an absent
- * key unchanged, so only an explicit `null` clears it.
- */
-export function toStoredCategory(
-	value: string | null | undefined,
-): string | null {
-	return value || null
 }

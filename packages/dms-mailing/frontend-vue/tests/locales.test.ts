@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
 	LOCALE_CHIP_MISSING_CLASS,
-	localeBadges,
 	localeChipClass,
 	localeChips,
 	localeCoverage,
@@ -29,20 +28,6 @@ describe('localeCoverage', () => {
 			{ code: 'en', present: false },
 			{ code: 'fr', present: true },
 		])
-	})
-})
-
-describe('localeBadges', () => {
-	it('reports coverage against the tenant locales', () => {
-		expect(localeBadges('en', ['en', 'fr'])).toEqual([
-			{ code: 'en', present: true },
-			{ code: 'fr', present: false },
-		])
-	})
-
-	it('answers nothing when the row carries no locale information', () => {
-		expect(localeBadges('', ['en', 'fr'])).toEqual([])
-		expect(localeBadges(undefined, ['en', 'fr'])).toEqual([])
 	})
 })
 

@@ -27,7 +27,7 @@ describe('isSendableRecipients', () => {
 describe('localeOptions', () => {
 	it('names a locale after the workspace, else shows its code', () => {
 		expect(
-			localeOptions(['fr', 'it'], [{ code: 'fr', name: 'Français' }]),
+			localeOptions(['fr', 'it'], [{ code: 'fr', name: 'Français' }], ''),
 		).toEqual([
 			{ label: 'Français (FR)', value: 'fr' },
 			{ label: 'IT', value: 'it' },

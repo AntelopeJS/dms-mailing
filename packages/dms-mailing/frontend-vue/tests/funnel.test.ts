@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { FunnelStep } from '../app/types/mailing'
 import {
 	biggestDrop,
 	deltaTone,
@@ -6,14 +7,9 @@ import {
 	formatRate,
 	funnelTakeaway,
 	isCompared,
-	type FunnelStepReading,
 } from '../app/utils/funnel'
 
-const step = (
-	id: string,
-	count: number,
-	isMeasured = true,
-): FunnelStepReading => ({
+const step = (id: string, count: number, isMeasured = true): FunnelStep => ({
 	id,
 	label: `$dms_mailing.funnel.${id}`,
 	count,

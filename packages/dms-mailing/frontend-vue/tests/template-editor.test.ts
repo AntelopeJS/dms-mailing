@@ -65,11 +65,12 @@ describe('editor state blocks', () => {
 	})
 	it('adds a block under the selected one, inside branches too', () => {
 		const state = createEditorState(CONTENT, 'en', ['en'])
-		const branch = state.addBlock('if')
-		const nested = state.addBlock('paragraph', {
-			parentId: branch.id,
-			branch: 'children',
-		})
+		const branch = expectDefined(state.addBlockUnderSelected('if'))
+		const nested = state.insertInto(
+			expectIf(state.findBlock(branch.id)).children,
+			0,
+			'paragraph',
+		)
 		state.select(nested.id)
 		state.addBlockUnderSelected('button')
 		const found = state.findBlock(branch.id)
@@ -98,7 +99,7 @@ describe('editor state blocks', () => {
 describe('editor state history', () => {
 	it('switches the else branch on and off', () => {
 		const state = createEditorState(CONTENT, 'en', ['en'])
-		const branch = state.addBlock('if')
+		const branch = expectDefined(state.addBlockUnderSelected('if'))
 		state.setElse(branch.id, true)
 		const found = () => state.findBlock(branch.id)
 		expect(expectIf(found()).elseChildren).toHaveLength(1)
@@ -131,18 +132,10 @@ describe('editor state history', () => {
 	})
 	it('drops the selection when an undo removes the selected block', () => {
 		const state = createEditorState(CONTENT, 'en', ['en'], steppingClock())
-		const added = state.addBlock('divider')
+		const added = expectDefined(state.addBlockUnderSelected('divider'))
 		expect(state.selectedId).toBe(added.id)
 		state.undo()
 		expect(state.selectedId).toBeNull()
-	})
-	it('resets to new content with an empty history', () => {
-		const state = createEditorState(CONTENT, 'en', ['en'], steppingClock())
-		state.updateBlock('h1', { text: 'Changed' })
-		state.reset(CONTENT)
-		expect(state.dirty).toBe(0)
-		expect(state.canUndo).toBe(false)
-		expect(state.current?.blocks[0]).toMatchObject({ text: 'Hi' })
 	})
 	it('opens the block search on the Blocks tab', () => {
 		const state = createEditorState(CONTENT, 'en', ['en'])
@@ -200,7 +193,7 @@ describe('editor state locales and variables', () => {
 	})
 	it('starts an empty locale with its own footer, translates a copy', () => {
 		const state = createEditorState(CONTENT, 'en', ['en', 'fr', 'de'])
-		state.addBlock('footer')
+		state.addBlockUnderSelected('footer')
 		state.createLocale('fr', 'en')
 		expect(state.current?.blocks[1]).toMatchObject({
 			unsubscribeLabel: 'Se désinscrire',
@@ -230,8 +223,12 @@ describe('editor state locales and variables', () => {
 	})
 	it('announces a deletion with its inner blocks and selects the neighbour', () => {
 		const state = createEditorState(CONTENT, 'en', ['en'], steppingClock())
-		const branch = state.addBlock('if')
-		state.addBlock('paragraph', { parentId: branch.id, branch: 'children' })
+		const branch = expectDefined(state.addBlockUnderSelected('if'))
+		state.insertInto(
+			expectIf(state.findBlock(branch.id)).children,
+			0,
+			'paragraph',
+		)
 		state.select(branch.id)
 		state.removeBlockById(branch.id)
 		expect(state.selectedId).toBe('h1')
@@ -281,8 +278,5 @@ describe('editor state locales and variables', () => {
 		expect(state.variables).toEqual([
 			{ path: 'order.id', type: 'string', required: true },
 		])
-		state.reset(CONTENT, [])
-		expect(state.variables).toEqual([])
-		expect(state.canUndo).toBe(false)
 	})
 })

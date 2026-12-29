@@ -9,10 +9,6 @@ const CATEGORY_DISPLAY_ID = 'mailing:category'
 const EMPTY_CELL = '—'
 const CHIP_ROW_CLASS = 'inline-flex items-center gap-1'
 
-interface WorkspaceLocale {
-	code: string
-}
-
 const emptyCell = () => h('span', { class: 'text-dimmed' }, EMPTY_CELL)
 
 /**
@@ -41,7 +37,7 @@ export function renderCategory(value: string | null | undefined): VNode {
 
 function workspaceCodes(): string[] {
 	const { uniqueLocales } = useUniqueLocales()
-	return uniqueLocales.value.map((entry: WorkspaceLocale) => entry.code)
+	return uniqueLocales.value.map((entry) => entry.code)
 }
 
 /**

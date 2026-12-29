@@ -33,9 +33,6 @@ export interface LogoSources {
 /** The sources a logo block with no usable logo draws. */
 export const NO_LOGO: LogoSources = { src: '', darkSrc: '' }
 
-/** The color mode of a logo whose `variant` names one. */
-type LogoMode = keyof LogoModes
-
 /**
  * The logo a block draws, read from the design system the way the DMS e-mails
  * read theirs. The full format reads the e-mail logo first, then the default
@@ -52,7 +49,7 @@ export function logoSources(
 ): LogoSources {
 	const slots =
 		choice.format === 'full' ? [logo?.email, logo?.default] : [logo?.collapsed]
-	const urlOf = (mode: LogoMode): string =>
+	const urlOf = (mode: keyof LogoModes): string =>
 		emailLogoUrl(
 			slots.map((slot) => slot?.[mode]).find(Boolean),
 			clientBaseUrl,

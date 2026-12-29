@@ -2,21 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
 	clampRetention,
 	isWithinADay,
-	minutesSince,
 	RETENTION_CUSTOM,
 	retentionChoice,
 } from '../app/utils/period'
-
-describe('minutesSince', () => {
-	const now = new Date('2026-09-09T10:35:00.000Z')
-	it('counts whole minutes', () => {
-		expect(minutesSince('2026-09-09T10:00:00.000Z', now)).toBe(35)
-	})
-	it('answers 0 for a missing or future date', () => {
-		expect(minutesSince(null, now)).toBe(0)
-		expect(minutesSince('2026-09-09T11:00:00.000Z', now)).toBe(0)
-	})
-})
 
 describe('isWithinADay', () => {
 	const now = new Date('2026-09-09T22:00:00.000Z')
