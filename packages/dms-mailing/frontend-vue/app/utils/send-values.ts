@@ -10,7 +10,13 @@ import {
 	ownValue,
 } from './guards'
 import type { JsonObject, JsonValue } from './guards'
-import { isPresent, listRoot, normalizePath, readPath } from './paths'
+import {
+	isPresent,
+	listRoot,
+	normalizePath,
+	PATH_SEPARATOR,
+	readPath,
+} from './paths'
 
 /**
  * How a value of a real send is entered: typed (as text or as a number),
@@ -29,7 +35,6 @@ export interface SendField {
 /** The dialog's values, by variable path. */
 export type SendValues = Record<string, JsonValue | undefined>
 
-const PATH_SEPARATOR = '.'
 /** Writing this key replaces the object's prototype instead of adding a value. */
 const PROTOTYPE_KEY = '__proto__'
 

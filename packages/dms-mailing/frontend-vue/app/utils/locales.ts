@@ -37,21 +37,6 @@ export function localeCoverage(
 }
 
 /**
- * Badge list for a template row. A row written before the `locales` column
- * existed carries no information, which is not the same as "no locale": it
- * answers an empty list so the card shows nothing rather than claiming every
- * locale is missing.
- */
-export function localeBadges(
-	stored: string | undefined | null,
-	codes: string[],
-): LocalePresence[] {
-	const present = parseLocaleList(stored)
-	if (!present.length) return []
-	return localeCoverage(present, codes)
-}
-
-/**
  * Chips for a list of codes: the workspace ones in the workspace order, then
  * any the template carries that the workspace no longer offers.
  */

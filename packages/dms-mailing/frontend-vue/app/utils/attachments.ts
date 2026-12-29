@@ -1,3 +1,5 @@
+import { isNumber, isRecord, isString } from './guards'
+
 /** A file a send carried, as the send log keeps it: never its bytes. */
 export interface SentAttachment {
 	filename: string
@@ -7,12 +9,7 @@ export interface SentAttachment {
 const KILOBYTE = 1024
 
 const isSentAttachment = (value: unknown): value is SentAttachment =>
-	typeof value === 'object' &&
-	value !== null &&
-	'filename' in value &&
-	typeof value.filename === 'string' &&
-	'size' in value &&
-	typeof value.size === 'number'
+	isRecord(value) && isString(value.filename) && isNumber(value.size)
 
 /** The files of a send's `json_attachments`; none when absent or unreadable. */
 export function sentAttachments(json: string | undefined): SentAttachment[] {

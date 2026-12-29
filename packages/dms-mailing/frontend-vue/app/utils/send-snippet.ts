@@ -1,6 +1,6 @@
 import { childObject, isJsonObject, ownValue } from './guards'
 import type { JsonObject, JsonValue } from './guards'
-import { listRoot, readPath } from './paths'
+import { ARRAY_SUFFIX, listRoot, PATH_SEPARATOR, readPath } from './paths'
 import type { VariableType } from '../types/mailing'
 
 interface SnippetVariable {
@@ -31,8 +31,6 @@ const EXAMPLE_VALUES: Record<VariableType, JsonValue> = {
 	array: [],
 }
 
-const ARRAY_SUFFIX = '[]'
-const PATH_SEPARATOR = '.'
 const INDENT = '  '
 const JSON_INDENT = 2
 const QUOTED_IDENTIFIER_KEY = /"([A-Z_$][\w$]*)":/gi

@@ -107,12 +107,7 @@ export function useSortableList<Item>(
 	}
 
 	const { option } = useSortable(root, toRef(list), {
-		...passedOptions({
-			group: options.group,
-			handle: options.handle,
-			draggable: options.draggable,
-			ghostClass: options.ghostClass,
-		}),
+		...passedOptions(options),
 		disabled: toValue(options.disabled) ?? false,
 		sort: options.sort ?? true,
 		onStart: (event: SortableEvent) => {

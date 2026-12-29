@@ -5,8 +5,8 @@ import type { JsonValue } from './guards'
 import { splitTokens } from './token-segments'
 
 const TOKEN_FIELDS = ['text', 'value', 'href', 'label', 'alt', 'imageUrl']
-const PATH_SEPARATOR = '.'
-const ARRAY_SUFFIX = '[]'
+export const PATH_SEPARATOR = '.'
+export const ARRAY_SUFFIX = '[]'
 const ARRAY_LENGTH = 'length'
 const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/
 
@@ -80,19 +80,6 @@ export function pathsInBlocks(blocks: Block[]): string[] {
 		...(block.visibleIf ? [block.visibleIf.path] : []),
 		...branchPaths(block),
 	])
-}
-
-export function collectPaths(
-	declared: string[],
-	blocks: Block[],
-	current?: string,
-): string[] {
-	const all = [
-		...declared,
-		...pathsInBlocks(blocks),
-		...(current ? [current] : []),
-	]
-	return [...new Set(all.filter(Boolean))].sort()
 }
 
 /** The variable paths a text references through `{{path}}` tokens. */

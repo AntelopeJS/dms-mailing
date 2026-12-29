@@ -1,4 +1,3 @@
-const MINUTE_MS = 60_000
 const DAY_MS = 86_400_000
 
 /** Hour and minute on a 24-hour clock, the way the cards stamp "updated 14:32". */
@@ -6,16 +5,6 @@ export const CLOCK_FORMAT: Intl.DateTimeFormatOptions = {
 	hour: '2-digit',
 	minute: '2-digit',
 	hourCycle: 'h23',
-}
-
-/** Whole minutes elapsed since `iso`; 0 for a missing or future date. */
-export function minutesSince(
-	iso: string | null | undefined,
-	now: Date,
-): number {
-	if (!iso) return 0
-	const elapsed = now.getTime() - new Date(iso).getTime()
-	return elapsed > 0 ? Math.floor(elapsed / MINUTE_MS) : 0
 }
 
 /** Whether `at` falls within the next 24 hours: "tonight" rather than a date. */

@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useSortableList } from '../../composables/useSortableList'
-import {
-	PALETTE_GROUP,
-	cloneFromPalette,
-	paletteLabelKey,
-} from '../../utils/blocks'
+import { PALETTE_GROUP, createBlock, paletteLabelKey } from '../../utils/blocks'
 import type { BlockContext, PaletteEntry } from '../../utils/blocks'
 
 interface Props {
@@ -30,7 +26,7 @@ useSortableList(root, () => props.entries, {
 	group: PALETTE_GROUP,
 	sort: false,
 	disabled: () => props.disabled,
-	clone: (entry) => cloneFromPalette(entry, props.blockContext()),
+	clone: (entry) => createBlock(entry.type, props.blockContext()),
 })
 </script>
 

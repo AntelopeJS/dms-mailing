@@ -35,7 +35,6 @@ export interface CheckInput {
 }
 
 const CHECK_KEY_PREFIX = 'dms_mailing.editor.checks'
-const WARNING_STATES: EditorCheckState[] = ['warn']
 
 const check = (
 	id: string,
@@ -106,12 +105,9 @@ const BODY_RULES: BodyRule[] = [
 	},
 ]
 
-const localeEntries = (content: TemplateContent): [string, LocaleContent][] =>
-	Object.entries(content.locales)
-
 /** Locales a publish is refused for: a send would go out without a subject. */
 export function publishBlockers(content: TemplateContent): EditorCheck[] {
-	return localeEntries(content)
+	return Object.entries(content.locales)
 		.filter(([, locale]) => !locale.subject.trim())
 		.map(([code]) =>
 			check(`subject-${code}`, 'warn', 'empty_subject', {
@@ -121,7 +117,7 @@ export function publishBlockers(content: TemplateContent): EditorCheck[] {
 }
 
 function bodyChecks(content: TemplateContent): EditorCheck[] {
-	return localeEntries(content).flatMap(([code, locale]) =>
+	return Object.entries(content.locales).flatMap(([code, locale]) =>
 		BODY_RULES.filter((rule) => rule.isBroken(locale)).map((rule) =>
 			check(`${rule.key}-${code}`, 'warn', rule.key, {
 				locale: code.toUpperCase(),
@@ -147,7 +143,7 @@ function tokensOf(locale: LocaleContent, kind: 'token' | 'invalid'): string[] {
 
 /** `{{…}}` look-alikes the engine leaves as typed: customers would see them. */
 function malformedTokenChecks(content: TemplateContent): EditorCheck[] {
-	return localeEntries(content).flatMap(([code, locale]) =>
+	return Object.entries(content.locales).flatMap(([code, locale]) =>
 		[...new Set(tokensOf(locale, 'invalid'))].map((token) =>
 			check(`token-${code}-${token}`, 'warn', 'invalid_token', {
 				locale: code.toUpperCase(),
@@ -165,7 +161,7 @@ function structuredTokenChecks(
 	content: TemplateContent,
 	data: JsonObject,
 ): EditorCheck[] {
-	const paths = localeEntries(content).flatMap(([, locale]) =>
+	const paths = Object.entries(content.locales).flatMap(([, locale]) =>
 		tokensOf(locale, 'token'),
 	)
 	return [...new Set(paths)]
@@ -201,7 +197,7 @@ function missingLocaleChecks(input: ContentCheckInput): EditorCheck[] {
 
 /** A logo block the design system has no mail-compatible logo for draws nothing. */
 function logoChecks(input: ContentCheckInput): EditorCheck[] {
-	return localeEntries(input.content).flatMap(([code, locale]) =>
+	return Object.entries(input.content.locales).flatMap(([code, locale]) =>
 		flattenBlocks(locale.blocks)
 			.filter((block): block is LogoBlock => block.type === LOGO_TYPE)
 			.filter((block) => !input.hasLogo(block))
@@ -289,5 +285,5 @@ export function testDataChecks(input: CheckInput): EditorCheck[] {
 
 /** How many checks need a look: the Test data tab's badge. */
 export function openIssueCount(checks: EditorCheck[]): number {
-	return checks.filter((entry) => WARNING_STATES.includes(entry.state)).length
+	return checks.filter((entry) => entry.state === 'warn').length
 }

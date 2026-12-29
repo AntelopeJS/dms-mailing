@@ -7,12 +7,10 @@ export interface JsonObject {
 	[key: string]: JsonValue
 }
 
-/** Whether `value` is a string. */
 export function isString(value: unknown): value is string {
 	return typeof value === 'string'
 }
 
-/** Whether `value` is a boolean. */
 export function isBoolean(value: unknown): value is boolean {
 	return typeof value === 'boolean'
 }
@@ -26,7 +24,6 @@ export function isPrimitive(
 	)
 }
 
-/** Whether `value` is a number. */
 export function isNumber(value: unknown): value is number {
 	return typeof value === 'number'
 }

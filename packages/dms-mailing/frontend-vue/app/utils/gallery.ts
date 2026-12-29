@@ -157,8 +157,6 @@ const HOURS_PER_DAY = 24
 /** Words a sentence puts around an absolute date ("le 27 sept." in French). */
 export type OnDate = (date: string) => string
 
-const bareDate: OnDate = (date) => date
-
 /** How a card writes a date more than a day old ("Sep 27"). */
 export const CARD_DATE_FORMAT: Intl.DateTimeFormatOptions = {
 	month: 'short',
@@ -179,7 +177,7 @@ export function formatCardDate(
 	now: Date,
 	locale: string,
 	dateFormat: Intl.DateTimeFormat,
-	onDate: OnDate = bareDate,
+	onDate: OnDate = (date) => date,
 ): string {
 	const time = date ? new Date(date).getTime() : Number.NaN
 	if (Number.isNaN(time)) return ''

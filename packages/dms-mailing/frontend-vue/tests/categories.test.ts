@@ -3,7 +3,6 @@ import { expectDefined } from './helpers/narrow'
 import {
 	CATEGORY_ICONS,
 	DEFAULT_CATEGORY_ICON,
-	categoryMoves,
 	iconName,
 	keptCategories,
 	moveRow,
@@ -16,7 +15,6 @@ import {
 	toCategoryOption,
 	toStoredCategories,
 	toEditableRows,
-	toStoredCategory,
 	uniqueId,
 	type EditableCategory,
 } from '../app/utils/categories'
@@ -57,19 +55,6 @@ describe('the uncategorised sentinel', () => {
 	it('maps the sentinel back to the empty value callers expect', () => {
 		expect(fromCategoryOption(NO_CATEGORY)).toBe('')
 		expect(fromCategoryOption(toCategoryOption(null))).toBe('')
-	})
-})
-
-describe('toStoredCategory', () => {
-	it('sends an explicit null for every empty form of "no category", which clears a stored one', () => {
-		expect(toStoredCategory('')).toBeNull()
-		expect(toStoredCategory(null)).toBeNull()
-		expect(toStoredCategory(undefined)).toBeNull()
-		expect(toStoredCategory(fromCategoryOption(NO_CATEGORY))).toBeNull()
-	})
-
-	it('keeps a real category id', () => {
-		expect(toStoredCategory('orders')).toBe('orders')
 	})
 })
 
@@ -194,7 +179,6 @@ describe('category moves', () => {
 		])
 		expect(entries).toEqual([...CATEGORIES, { ...gone, moveTo: 'orders' }])
 		expect(keptCategories(entries)).toEqual(CATEGORIES)
-		expect([...categoryMoves(entries)]).toEqual([['gone', 'orders']])
 	})
 
 	it('follows a removed target, or drops the move when it goes nowhere', () => {

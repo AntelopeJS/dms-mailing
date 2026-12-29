@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Block } from '../app/types/mailing'
 import {
 	collectContentPaths,
-	collectPaths,
 	isPresent,
 	pathBreakSegments,
 	pathsInBlocks,
@@ -42,18 +41,6 @@ describe('paths', () => {
 		expect(pathsInBlocks(blocks).sort()).toEqual([
 			'contact.isPro',
 			'customer.firstName',
-			'order.hasGift',
-			'order.lines',
-		])
-	})
-	it('merges declared paths, used paths and the current one, deduplicated', () => {
-		expect(
-			collectPaths(['customer.firstName', 'invoice.ref'], blocks, 'ad.hoc'),
-		).toEqual([
-			'ad.hoc',
-			'contact.isPro',
-			'customer.firstName',
-			'invoice.ref',
 			'order.hasGift',
 			'order.lines',
 		])

@@ -1,5 +1,6 @@
 import type { TemplateRow, TemplateStatus } from '../types/mailing'
 import { nullProto } from './null-proto'
+import { CLOCK_FORMAT } from './period'
 
 export type LifecycleAction = 'unpublish' | 'archive' | 'restore'
 
@@ -162,11 +163,6 @@ const DATE_FORMAT: Intl.DateTimeFormatOptions = {
 	month: 'short',
 	day: 'numeric',
 }
-const TIME_FORMAT: Intl.DateTimeFormatOptions = {
-	hour: '2-digit',
-	minute: '2-digit',
-	hour12: false,
-}
 
 /** A publication moment, split for "published Sep 29 at 09:14". */
 export interface PublishedMoment {
@@ -188,7 +184,7 @@ export function publishedMoment(
 	if (Number.isNaN(date.getTime())) return null
 	return {
 		date: dateFormatOf(DATE_FORMAT).format(date),
-		time: dateFormatOf(TIME_FORMAT).format(date),
+		time: dateFormatOf(CLOCK_FORMAT).format(date),
 	}
 }
 

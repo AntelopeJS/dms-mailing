@@ -11,7 +11,6 @@ import {
 	createBlock,
 	duplicateBlock,
 	findBlock,
-	findParentList,
 	flattenBlocks,
 	insertionAfter,
 	localizeFooters,
@@ -32,13 +31,6 @@ import {
 	undoChange,
 } from '../utils/history'
 import type { EditorHistory } from '../utils/history'
-
-type IfBranch = 'children' | 'elseChildren'
-
-interface InsertTarget {
-	parentId: string
-	branch: IfBranch
-}
 
 const LEFT_TABS = ['blocks', 'outline', 'variables'] as const
 const RIGHT_TABS = ['block', 'data', 'template'] as const
@@ -209,16 +201,6 @@ function createSelectionActions(core: EditorCore) {
 	}
 }
 
-function listFor(views: EditorViews, target?: InsertTarget): Block[] | null {
-	const blocks = blocksOf(views)
-	if (!blocks || !target) return blocks
-	const parent = findBlock(blocks, target.parentId)
-	if (parent?.type !== 'if') return null
-	if (target.branch === 'elseChildren' && !parent.elseChildren)
-		parent.elseChildren = []
-	return parent[target.branch]
-}
-
 function createInsertActions({ views, select, touch, core }: MutationDeps) {
 	function insertInto(
 		list: Block[],
@@ -234,10 +216,6 @@ function createInsertActions({ views, select, touch, core }: MutationDeps) {
 	}
 	return {
 		insertInto,
-		addBlock(type: BlockType, target?: InsertTarget, index?: number): Block {
-			const list = listFor(views, target) ?? []
-			return insertInto(list, index ?? list.length, type)
-		},
 		addBlockUnderSelected(
 			type: BlockType,
 			context?: BlockContext,
@@ -282,10 +260,6 @@ function createBlockActions(deps: MutationDeps) {
 	}
 	return {
 		findBlock: find,
-		parentListOf: (id: string) => {
-			const blocks = blocksOf(views)
-			return blocks ? findParentList(blocks, id) : null
-		},
 		updateBlock(id: string, patch: Partial<Block>): void {
 			const block = find(id)
 			if (!block) return
@@ -386,15 +360,12 @@ function createHistoryActions(
 	}
 }
 
-function createLifecycleActions({ core, select, touch }: MutationDeps) {
+function createLifecycleActions({ core, touch }: MutationDeps) {
 	return {
 		touch,
 		/** Adds `code`, copied from `from` or blank in the template's `context`. */
 		createLocale(code: string, from?: string, context?: BlockContext): void {
-			const source =
-				from && Object.hasOwn(core.content.locales, from)
-					? core.content.locales[from]
-					: undefined
+			const source = from ? own(core.content.locales, from) : undefined
 			core.content.locales[code] =
 				source && from
 					? copyLocale(source, from, code)
@@ -414,13 +385,6 @@ function createLifecycleActions({ core, select, touch }: MutationDeps) {
 		/** Marks the content up to `revision` as saved (the latest by default). */
 		markSaved(revision?: number): void {
 			core.savedRevision = revision ?? core.revision
-		},
-		reset(content: TemplateContent, variables = core.variables): void {
-			core.content = cloneContent(content)
-			core.variables = cloneVariables(variables)
-			core.history = createHistory(snapshotOf(core))
-			core.savedRevision = core.revision
-			select(null)
 		},
 	}
 }

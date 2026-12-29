@@ -5,18 +5,9 @@ export const FUNNEL_LEAK_STEP = 'unsubscribed'
 
 export const FUNNEL_KINDS: FunnelKind[] = ['all', 'transactional', 'marketing']
 
-/**
- * A step as `GET /metrics/funnel` answers it: `rate` is `null` on an empty
- * base, `isMeasured` false when nothing reports the events it counts.
- */
-export interface FunnelStepReading extends Omit<FunnelStep, 'rate'> {
-	rate: number | null
-	isMeasured?: boolean
-}
-
 export interface FunnelDrop {
-	from: FunnelStepReading
-	to: FunnelStepReading
+	from: FunnelStep
+	to: FunnelStep
 	/** Share of the sends lost between the two steps, in points. */
 	points: number
 }
@@ -29,7 +20,7 @@ const PERCENT = 100
 const ABSENT_RATE = '—'
 
 /** `false` only when the backend says nothing reports the step's events. */
-export const isMeasured = (step: FunnelStepReading): boolean =>
+export const isMeasured = (step: FunnelStep): boolean =>
 	step.isMeasured !== false
 
 /**
@@ -37,7 +28,7 @@ export const isMeasured = (step: FunnelStepReading): boolean =>
  * the unmeasured steps excluded), measured on the sends lost. `null` when
  * nothing was sent or no step loses anything.
  */
-export function biggestDrop(steps: FunnelStepReading[]): FunnelDrop | null {
+export function biggestDrop(steps: FunnelStep[]): FunnelDrop | null {
 	const path = steps.filter(
 		(step) => step.id !== FUNNEL_LEAK_STEP && isMeasured(step),
 	)
@@ -57,7 +48,7 @@ export function biggestDrop(steps: FunnelStepReading[]): FunnelDrop | null {
 }
 
 /** Which sentence the footer writes: there may be no drop for three reasons. */
-export function funnelTakeaway(steps: FunnelStepReading[]): FunnelTakeaway {
+export function funnelTakeaway(steps: FunnelStep[]): FunnelTakeaway {
 	if (!steps[0]?.count) return 'empty'
 	if (biggestDrop(steps)) return 'drop'
 	return steps.some((step) => !isMeasured(step)) ? 'untracked' : 'no_loss'
@@ -73,7 +64,7 @@ export function formatRate(rate: number | null, locale: string): string {
 }
 
 /** Whether the steps carry a comparison window: none does with it off. */
-export const isCompared = (steps: FunnelStepReading[]): boolean =>
+export const isCompared = (steps: FunnelStep[]): boolean =>
 	steps.some((step) => step.previousCount !== undefined)
 
 function deltaArrow(delta: number): string {
@@ -93,7 +84,7 @@ export function formatDelta(delta: number | undefined, locale: string): string {
 type DeltaTone = 'success' | 'error' | 'neutral'
 
 /** Growth is good down the funnel, bad for the leak out of it. */
-export function deltaTone(step: FunnelStepReading): DeltaTone {
+export function deltaTone(step: FunnelStep): DeltaTone {
 	if (!step.delta) return 'neutral'
 	const isGrowing = step.delta > 0
 	const isLeak = step.id === FUNNEL_LEAK_STEP

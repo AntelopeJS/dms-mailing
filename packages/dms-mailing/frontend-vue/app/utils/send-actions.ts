@@ -1,4 +1,5 @@
 import type { SendRow, SendStatus } from '../types/mailing'
+import { isEmailAddress } from './recipients'
 import { isSuppressedStatus } from './suppression'
 
 export type SendActionId =
@@ -148,8 +149,6 @@ export function shortSendId(id: string): string {
 	return id.slice(-SHORT_ID_LENGTH)
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/
-
 /**
  * Why a corrected address cannot be used, as an i18n key: empty, not an
  * e-mail, or the address that already failed. `null` when it can.
@@ -161,10 +160,7 @@ export function correctedAddressError(
 	const address = value.trim()
 	const rules: [boolean, string][] = [
 		[!address, 'dms_mailing.sends.fix_address.errors.required'],
-		[
-			!EMAIL_PATTERN.test(address),
-			'dms_mailing.sends.fix_address.errors.invalid',
-		],
+		[!isEmailAddress(address), 'dms_mailing.sends.fix_address.errors.invalid'],
 		[
 			address.toLowerCase() === previous.trim().toLowerCase(),
 			'dms_mailing.sends.fix_address.errors.same',

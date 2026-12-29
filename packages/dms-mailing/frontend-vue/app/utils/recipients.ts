@@ -30,20 +30,17 @@ export interface NamedLocale {
 }
 
 /**
- * Select items for `codes`, named in the interface's language when `uiLocale`
- * is given ("Anglais (EN)" in French), else after the workspace locales.
+ * Select items for `codes`, named in the interface's language ("Anglais (EN)"
+ * in French), falling back to the workspace name when the runtime cannot name it.
  */
 export function localeOptions(
 	codes: string[],
 	workspace: NamedLocale[],
-	uiLocale?: string,
+	uiLocale: string,
 ): LocaleOption[] {
 	const names = new Map(workspace.map((entry) => [entry.code, entry.name]))
-	return codes.map((code) => {
-		const name = names.get(code)
-		if (uiLocale)
-			return { label: languageLabel(code, uiLocale, name), value: code }
-		const upper = code.toUpperCase()
-		return { label: name ? `${name} (${upper})` : upper, value: code }
-	})
+	return codes.map((code) => ({
+		label: languageLabel(code, uiLocale, names.get(code)),
+		value: code,
+	}))
 }
