@@ -74,6 +74,7 @@ async function seedSend(
     latencyMs: 1,
     json_variables: PERSONAL_VARIABLES,
     json_cc: JSON.stringify(["cc@example.test"]),
+    json_reply_to: JSON.stringify(["reply-to@example.test"]),
     opens: 0,
     clicks: 0,
     isTest: false,
@@ -172,6 +173,7 @@ describe("[integration] mailing GDPR hooks", () => {
       expect(send.resolvedBy).to.equal(pseudonymOf(MEMBER_ID));
       expect(send.recipientName).to.equal("");
       expect(send.json_cc).to.equal("[]");
+      expect(send.json_reply_to).to.equal("[]");
       expect(send.json_variables).to.equal(EMPTY_JSON_OBJECT);
       expect(send.status).to.equal("delivered");
       const [event] = await new SendEventModel(tenantId).getBySend(sendId);
@@ -346,6 +348,17 @@ describe("[integration] every copy of an erased address", () => {
     );
   });
 
+  it("erases a send that names the user as its reply-to alone", async () => {
+    const tenantId = randomUUID();
+    const id = await seedSend(tenantId, OTHER_EMAIL, {
+      json_reply_to: JSON.stringify([ERASED_EMAIL]),
+    });
+
+    await erase(tenantId);
+
+    expect((await rowOf(tenantId, id)).json_reply_to).to.equal("[]");
+  });
+
   it("takes the user alone out of a message sent to several people", async () => {
     const tenantId = randomUUID();
     const id = await seedSend(
@@ -367,6 +380,7 @@ describe("[integration] every copy of an erased address", () => {
     const id = await seedSend(tenantId, OTHER_EMAIL, {
       error: quoting,
       json_cc: JSON.stringify([`Ünal <ÜNAL@example.test>`, NEIGHBOUR]),
+      json_reply_to: JSON.stringify([NEIGHBOUR, ERASED_EMAIL]),
       json_attachments: '[{"filename":"report.pdf","size":1}]',
     });
     const events = new SendEventModel(tenantId);
@@ -387,6 +401,7 @@ describe("[integration] every copy of an erased address", () => {
       recipientName: "Marie Curie",
       json_variables: PERSONAL_VARIABLES,
       json_cc: JSON.stringify([NEIGHBOUR]),
+      json_reply_to: JSON.stringify([NEIGHBOUR]),
       json_attachments: '[{"filename":"report.pdf","size":1}]',
       error: "",
     });

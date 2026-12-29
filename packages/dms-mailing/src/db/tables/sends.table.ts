@@ -81,6 +81,10 @@ export class MailingSend extends Table {
   @Field("string")
   declare json_variables: string;
 
+  /** JSON list of the paths, each a list of keys, at which `json_variables` holds a `Date` written as text; absent for most sends. */
+  @Field("string")
+  declare json_date_paths?: string;
+
   /** JSON list of the name, type, size and SHA-256 of each file the e-mail carried; absent for most sends. */
   @Field("string")
   declare json_attachments?: string;
@@ -88,6 +92,14 @@ export class MailingSend extends Table {
   /** JSON list of the addresses copied on the e-mail; absent for most sends. */
   @Field("string")
   declare json_cc?: string;
+
+  /** JSON list of the reply-to addresses the e-mail carried; absent when it had none. */
+  @Field("string")
+  declare json_reply_to?: string;
+
+  /** The call gave `json_reply_to`, which the workspace's settings give otherwise. */
+  @Field("boolean")
+  declare hasOwnReplyTo?: boolean;
 
   @Field("number")
   declare opens: number;

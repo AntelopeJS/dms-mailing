@@ -85,9 +85,14 @@ export const storedVariablesSchema: StoredSchema<VariableDefinition[]> =
       .passthrough(),
   );
 
-/** A send's `json_cc`: the addresses copied on the e-mail. */
+/** A send's `json_cc` or `json_reply_to`: addresses the e-mail carried. */
 export const storedAddressesSchema: StoredSchema<string[]> = z.array(
   z.string(),
+);
+
+/** A send's `json_date_paths`: where its variables held a `Date`. */
+export const storedDatePathsSchema: StoredSchema<string[][]> = z.array(
+  z.array(z.string()),
 );
 
 /** A send's `json_recent_events`: the ids of the last events it took. */

@@ -1,4 +1,8 @@
 import { isSingleAddress, mailboxesOf } from "../../mailboxes";
+import {
+  parseStored,
+  storedAddressesSchema,
+} from "../../validation/stored.schema";
 
 /** The address of a person to erase, and the one that stands for it. */
 export interface ErasedAddress {
@@ -30,11 +34,20 @@ export function otherAddresses(text: string, address: string): string[] {
     .filter((email) => isSingleAddress(email) && !namesAddress(email, address));
 }
 
-/** A copy list once `address` left it. */
-export const withoutAddress = (texts: string[], address: string): string[] =>
-  texts.flatMap((text) =>
-    namesAddress(text, address) ? otherAddresses(text, address) : [text],
+/** A stored address list once `address` left it; `undefined` when it names it nowhere. */
+export function addressListWithout(
+  stored: string | undefined,
+  address: string,
+): string | undefined {
+  if (!stored) return undefined;
+  const listed = parseStored(stored, storedAddressesSchema, "an address list");
+  if (!listed.some((text) => namesAddress(text, address))) return undefined;
+  return JSON.stringify(
+    listed.flatMap((text) =>
+      namesAddress(text, address) ? otherAddresses(text, address) : [text],
+    ),
   );
+}
 
 /** Whether a provider's words, or an event's details, quote `address`. */
 export const quotesAddress = (text: string, address: string): boolean =>
