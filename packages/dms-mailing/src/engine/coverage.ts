@@ -31,7 +31,10 @@ const COLLECTORS: Record<Block["type"], PathCollector> = {
   if: (block) =>
     block.type === "if" ? [normalizePath(block.condition.path)] : [],
   divider: () => [],
-  footer: (block) => (block.type === "footer" ? textTokens(block.text) : []),
+  footer: (block) =>
+    block.type === "footer"
+      ? textTokens(block.text, block.unsubscribeLabel, block.preferencesLabel)
+      : [],
 };
 
 const isUserPath = (path: string): boolean =>

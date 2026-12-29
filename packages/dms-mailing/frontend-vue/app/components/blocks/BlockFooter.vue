@@ -60,7 +60,7 @@ const hasPendingUrl = computed(() => links.value.some((link) => !link.hasUrl))
 							: t(`${KEY}.url_at_send`, { path: link.path })
 					"
 				>
-					{{ link.label }}
+					<MailingTokenText :text="link.label" />
 				</span>
 			</template>
 		</p>

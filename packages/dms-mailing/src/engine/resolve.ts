@@ -61,6 +61,30 @@ function systemUrl(
   return value ? safeUrl(value) : "";
 }
 
+/**
+ * The label of a footer link that shows. One whose tokens are all blank gives
+ * way to the URL, so the recipient never loses the link.
+ */
+function linkLabel(state: ResolveState, label: string, href: string): string {
+  if (!href) return label;
+  const written = text(state, label);
+  return written.trim() ? written : href;
+}
+
+function footer(block: FooterBlock, state: ResolveState): ResolvedBlock {
+  const unsubscribeUrl = systemUrl(state, block, UNSUBSCRIBE_URL_PATH);
+  const preferencesUrl = systemUrl(state, block, PREFERENCES_URL_PATH);
+  return {
+    id: block.id,
+    type: "footer",
+    text: text(state, block.text),
+    unsubscribeLabel: linkLabel(state, block.unsubscribeLabel, unsubscribeUrl),
+    preferencesLabel: linkLabel(state, block.preferencesLabel, preferencesUrl),
+    unsubscribeUrl,
+    preferencesUrl,
+  };
+}
+
 /** A list cell: a money value or a date in it is written for the locale. */
 function cell(
   item: TemplateVariableValue,
@@ -173,19 +197,7 @@ const RESOLVERS: Record<Block["type"], BlockResolver> = {
   if: (block, state) => (block.type === "if" ? branch(block, state) : []),
   divider: (block) => [{ id: block.id, type: "divider" }],
   footer: (block, state) =>
-    block.type === "footer"
-      ? [
-          {
-            id: block.id,
-            type: "footer",
-            text: text(state, block.text),
-            unsubscribeLabel: block.unsubscribeLabel,
-            preferencesLabel: block.preferencesLabel,
-            unsubscribeUrl: systemUrl(state, block, UNSUBSCRIBE_URL_PATH),
-            preferencesUrl: systemUrl(state, block, PREFERENCES_URL_PATH),
-          },
-        ]
-      : [],
+    block.type === "footer" ? [footer(block, state)] : [],
 };
 
 /**
