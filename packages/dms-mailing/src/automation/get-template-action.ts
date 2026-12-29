@@ -1,13 +1,10 @@
 import type { VariableDefinition } from "@antelopejs/interface-dms-mailing";
-import type {
-  ActionType,
-  JsonSchema,
-} from "@antelopejs/interface-dms-automation";
+import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
-import { MAX_SLUG_LENGTH } from "../constants";
+import { MAX_LOCALE_LENGTH, MAX_SLUG_LENGTH } from "../constants";
 import { templateSummaryOf } from "../services/template-summary";
 import type { TemplateAttentionReason } from "../types";
-import { isoOrAbsent, parseInput, TENANT_INPUT } from "./action-input";
+import { isoOrAbsent, parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { TEMPLATE_STATUSES } from "./template-published-trigger";
 import { nodeTexts, titledProperties } from "./texts";
@@ -39,9 +36,6 @@ export type GetTemplateOutput = {
 const GET_TEMPLATE_ACTION_ID = "mailing.get-template";
 const texts = nodeTexts("actions", GET_TEMPLATE_ACTION_ID);
 
-/** The longest locale code a template input takes (BCP 47). */
-export const MAX_LOCALE_LENGTH = 35;
-
 const VARIABLE_TYPES = [
   "string",
   "text",
@@ -68,8 +62,6 @@ const getTemplateInputSchema = z.object({
   slug: slugInputSchema,
   locale: localeInputSchema,
 });
-
-const STRING: JsonSchema = { type: "string" };
 
 const variableOutput = (variable: VariableDefinition): VariableOutput => ({
   path: variable.path,

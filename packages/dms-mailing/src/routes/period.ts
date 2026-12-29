@@ -1,6 +1,7 @@
 import type { RequestContext } from "@antelopejs/interface-api";
+import { DAY_MS } from "../constants";
 import type { DateRange } from "../services/metrics";
-import { boundedWindow, DAY_MS, previousWindow } from "../services/window";
+import { boundedWindow, previousWindow } from "../services/window";
 
 /**
  * Both readers only ever touch the query string, so they ask for that slice

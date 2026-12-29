@@ -4,6 +4,7 @@ import {
   type SendLogView,
   sendLogLink,
 } from "../services/notify";
+import { MAX_SEND_ID_LENGTH } from "./action-input";
 import { nodeTexts, titledProperties } from "./texts";
 
 export type SendLogLinkInput = { sendId: string; view?: string };
@@ -12,8 +13,6 @@ export type SendLogLinkOutput = { link: string };
 
 const SEND_LOG_LINK_DATA_ID = "mailing.send-log-link";
 const texts = nodeTexts("data", SEND_LOG_LINK_DATA_ID);
-
-const MAX_SEND_ID_LENGTH = 64;
 
 const isSendLogView = (value: string): value is SendLogView =>
   SEND_LOG_VIEWS.some((view) => view === value);

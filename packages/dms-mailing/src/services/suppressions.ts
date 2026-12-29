@@ -11,9 +11,9 @@ import {
 } from "../automation/address-unsuppressed-trigger";
 import { announce } from "../automation/emitter";
 import {
+  type MailingSend,
   type MailingSuppression,
   normalizeAddress,
-  type SendSummary,
   SuppressionModel,
 } from "../db";
 import type { SuppressionReason, SuppressionSummary } from "../types";
@@ -244,7 +244,7 @@ export function suppressionsOf(
  */
 export async function suppressedSendIds(
   tenantId: string,
-  sends: Pick<SendSummary, "_id" | "recipientEmail">[],
+  sends: Pick<MailingSend, "_id" | "recipientEmail">[],
 ): Promise<Set<string>> {
   const entries = await suppressionsOf(
     tenantId,

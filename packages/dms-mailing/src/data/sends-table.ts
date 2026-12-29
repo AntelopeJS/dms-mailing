@@ -64,8 +64,6 @@ const LOCALE_COLUMN_WIDTH = 104;
 const LATENCY_COLUMN_WIDTH = 128;
 const SENT_AT_COLUMN_WIDTH = 126;
 
-const PROBLEM_STAGE: SendStage = "problem";
-
 const STAGE_ITEMS = SEND_STAGES.map((value) => ({
   value,
   label: `$dms_mailing.sends.views.${value}`,
@@ -333,7 +331,7 @@ export class SendsTableAPI extends DataController(
   @Listable(["recipientEmail", "stage"])
   @Access(AccessMode.ReadOnly)
   get isRecipientSuppressed(): Promise<boolean> | boolean {
-    if (this.stage !== PROBLEM_STAGE || !this.suppressions) return false;
+    if (this.stage !== "problem" || !this.suppressions) return false;
     return this.suppressions.isListed(
       getRequestTenantId(this.ctx),
       recipientAddress(this.recipientEmail),

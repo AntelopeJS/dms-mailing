@@ -4,7 +4,6 @@ import {
   MailingTemplate,
   type NewSend,
   type SendModel,
-  type SendSummary,
 } from "../../db";
 
 const EPOCH = new Date(0);
@@ -45,12 +44,6 @@ export async function insertSend(
 /** The id release 0.16 stored a lower-cased address's suppression entry under. */
 export const releasedSuppressionIdOf = (email: string): string =>
   createHash("sha256").update(email).digest("hex").slice(0, 32);
-
-/** A complete send summary: the send row without its rendered variables. */
-export function summaryRow(fields: Partial<SendSummary> = {}): SendSummary {
-  const { json_variables: _variables, ...summary } = sendRow();
-  return { ...summary, ...fields };
-}
 
 /** A complete template row; `fields` set what a test is about. */
 export function templateRow(

@@ -7,10 +7,10 @@ import {
   purgeInPages,
   retentionLimit,
   RETENTION_JOB,
-  runDayOf,
   scheduleJob,
   stopJob,
 } from "../../crons";
+import { dayKey } from "../../services/metrics";
 
 const EXTRA_ROW = 1;
 const SMALL_LIMITS: RetentionLimits = { pageSize: 2, maxRows: 5 };
@@ -97,9 +97,7 @@ describe("[unit] crons/retention", () => {
   });
 
   it("keys a night's run by its UTC day", () => {
-    expect(runDayOf(new Date("2026-11-20T23:59:59.999Z"))).to.equal(
-      "2026-11-20",
-    );
+    expect(dayKey(new Date("2026-11-20T23:59:59.999Z"))).to.equal("2026-11-20");
   });
 
   it("drops the task from the node-cron registry when it is stopped", async () => {

@@ -5,6 +5,13 @@ import type {
 import { type ZodType, z } from "zod";
 import { sharedHint } from "./texts";
 
+export const STRING: JsonSchema = { type: "string" };
+export const NUMBER: JsonSchema = { type: "number" };
+export const BOOLEAN: JsonSchema = { type: "boolean" };
+export const COUNT: JsonSchema = { type: "number", minimum: 0 };
+
+export const MAX_SEND_ID_LENGTH = 64;
+
 /** The `tenantId` input every mailing action takes. */
 export const TENANT_INPUT: JsonSchema = {
   type: "string",

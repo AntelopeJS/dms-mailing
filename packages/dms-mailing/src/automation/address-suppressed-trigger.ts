@@ -1,5 +1,5 @@
-import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { SUPPRESSION_REASONS, type SuppressionReason } from "../types";
+import { STRING } from "./action-input";
 import {
   type AutomationOriginFields,
   channelTrigger,
@@ -38,8 +38,6 @@ export const addressSuppressedChannel = new TriggerChannel<
   SuppressionTriggerConfig,
   AddressSuppressedPayload
 >(ADDRESS_SUPPRESSED_TRIGGER_ID, acceptsReason);
-
-const STRING: JsonSchema = { type: "string" };
 
 export const addressSuppressedTrigger = channelTrigger(
   addressSuppressedChannel,

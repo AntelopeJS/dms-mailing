@@ -68,6 +68,13 @@ const blocksText = (blocks: ResolvedBlock[], separator: string): string[] =>
     .map((block) => BLOCK_TEXT[block.type](block, separator).trim())
     .filter(Boolean);
 
+/** The email's blocks with footers last, keeping relative order. */
+export const blocksFooterLast = (blocks: ResolvedBlock[]): ResolvedBlock[] =>
+  [...blocks].sort(
+    (left, right) =>
+      Number(left.type === FOOTER_TYPE) - Number(right.type === FOOTER_TYPE),
+  );
+
 /**
  * The plain-text part of the e-mail: the same blocks as the HTML, in the same
  * order, footer last, punctuated the way the e-mail's language writes it.
@@ -76,10 +83,7 @@ const blocksText = (blocks: ResolvedBlock[], separator: string): string[] =>
  */
 export function renderPlainText(email: ResolvedEmail, locale = ""): string {
   const separator = labelSeparatorOf(locale);
-  const body = email.blocks.filter((block) => block.type !== FOOTER_TYPE);
-  const footer = email.blocks.filter((block) => block.type === FOOTER_TYPE);
-  return [
-    ...blocksText(body, separator),
-    ...blocksText(footer, separator),
-  ].join(PARAGRAPH_BREAK);
+  return blocksText(blocksFooterLast(email.blocks), separator).join(
+    PARAGRAPH_BREAK,
+  );
 }

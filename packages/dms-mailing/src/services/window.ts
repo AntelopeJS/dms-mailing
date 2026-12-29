@@ -1,7 +1,5 @@
-import { MAX_WINDOW_DAYS } from "../constants";
+import { DAY_MS, MAX_WINDOW_DAYS } from "../constants";
 import type { DateRange } from "./metrics";
-
-export const DAY_MS = 86_400_000;
 
 /**
  * Every window is read from the send log in full, so none may exceed the cap.

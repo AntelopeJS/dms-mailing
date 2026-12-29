@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import type { SendScope, TallyGroup } from "../../db";
-import { DAY_MS } from "../../services/window";
+import { DAY_MS } from "../../constants";
 import { sendRow } from "../helpers/rows";
 
 const tenantId = `send-tallies-${Date.now()}`;

@@ -446,7 +446,7 @@ export async function publishSnapshot(
   };
   const revision = randomUUID();
   if (
-    !(await GetModel(TemplateModel, tenantId).publishIfCurrent(
+    !(await GetModel(TemplateModel, tenantId).updateIfCurrent(
       template,
       patch,
       revision,
@@ -486,15 +486,6 @@ export async function snapshotOfVersion(
     content: parseVersionContent(row),
     variables: parseVersionVariables(row),
   };
-}
-
-/** The content a send of `version` carried: the draft's for a test of one. */
-export async function contentOfVersion(
-  tenantId: string,
-  template: MailingTemplate,
-  version: number,
-): Promise<TemplateContent> {
-  return (await snapshotOfVersion(tenantId, template, version)).content;
 }
 
 export function parseVersionContent(

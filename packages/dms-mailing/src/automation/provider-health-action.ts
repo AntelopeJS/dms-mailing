@@ -1,13 +1,10 @@
-import type {
-  ActionType,
-  JsonSchema,
-} from "@antelopejs/interface-dms-automation";
+import type { ActionType } from "@antelopejs/interface-dms-automation";
 import {
   isProviderFailing,
   providerHealthOf,
 } from "../services/provider-banner";
 import { readCapabilities } from "../services/provider";
-import { TENANT_INPUT } from "./action-input";
+import { BOOLEAN, COUNT, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -30,9 +27,6 @@ export type ProviderHealthOutput = {
 
 const PROVIDER_HEALTH_ACTION_ID = "mailing.provider-health";
 const texts = nodeTexts("actions", PROVIDER_HEALTH_ACTION_ID);
-
-const COUNT: JsonSchema = { type: "number", minimum: 0 };
-const BOOLEAN: JsonSchema = { type: "boolean" };
 
 export const providerHealthAction: ActionType<
   ProviderHealthInput,

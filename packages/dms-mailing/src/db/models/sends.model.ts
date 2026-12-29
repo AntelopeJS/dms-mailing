@@ -31,9 +31,6 @@ import {
   type TallyGroup,
 } from "./send-tallies";
 
-const FIRST_ROW_OFFSET = 0;
-const SINGLE_ROW = 1;
-
 /** A send to write, under the id and the date its writer gives it. */
 export type NewSend = Omit<
   MailingSend,
@@ -47,25 +44,6 @@ const EMPTY_JSON_LIST = "[]";
 const ADDRESS_LISTS = ["json_cc", "json_reply_to"] as const;
 /** How the errors the module words itself start; they name nobody. */
 const TRANSLATED_ERROR = "$dms_mailing.";
-
-/** A send as the figures read it: only the fields they count. */
-export type SendSummary = Pick<
-  MailingSend,
-  | "_id"
-  | "createdAt"
-  | "templateSlug"
-  | "recipientEmail"
-  | "status"
-  | "stage"
-  | "latencyMs"
-  | "opens"
-  | "clicks"
-  | "isTest"
-  | "error"
-  | "source"
-  | "locale"
-  | "requestedLocale"
->;
 
 const SEND_FAILURE_FIELDS = ["_id", "recipientEmail", "error"] as const;
 
@@ -222,7 +200,7 @@ export class SendModel extends BasicDataModel(
   ): Promise<MailingSend | undefined> {
     const rows = await this.table
       .getAll(messageId, "providerMessageId")
-      .slice(FIRST_ROW_OFFSET, SINGLE_ROW)
+      .slice(0, 1)
       .run();
     return rows[0];
   }
@@ -373,7 +351,7 @@ export class SendModel extends BasicDataModel(
   listOlderThan(limit: Date, pageSize: number): Promise<RetirableSend[]> {
     return this.table
       .filter((row) => row.key("isRetiring").eq(true).or(canRetire(row, limit)))
-      .slice(FIRST_ROW_OFFSET, pageSize)
+      .slice(0, pageSize)
       .pluck(...RETIRABLE_SEND_FIELDS)
       .run();
   }
@@ -409,9 +387,7 @@ export class SendModel extends BasicDataModel(
     const patch = Object.fromEntries(
       Object.entries({
         ...changes,
-        stage: changes.status
-          ? stageOf(changes.status, isResolvedStage(send.stage))
-          : undefined,
+        stage: stageOf(changes.status, isResolvedStage(send.stage)),
         lastActivityAt: new Date(),
       }).filter(([, value]) => value !== undefined),
     );
@@ -610,10 +586,7 @@ export class SendModel extends BasicDataModel(
 
   /** The slugs of the real sends made from `from` until `to`. */
   listSentSlugs(from: Date, to: Date): Promise<string[]> {
-    return this.table
-      .filter((row) => row.key("createdAt").ge(from))
-      .filter((row) => row.key("createdAt").lt(to))
-      .filter((row) => row.key("isTest").ne(true))
+    return this.inScope({ from, to, isTestLeftOut: true })
       .distinct("templateSlug")
       .run();
   }

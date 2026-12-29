@@ -1,6 +1,6 @@
 import { expect } from "chai";
-import type { MailingTemplate, SendSummary } from "../../db";
-import { summaryRow, templateRow } from "../helpers/rows";
+import type { MailingSend, MailingTemplate } from "../../db";
+import { sendRow, templateRow } from "../helpers/rows";
 import {
   MIN_RANKED_DELIVERIES,
   isUnmeasured,
@@ -52,9 +52,9 @@ describe("[unit] overview helpers", () => {
       template("receipt", "en", { category: "orders" }),
     ];
     const sends = [
-      summaryRow({ templateSlug: "promo" }),
-      summaryRow({ templateSlug: "receipt" }),
-      summaryRow({ templateSlug: "gone" }),
+      sendRow({ templateSlug: "promo" }),
+      sendRow({ templateSlug: "receipt" }),
+      sendRow({ templateSlug: "gone" }),
     ];
     expect(
       filterByKind(tallyByTemplate(sends), templates, "marketing"),
@@ -90,10 +90,10 @@ const RANGE = {
 
 const sendOn = (
   day: number,
-  status: SendSummary["status"],
-  extra: Partial<SendSummary> = {},
-): SendSummary =>
-  summaryRow({
+  status: MailingSend["status"],
+  extra: Partial<MailingSend> = {},
+): MailingSend =>
+  sendRow({
     status,
     templateSlug: "welcome",
     recipientEmail: "a@gmail.com",
@@ -146,8 +146,8 @@ describe("[unit] overview figures", () => {
         range: previousRange,
         sends: tallyByDay(
           [
-            { ...sendOn(0, "sent"), createdAt: previousRange.from },
-            { ...sendOn(0, "suppressed"), createdAt: previousRange.from },
+            sendOn(0, "sent", { createdAt: previousRange.from }),
+            sendOn(0, "suppressed", { createdAt: previousRange.from }),
           ],
           previousRange,
         ),
@@ -201,8 +201,8 @@ describe("[unit] overview volume comparison", () => {
       range: previousRange,
       sends: tallyByDay(
         [
-          { ...sendOn(0, "sent"), createdAt: previousRange.from },
-          { ...sendOn(0, "sent"), createdAt: previousRange.from },
+          sendOn(0, "sent", { createdAt: previousRange.from }),
+          sendOn(0, "sent", { createdAt: previousRange.from }),
         ],
         previousRange,
       ),
@@ -256,7 +256,7 @@ describe("[unit] overview funnel", () => {
 });
 
 describe("[unit] overview rankings", () => {
-  const delivered = (count: number, opened: number): SendSummary[] =>
+  const delivered = (count: number, opened: number): MailingSend[] =>
     Array.from({ length: count }, (_, index) =>
       sendOn(0, index < opened ? "opened" : "delivered", {
         opens: index < opened ? 1 : 0,

@@ -30,10 +30,8 @@ import { templateStatusChangedTrigger } from "./template-status-changed-trigger"
 import { unsuppressAddressAction } from "./unsuppress-address-action";
 
 export { loadAutomationInterface } from "./automation-interface";
-export * from "./email-event-trigger";
-export * from "./send-template-action";
 
-const TRIGGERS = [
+export const TRIGGERS: TriggerType[] = [
   emailEventTrigger,
   addressSuppressedTrigger,
   addressUnsuppressedTrigger,
@@ -42,7 +40,7 @@ const TRIGGERS = [
   retentionPurgedTrigger,
 ];
 
-const ACTIONS = [
+export const ACTIONS: ActionType[] = [
   sendTemplateAction,
   suppressAddressAction,
   unsuppressAddressAction,
@@ -57,21 +55,7 @@ const ACTIONS = [
   listAttentionAction,
 ];
 
-const DATA_NODES = [sendLogLinkData];
-
-/** The node types the module declares, by kind. */
-export interface AutomationNodeTypes {
-  triggers: TriggerType[];
-  actions: ActionType[];
-  data: DataNodeType[];
-}
-
-/** Every node type the module declares, by kind. */
-export const AUTOMATION_NODE_TYPES: AutomationNodeTypes = {
-  triggers: TRIGGERS,
-  actions: ACTIONS,
-  data: DATA_NODES,
-};
+export const DATA_NODES: DataNodeType[] = [sendLogLinkData];
 
 const automationLifecycle = new AutomationRegistrationLifecycle();
 

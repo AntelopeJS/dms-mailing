@@ -3,8 +3,8 @@ import { GetModel } from "@antelopejs/interface-database-decorators";
 import type { ProviderCapabilities } from "@antelopejs/interface-email";
 import {
   type LatencyTally,
+  type MailingSend,
   SendModel,
-  type SendSummary,
   type SendTally,
 } from "../db";
 import { UNUSABLE_ADDRESS_ERROR } from "../constants";
@@ -167,7 +167,7 @@ const TRANSPORT_ERROR =
  * Provider failures worth a send again: failed, not a bounce, not a test, and
  * not already sent again by someone, and handed to the provider.
  */
-export function isProviderFailure(send: SendSummary): boolean {
+export function isProviderFailure(send: MailingSend): boolean {
   return (
     send.status === "failed" &&
     !send.isTest &&
@@ -181,7 +181,7 @@ export function isProviderFailure(send: SendSummary): boolean {
  * rather than a recipient refused. `failure` is one `isProviderFailure` keeps.
  */
 export function isTransportFailure(
-  failure: Pick<SendSummary, "error">,
+  failure: Pick<MailingSend, "error">,
 ): boolean {
   return TRANSPORT_ERROR.test(failure.error ?? "");
 }

@@ -15,6 +15,7 @@ import {
   MIN_WEBHOOK_SECRET_LENGTH,
   WEBHOOK_SECRET_TOO_SHORT,
 } from "../../validation/settings.schema";
+import { permissionMeta } from "../anatomy";
 
 const RETENTION_STEP = 1;
 const SETTINGS_URL = `${API_BASE_PATH}/settings`;
@@ -166,8 +167,4 @@ export const mailingSettingsForm = Form({
   submitUrl: SETTINGS_URL,
   submitUrlMethod: HttpMethod.put,
   successMessage: key("saved"),
-}).meta({
-  name: "$dms_mailing.permissions.settings_form.name",
-  description: "$dms_mailing.permissions.settings_form.description",
-  icon: "i-ph-gear-six",
-});
+}).meta(permissionMeta("settings_form", "i-ph-gear-six"));

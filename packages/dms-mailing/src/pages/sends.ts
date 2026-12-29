@@ -14,6 +14,7 @@ import type { NavBadgeCount } from "@antelopejs/interface-dms";
 import { getRequestTenantId } from "@antelopejs/interface-dms/request-tenant";
 import {
   API_BASE_PATH,
+  DAY_MS,
   MAILING_SENDS_TOPIC,
   MODULE_ID,
   SENDS_PERIOD_SCOPE,
@@ -26,7 +27,6 @@ import { mailingNavCategory } from "./module";
 import { MAILING_LIVE, NEW_SENDS_LABEL, mailingToolbar } from "./toolbar";
 
 const SENDS_ORDER = 3;
-const DAY_MS = 86_400_000;
 const STAT_COLUMNS = 5;
 const TEMPLATES_PAGE = "/modules/mailing/templates";
 const SUPPRESSIONS_PAGE = "/modules/mailing/suppressions";

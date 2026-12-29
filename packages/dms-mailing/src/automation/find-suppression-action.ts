@@ -1,7 +1,4 @@
-import type {
-  ActionType,
-  JsonSchema,
-} from "@antelopejs/interface-dms-automation";
+import type { ActionType } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { normalizeAddress } from "../db";
 import { suppressionEntryOf } from "../services/suppressions";
@@ -10,7 +7,7 @@ import {
   MAX_ADDRESS_LENGTH,
   suppressionAddressSchema,
 } from "../validation/suppressions.schema";
-import { parseInput, TENANT_INPUT } from "./action-input";
+import { parseInput, STRING, TENANT_INPUT } from "./action-input";
 import { resolveTenant } from "./tenant";
 import { nodeTexts, titledProperties } from "./texts";
 
@@ -28,8 +25,6 @@ export type FindSuppressionOutput = {
 
 const FIND_SUPPRESSION_ACTION_ID = "mailing.find-suppression";
 const texts = nodeTexts("actions", FIND_SUPPRESSION_ACTION_ID);
-
-const STRING: JsonSchema = { type: "string" };
 
 const findInputSchema = z.object({ email: suppressionAddressSchema });
 

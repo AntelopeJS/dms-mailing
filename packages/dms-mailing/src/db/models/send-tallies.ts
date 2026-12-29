@@ -1,28 +1,15 @@
 import type { SendStatus } from "@antelopejs/interface-dms-mailing";
 import type { ValueProxy } from "@antelopejs/interface-database";
+import { DAY_MS } from "../../constants";
 import type { MailingSend } from "../tables";
-
-/**
- * The recipient's domain, lower-cased once the query answered: the database
- * folds ASCII letters only. Two tallies can then share a domain.
- */
-interface DomainTallyGroup {
-  by: "domain";
-}
-
-/** The day of the window, counted from `from` in whole days. */
-interface DayTallyGroup {
-  by: "day";
-  from: Date;
-}
 
 /** What a tally splits the sends by, besides the traits every figure reads. */
 export type TallyGroup =
   | { by: "none" }
   | { by: "template" }
   | { by: "source" }
-  | DomainTallyGroup
-  | DayTallyGroup;
+  | { by: "domain" }
+  | { by: "day"; from: Date };
 
 /** The value a tally is grouped on: a slug, a domain, a source or a day. */
 export type TallyKey = string | number;
@@ -66,7 +53,6 @@ export interface FallbackTally {
 }
 
 const MS_PER_SECOND = 1000;
-const MS_PER_DAY = 86_400_000;
 const LAST_ELEMENT = -1;
 
 /** When a send was made in whole epoch ms; `epoch()` carries float noise. */
@@ -75,7 +61,7 @@ export const epochMs = (row: ValueProxy<MailingSend>) =>
 
 /** The day a send was made on, counted from `from` in whole days. */
 export const dayOf = (row: ValueProxy<MailingSend>, from: Date) =>
-  epochMs(row).sub(from.getTime()).div(MS_PER_DAY).floor();
+  epochMs(row).sub(from.getTime()).div(DAY_MS).floor();
 
 export function groupKey(row: ValueProxy<MailingSend>, group: TallyGroup) {
   switch (group.by) {

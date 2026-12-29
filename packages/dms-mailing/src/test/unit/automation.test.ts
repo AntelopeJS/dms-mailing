@@ -8,9 +8,9 @@ import {
 import { addressUnsuppressedTrigger } from "../../automation/address-unsuppressed-trigger";
 import { checkSuppressionsAction } from "../../automation/check-suppressions-action";
 import {
+  emailEventChannel,
   type EmailEventPayload,
   emailEventTrigger,
-  emitEmailEvent,
 } from "../../automation/email-event-trigger";
 import { announce, clearTriggerSubscriptions } from "../../automation/emitter";
 import { findSuppressionAction } from "../../automation/find-suppression-action";
@@ -199,23 +199,23 @@ describe("[unit] automation e-mail event trigger", () => {
     const { received, stop } = await capture(emailEventTrigger, {
       types: ["bounced"],
     });
-    emitEmailEvent(opened, undefined);
-    emitEmailEvent(EVENT, undefined);
+    emailEventChannel.emitCausedBy(opened, undefined);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
     await stop();
-    emitEmailEvent(EVENT, undefined);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
     expect(received).to.deep.equal([EVENT]);
   });
 
   it("fans every event out to a subscription that filters no type", async () => {
     const { received } = await capture(emailEventTrigger, {});
-    emitEmailEvent({ ...EVENT, type: "opened" }, undefined);
+    emailEventChannel.emitCausedBy({ ...EVENT, type: "opened" }, undefined);
     expect(received).to.have.length(1);
   });
 
   it("fires only for the workspace a config names", async () => {
     const { received } = await capture(emailEventTrigger, { tenantId: " t2 " });
-    emitEmailEvent(EVENT, undefined);
-    emitEmailEvent({ ...EVENT, tenantId: "t2" }, undefined);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
+    emailEventChannel.emitCausedBy({ ...EVENT, tenantId: "t2" }, undefined);
     expect(received.map((payload) => payload.tenantId)).to.deep.equal(["t2"]);
   });
 
@@ -224,7 +224,9 @@ describe("[unit] automation e-mail event trigger", () => {
       throw new Error("subscriber exploded");
     });
     const { received } = await capture(emailEventTrigger, {});
-    expect(() => emitEmailEvent(EVENT, undefined)).to.not.throw();
+    expect(() =>
+      emailEventChannel.emitCausedBy(EVENT, undefined),
+    ).to.not.throw();
     expect(received).to.deep.equal([EVENT]);
   });
 
@@ -234,8 +236,8 @@ describe("[unit] automation e-mail event trigger", () => {
       includeAutomationWrites: true,
     });
 
-    emitEmailEvent(EVENT, PROCEDURE_RUN);
-    emitEmailEvent(EVENT, undefined);
+    emailEventChannel.emitCausedBy(EVENT, PROCEDURE_RUN);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
 
     expect(saved.received).to.deep.equal([EVENT]);
     expect(opted.received).to.deep.equal([
@@ -249,8 +251,8 @@ describe("[unit] automation e-mail event trigger", () => {
       includeAutomationWrites: true,
     });
 
-    emitEmailEvent(EVENT, PROCEDURE_RUN);
-    emitEmailEvent(EVENT, undefined);
+    emailEventChannel.emitCausedBy(EVENT, PROCEDURE_RUN);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
 
     expect(origins).to.deep.equal([PROCEDURE_RUN, undefined]);
   });
@@ -258,7 +260,7 @@ describe("[unit] automation e-mail event trigger", () => {
   it("clears the subscriptions when the node types are unregistered", async () => {
     const { received } = await capture(emailEventTrigger, {});
     await unregisterAutomationNodes();
-    emitEmailEvent(EVENT, undefined);
+    emailEventChannel.emitCausedBy(EVENT, undefined);
     expect(received).to.have.length(0);
   });
 });

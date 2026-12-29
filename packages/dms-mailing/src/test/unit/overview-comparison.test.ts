@@ -1,6 +1,6 @@
 import { expect } from "chai";
-import type { SendSummary } from "../../db";
-import { summaryRow, templateRow } from "../helpers/rows";
+import type { MailingSend } from "../../db";
+import { sendRow, templateRow } from "../helpers/rows";
 import {
   MIN_RANKED_DELIVERIES,
   rowDelta,
@@ -13,10 +13,10 @@ import type { Totals } from "../../services/metrics";
 import { tallySends, totalsOf } from "../helpers/tallies";
 
 const send = (
-  status: SendSummary["status"],
-  extra: Partial<SendSummary> = {},
-): SendSummary =>
-  summaryRow({
+  status: MailingSend["status"],
+  extra: Partial<MailingSend> = {},
+): MailingSend =>
+  sendRow({
     status,
     templateSlug: "welcome",
     recipientEmail: "a@gmail.com",
@@ -28,7 +28,7 @@ const send = (
   });
 
 /** `count` deliveries of which `opened` were opened. */
-const delivered = (count: number, opened: number): SendSummary[] =>
+const delivered = (count: number, opened: number): MailingSend[] =>
   Array.from({ length: count }, (_, index) =>
     send(index < opened ? "opened" : "delivered"),
   );

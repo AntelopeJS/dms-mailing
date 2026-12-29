@@ -1,4 +1,5 @@
-import type { SendSummary, SendTally, SendTraits, TallyKey } from "../../db";
+import { DAY_MS } from "../../constants";
+import type { MailingSend, SendTally, SendTraits, TallyKey } from "../../db";
 import { isResolvedStage } from "../../types";
 import {
   aggregate,
@@ -13,12 +14,11 @@ import {
   type TotalsExtractor,
 } from "../../services/metrics";
 import type { SendWindow } from "../../services/send-stats";
-import { DAY_MS } from "../../services/window";
 
 /** The tallies of sends read in memory, the way the database counts them. */
 export function tallySends(
-  sends: SendSummary[],
-  keyOf: (send: SendSummary) => TallyKey = () => "",
+  sends: MailingSend[],
+  keyOf: (send: MailingSend) => TallyKey = () => "",
 ): SendTally[] {
   const tallies = new Map<string, SendTally>();
   for (const send of sends) {
@@ -45,7 +45,7 @@ export function tallySends(
 
 /** Sends tallied per day of `range`, as the database tallies a window. */
 export const tallyByDay = (
-  sends: SendSummary[],
+  sends: MailingSend[],
   range: DateRange,
 ): SendTally[] =>
   tallySends(sends, (send) =>
@@ -53,37 +53,37 @@ export const tallyByDay = (
   );
 
 /** Sends tallied per template, as the database tallies them. */
-export const tallyByTemplate = (sends: SendSummary[]): SendTally[] =>
+export const tallyByTemplate = (sends: MailingSend[]): SendTally[] =>
   tallySends(sends, (send) => send.templateSlug);
 
 /** Sends tallied per source, as the database tallies a template's sends. */
-export const tallyBySource = (sends: SendSummary[]): SendTally[] =>
+export const tallyBySource = (sends: MailingSend[]): SendTally[] =>
   tallySends(sends, (send) => send.source ?? "");
 
 /** A period as the send log's strip reads it from the database. */
-export const windowOf = (sends: SendSummary[]): SendWindow => ({
+export const windowOf = (sends: MailingSend[]): SendWindow => ({
   tallies: tallySends(sends),
   latencies: sends
     .filter((send) => !send.isTest && leftForProvider(send))
     .map(({ latencyMs }) => ({ latencyMs, count: 1 })),
 });
 
-export const totalsOf = (sends: SendSummary[]): Totals =>
+export const totalsOf = (sends: MailingSend[]): Totals =>
   aggregate(tallySends(sends));
 
 export const isUntracked = (
-  sends: SendSummary[],
+  sends: MailingSend[],
   tracking: ProviderTracking | null,
 ): boolean => isDeliveryUntracked(tallySends(sends), tracking);
 
 export const seriesOf = (
-  sends: SendSummary[],
+  sends: MailingSend[],
   from: Date,
   to: Date,
 ): SeriesPoint[] => dailySeries(tallyByDay(sends, { from, to }), { from, to });
 
 export const valuesOf = (
-  sends: SendSummary[],
+  sends: MailingSend[],
   range: DateRange,
   extract: TotalsExtractor,
 ): number[] => dailyValues(tallyByDay(sends, range), range, extract);

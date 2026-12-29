@@ -5,7 +5,7 @@ import {
 } from "@antelopejs/interface-database-decorators";
 import type { LocalizedText } from "@antelopejs/interface-dms-mailing";
 import { MAILING_TEMPLATES_TABLE_NAME, MailingTemplate } from "../tables";
-import { isText } from "../../validation/guards";
+import { isObject, isText } from "../../validation/guards";
 import { parseJsonObject } from "../../validation/json";
 import { literalPattern } from "./literal-pattern";
 
@@ -29,9 +29,7 @@ export type TemplateAttentionFields = Pick<
 >;
 
 const isLocalizedText = (value: unknown): value is LocalizedText =>
-  typeof value === "object" &&
-  value !== null &&
-  Object.values(value).every(isText);
+  isObject(value) && Object.values(value).every(isText);
 
 /** Where a row keeps its modifier-held fields, the localized name among them. */
 const MODIFIER_CONTAINER = "_internal";
@@ -165,15 +163,6 @@ export class TemplateModel extends BasicDataModel(
       if (await this.updateIfCurrent(template, patch)) return true;
     }
     return false;
-  }
-
-  /** Publishes only over the exact semantic revision that was inspected. */
-  publishIfCurrent(
-    template: RevisedTemplate,
-    patch: TemplateFields,
-    nextRevision: string = randomUUID(),
-  ): Promise<boolean> {
-    return this.updateIfCurrent(template, patch, nextRevision);
   }
 
   /**

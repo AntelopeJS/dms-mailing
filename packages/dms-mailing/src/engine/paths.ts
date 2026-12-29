@@ -23,11 +23,6 @@ export function isRecord(
   return isObject(value) && !Array.isArray(value) && !(value instanceof Date);
 }
 
-/** What `record` holds under `key` itself: `constructor` is missing unless the data has it. */
-function readKey(record: TemplateVariables, key: string) {
-  return Object.hasOwn(record, key) ? record[key] : undefined;
-}
-
 function readSegment(
   current: TemplateVariableValue | undefined,
   segment: string,
@@ -36,7 +31,9 @@ function readSegment(
     if (segment === ARRAY_LENGTH) return current.length;
     return ARRAY_INDEX.test(segment) ? current[Number(segment)] : undefined;
   }
-  return isRecord(current) ? readKey(current, segment) : undefined;
+  if (!isRecord(current)) return undefined;
+  const record: TemplateVariables = current;
+  return Object.hasOwn(record, segment) ? record[segment] : undefined;
 }
 
 /**

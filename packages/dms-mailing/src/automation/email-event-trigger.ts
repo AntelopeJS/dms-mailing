@@ -1,9 +1,6 @@
 import type { SendEventType } from "@antelopejs/interface-dms-mailing";
-import type {
-  JsonSchema,
-  ProcedureOrigin,
-} from "@antelopejs/interface-dms-automation";
 import { SEND_EVENT_TYPES } from "../types";
+import { STRING } from "./action-input";
 import {
   type AutomationOriginFields,
   channelTrigger,
@@ -39,26 +36,10 @@ const accepts = (
   (!payload.isTest || config.includeTests === true) &&
   (!config.types?.length || config.types.includes(payload.type));
 
-const emailEventChannel = new TriggerChannel<
+export const emailEventChannel = new TriggerChannel<
   EmailEventTriggerConfig,
   EmailEventPayload
 >(EMAIL_EVENT_TRIGGER_ID, accepts);
-
-/**
- * Hands a provider event on a send to every subscription that takes it, with
- * `origin`, the run whose step made the send, whoever records the event: an
- * event on a procedure's send fires only where procedure-made changes are
- * taken, and the automation module stops a procedure that sends again on each
- * event of its own sends, whatever new send each round makes.
- */
-export function emitEmailEvent(
-  payload: EmailEventPayload,
-  origin: ProcedureOrigin | undefined,
-): void {
-  emailEventChannel.emitCausedBy(payload, origin);
-}
-
-const STRING: JsonSchema = { type: "string" };
 
 export const emailEventTrigger = channelTrigger(emailEventChannel, {
   icon: "i-ph-bell-ringing",
