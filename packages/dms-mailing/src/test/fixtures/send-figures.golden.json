@@ -1617,14 +1617,14 @@
       "lastSentAt": 90000000,
       "slug": "figures-orders",
       "sends": 12,
-      "openRate": 0,
+      "openRate": null,
       "problems": 6
     },
     {
       "id": "figures-template-1",
       "lastSentAt": 180000000,
       "slug": "figures-news",
-      "sends": 13,
+      "sends": 6,
       "openRate": 100,
       "problems": 0
     },
@@ -1650,7 +1650,7 @@
     "lastSentAt": 90000000,
     "slug": "figures-orders",
     "sends": 12,
-    "openRate": 0,
+    "openRate": null,
     "problems": 6,
     "sources": [
       {
@@ -1691,29 +1691,29 @@
     "id": "figures-template-1",
     "lastSentAt": 180000000,
     "slug": "figures-news",
-    "sends": 13,
+    "sends": 6,
     "openRate": 100,
     "problems": 0,
     "sources": [
       {
         "source": "checkout",
-        "count": 4
-      },
-      {
-        "source": "api",
-        "count": 2
-      },
-      {
-        "source": "manual",
         "count": 2
       },
       {
         "source": "admin",
-        "count": 2
+        "count": 1
+      },
+      {
+        "source": "api",
+        "count": 1
+      },
+      {
+        "source": "manual",
+        "count": 1
       },
       {
         "source": "cron",
-        "count": 2
+        "count": 1
       }
     ],
     "fallbacks": [

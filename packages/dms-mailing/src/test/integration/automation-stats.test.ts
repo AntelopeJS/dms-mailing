@@ -46,7 +46,7 @@ const stripFiguresSchema = z.object({
 
 const performanceSchema = z.object({
   sends: z.number(),
-  openRate: z.number(),
+  openRate: z.number().nullable(),
   problems: z.number(),
   sources: z.array(z.object({ source: z.string(), count: z.number() })),
 });
@@ -207,7 +207,7 @@ describe("[integration] template-performance action", () => {
     const card = performanceSchema.parse(route.data);
     expect(action).to.deep.include({
       sends: card.sends,
-      openRate: card.openRate,
+      openRate: card.openRate ?? 0,
       problems: card.problems,
     });
     expect(action.sources).to.deep.equal(card.sources);
