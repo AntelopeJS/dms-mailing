@@ -1,6 +1,7 @@
 import type {
   LocaleContent,
   LogoBlock,
+  TemplateVariables,
 } from "@antelopejs/interface-dms-mailing";
 import { expect } from "chai";
 import { resolveEmail } from "../../../engine";
@@ -235,6 +236,61 @@ describe("[unit] engine/resolve urls and send mode", () => {
     expect(sent.missing).to.include("user.firstName");
     const button = sent.blocks[1];
     expect(button?.type === "button" && button.href).to.equal("");
+  });
+});
+
+describe("[unit] engine/resolve footer labels", () => {
+  const UNSUBSCRIBE_URL = "https://app.test/unsubscribe";
+  const footerOf = (data: TemplateVariables, unsubscribeLabel: string) => {
+    const email = resolveEmail(
+      {
+        subject: "S",
+        preheader: "",
+        blocks: [
+          {
+            id: "f",
+            type: "footer",
+            text: "",
+            unsubscribeLabel,
+            preferencesLabel: "Settings of {{customer.firstName}}",
+            visibleIf: null,
+          },
+        ],
+      },
+      data,
+      "send",
+    );
+    return { missing: email.missing, footer: email.blocks[0] };
+  };
+
+  it("writes the tokens of both labels", () => {
+    const { footer } = footerOf(
+      {
+        customer: { firstName: "Sofie" },
+        list: "the newsletter",
+        unsubscribeUrl: UNSUBSCRIBE_URL,
+        preferencesUrl: "https://app.test/preferences",
+      },
+      "Leave {{list}}",
+    );
+    expect(footer).to.deep.include({
+      unsubscribeLabel: "Leave the newsletter",
+      preferencesLabel: "Settings of Sofie",
+    });
+  });
+
+  it("keeps the link of a label whose tokens are all blank, under its URL", () => {
+    const { footer, missing } = footerOf(
+      { unsubscribeUrl: UNSUBSCRIBE_URL },
+      "{{list}}",
+    );
+    expect(footer).to.deep.include({
+      unsubscribeLabel: UNSUBSCRIBE_URL,
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+    });
+    expect(missing, "the preferences link does not show").to.deep.equal([
+      "list",
+    ]);
   });
 });
 
