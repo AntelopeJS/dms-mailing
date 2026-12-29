@@ -8,19 +8,15 @@ import {
 } from "@antelopejs/interface-database";
 import { UNUSABLE_ADDRESS_ERROR } from "../../constants";
 import { isResolvedStage, RESOLVED_STAGE, stageOf } from "../../types";
-import {
-  parseStored,
-  storedAddressesSchema,
-} from "../../validation/stored.schema";
 import { batchedRead } from "../../batched-read";
 import { sharedRead } from "../../shared-read";
 import { MAILING_SENDS_TABLE_NAME, MailingSend } from "../tables";
 import {
+  addressListWithout,
   type ErasedAddress,
   namesAddress,
   otherAddresses,
   quotesAddress,
-  withoutAddress,
 } from "./address-text";
 import { literalPattern } from "./literal-pattern";
 import { isPseudonym, PSEUDONYM_PATTERN, PSEUDONYM_RANGE } from "./pseudonym";
@@ -553,12 +549,8 @@ export class SendModel extends BasicDataModel(
         if (send.resolvedBy === user.userId)
           patch.resolvedBy = user.replacement;
         for (const field of ADDRESS_LISTS) {
-          const listed = send[field]
-            ? parseStored(send[field], storedAddressesSchema, "an address list")
-            : [];
-          const kept = withoutAddress(listed, user.email);
-          if (kept.join() !== listed.join())
-            patch[field] = JSON.stringify(kept);
+          const kept = addressListWithout(send[field], user.email);
+          if (kept) patch[field] = kept;
         }
         if (send.error && quotesAddress(send.error, user.email))
           patch.error = "";
