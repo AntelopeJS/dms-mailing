@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, provide, ref } from 'vue'
 import FooterBlockView from '../app/components/blocks/BlockFooter.vue'
+import TokenText from '../app/components/TokenText.vue'
 import type { FooterBlock } from '../app/types/mailing'
 import { TOKEN_DATA_KEY } from '../app/utils/tokens'
 import type { TokenData } from '../app/utils/tokens'
@@ -65,6 +66,19 @@ describe('Footer block on the canvas', () => {
 		expect(host.textContent).toContain(
 			'dms_mailing.editor.footer.url_at_send_hint',
 		)
+	})
+
+	it('shows a token of a label as the canvas shows any other', () => {
+		mounted = mount(
+			onCanvas(footer({ unsubscribeLabel: 'Leave {{list}}' }), {
+				list: 'the newsletter',
+				unsubscribeUrl: 'https://u.test',
+			}),
+			{},
+			{ MailingTokenText: TokenText, UIcon: slotStub('UIcon') },
+		)
+		const link = mounted.host.querySelector('span.underline')
+		expect(link?.textContent?.trim()).toBe('Leave the newsletter')
 	})
 
 	it('shows a link as sent when the test data carries its URL', () => {

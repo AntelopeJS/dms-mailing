@@ -58,8 +58,8 @@ const CONTENT: LocaleContent = {
       id: "f",
       type: "footer",
       text: "",
-      unsubscribeLabel: "u",
-      preferencesLabel: "p",
+      unsubscribeLabel: "Leave {{list.name}}",
+      preferencesLabel: "Settings of {{customer.lastName}}",
       visibleIf: null,
     },
   ],
@@ -69,7 +69,9 @@ describe("[unit] engine/coverage", () => {
   it("collects every referenced path once, sorted, ignoring list item paths and system paths", () => {
     expect(collectVariablePaths(CONTENT)).to.deep.equal([
       "customer.firstName",
+      "customer.lastName",
       "gift.note",
+      "list.name",
       "order.hasGift",
       "order.lines",
       "order.ref",

@@ -81,8 +81,8 @@ const FIELDS: Record<BlockType, BlockField[]> = nullProto({
 	divider: [],
 	footer: [
 		field('text', 'tokens'),
-		field('unsubscribeLabel', 'text', { help: 'unsubscribe_label_help' }),
-		field('preferencesLabel', 'text', { help: 'preferences_label_help' }),
+		field('unsubscribeLabel', 'token', { help: 'unsubscribe_label_help' }),
+		field('preferencesLabel', 'token', { help: 'preferences_label_help' }),
 	],
 })
 

@@ -28,6 +28,11 @@ describe('fieldsFor', () => {
 		])
 		expect(fieldsFor('paragraph')[0]?.kind).toBe('tokens')
 		expect(fieldsFor('button')[0]?.kind).toBe('token')
+		expect(fieldsFor('footer').map((field) => field.kind)).toEqual([
+			'tokens',
+			'token',
+			'token',
+		])
 	})
 	it('refuses an empty value for the fields the backend requires', () => {
 		const [source, labelPath] = fieldsFor('list')
